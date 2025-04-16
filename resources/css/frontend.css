@@ -121,18 +121,17 @@ body {
 
 .frontend .navbar {
     /* background-image: linear-gradient(to top, rgb(0, 198, 251) 0%, rgb(0, 91, 234) 100%); */
-    background-color: rgb(31 41 55 / var(--tw-bg-opacity, 1));;
+    /*background-color: rgb(31 41 55 / var(--tw-bg-opacity, 1));;*/
     height: 100px;  /* Increase height */
+}
 
-  }
+.admin-link {
+  color: #007bff; /* Change this to your desired color */
+}
 
-  .admin-link {
-    color: #fff; /* Change this to your desired color */
-  }
-  
-  .admin-link:hover {
-    color: #ddd; /* Optional: Change to a lighter color when hovering */
-  }
+.admin-link:hover {
+  color: #000487; /* Optional: Change to a lighter color when hovering */
+}
 
 .user-img {
   width: 40px;
