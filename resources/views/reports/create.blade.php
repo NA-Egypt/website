@@ -12,8 +12,9 @@
             </div>
         @endif
 
-        <form action="{{ route('committee-reports.store') }}" method="POST" id="reportForm">
+        <form action="{{ route('committee-reports.store') }}" method="POST" id="reportForm" enctype="multipart/form-data">
             @csrf
+            <input type="hidden" name="status" id="statusInput" value="draft">
 
             <div class="card mb-4">
                 <div class="card-header bg-light">
@@ -75,7 +76,29 @@
                 </div>
             </div>
 
-            <button type="submit" class="btn btn-primary btn-lg w-100 mb-5">{{ __('messages.Submit Report') }}</button>
+            <!-- Attachments Section -->
+            <div class="card mb-4">
+                <div class="card-header">{{ __('messages.Attachments') ?? 'Attachments' }}</div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="attachments" class="form-label fw-bold">{{ __('messages.Upload Attachments') ?? 'Upload Attachments' }}</label>
+                        <input class="form-control" type="file" id="attachments" name="attachments[]" multiple accept=".pdf,.png,.jpg,.jpeg,.docx,.xlsx">
+                        <div class="form-text text-muted">
+                            {{ __('messages.Max 3 files, 5MB each') ?? 'Maximum 3 files, 5MB per file' }}. <br>
+                            {{ __('messages.Allowed types') ?? 'Allowed file types' }}: PDF, PNG, JPG, JPEG, DOCX, XLSX
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex gap-3 mb-5">
+                <button type="submit" id="saveDraftBtn" class="btn btn-outline-secondary btn-lg flex-fill">
+                    <i class="bi bi-file-earmark"></i> {{ __('messages.Save Draft') ?? 'Save Draft' }}
+                </button>
+                <button type="submit" id="approveSendBtn" class="btn btn-primary btn-lg flex-fill">
+                    <i class="bi bi-check-circle"></i> {{ __('messages.Approve & Send to RSC') ?? 'Approve & Send to RSC' }}
+                </button>
+            </div>
         </form>
     </div>
 
@@ -101,6 +124,18 @@
 
             // Form Submit
             var form = document.querySelector('#reportForm');
+            const statusInput = document.getElementById('statusInput');
+            const saveDraftBtn = document.getElementById('saveDraftBtn');
+            const approveSendBtn = document.getElementById('approveSendBtn');
+
+            saveDraftBtn.addEventListener('click', function() {
+                statusInput.value = 'draft';
+            });
+
+            approveSendBtn.addEventListener('click', function() {
+                statusInput.value = 'submitted';
+            });
+
             form.onsubmit = function() {
                 var body = document.querySelector('#bodyInput');
                 body.value = quill.root.innerHTML;
