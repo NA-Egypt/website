@@ -4,12 +4,17 @@
     <div class="container py-4">
         <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap g-3">
             <h4 class="fw-bold mb-0 text-secondary">{{ __('messages.Manage Agendas') ?? 'Manage Agendas' }}</h4>
-            
+
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+            <a href="{{ route('sb-agendas.guide') }}" class="btn btn-outline-primary rounded-pill px-3 shadow-sm d-inline-flex align-items-center gap-1" title="{{ __('messages.sb_agendas_guide') }}">
+                <i class="bi bi-book-half"></i> <span>{{ __('messages.sb_agendas_guide_button') }}</span>
+            </a>
             @if(Auth::check() && (Auth::user()->hasRole('ServiceBody') || Auth::user()->hasRole('super admin') || Auth::user()->hasRole('rsc')))
                 <a href="{{ route('service-body-agendas.create') }}" class="btn btn-primary btn-lg rounded-pill px-4 shadow">
                     <i class="bi bi-plus-lg me-1"></i> {{ __('messages.Create Agenda') ?? 'Create Agenda' }}
                 </a>
             @endif
+            </div>
         </div>
 
         @if(session('success'))

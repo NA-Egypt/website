@@ -1,0 +1,2153 @@
+<!doctype html>
+<html lang="ar" dir="rtl" class="minimal-theme">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <title>دليل فيديو تفاعلي: دورة أجندة المنطقة أو المنتدى</title>
+
+    <!-- Real NA Egypt Fonts & Stylesheets -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/build/assets/core-vendor-BHJtUl81.css">
+    <link rel="stylesheet" href="/build/assets/app-CPVyPYAf.css">
+    <link rel="stylesheet" href="/build/assets/vendor-select2-8yPzm9Re.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap');
+        body, .hanken-grotesk {
+            font-family: 'Cairo', sans-serif !important;
+        }
+        body, html {
+            --glass-bg: rgba(255, 255, 255, 0.88);
+            --glass-border: rgba(0, 0, 0, 0.08);
+            --neon-glow: 0 5px 20px rgba(0, 0, 0, 0.05);
+            --text-primary: #1a202c !important;
+            --text-secondary: #4a5568 !important;
+            background-color: #0b1120 !important;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: pan-y;
+        }
+
+        .text-gradient {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            -webkit-background-clip: text !important;
+            -webkit-text-fill-color: transparent !important;
+            background-clip: text !important;
+            color: transparent !important;
+            display: inline-block;
+        }
+
+        .card, .glass-card {
+            background: var(--glass-bg) !important;
+            backdrop-filter: blur(16px) !important;
+            -webkit-backdrop-filter: blur(16px) !important;
+            border: 1px solid var(--glass-border) !important;
+            box-shadow: var(--neon-glow) !important;
+            border-radius: 16px !important;
+            color: var(--text-primary) !important;
+        }
+
+        /* Master Player Wrapper */
+        .tutorial-player-container {
+            width: 100%;
+            max-width: 1400px;
+            margin: 10px auto;
+            background: #0f172a;
+            border-radius: 24px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.12);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        /* Top Header Navigation Bar */
+        .player-header-bar {
+            background: #1e293b;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            z-index: 1050;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .player-header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .player-badge {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: white;
+            font-weight: 800;
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 6px;
+        }
+
+        .player-title-text {
+            color: #f1f5f9;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .player-header-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* View Mode Toggle: Mobile Phone vs Desktop */
+        .view-mode-toggle-group {
+            display: flex;
+            background: #090d16;
+            padding: 3px;
+            border-radius: 30px;
+            border: 1px solid #334155;
+        }
+
+        .view-mode-btn {
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .view-mode-btn.active {
+            background: #2563eb;
+            color: white;
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.4);
+        }
+
+        .ch-pills-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            overflow-x: auto;
+        }
+
+        .ch-pill-btn {
+            background: #0f172a;
+            color: #94a3b8;
+            border: 1px solid #334155;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .ch-pill-btn:hover {
+            color: white;
+            background: #334155;
+        }
+
+        .ch-pill-btn.active {
+            background: rgba(37, 99, 235, 0.25);
+            border-color: #3b82f6;
+            color: #93c5fd;
+        }
+
+        /* Stepper Dots Bar */
+        .stepper-dots-bar {
+            background: #131c2e;
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            overflow-x: auto;
+            scrollbar-width: none;
+            z-index: 1040;
+        }
+
+        .stepper-dots-bar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .step-dot-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #64748b;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 3px 10px;
+            border-radius: 20px;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid transparent;
+        }
+
+        .step-dot-item:hover {
+            color: #cbd5e1;
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .step-dot-item.active {
+            color: #38bdf8;
+            background: rgba(56, 189, 248, 0.15);
+            border-color: rgba(56, 189, 248, 0.3);
+        }
+
+        .step-dot-item.completed {
+            color: #34d399;
+        }
+
+        .step-dot-item .dot-circle {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            background: #334155;
+            color: white;
+        }
+
+        .step-dot-item.active .dot-circle {
+            background: #0ea5e9;
+        }
+
+        .step-dot-item.completed .dot-circle {
+            background: #10b981;
+        }
+
+        /* Viewport Stage Area */
+        .stage-viewport-area {
+            width: 100%;
+            background: #090d16;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            min-height: 680px;
+            transition: all 0.3s ease;
+        }
+
+        /* Mobile Phone Device Frame (Active in Mobile Mode on Desktop) */
+        .mode-mobile .phone-frame-wrapper {
+            width: 395px;
+            height: 680px;
+            background: #f8fafc;
+            border: 10px solid #1e293b;
+            border-radius: 42px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9), 0 0 0 2px rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Smartphone Status Bar Notch */
+        .phone-status-bar {
+            height: 28px;
+            background: #0f172a;
+            color: #94a3b8;
+            padding: 0 18px;
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            font-weight: 700;
+            flex-shrink: 0;
+            z-index: 1060;
+        }
+
+        .mode-mobile .phone-status-bar {
+            display: flex;
+        }
+
+        /* Real System Viewport */
+        .real-system-viewport {
+            flex: 1;
+            width: 100%;
+            height: 100%;
+            background: #f8fafc;
+            position: relative;
+            overflow-y: auto;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* Desktop View mode expansion */
+        .mode-desktop .phone-frame-wrapper {
+            width: 100% !important;
+            height: 680px !important;
+            border: none !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+        }
+
+        .mode-desktop .phone-status-bar {
+            display: none !important;
+        }
+
+        /* Responsive Mobile Behavior of the Real System */
+        .mode-mobile .real-system-viewport .page-content {
+            margin-right: 0 !important;
+            padding: 12px 14px 140px 14px !important;
+            width: 100% !important;
+        }
+
+        .mode-mobile .real-system-viewport .sidebar-wrapper {
+            position: absolute !important;
+            top: 60px;
+            bottom: 0;
+            right: 0;
+            width: 270px !important;
+            transform: translateX(100%) !important;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+            z-index: 1040 !important;
+        }
+
+        .mode-mobile .real-system-viewport.sidebar-drawer-open .sidebar-wrapper {
+            transform: translateX(0) !important;
+            box-shadow: -6px 0 25px rgba(0, 0, 0, 0.3) !important;
+        }
+
+        .mode-desktop .real-system-viewport .page-content {
+            margin-right: 260px !important;
+            padding: 20px 24px 140px 24px !important;
+        }
+
+        .mode-desktop .real-system-viewport .sidebar-wrapper {
+            position: absolute !important;
+            top: 60px;
+            bottom: 0;
+            right: 0;
+            width: 260px !important;
+            transform: translateX(0) !important;
+        }
+
+        /* Touch Tap Ring Indicator */
+        .touch-tap-ring {
+            position: absolute;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(14, 165, 233, 0.35);
+            border: 2px solid rgba(255, 255, 255, 0.95);
+            box-shadow: 0 0 20px rgba(14, 165, 233, 0.6);
+            pointer-events: none;
+            z-index: 99999;
+            transform: translate(-50%, -50%) scale(1);
+            transition: left 0.4s cubic-bezier(0.16, 1, 0.3, 1), top 0.4s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s ease;
+        }
+
+        .touch-tap-ring.pulse {
+            animation: touchPulseWave 0.5s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+        }
+
+        @keyframes touchPulseWave {
+            0% { transform: translate(-50%, -50%) scale(0.6); opacity: 1; }
+            50% { transform: translate(-50%, -50%) scale(1.4); opacity: 0.8; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+
+        /* Collapsible Mobile Bottom Sheet */
+        .mobile-bottom-sheet {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(15, 23, 42, 0.96);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+            padding: 12px 16px;
+            color: white;
+            z-index: 2000;
+            box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.5);
+            transition: max-height 0.3s ease, transform 0.3s ease;
+            max-height: 240px;
+        }
+
+        .sheet-drag-handle {
+            width: 36px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 2px;
+            margin: 0 auto 8px auto;
+            cursor: pointer;
+        }
+
+        .sheet-main-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .sheet-info-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .sheet-step-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            background: rgba(14, 165, 233, 0.15);
+            color: #38bdf8;
+            flex-shrink: 0;
+        }
+
+        .sheet-title-text {
+            font-size: 13px;
+            font-weight: 800;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 2px;
+        }
+
+        .sheet-desc-text {
+            font-size: 11.5px;
+            color: #cbd5e1;
+            margin: 0;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .sheet-actions-right {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .btn-sheet-nav {
+            background: #1e293b;
+            color: white;
+            border: 1px solid #334155;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .btn-sheet-nav:hover {
+            background: #2563eb;
+            border-color: #2563eb;
+        }
+
+        /* Bottom Player Controls Bar */
+        .player-bottom-bar {
+            background: #1e293b;
+            padding: 10px 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 1050;
+        }
+
+        .timeline-rail-wrap {
+            width: 100%;
+            height: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            position: relative;
+        }
+
+        .timeline-rail-bar {
+            width: 100%;
+            height: 5px;
+            background: #334155;
+            border-radius: 3px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .timeline-rail-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #10b981 0%, #0ea5e9 50%, #8b5cf6 100%);
+            border-radius: 3px;
+            transition: width 0.1s linear;
+        }
+
+        .timeline-rail-thumb {
+            position: absolute;
+            top: 50%;
+            transform: translate(50%, -50%);
+            width: 12px;
+            height: 12px;
+            background: white;
+            border-radius: 50%;
+            box-shadow: 0 0 8px rgba(0, 0, 0, 0.6);
+            pointer-events: none;
+            right: 0%;
+        }
+
+        .controls-btn-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-play-toggle {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #0ea5e9;
+            color: white;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            transition: all 0.2s;
+        }
+
+        .btn-play-toggle:hover {
+            background: #0284c7;
+            transform: scale(1.05);
+        }
+
+        .ctrl-pill-btn {
+            background: #0f172a;
+            color: #cbd5e1;
+            border: 1px solid #334155;
+            padding: 5px 12px;
+            border-radius: 8px;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        .ctrl-pill-btn:hover {
+            background: #334155;
+            color: white;
+        }
+
+        /* Scenes Visibility */
+        .tutorial-scene-box {
+            display: none;
+        }
+
+        .tutorial-scene-box.active {
+            display: block;
+            animation: sceneFadeIn 0.3s ease;
+        }
+
+        @keyframes sceneFadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Celebration Screen */
+        .celebration-modal {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.88);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 5000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+            padding: 20px;
+        }
+
+        .celebration-modal.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .celebration-card-box {
+            background: #1e293b;
+            border: 2px solid #10b981;
+            border-radius: 20px;
+            padding: 28px 20px;
+            text-align: center;
+            max-width: 480px;
+            width: 100%;
+            color: white;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+        }
+
+        /* Fluid full-screen on actual smartphone screens */
+        @media (max-width: 768px) {
+            .tutorial-player-container {
+                margin: 0 !important;
+                border-radius: 0 !important;
+                max-width: 100vw !important;
+                height: 100vh !important;
+            }
+            .stage-viewport-area {
+                padding: 0 !important;
+                height: 100% !important;
+                min-height: auto !important;
+            }
+            .phone-frame-wrapper {
+                width: 100% !important;
+                height: 100% !important;
+                border: none !important;
+                border-radius: 0 !important;
+                box-shadow: none !important;
+            }
+            .phone-status-bar {
+                display: none !important;
+            }
+            .view-mode-toggle-group {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="hanken-grotesk has-sidebar">
+
+    <div class="tutorial-player-container mode-mobile" id="playerWrap">
+        <!-- Top Bar with Device Toggle & Chapters -->
+        <div class="player-header-bar">
+            <div class="player-header-left">
+                <span class="player-badge">المناطق والمنتديات</span>
+                <span class="player-title-text d-none d-sm-inline">دليل فيديو تفاعلي: دورة أجندة المنطقة أو المنتدى</span>
+            </div>
+            
+            <div class="player-header-right">
+                <!-- Device Mode Toggle: Mobile Phone Frame vs Desktop Portal -->
+                <div class="view-mode-toggle-group" id="viewModeToggle">
+                    <button type="button" class="view-mode-btn active" id="btnModeMobile" onclick="setViewMode('mobile')">
+                        <i class="bi bi-phone"></i>
+                        <span>شاشة الهاتف</span>
+                    </button>
+                    <button type="button" class="view-mode-btn" id="btnModeDesktop" onclick="setViewMode('desktop')">
+                        <i class="bi bi-display"></i>
+                        <span>سطح المكتب</span>
+                    </button>
+                </div>
+
+                <div class="ch-pills-row">
+                    <button type='button' class='ch-pill-btn active' id='chPill0' onclick='jumpToChapter(0)'>١. كتابة الأجندة</button><button type='button' class='ch-pill-btn' id='chPill1' onclick='jumpToChapter(1)'>٢. الإرسال والاعتماد</button><button type='button' class='ch-pill-btn' id='chPill2' onclick='jumpToChapter(2)'>٣. النشر والأرشيف</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stepper Dots Bar for Granular Step Selection -->
+        <div class="stepper-dots-bar" id="stepperDotsBar"></div>
+
+        <!-- Viewport Stage Area -->
+        <div class="stage-viewport-area">
+            <div class="phone-frame-wrapper" id="phoneWrapper">
+                <!-- Smartphone Status Bar (Simulated Notch & Clock) -->
+                <div class="phone-status-bar">
+                    <span>09:41</span>
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-wifi"></i>
+                        <i class="bi bi-reception-4"></i>
+                        <i class="bi bi-battery-full"></i>
+                    </div>
+                </div>
+
+                <!-- Real System Viewport (Authentic NA Egypt DOM) -->
+                <div class="real-system-viewport" id="sysViewport">
+                    <!-- Touch Tap Ring Indicator (Finger Tap Simulation) -->
+                    <div class="touch-tap-ring" id="touchRing"></div>
+
+                    <!-- Authentic Application Shell -->
+                    <div class="wrapper">
+                        <header class="top-header position-sticky top-0" style="background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid var(--glass-border); z-index: 1020;">        
+    <nav class="navbar navbar-expand">
+            <div class="top-navbar d-flex align-items-center gap-2">
+                <div class="toggle-sidebar-btn p-2 rounded-3 text-dark d-flex align-items-center justify-content-center" id="sidebarCollapseToggle" style="cursor: pointer; transition: background 0.2s;" title="تصغير/توسيع القائمة">
+          <i class="bi bi-list fs-3"></i>
+        </div>
+                <a href="/dashboard" class="d-flex align-items-center">
+          <img src="/assets/images/na.png" alt="NA Logo" width="140" height="45" style="object-fit: contain;">
+        </a>
+      </div>
+
+
+
+      <div class="top-navbar-left ms-auto ">
+        <ul class="navbar-nav align-items-center">
+
+          <!-- Language Switcher -->
+          <!-- Language Switcher -->
+                              <li class="me-2 d-none d-sm-block">
+            <a href="/en" class="btn btn-sm btn-light rounded-pill border shadow-sm d-flex align-items-center gap-2 px-3">
+              <img src="/assets/images/flags/en.png" alt="en Flag" width="20" height="15" class="rounded-1">
+              <span class="fw-bold text-dark small">English</span>
+            </a>
+          </li>
+                
+          
+          <li class="nav-item dropdown dropdown-large">
+            <a class="nav-link p-0" href="#" data-bs-toggle="dropdown">
+              <div class="user-setting d-flex align-items-center gap-2 rounded-pill p-1 pe-3" style="background: rgba(0,0,0,0.03); border: 1px solid var(--glass-border);">
+                <img src="/assets/images/icons/na-logo.png" class="user-img rounded-circle" alt="" style="width: 32px; height: 32px; border: 1px solid var(--glass-border);">
+                <div class="user-name d-none d-sm-block">
+                  <span class="fw-bold text-dark small">
+                                      admin
+                                    </span>
+                </div>
+              </div>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-start shadow-lg rounded-4 p-0 overflow-hidden mt-2" style="min-width: 240px; background: var(--glass-bg); backdrop-filter: blur(20px); border: 1px solid var(--glass-border);">
+              <li>
+                <div class="d-flex align-items-center p-3 border-bottom" style="background: rgba(0,0,0,0.02); border-color: var(--glass-border) !important;">
+                    <img src="/assets/images/icons/na-logo.png" class="user-img rounded-circle p-1" alt="" style="width: 48px; height: 48px; background: rgba(0,0,0,0.05); border: 1px solid var(--glass-border);">
+                    <div class="ms-3">
+                        <h6 class="mb-0 fw-bold" style="color: var(--text-primary);">
+                                                      admin
+                                                  </h6>
+                        <small class="text-muted small d-block">
+                                                      admin@naegypt.org
+                                                  </small>
+                                                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill mt-1 px-2 py-1" style="font-size: 0.7rem; text-transform: uppercase;">
+                          super admin
+                        </span>
+                                            </div>
+                </div>
+              </li>
+              <li class="p-1">
+                  <a class="dropdown-item py-2 px-3 rounded-3 mb-1 d-flex align-items-center gap-3 neo-list-item" href="/" style="color: var(--text-primary);">
+                      <div class="rounded-circle p-1 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; background: rgba(59, 130, 246, 0.15); border: 1px solid rgba(59, 130, 246, 0.3); color: #3b82f6;">
+                          <i class="bi bi-globe fs-6"></i>
+                      </div>
+                      <span class="fw-medium">الموقع الإلكتروني</span>
+                  </a>
+              </li>
+                            <li class="p-1 d-block d-sm-none">
+                  <a class="dropdown-item py-2 px-3 rounded-3 mb-1 d-flex align-items-center gap-3 neo-list-item" href="/en" style="color: var(--text-primary);">
+                      <div class="rounded-circle p-1 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.3); color: #10b981;">
+                          <i class="bi bi-translate fs-6"></i>
+                      </div>
+                      <span class="fw-medium">English</span>
+                  </a>
+              </li>
+                            <li><hr class="dropdown-divider my-1" style="border-color: var(--glass-border);"></li>
+              <li class="p-1">
+                                  <form method="POST" action="/logout">
+                    <input type="hidden" name="_token" value="BeWr4dIqrdeW1s9i91DnO1EbX93deVn3TwkALtwm" autocomplete="off">                    <a class="dropdown-item py-2 px-3 rounded-3 d-flex align-items-center gap-3 text-danger neo-list-item" href="#" onclick="event.preventDefault(); this.closest('form').submit();">
+                      <div class="rounded-circle p-1 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.3); color: #ef4444;">
+                          <i class="bi bi-box-arrow-right fs-6"></i>
+                      </div>
+                      <span class="fw-bold">الخروج</span>
+                    </a>
+                  </form>
+                              </li>
+            </ul>
+          </li>
+          
+
+        </ul>
+      </div>
+    </nav>
+</header>
+                        <style>
+/* Sidebar Wrapper Enhancement - Light/Dark Theme aware */
+.sidebar-wrapper,
+.sidebar-wrapper [data-simplebar],
+.sidebar-wrapper .simplebar-content-wrapper {
+    background: var(--glass-bg) !important;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    box-shadow: 4px 0 25px rgba(0, 0, 0, 0.05) !important;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border-right: 1px solid var(--glass-border) !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+}
+
+.sidebar-wrapper::-webkit-scrollbar,
+.sidebar-wrapper *::-webkit-scrollbar,
+.sidebar-wrapper .simplebar-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+    opacity: 0 !important;
+}
+
+[dir="rtl"] .sidebar-wrapper {
+    box-shadow: -4px 0 25px rgba(0, 0, 0, 0.05) !important;
+    border-right: none !important;
+    border-left: 1px solid var(--glass-border) !important;
+}
+
+/* Header & Toggle Section */
+.sidebar-header-controls {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--glass-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.sidebar-toggle-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,0.03);
+    border: 1px solid var(--glass-border);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.sidebar-toggle-btn:hover {
+    background: rgba(37, 99, 235, 0.1);
+    color: #2563eb;
+}
+
+/* Sidebar Links */
+.sidebar-wrapper .navigation li a {
+    color: var(--text-secondary) !important;
+    padding: 7px 12px;
+    margin: 2px 8px;
+    display: flex;
+    align-items: center;
+    border-radius: 8px;
+    transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+    font-weight: 500;
+    font-size: 13.5px;
+    text-decoration: none;
+}
+
+/* Hover State - Soft Sky Blue */
+.sidebar-wrapper .navigation li a:hover {
+    color: #2563eb !important;
+    background: rgba(37, 99, 235, 0.06) !important;
+    transform: translateX(3px);
+}
+
+[dir="rtl"] .sidebar-wrapper .navigation li a:hover {
+    transform: translateX(-3px);
+}
+
+/* Active State - Lighter Soft Sky Blue Pill */
+.sidebar-wrapper .navigation li.mm-active > a {
+    color: #2563eb !important;
+    background: #eff6ff !important;
+    border: 1px solid #bfdbfe !important;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.12) !important;
+    font-weight: 600;
+}
+
+/* Active Parent Glow State - Soft Sky Blue */
+.sidebar-wrapper .navigation li.mm-active-parent > a {
+    color: #2563eb !important;
+    background: #eff6ff !important;
+    border-left: 3px solid #2563eb;
+    font-weight: 600;
+}
+
+[dir="rtl"] .sidebar-wrapper .navigation li.mm-active-parent > a {
+    border-left: none;
+    border-right: 3px solid #2563eb;
+}
+
+/* Parent Icon & Text styling */
+.sidebar-wrapper .navigation .parent-icon {
+    font-size: 16px;
+    line-height: 1;
+    margin-right: 10px;
+    transition: transform 0.2s ease;
+    opacity: 0.85;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+[dir="rtl"] .sidebar-wrapper .navigation .parent-icon {
+    margin-right: 0;
+    margin-left: 10px;
+}
+
+.sidebar-wrapper .navigation li a:hover .parent-icon {
+    transform: scale(1.1);
+    opacity: 1;
+}
+
+.sidebar-wrapper .navigation li.mm-active > a .parent-icon,
+.sidebar-wrapper .navigation li.mm-active-parent > a .parent-icon {
+    opacity: 1;
+    color: #2563eb !important;
+}
+
+/* Submenu dropdown list with Tree Connection Line */
+.sidebar-wrapper .navigation ul {
+    background: rgba(0, 0, 0, 0.02) !important;
+    padding: 4px 0 4px 8px;
+    margin: 2px 8px !important;
+    list-style: none;
+    border-radius: 8px;
+    position: relative;
+}
+
+[dir="rtl"] .sidebar-wrapper .navigation ul {
+    padding: 4px 8px 4px 0;
+}
+
+.sidebar-wrapper .navigation ul::before {
+    content: "";
+    position: absolute;
+    top: 8px;
+    bottom: 8px;
+    left: 14px;
+    width: 2px;
+    background: rgba(37, 99, 235, 0.25);
+    border-radius: 2px;
+}
+
+[dir="rtl"] .sidebar-wrapper .navigation ul::before {
+    left: auto;
+    right: 14px;
+}
+
+.sidebar-wrapper .navigation ul li a {
+    padding: 5px 12px 5px 24px;
+    margin: 1px 4px;
+    font-size: 13px;
+    opacity: 0.85;
+    position: relative;
+}
+
+[dir="rtl"] .sidebar-wrapper .navigation ul li a {
+    padding: 5px 24px 5px 12px;
+}
+
+/* Mobile Back Button styling */
+.sidebar-wrapper .nav-toggle-icon {
+    border: 1px solid var(--glass-border) !important;
+    color: var(--text-primary) !important;
+    transition: all 0.2s ease;
+}
+
+.sidebar-wrapper .nav-toggle-icon:hover {
+    background: rgba(0, 0, 0, 0.04) !important;
+    color: #2563eb !important;
+}
+
+/* Category Labels Styling */
+.sidebar-wrapper .navigation li.menu-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    color: var(--text-secondary, #94a3b8) !important;
+    opacity: 0.75;
+    padding: 14px 16px 4px 16px;
+    margin-top: 4px;
+}
+
+[dir="rtl"] .sidebar-wrapper .navigation li.menu-label {
+    letter-spacing: 0px;
+    padding: 14px 16px 4px 16px;
+}
+</style>
+
+<aside class="sidebar-wrapper" data-simplebar="true">
+        
+    
+    <div class="sidebar-header-controls d-lg-none">
+        <span class="fw-bold small text-uppercase sidebar-title opacity-75" style="letter-spacing: 0.5px;">لوحة التحكم</span>
+        <div class="sidebar-toggle-btn nav-toggle-icon" title="رجوع">
+            <i class="bi bi-x-lg fs-6"></i>
+        </div>
+    </div>
+
+    <!--navigation-->
+    <ul class="navigation mt-1" id="menu">
+
+      
+      
+      
+      
+            <li class="menu-label">مساحتي</li>
+
+      
+      
+            <li>
+        <a href="/calendar" title="التقويم السنوي">
+          <div class="parent-icon"><i class="bi bi-calendar-check"></i></div>
+          <div class="menu-title">التقويم السنوي</div>
+        </a>
+      </li>
+      
+            
+      
+      
+      
+            <li class="menu-label">الاجتماعات والمجموعات</li>
+
+      
+            <li>
+        <a href="#menuMeetings" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="menuMeetings" title="الاجتماعات والمجموعات">
+          <div class="parent-icon"><i class="bi bi-calendar3-event"></i></div>
+          <div class="menu-title">الاجتماعات والمجموعات</div>
+        </a>
+        <div class="collapse" id="menuMeetings">
+          <ul>
+            <li><a href="/group"><i class="bi bi-arrow-right-short"></i>المجموعات</a></li>
+                        <li><a href="/direct-online-group"><i class="bi bi-arrow-right-short"></i>أونلاين (مباشر)</a></li>
+            <li><a href="/meeting"><i class="bi bi-arrow-right-short"></i>الاجتماعات</a></li>
+            <li><a href="/serviceBody/map"><i class="bi bi-geo-alt"></i>خريطة مناطق الخدمة</a></li>
+                        <li><a href="/gsr-guide"><i class="bi bi-arrow-right-short"></i>دليل اجتماعات ممثل المجموعة (GSR)</a></li>
+          </ul>
+        </div>
+      </li>
+      
+      
+            <li>
+        <a href="#menuStructure" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="menuStructure" title="هيكل الخدمة والمناطق">
+          <div class="parent-icon"><i class="bi bi-diagram-3-fill"></i></div>
+          <div class="menu-title">هيكل الخدمة والمناطق</div>
+        </a>
+        <div class="collapse" id="menuStructure">
+          <ul>
+            <li><a href="/serviceBody"><i class="bi bi-arrow-right-short"></i>المنطقة أو المنتدى</a></li>
+            <li><a href="/serviceCommittee"><i class="bi bi-arrow-right-short"></i>اللجان الخدمية</a></li>
+            <li><a href="/workgroup"><i class="bi bi-arrow-right-short"></i>مجموعات العمل</a></li>
+            <li><a href="/city"><i class="bi bi-arrow-right-short"></i>المدينة</a></li>
+            <li><a href="/neighborhood"><i class="bi bi-arrow-right-short"></i>الحي</a></li>
+            <li><a href="/topic"><i class="bi bi-arrow-right-short"></i>الموضوعات</a></li>
+          </ul>
+        </div>
+      </li>
+            
+      
+      
+      
+            <li class="menu-label">التقارير والأجندات</li>
+      <li>
+        <a href="#menuReportsAgendas" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="menuReportsAgendas" title="التقارير والأجندات">
+          <div class="parent-icon"><i class="bi bi-file-earmark-text"></i></div>
+          <div class="menu-title">التقارير والأجندات</div>
+        </a>
+        <div class="collapse" id="menuReportsAgendas">
+          <ul>
+                        <li><a href="/committee-reports"><i class="bi bi-arrow-right-short"></i>تقارير اللجان</a></li>
+                                    <li><a href="/committee-reports/archive"><i class="bi bi-arrow-right-short"></i>أرشيف التقارير</a></li>
+                                    <li><a href="/committee-reports-guide"><i class="bi bi-arrow-right-short"></i>دليل تقارير اللجان ومجموعات العمل</a></li>
+            
+                                        <li><a href="/service-body-agendas"><i class="bi bi-arrow-right-short"></i>أجندات المناطق والمنتديات</a></li>
+              <li><a href="/service-body-agendas/archive"><i class="bi bi-arrow-right-short"></i>أرشيف أجندات المناطق والمنتديات</a></li>
+              <li><a href="/groups-agendas/archive"><i class="bi bi-arrow-right-short"></i>أرشيف الأجندات</a></li>
+                      </ul>
+        </div>
+      </li>
+      
+      
+      
+      
+            <li class="menu-label">المطبوعات والمستودع</li>
+
+      
+      
+      <li>
+        <a href="#menuLiteratureStore" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="menuLiteratureStore" title="المطبوعات والمستودع">
+          <div class="parent-icon"><i class="bi bi-box-seam"></i></div>
+          <div class="menu-title">المطبوعات والمستودع</div>
+        </a>
+        <div class="collapse" id="menuLiteratureStore">
+          <ul>
+            
+                        <li><a href="/store"><i class="bi bi-arrow-right-short"></i>مخزون المستودع</a></li>
+            <li><a href="/store/reports"><i class="bi bi-arrow-right-short"></i>تقارير المستودع</a></li>
+            <li><a href="/store/stocktaking"><i class="bi bi-arrow-right-short"></i>الجرد الفعلي</a></li>
+            
+            
+            
+            
+                        <li><a href="/slips"><i class="bi bi-arrow-right-short"></i>قسائم الصادر والوارد</a></li>
+            
+                        <li><a href="/lit/reconciliation"><i class="bi bi-arrow-right-short"></i>مطابقة واسترجاع المطبوعات</a></li>
+            
+                        <li><a href="/lit/ledger"><i class="bi bi-arrow-right-short"></i>دفتر الأستاذ وحركة المبيعات</a></li>
+            
+            
+                        <li><a href="/literature-requests/treasurer"><i class="bi bi-arrow-right-short"></i>لوحة تحكم أمين الصندوق</a></li>
+            
+                        <li><a href="/literature-requests/committee"><i class="bi bi-arrow-right-short"></i>طلبات المطبوعات</a></li>
+            
+                        <li><a href="/committee-literature"><i class="bi bi-arrow-right-short"></i>طلبات مطبوعات اللجان الخدمية</a></li>
+            
+                        <li><a href="/literature-requests/archive"><i class="bi bi-arrow-right-short"></i>أرشيف طلبات المطبوعات</a></li>
+                        <li><a href="/guidelines/inventory/" target="_blank" rel="noopener"><i class="bi bi-book-half"></i>دليل نظام المخزون</a></li>
+          </ul>
+        </div>
+      </li>
+      
+      
+      
+      
+            <li class="menu-label">الخدمات والأدوات</li>
+
+      
+            <li>
+        <a href="#menuHelpline" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="menuHelpline" title="خطوط المساعدة">
+          <div class="parent-icon"><i class="bi bi-telephone-inbound-fill"></i></div>
+          <div class="menu-title">خطوط المساعدة</div>
+        </a>
+        <div class="collapse" id="menuHelpline">
+          <ul>
+            <li><a href="/helpline"><i class="bi bi-bar-chart-line"></i> تقارير المكالمات</a></li>
+            <li><a href="/helpline/volunteers"><i class="bi bi-people"></i> إدارة المتطوعين</a></li>
+            <li><a href="/forms/helpline" target="_blank"><i class="bi bi-box-arrow-up-right"></i> النموذج العام</a></li>
+          </ul>
+        </div>
+      </li>
+      
+      
+            <li>
+        <a href="#menuWhatsApp" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="menuWhatsApp" title="خدمة واتساب">
+          <div class="parent-icon"><i class="bi bi-whatsapp"></i></div>
+          <div class="menu-title">خدمة واتساب</div>
+        </a>
+        <div class="collapse" id="menuWhatsApp">
+          <ul>
+            <li><a href="/whatsapp/inbox"><i class="bi bi-chat-dots-fill"></i> صندوق محادثات واتساب</a></li>
+            <li><a href="/whatsapp/reports"><i class="bi bi-graph-up"></i> تقارير وتحليلات واتساب</a></li>
+                        <li><a href="/whatsapp/subscribers"><i class="bi bi-people-fill"></i> المشتركون والرسائل الجماعية</a></li>
+            <li><a href="/whatsapp/device"><i class="bi bi-qr-code-scan"></i> حالة الاتصال والباركود</a></li>
+                        <li><a href="/whatsapp/docs"><i class="bi bi-book-half"></i> دليل الاستخدام والتوثيق الفني</a></li>
+          </ul>
+        </div>
+      </li>
+      
+      
+            <li>
+        <a href="/forms" title="إدارة النماذج">
+          <div class="parent-icon"><i class="bi bi-input-cursor-text"></i></div>
+          <div class="menu-title">إدارة النماذج</div>
+        </a>
+      </li>
+      
+      
+            <li>
+        <a href="/change-requests" title="طلبات الدعم الفني والتعديل">
+          <div class="parent-icon"><i class="bi bi-cpu-fill"></i></div>
+          <div class="menu-title">طلبات الدعم الفني والتعديل</div>
+        </a>
+      </li>
+      
+      
+            <li>
+        <a href="/facebook-targeting" title="استهداف فيسبوك">
+          <div class="parent-icon"><i class="bi bi-facebook"></i></div>
+          <div class="menu-title">استهداف فيسبوك</div>
+        </a>
+      </li>
+            
+      
+      
+      
+            <li class="menu-label">إدارة النظام</li>
+      <li>
+        <a href="#menuAdmin" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="menuAdmin" title="اعدادات مدير النظام">
+          <div class="parent-icon"><i class="bi bi-gear-fill admin-icon"></i></div>
+          <div class="menu-title">اعدادات مدير النظام</div>
+        </a>
+        <div class="collapse" id="menuAdmin">
+          <ul>
+            <li><a href="/users"><i class="bi bi-arrow-right-short"></i>المستخدمين</a></li>
+            <li><a href="/permissions"><i class="bi bi-arrow-right-short"></i>الاذونات</a></li>
+            <li><a href="/roles"><i class="bi bi-arrow-right-short"></i>الصلاحيات</a></li>
+            <li><a href="/subscribers"><i class="bi bi-arrow-right-short"></i>المشتركين</a></li>
+            <li><a href="/transactions"><i class="bi bi-arrow-right-short"></i>تفاصيل السجلات</a></li>
+            <li><a href="/admin/api-usage"><i class="bi bi-arrow-right-short"></i>تحليلات الـ API والتطبيق</a></li>
+            <li><a href="/admin/apk-requests"><i class="bi bi-arrow-right-short"></i>طلبات تحميل تطبيق Android</a></li>
+          </ul>
+        </div>
+      </li>
+      
+    </ul>
+    <!--end navigation-->
+
+    <script>
+    document.addEventListener("DOMContentLoaded", function() {
+        var body = document.body;
+        var sidebar = document.querySelector(".sidebar-wrapper");
+        var pinBtn = document.getElementById("sidebarPinToggle");
+
+        if (pinBtn) {
+            pinBtn.addEventListener("click", function(e) {
+                e.preventDefault();
+                if (typeof window.toggleSidebarMenu === 'function') {
+                    window.toggleSidebarMenu();
+                }
+            });
+        }
+
+        // Auto-close mobile drawer on clicking direct navigation links
+        if (sidebar) {
+            sidebar.querySelectorAll("a[href]").forEach(function(link) {
+                var href = link.getAttribute("href");
+                if (href && href !== '#' && !href.startsWith('javascript:') && !link.hasAttribute("data-bs-toggle")) {
+                    link.addEventListener("click", function() {
+                        if (window.innerWidth <= 1025) {
+                            if (typeof window.toggleSidebarMenu === 'function') {
+                                window.toggleSidebarMenu(false);
+                            } else {
+                                body.classList.remove("sidebar-open");
+                            }
+                        }
+                    });
+                }
+            });
+        }
+
+        // Single Accordion Behavior for Submenus
+        if (sidebar) {
+            var collapses = sidebar.querySelectorAll(".collapse");
+            collapses.forEach(function(collapseEl) {
+                collapseEl.addEventListener("show.bs.collapse", function() {
+                    collapses.forEach(function(other) {
+                        if (other !== collapseEl && other.classList.contains("show")) {
+                            var bsCollapse = (typeof bootstrap !== 'undefined' && bootstrap.Collapse)
+                                ? bootstrap.Collapse.getInstance(other)
+                                : null;
+                            if (bsCollapse) {
+                                bsCollapse.hide();
+                            } else {
+                                other.classList.remove("show");
+                            }
+                        }
+                    });
+                });
+            });
+        }
+
+        // Active Route Parent Highlighting
+        var currentUrl = window.location.href.split('#')[0].split('?')[0];
+        var menuLinks = sidebar ? sidebar.querySelectorAll("a[href]") : [];
+        
+        menuLinks.forEach(function(link) {
+            var linkUrl = link.href.split('#')[0].split('?')[0];
+            if (linkUrl && linkUrl === currentUrl && linkUrl !== 'javascript:;' && linkUrl !== '#') {
+                var parentLi = link.closest("li");
+                if (parentLi) {
+                    parentLi.classList.add("mm-active");
+                }
+                
+                var parentCollapse = link.closest(".collapse");
+                if (parentCollapse) {
+                    parentCollapse.classList.add("show");
+                    var parentDropdownLi = parentCollapse.closest("li");
+                    if (parentDropdownLi) {
+                        parentDropdownLi.classList.add("mm-active-parent");
+                        var parentToggleA = parentDropdownLi.querySelector('[data-bs-toggle="collapse"]');
+                        if (parentToggleA) {
+                            parentToggleA.setAttribute("aria-expanded", "true");
+                        }
+                    }
+                }
+            }
+        });
+    });
+    </script>
+
+  </aside>
+  <div class="sidebar-overlay" onclick="typeof window.toggleSidebarMenu === 'function' ? window.toggleSidebarMenu(false) : document.body.classList.remove('sidebar-open')"></div>
+
+                        <main class="page-content hanken-grotesk">
+                            <div class="container-fluid" id="scenesContainer">
+
+<style>
+    .sb-hl { outline: 3px solid #a78bfa !important; outline-offset: 3px; border-radius: 10px; box-shadow: 0 0 0 6px rgba(167,139,250,0.25) !important; transition: outline 0.2s, box-shadow 0.2s; }
+    .sb-status { font-size: 0.75rem; padding: 4px 10px; border-radius: 999px; font-weight: 700; }
+    .sb-status.draft { background: #e2e8f0; color: #475569; }
+    .sb-status.submitted { background: #fef3c7; color: #b45309; }
+    .sb-status.approved { background: #d1fae5; color: #047857; }
+    .sb-editor { min-height: 110px; border: 1px solid #cbd5e1; border-radius: 0 0 10px 10px; padding: 10px; background: #fff; font-size: 0.9rem; }
+    .sb-toolbar { border: 1px solid #cbd5e1; border-bottom: 0; border-radius: 10px 10px 0 0; background: #f8fafc; padding: 6px 10px; display: flex; gap: 10px; color: #475569; }
+    .sb-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; font-size: 0.8rem; }
+    .sb-cal div { padding: 6px 0; border-radius: 8px; background: #f1f5f9; }
+    .sb-cal .head { background: transparent; color: #64748b; font-weight: 700; }
+    .sb-cal .meet { background: #7c3aed; color: #fff; font-weight: 800; }
+    .sb-cal .rel { background: #10b981; color: #fff; font-weight: 800; }
+    .sb-toast { position: sticky; top: 70px; z-index: 50; display: none; }
+    .sb-toast.show { display: block; animation: sbIn 0.3s ease; }
+    @keyframes sbIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+    .sb-folder { font-family: monospace; font-size: 0.78rem; background: #0f172a; color: #e2e8f0; padding: 10px 12px; border-radius: 10px; line-height: 1.9; direction: rtl; }
+    .sb-folder .on { color: #34d399; font-weight: 700; }
+</style>
+
+<!-- SCENE 1: Agendas index -->
+<div class="tutorial-scene-box active" id="sceneSbIndex">
+    <div class="container-fluid py-3">
+        <h2 class="text-center text-gradient mb-3" style="font-weight: 700;">أجندات منطقة شرق القاهرة</h2>
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <h5 class="fw-bold mb-0 text-secondary">إدارة الأجندات</h5>
+            <div class="d-flex gap-2">
+                <span class="btn btn-outline-primary rounded-pill px-3 btn-sm"><i class="bi bi-book-half"></i> دليل الأجندات</span>
+                <span class="btn btn-primary rounded-pill px-3 shadow" id="sbBtnCreate"><i class="bi bi-plus-lg"></i> إنشاء أجندة</span>
+            </div>
+        </div>
+        <div class="d-flex flex-column gap-2" id="sbIndexList">
+            <div class="card border-0 shadow-sm rounded-4 p-3" id="sbRowNew" style="display: none;">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div><div class="fw-bold">اجتماع ١٨ مارس ٢٠٢٦</div><div class="small text-secondary">كُتبت اليوم &bull; ٣ أقسام &bull; مرفقان</div></div>
+                    <span class="sb-status draft" id="sbRowNewStatus">مسودة</span>
+                </div>
+            </div>
+            <div class="card border-0 shadow-sm rounded-4 p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div><div class="fw-bold">اجتماع ١٥ يناير ٢٠٢٦</div><div class="small text-secondary">٤ أقسام &bull; مرفق واحد</div></div>
+                    <span class="sb-status approved">معتمد</span>
+                </div>
+            </div>
+            <div class="card border-0 shadow-sm rounded-4 p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div><div class="fw-bold">اجتماع ٢٠ نوفمبر ٢٠٢٥</div><div class="small text-secondary">٣ أقسام</div></div>
+                    <span class="sb-status approved">معتمد</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- SCENE 2: Create form -->
+<div class="tutorial-scene-box" id="sceneSbCreate">
+    <div class="container-fluid py-3">
+        <h2 class="text-center text-gradient mb-3" style="font-weight: 700;">إنشاء أجندة</h2>
+
+        <div class="card border-0 shadow-sm rounded-4 mb-3">
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">هيئة الخدمة</label>
+                    <input type="text" class="form-control" value="منطقة شرق القاهرة" disabled>
+                </div>
+                <div class="row g-2 align-items-end">
+                    <div class="col-7" id="sbDateWrap">
+                        <label class="form-label fw-bold small">تاريخ الاجتماع</label>
+                        <input type="text" class="form-control" id="sbDate" value="" placeholder="يوم/شهر/سنة">
+                    </div>
+                    <div class="col-5" id="sbExWrap">
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" id="sbEx">
+                            <label class="form-check-label fw-bold text-danger small" for="sbEx">اجتماع استثنائي</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 mb-3" id="sbGroupsCard">
+            <div class="card-body">
+                <div class="fw-bold mb-2">مجموعات المنطقة</div>
+                <div class="d-flex flex-wrap gap-1 mb-3">
+                    <span class="badge bg-light text-dark border">مجموعة الأمل</span>
+                    <span class="badge bg-light text-dark border">مجموعة النور</span>
+                    <span class="badge bg-light text-dark border">مجموعة الحرية</span>
+                    <span class="badge bg-light text-dark border">مجموعة البداية</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="fw-bold small">المجموعات المنضمة حديثاً</span>
+                    <span class="btn btn-sm btn-outline-primary" id="sbBtnAddGroup">+ إضافة مجموعة</span>
+                </div>
+                <div class="input-group" id="sbNewGroupRow" style="display: none;">
+                    <input type="text" class="form-control" id="sbNewGroup" value="">
+                    <span class="btn btn-outline-danger">X</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 mb-3" id="sbSectionCard">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="fw-bold">القسم ١</span>
+                    <span class="btn btn-sm btn-outline-danger">حذف</span>
+                </div>
+                <input type="text" class="form-control mb-2" id="sbHeadline" placeholder="عنوان اختياري..." value="">
+                <div class="sb-toolbar"><b>B</b><i>I</i><u>U</u><i class="bi bi-list-ul"></i><i class="bi bi-table" id="sbTableTool"></i></div>
+                <div class="sb-editor" id="sbEditor"></div>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2 mb-3">
+            <span class="btn btn-outline-primary" id="sbBtnAddSection">+ إضافة قسم</span>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 mb-3" id="sbAttachCard">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="fw-bold">المرفقات <span class="small text-secondary">(حتى ٥ ملفات، ٥ ميجا لكل ملف)</span></span>
+                    <span class="btn btn-sm btn-outline-primary" id="sbBtnAddAttach">+ إضافة مرفق</span>
+                </div>
+                <div id="sbAttachList" class="d-flex flex-column gap-1"></div>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2 mb-5" id="sbSubmitRow">
+            <span class="btn btn-outline-secondary btn-lg flex-fill" id="sbBtnDraft"><i class="bi bi-file-earmark"></i> حفظ كمسودة</span>
+            <span class="btn btn-primary btn-lg flex-fill" id="sbBtnSend"><i class="bi bi-check-circle"></i> إرسال إلى لجنة خدمة الإقليم</span>
+        </div>
+    </div>
+</div>
+
+<!-- SCENE 3: Show / approve -->
+<div class="tutorial-scene-box" id="sceneSbShow">
+    <div class="container-fluid py-3">
+        <div class="alert alert-success border-0 shadow-sm sb-toast" id="sbToast"><i class="bi bi-check-circle-fill ms-1"></i> <span id="sbToastText">تم الإرسال</span></div>
+        <h2 class="text-center text-gradient mb-3" style="font-weight: 700;">تفاصيل أجندة المنطقة</h2>
+        <div class="card border-0 shadow-sm rounded-4 mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="fw-bold">منطقة شرق القاهرة</span>
+                    <span class="sb-status submitted" id="sbShowStatus">مُقدّم</span>
+                </div>
+                <div class="small text-secondary">تاريخ الاجتماع: ١٨ مارس ٢٠٢٦ &bull; تاريخ الكتابة: ١٩ مارس ٢٠٢٦</div>
+                <div class="small mt-2"><b>المجموعات المنضمة حديثاً:</b> مجموعة الرجاء</div>
+            </div>
+        </div>
+        <div class="card border-0 shadow-sm rounded-4 mb-3">
+            <div class="card-body small">
+                <div class="fw-bold mb-1">تقارير المجموعات</div>
+                <table class="table table-sm table-bordered mb-2"><tr><th>المجموعة</th><th>الحضور</th><th>التبرعات</th></tr><tr><td>الأمل</td><td>٢٥</td><td>٤٥٠</td></tr><tr><td>النور</td><td>١٨</td><td>٣٢٠</td></tr></table>
+                <div class="fw-bold mb-1">الأعمال الجديدة</div>
+                <div class="text-secondary">ترشيح خادم لجنة العلاقات العامة للمنطقة.</div>
+            </div>
+        </div>
+        <div class="card border-0 shadow-sm rounded-4 mb-3">
+            <div class="card-body small"><b>المرفقات:</b> <i class="bi bi-file-earmark-pdf text-danger"></i> التقرير_المالي.pdf &nbsp; <i class="bi bi-file-earmark-excel text-success"></i> الحضور.xlsx</div>
+        </div>
+        <div class="d-flex flex-wrap gap-2 mb-5" id="sbShowActions">
+            <span class="btn btn-outline-secondary rounded-pill"><i class="bi bi-file-earmark-pdf"></i> تحميل PDF</span>
+            <span class="btn btn-success rounded-pill" id="sbBtnApprove"><i class="bi bi-patch-check"></i> موافقة ونشر</span>
+            <span class="btn btn-warning rounded-pill" id="sbBtnReturn"><i class="bi bi-arrow-counterclockwise"></i> إرجاع للمسودة</span>
+        </div>
+    </div>
+</div>
+
+<!-- SCENE 4: Release rule -->
+<div class="tutorial-scene-box" id="sceneSbRelease">
+    <div class="container-fluid py-3">
+        <h2 class="text-center text-gradient mb-3" style="font-weight: 700;">موعد ظهور الأجندة للجميع</h2>
+        <div class="card border-0 shadow-sm rounded-4 mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-2"><b>مارس ٢٠٢٦</b><span class="small text-secondary">اجتماع المنطقة بعد يوم ١٠</span></div>
+                <div class="sb-cal" id="sbCalMarch"></div>
+            </div>
+        </div>
+        <div class="text-center fs-3 text-secondary mb-2"><i class="bi bi-arrow-down"></i></div>
+        <div class="card border-0 shadow-sm rounded-4 mb-3" id="sbAprilCard">
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-2"><b>أبريل ٢٠٢٦</b><span class="small text-success fw-bold">تظهر للجميع يوم ١٠</span></div>
+                <div class="sb-cal" id="sbCalApril"></div>
+            </div>
+        </div>
+        <div class="alert border-0 rounded-4 small" id="sbExNote" style="background: rgba(239,68,68,0.08);">
+            <i class="bi bi-lightning-charge-fill text-danger ms-1"></i>
+            <b>اجتماع استثنائي؟</b> تظهر الأجندة فور اعتمادها دون انتظار يوم ١٠.
+        </div>
+    </div>
+</div>
+
+<!-- SCENE 5: Archive -->
+<div class="tutorial-scene-box" id="sceneSbArchive">
+    <div class="container-fluid py-3">
+        <h2 class="text-center text-gradient mb-3" style="font-weight: 700;">أرشيف أجندات المناطق والمنتديات</h2>
+        <div class="input-group mb-3"><span class="input-group-text"><i class="bi bi-search"></i></span><input class="form-control" placeholder="بحث..." value="شرق القاهرة"></div>
+        <div class="card border-0 shadow-sm rounded-4 p-3 mb-2" id="sbArchiveRow">
+            <div class="d-flex justify-content-between align-items-center">
+                <div><div class="fw-bold">منطقة شرق القاهرة &bull; مارس ٢٠٢٦</div><div class="small text-secondary">معتمد</div></div>
+                <span class="btn btn-sm btn-outline-danger rounded-pill" id="sbBtnPdf"><i class="bi bi-file-earmark-pdf"></i> PDF</span>
+            </div>
+        </div>
+        <div class="card border-0 shadow-sm rounded-4 p-3 mb-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div><div class="fw-bold">منطقة شرق القاهرة &bull; يناير ٢٠٢٦</div><div class="small text-secondary">معتمد</div></div>
+                <span class="btn btn-sm btn-outline-danger rounded-pill"><i class="bi bi-file-earmark-pdf"></i> PDF</span>
+            </div>
+        </div>
+        <div class="fw-bold small mb-1"><i class="bi bi-folder2-open ms-1"></i> حُفظت تلقائياً في أرشيف لجنة خدمة الإقليم:</div>
+        <div class="sb-folder mb-5" id="sbFolder">
+            📁 أجندة إجتماع لجنة خدمة الاقليم / 2026<br>
+            &nbsp;&nbsp;📁 أجندة أبريل 2026<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;📁 التقارير الشهرية حتى 10 أبريل 2026<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;📁 أجندات المناطق و المنتديات / منطقة شرق القاهرة<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span id="sbFolderFile">📄 منطقة_شرق_القاهرة_مارس_2026.pdf</span>
+        </div>
+    </div>
+</div>
+
+                            </div>
+                        </main>
+                    </div>
+
+                    <!-- Celebration Modal -->
+                    <div class="celebration-modal" id="celebModal">
+                        <div class="celebration-card-box">
+                            <div style="width: 54px; height: 54px; background: #10b981; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px auto; font-size: 26px; box-shadow: 0 0 20px rgba(16,185,129,0.5);">
+                                <i class="bi bi-check-lg text-white"></i>
+                            </div>
+                            <h5 class="fw-bold mb-2">اكتملت جميع الخطوات بنجاح!</h5>
+                            <p class="small text-light opacity-75 mb-3" id="celebText">
+                                تمت محاكاة جميع الإجراءات بنجاح في النظام الفعلي.
+                            </p>
+                            <button type="button" class="btn btn-outline-light rounded-pill px-4 btn-sm" onclick="seekToStep(0)">
+                                <i class="bi bi-arrow-repeat me-1"></i> إعادة مشاهدة العرض
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Collapsible Mobile Bottom Sheet -->
+                    <div class="mobile-bottom-sheet" id="mobileSheet">
+                        <div class="sheet-drag-handle" onclick="toggleSheetExpand()"></div>
+                        <div class="sheet-main-row">
+                            <div class="sheet-info-left">
+                                <div class="sheet-step-icon" id="sheetIcon">
+                                    <i class="bi bi-info-circle-fill"></i>
+                                </div>
+                                <div style="overflow: hidden;">
+                                    <div class="sheet-title-text" id="sheetTitle">عنوان الخطوة</div>
+                                    <p class="sheet-desc-text" id="sheetDesc">وصف الخطوة التوضيحية.</p>
+                                </div>
+                            </div>
+                            <div class="sheet-actions-right">
+                                <button type="button" class="btn-sheet-nav" onclick="prevStep()" title="الخطوة السابقة">
+                                    <i class="bi bi-chevron-right"></i>
+                                </button>
+                                <button type="button" class="btn-sheet-nav" onclick="nextStep()" style="background: #0ea5e9; border-color: #0ea5e9;" title="الخطوة التالية">
+                                    <i class="bi bi-chevron-left"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Controls Bar -->
+        <div class="player-bottom-bar">
+            <div class="timeline-rail-wrap" id="timelineRail" onclick="onTimelineClick(event)">
+                <div class="timeline-rail-bar">
+                    <div class="timeline-rail-fill" id="timelineFill"></div>
+                </div>
+                <div class="timeline-rail-thumb" id="timelineThumb"></div>
+            </div>
+
+            <div class="controls-btn-row">
+                <div class="d-flex align-items-center gap-3">
+                    <button type="button" class="btn-play-toggle" id="btnPlay" onclick="togglePlay()" title="تشغيل / إيقاف (مسافة)">
+                        <i class="bi bi-play-fill" id="playIcon"></i>
+                    </button>
+                    <div style="font-size: 12px; font-weight: 700; color: #94a3b8; font-variant-numeric: tabular-nums;">
+                        <span id="timeNow">00:00</span> / <span id="timeTotal">02:30</span>
+                    </div>
+                    <span class="badge rounded-pill bg-dark border border-secondary text-info px-2.5 py-1" id="sceneBadge">
+                        الخطوة 1
+                    </span>
+                    <button type="button" class="ctrl-pill-btn d-none d-md-flex" id="btnTourMode" onclick="toggleTourMode()" style="border-color: #0ea5e9; color: #38bdf8;">
+                        <i class="bi bi-compass"></i> وضع الجولة (توقف تلقائي)
+                    </button>
+                </div>
+
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" class="ctrl-pill-btn" onclick="cycleSpeed()" id="btnSpeed">
+                        <span>السرعة</span>
+                        <span class="badge bg-secondary text-white" id="speedTag">1.0x</span>
+                    </button>
+                    <button type="button" class="ctrl-pill-btn" onclick="seekToStep(0)">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                        <span class="d-none d-sm-inline">إعادة</span>
+                    </button>
+                    <button type="button" class="ctrl-pill-btn" onclick="toggleFullscreen()">
+                        <i class="bi bi-fullscreen"></i>
+                        <span class="d-none d-sm-inline">ملء الشاشة</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script Engine -->
+    <script>
+        let DURATION = 150;
+        let curTime = 0;
+        let isPlaying = false;
+        let playSpeed = 1.0;
+        let tourMode = false;
+        let lastTs = null;
+        let animId = null;
+        let currentStepIdx = 0;
+
+        const touchRing = document.getElementById('touchRing');
+        const timelineFill = document.getElementById('timelineFill');
+        const timelineThumb = document.getElementById('timelineThumb');
+        const timeNow = document.getElementById('timeNow');
+        const playIcon = document.getElementById('playIcon');
+        const sceneBadge = document.getElementById('sceneBadge');
+        const speedTag = document.getElementById('speedTag');
+        const btnTourMode = document.getElementById('btnTourMode');
+        const playerWrap = document.getElementById('playerWrap');
+        const sysViewport = document.getElementById('sysViewport');
+
+        const sheetIcon = document.getElementById('sheetIcon');
+        const sheetTitle = document.getElementById('sheetTitle');
+        const sheetDesc = document.getElementById('sheetDesc');
+        const celebModal = document.getElementById('celebModal');
+        const stepperDotsBar = document.getElementById('stepperDotsBar');
+
+        // ---------- Service Body Agenda tutorial helpers ----------
+        const sbEl = (id) => document.getElementById(id);
+        let sbLastHl = null;
+
+        function sbTypeText(el, text, p) {
+            if (!el) return;
+            const n = Math.round(text.length * Math.min(1, Math.max(0, p)));
+            const val = text.slice(0, n);
+            if ('value' in el && el.tagName !== 'DIV') el.value = val; else el.textContent = val;
+        }
+
+        function sbHl(id) {
+            document.querySelectorAll('.sb-hl').forEach(e => e.classList.remove('sb-hl'));
+            const el = typeof id === 'string' ? (sbEl(id) || document.querySelector(id)) : id;
+            if (!el) return;
+            el.classList.add('sb-hl');
+            if (sbLastHl === el) return;
+            sbLastHl = el;
+            requestAnimationFrame(() => {
+                const r = el.getBoundingClientRect();
+                const vp = sysViewport.getBoundingClientRect();
+                const y = r.top - vp.top + sysViewport.scrollTop;
+                sysViewport.scrollTo({ top: Math.max(0, y - 120), behavior: 'smooth' });
+                setTimeout(() => {
+                    const r2 = el.getBoundingClientRect();
+                    const vp2 = sysViewport.getBoundingClientRect();
+                    triggerTouch(r2.left - vp2.left + r2.width / 2, r2.top - vp2.top + sysViewport.scrollTop + r2.height / 2);
+                }, 450);
+            });
+        }
+
+        function sbSidebar(open) {
+            sysViewport.classList.toggle('sidebar-drawer-open', open);
+            const menu = sbEl('menuReportsAgendas');
+            if (menu) menu.classList.toggle('show', open);
+        }
+
+        // Puts the create form into the state reached at a given step (seek-safe).
+        function sbCreateState(level, p) {
+            const full = (lvl) => level > lvl ? 1 : (level === lvl ? p : 0);
+            sbTypeText(sbEl('sbDate'), '18/03/2026', full(2) * 2);
+            sbEl('sbEx').checked = false;
+            sbEl('sbNewGroupRow').style.display = level >= 4 ? 'flex' : 'none';
+            sbTypeText(sbEl('sbNewGroup'), 'مجموعة الرجاء', level > 4 ? 1 : (level === 4 ? Math.max(0, p - 0.3) * 1.6 : 0));
+            sbTypeText(sbEl('sbHeadline'), 'تقارير المجموعات', full(5) * 2.5);
+            const ed = sbEl('sbEditor');
+            if (level > 5 || (level === 5 && p > 0.45)) {
+                ed.innerHTML = '<table class="table table-sm table-bordered mb-0 small"><tr><th>المجموعة</th><th>الحضور</th><th>التبرعات</th></tr><tr><td>الأمل</td><td>٢٥</td><td>٤٥٠</td></tr><tr><td>النور</td><td>١٨</td><td>٣٢٠</td></tr></table>';
+            } else {
+                ed.innerHTML = '';
+            }
+            const files = [];
+            if (level > 6 || (level === 6 && p > 0.3)) files.push('<i class="bi bi-file-earmark-pdf text-danger"></i> التقرير_المالي.pdf <span class="text-secondary">(١٫٢ ميجا)</span>');
+            if (level > 6 || (level === 6 && p > 0.65)) files.push('<i class="bi bi-file-earmark-excel text-success"></i> الحضور.xlsx <span class="text-secondary">(٨٠ ك.ب)</span>');
+            sbEl('sbAttachList').innerHTML = files.map(f => `<div class="border rounded-3 px-2 py-1 small bg-light">${f}</div>`).join('');
+        }
+
+        function sbToast(text) {
+            if (text) { sbEl('sbToastText').textContent = text; sbEl('sbToast').classList.add('show'); }
+            else sbEl('sbToast').classList.remove('show');
+        }
+
+        function sbSetStatus(el, status) {
+            const labels = { draft: 'مسودة', submitted: 'مُقدّم', approved: 'معتمد' };
+            el.className = 'sb-status ' + status;
+            el.textContent = labels[status];
+        }
+
+        function sbBuildCalendars() {
+            const head = ['سبت', 'أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة'];
+            const build = (el, offset, days, marks) => {
+                let html = head.map(h => `<div class="head">${h}</div>`).join('');
+                for (let i = 0; i < offset; i++) html += '<div style="background:transparent"></div>';
+                for (let d = 1; d <= days; d++) html += `<div data-d="${d}">${d}</div>`;
+                el.innerHTML = html;
+            };
+            build(sbEl('sbCalMarch'), 1, 31);   // 1 Mar 2026 = Sunday
+            build(sbEl('sbCalApril'), 4, 30);   // 1 Apr 2026 = Wednesday
+        }
+        sbBuildCalendars();
+
+        // Keep the step sheet and celebration card pinned to the device frame (not the scrolling page).
+        (function pinOverlays() {
+            const frame = document.getElementById('phoneWrapper');
+            frame.appendChild(document.getElementById('mobileSheet'));
+            frame.appendChild(celebModal);
+        })();
+
+        const C_WRITE = '#7c3aed', C_REVIEW = '#f59e0b', C_PUBLISH = '#10b981';
+
+        const steps = [
+    // CHAPTER 1: WRITING THE AGENDA
+    {
+        chapterIdx: 0, shortTitle: "القائمة الجانبية",
+        title: "الخطوة 1: الوصول لأجندات المنطقة من القائمة الجانبية",
+        desc: "من قسم (التقارير والأجندات) اختر رابط أجندات منطقتك. ستجد بجواره أرشيف أجندات المناطق والمنتديات.",
+        icon: "bi-list", borderColor: C_WRITE, iconColor: C_WRITE,
+        action: (p) => {
+            showScene('sceneSbIndex'); celebModal.classList.remove('active');
+            sbSidebar(true);
+            sbHl(document.querySelector('#menuReportsAgendas a[href="/service-body-agendas"]'));
+        }
+    },
+    {
+        chapterIdx: 0, shortTitle: "صفحة الأجندات",
+        title: "الخطوة 2: صفحة أجندات المنطقة وزر إنشاء أجندة",
+        desc: "تعرض الصفحة كل أجندات منطقتك بحالاتها (مسودة، مُقدّم، معتمد). يقوم السكرتير أو الـ RCM بالضغط على (إنشاء أجندة).",
+        icon: "bi-collection", borderColor: C_WRITE, iconColor: C_WRITE,
+        action: (p) => {
+            showScene('sceneSbIndex'); sbSidebar(false);
+            sbEl('sbRowNew').style.display = 'none';
+            sbHl('sbBtnCreate');
+        }
+    },
+    {
+        chapterIdx: 0, shortTitle: "تاريخ الاجتماع",
+        title: "الخطوة 3: تحديد تاريخ اجتماع المنطقة",
+        desc: "تاريخ الاجتماع (١٨ مارس ٢٠٢٦) يحدد موعد نشر الأجندة للجميع ومكان حفظها في أرشيف اجتماع الإقليم.",
+        icon: "bi-calendar3", borderColor: C_WRITE, iconColor: C_WRITE,
+        action: (p) => { showScene('sceneSbCreate'); sbSidebar(false); sbCreateState(2, p); sbHl('sbDateWrap'); }
+    },
+    {
+        chapterIdx: 0, shortTitle: "اجتماع استثنائي",
+        title: "الخطوة 4: خيار (اجتماع استثنائي)",
+        desc: "يُفعَّل فقط لاجتماع طارئ خارج الجدول. الأجندة الاستثنائية تظهر للجميع فور اعتمادها. اجتماعنا هنا عادي فنتركه دون تفعيل.",
+        icon: "bi-lightning-charge", borderColor: "#ef4444", iconColor: "#ef4444",
+        action: (p) => { showScene('sceneSbCreate'); sbCreateState(3, p); sbHl('sbExWrap'); }
+    },
+    {
+        chapterIdx: 0, shortTitle: "المجموعات المنضمة",
+        title: "الخطوة 5: إضافة المجموعات المنضمة حديثاً",
+        desc: "مجموعات المنطقة المسجلة تظهر تلقائياً. اضغط (+ إضافة مجموعة) لكتابة اسم مجموعة جديدة انضمت للمنطقة: مجموعة الرجاء.",
+        icon: "bi-people-fill", borderColor: C_WRITE, iconColor: C_WRITE,
+        action: (p) => { showScene('sceneSbCreate'); sbCreateState(4, p); sbHl(p < 0.3 ? 'sbBtnAddGroup' : 'sbNewGroupRow'); }
+    },
+    {
+        chapterIdx: 0, shortTitle: "أقسام الأجندة",
+        title: "الخطوة 6: كتابة أقسام الأجندة",
+        desc: "لكل قسم عنوان اختياري ومحتوى منسق يدعم الجداول. هنا قسم (تقارير المجموعات) بجدول للحضور والتبرعات. أضف أقساماً أخرى بزر (+ إضافة قسم).",
+        icon: "bi-layout-text-sidebar", borderColor: C_WRITE, iconColor: C_WRITE,
+        action: (p) => { showScene('sceneSbCreate'); sbCreateState(5, p); sbHl('sbSectionCard'); }
+    },
+    {
+        chapterIdx: 0, shortTitle: "المرفقات",
+        title: "الخطوة 7: إرفاق الملفات",
+        desc: "حتى ٥ مرفقات بحجم أقصى ٥ ميجا لكل ملف: PDF أو صور أو Word أو Excel.",
+        icon: "bi-paperclip", borderColor: C_WRITE, iconColor: C_WRITE,
+        action: (p) => { showScene('sceneSbCreate'); sbCreateState(6, p); sbHl('sbAttachCard'); }
+    },
+    {
+        chapterIdx: 0, shortTitle: "مسودة أم إرسال",
+        title: "الخطوة 8: حفظ كمسودة أم إرسال؟",
+        desc: "(حفظ كمسودة) يتيح التعديل لاحقاً. (إرسال إلى لجنة خدمة الإقليم) يُقفل الأجندة ويرسل بريد تنبيه. راجع جيداً ثم اضغط إرسال.",
+        icon: "bi-send", borderColor: C_WRITE, iconColor: C_WRITE,
+        action: (p) => { showScene('sceneSbCreate'); sbCreateState(7, p); sbHl(p < 0.5 ? 'sbBtnDraft' : 'sbBtnSend'); }
+    },
+    // CHAPTER 2: REVIEW & APPROVAL
+    {
+        chapterIdx: 1, shortTitle: "تم الإرسال",
+        title: "الخطوة 9: الأجندة الآن (مُقدّم)",
+        desc: "تم إبلاغ لجنة خدمة الإقليم بالبريد، وأصبحت الأجندة مقفلة: لا يظهر زر (تعديل المسودة) للسكرتير أو الـ RCM.",
+        icon: "bi-envelope-check", borderColor: C_REVIEW, iconColor: C_REVIEW,
+        action: (p) => {
+            showScene('sceneSbShow'); sbSetStatus(sbEl('sbShowStatus'), 'submitted');
+            sbToast('تم الإرسال وإبلاغ لجنة خدمة الإقليم بالبريد');
+            sbHl('sbShowStatus');
+        }
+    },
+    {
+        chapterIdx: 1, shortTitle: "اعتماد الإقليم",
+        title: "الخطوة 10: لجنة خدمة الإقليم تراجع وتضغط (موافقة ونشر)",
+        desc: "تفتح لجنة خدمة الإقليم الأجندة وتراجع الأقسام والمرفقات، ثم تضغط (موافقة ونشر) فتصبح معتمدة ويُحفظ ملف PDF تلقائياً في أرشيف الإقليم.",
+        icon: "bi-patch-check-fill", borderColor: C_PUBLISH, iconColor: C_PUBLISH,
+        action: (p) => {
+            showScene('sceneSbShow');
+            const done = p > 0.55;
+            sbSetStatus(sbEl('sbShowStatus'), done ? 'approved' : 'submitted');
+            sbEl('sbBtnApprove').style.display = done ? 'none' : '';
+            sbEl('sbBtnReturn').style.display = done ? 'none' : '';
+            sbToast(done ? 'تمت الموافقة وحُفظت الأجندة في أرشيف الإقليم' : null);
+            sbHl(done ? 'sbShowStatus' : 'sbBtnApprove');
+        }
+    },
+    {
+        chapterIdx: 1, shortTitle: "مسار الإرجاع",
+        title: "الخطوة 11: وإذا كانت هناك ملاحظات؟",
+        desc: "بدلاً من الاعتماد تضغط لجنة خدمة الإقليم (إرجاع للمسودة)، فتعود الأجندة مسودة ليعدّلها السكرتير ثم يعيد إرسالها.",
+        icon: "bi-arrow-counterclockwise", borderColor: C_REVIEW, iconColor: C_REVIEW,
+        action: (p) => {
+            showScene('sceneSbShow'); sbToast(null);
+            sbEl('sbBtnApprove').style.display = ''; sbEl('sbBtnReturn').style.display = '';
+            sbSetStatus(sbEl('sbShowStatus'), p > 0.55 ? 'draft' : 'submitted');
+            sbHl(p > 0.55 ? 'sbShowStatus' : 'sbBtnReturn');
+        }
+    },
+    // CHAPTER 3: RELEASE & ARCHIVE
+    {
+        chapterIdx: 2, shortTitle: "قاعدة يوم ١٠",
+        title: "الخطوة 12: متى تظهر الأجندة لباقي الخدام؟",
+        desc: "اجتماع يوم ١٨ مارس (بعد يوم ١٠) ⟵ تظهر الأجندة المعتمدة للجميع يوم ١٠ أبريل. لو كان الاجتماع يوم ١٠ أو قبله تظهر يوم ١٠ من نفس الشهر.",
+        icon: "bi-calendar-check", borderColor: C_PUBLISH, iconColor: C_PUBLISH,
+        action: (p) => {
+            showScene('sceneSbRelease');
+            document.querySelectorAll('#sbCalMarch [data-d], #sbCalApril [data-d]').forEach(d => d.className = '');
+            const m = document.querySelector('#sbCalMarch [data-d="18"]'); if (m) m.className = 'meet';
+            const a = document.querySelector('#sbCalApril [data-d="10"]'); if (a && p > 0.45) a.className = 'rel';
+            sbHl(p > 0.45 ? 'sbAprilCard' : 'sbCalMarch');
+        }
+    },
+    {
+        chapterIdx: 2, shortTitle: "الاستثنائي",
+        title: "الخطوة 13: استثناء الاجتماع الطارئ",
+        desc: "الأجندة المعلَّمة (اجتماع استثنائي) لا تنتظر يوم ١٠، بل تظهر للجميع فور اعتمادها، ويُضاف _EX لاسم ملفها.",
+        icon: "bi-lightning-charge-fill", borderColor: "#ef4444", iconColor: "#ef4444",
+        action: (p) => { showScene('sceneSbRelease'); sbHl('sbExNote'); }
+    },
+    {
+        chapterIdx: 2, shortTitle: "الأرشيف و PDF",
+        title: "الخطوة 14: أرشيف أجندات المناطق وتحميل PDF",
+        desc: "صفحة الأرشيف تعرض مجلدات أرشيف الإقليم مع البحث، ويمكن تحميل أي أجندة معتمدة كملف PDF.",
+        icon: "bi-archive", borderColor: "#06b6d4", iconColor: "#06b6d4",
+        action: (p) => { showScene('sceneSbArchive'); sbHl(p < 0.5 ? 'sbArchiveRow' : 'sbBtnPdf'); }
+    },
+    {
+        chapterIdx: 2, shortTitle: "أرشيف الإقليم",
+        title: "الخطوة 15: الحفظ التلقائي في أجندة اجتماع الإقليم",
+        desc: "عند الاعتماد يُحفظ ملف الـ PDF تلقائياً داخل مجلد (أجندات المناطق و المنتديات) في أجندة اجتماع الإقليم القادم (هنا: أبريل ٢٠٢٦) دون أي رفع يدوي.",
+        icon: "bi-folder-check", borderColor: "#06b6d4", iconColor: "#06b6d4",
+        action: (p) => {
+            showScene('sceneSbArchive'); sbHl('sbFolder');
+            sbEl('sbFolderFile').className = p > 0.4 ? 'on' : '';
+            if (p > 0.92) {
+                sbEl('celebText').textContent = 'تعرفت على دورة أجندة المنطقة كاملة: الكتابة، الإرسال، الاعتماد، النشر يوم ١٠، والأرشفة التلقائية.';
+                celebModal.classList.add('active');
+            } else {
+                celebModal.classList.remove('active');
+            }
+        }
+    }
+];
+
+        // Assign timings: 10 seconds per step.
+        const STEP_SECONDS = 10;
+        steps.forEach((s, i) => { s.start = i * STEP_SECONDS; s.end = (i + 1) * STEP_SECONDS; });
+        DURATION = steps.length * STEP_SECONDS;
+        document.getElementById('timeTotal').innerText = `${String(Math.floor(DURATION / 60)).padStart(2, '0')}:${String(DURATION % 60).padStart(2, '0')}`;
+
+
+        // Initialize Stepper Dots
+        function initStepperDots() {
+            stepperDotsBar.innerHTML = '';
+            steps.forEach((s, idx) => {
+                const item = document.createElement('div');
+                item.className = 'step-dot-item' + (idx === 0 ? ' active' : '');
+                item.id = 'stepDot' + idx;
+                item.onclick = () => seekToStep(idx);
+                item.innerHTML = `
+                    <div class="dot-circle">${idx + 1}</div>
+                    <span>${s.shortTitle}</span>
+                `;
+                stepperDotsBar.appendChild(item);
+            });
+        }
+
+        function setViewMode(mode) {
+            if (mode === 'mobile') {
+                playerWrap.className = 'tutorial-player-container mode-mobile';
+                document.getElementById('btnModeMobile').classList.add('active');
+                document.getElementById('btnModeDesktop').classList.remove('active');
+            } else {
+                playerWrap.className = 'tutorial-player-container mode-desktop';
+                document.getElementById('btnModeMobile').classList.remove('active');
+                document.getElementById('btnModeDesktop').classList.add('active');
+            }
+        }
+
+        function showScene(sceneId) {
+            document.querySelectorAll('.tutorial-scene-box').forEach(s => {
+                if (s.id === sceneId) s.classList.add('active');
+                else s.classList.remove('active');
+            });
+        }
+
+        // Smooth Auto-Scroll Helper inside the Real Viewport
+        function autoScrollTo(targetSelectorOrY) {
+            if (typeof targetSelectorOrY === 'number') {
+                sysViewport.scrollTo({ top: targetSelectorOrY, behavior: 'smooth' });
+                return;
+            }
+            const el = document.querySelector(targetSelectorOrY);
+            if (el) {
+                const offset = el.offsetTop - 70;
+                sysViewport.scrollTo({ top: Math.max(0, offset), behavior: 'smooth' });
+            }
+        }
+
+        let lastTouchTime = 0;
+        function triggerTouch(x, y) {
+            const now = performance.now();
+            if (now - lastTouchTime < 300) return;
+            lastTouchTime = now;
+            touchRing.style.left = `${x}px`;
+            touchRing.style.top = `${y}px`;
+            touchRing.classList.remove('pulse');
+            void touchRing.offsetWidth;
+            touchRing.classList.add('pulse');
+        }
+
+        function loop(ts) {
+            if (!lastTs) lastTs = ts;
+            const dt = (ts - lastTs) / 1000;
+            lastTs = ts;
+
+            if (isPlaying) {
+                curTime += dt * playSpeed;
+                if (curTime >= DURATION) {
+                    curTime = DURATION;
+                    isPlaying = false;
+                    playIcon.className = "bi bi-arrow-counterclockwise";
+                }
+                render();
+            }
+
+            if (isPlaying) {
+                animId = requestAnimationFrame(loop);
+            }
+        }
+
+        function render() {
+            const ratio = Math.min(1, Math.max(0, curTime / DURATION));
+            timelineFill.style.width = `${ratio * 100}%`;
+            timelineThumb.style.right = `${(1 - ratio) * 100}%`;
+
+            const m = Math.floor(curTime / 60);
+            const s = Math.floor(curTime % 60);
+            timeNow.innerText = `${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
+
+            const activeIdx = steps.findIndex(s => curTime >= s.start && curTime < s.end);
+            const stepIdx = activeIdx !== -1 ? activeIdx : (curTime >= DURATION ? steps.length - 1 : 0);
+            const activeStep = steps[stepIdx];
+            const p = (curTime - activeStep.start) / (activeStep.end - activeStep.start);
+
+            if (currentStepIdx !== stepIdx) {
+                if (tourMode && isPlaying && stepIdx > currentStepIdx) {
+                    togglePlay();
+                }
+                if (activeStep.scrollTo) {
+                    autoScrollTo(activeStep.scrollTo);
+                }
+            }
+            currentStepIdx = stepIdx;
+
+            // Execute step action
+            activeStep.action(Math.min(1, Math.max(0, p)));
+
+            sheetIcon.innerHTML = `<i class="bi ${activeStep.icon}"></i>`;
+            sheetIcon.style.color = activeStep.iconColor;
+            sheetTitle.innerText = activeStep.title;
+            sheetDesc.innerText = activeStep.desc;
+            document.getElementById('mobileSheet').style.borderTopColor = activeStep.borderColor;
+
+            sceneBadge.innerText = `الخطوة ${stepIdx + 1} من ${steps.length}`;
+
+            if (activeStep.touchPos) {
+                touchRing.style.left = `${activeStep.touchPos.x}px`;
+                touchRing.style.top = `${activeStep.touchPos.y}px`;
+            }
+
+            // Update Chapter Pills
+            document.querySelectorAll('.ch-pill-btn').forEach((btn, idx) => {
+                if (idx === activeStep.chapterIdx) btn.classList.add('active');
+                else btn.classList.remove('active');
+            });
+
+            // Update Stepper Dots
+            steps.forEach((_, idx) => {
+                const dot = document.getElementById('stepDot' + idx);
+                if (dot) {
+                    if (idx === stepIdx) {
+                        dot.className = 'step-dot-item active';
+                        dot.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+                    } else if (idx < stepIdx) {
+                        dot.className = 'step-dot-item completed';
+                    } else {
+                        dot.className = 'step-dot-item';
+                    }
+                }
+            });
+        }
+
+        function togglePlay() {
+            isPlaying = !isPlaying;
+            if (isPlaying) {
+                if (curTime >= DURATION) {
+                    curTime = 0;
+                    celebModal.classList.remove('active');
+                }
+                playIcon.className = "bi bi-pause-fill";
+                lastTs = performance.now();
+                animId = requestAnimationFrame(loop);
+            } else {
+                playIcon.className = "bi bi-play-fill";
+                if (animId) cancelAnimationFrame(animId);
+            }
+        }
+
+        function seekToStep(idx) {
+            const clamped = Math.max(0, Math.min(steps.length - 1, idx));
+            curTime = steps[clamped].start + 0.1;
+            celebModal.classList.remove('active');
+            render();
+            if (!isPlaying && !tourMode) togglePlay();
+        }
+
+        function jumpToChapter(chIdx) {
+            const firstStep = steps.find(s => s.chapterIdx === chIdx);
+            if (firstStep) {
+                seekToStep(steps.indexOf(firstStep));
+            }
+        }
+
+        function nextStep() {
+            if (currentStepIdx < steps.length - 1) {
+                seekToStep(currentStepIdx + 1);
+            }
+        }
+
+        function prevStep() {
+            if (currentStepIdx > 0) {
+                seekToStep(currentStepIdx - 1);
+            }
+        }
+
+        function toggleTourMode() {
+            tourMode = !tourMode;
+            if (tourMode) {
+                btnTourMode.innerHTML = `<i class="bi bi-check-circle-fill"></i> وضع الجولة (نشط)`;
+                btnTourMode.style.background = "rgba(14, 165, 233, 0.2)";
+            } else {
+                btnTourMode.innerHTML = `<i class="bi bi-compass"></i> وضع الجولة (توقف تلقائي)`;
+                btnTourMode.style.background = "#0f172a";
+            }
+        }
+
+        function cycleSpeed() {
+            const speeds = [1.0, 1.25, 1.5, 2.0, 0.75];
+            const idx = speeds.indexOf(playSpeed);
+            playSpeed = speeds[(idx + 1) % speeds.length];
+            speedTag.innerText = `${playSpeed}x`;
+        }
+
+        function onTimelineClick(e) {
+            const rect = document.getElementById('timelineRail').getBoundingClientRect();
+            const clickX = e.clientX - rect.left;
+            const rtlRatio = (rect.width - clickX) / rect.width;
+            curTime = rtlRatio * DURATION;
+            render();
+        }
+
+        function toggleFullscreen() {
+            const shell = document.getElementById('playerWrap');
+            if (!document.fullscreenElement) shell.requestFullscreen().catch(e => {});
+            else document.exitFullscreen();
+        }
+
+        function toggleSheetExpand() {
+            const sheet = document.getElementById('mobileSheet');
+            if (sheet.style.maxHeight === '400px') {
+                sheet.style.maxHeight = '240px';
+            } else {
+                sheet.style.maxHeight = '400px';
+            }
+        }
+
+        // Keyboard & Swipe Handlers
+        window.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                togglePlay();
+            } else if (e.code === 'ArrowLeft') {
+                nextStep();
+            } else if (e.code === 'ArrowRight') {
+                prevStep();
+            }
+        });
+
+        // Touch Swipe Navigation on Viewport
+        let touchStartX = 0;
+        sysViewport.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+
+        sysViewport.addEventListener('touchend', (e) => {
+            const touchEndX = e.changedTouches[0].screenX;
+            if (touchStartX - touchEndX > 50) {
+                // Swipe Left -> Next in RTL
+                nextStep();
+            } else if (touchEndX - touchStartX > 50) {
+                // Swipe Right -> Prev in RTL
+                prevStep();
+            }
+        }, { passive: true });
+
+        // Initialize
+        initStepperDots();
+        render();
+        togglePlay();
+    </script>
+</body>
+</html>

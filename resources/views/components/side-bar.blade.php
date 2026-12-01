@@ -411,6 +411,7 @@
               <li><a href="{{ route('service-body-agendas.index') }}"><i class="bi bi-arrow-right-short"></i>{{ $agendaTitle }}</a></li>
               <li><a href="{{ route('service-body-agendas.archive') }}"><i class="bi bi-arrow-right-short"></i>{{ __('messages.Service Body Agendas Archive') ?? 'Service Body Agendas Archive' }}</a></li>
               <li><a href="{{ route('groups-agendas.archive') }}"><i class="bi bi-arrow-right-short"></i>{{ __('messages.Agendas Archive') ?? 'Agendas Archive' }}</a></li>
+              <li><a href="{{ route('sb-agendas.guide') }}"><i class="bi bi-arrow-right-short"></i>{{ __('messages.sb_agendas_guide') }}</a></li>
             @endif
           </ul>
         </div>
