@@ -3135,6 +3135,8 @@ return [
     'gsr_meetings_guide' => 'GSR Meetings Guide',
     'gsr_guide_subtitle' => 'Comprehensive guide for Group Service Representatives to manage recovery meetings and fellowship business',
     'gsr_guide_button' => 'Meetings Guide',
+    'sb_agendas_guide' => 'دليل أجندات المناطق والمنتديات',
+    'sb_agendas_guide_button' => 'دليل الأجندات',
     'sections' => 'sections',
     'Previous' => 'Previous',
     'home' => 'Home',

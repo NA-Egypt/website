@@ -44,6 +44,7 @@ use App\Http\Controllers\PublicFormController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\ServiceBodyAgendaController;
+use App\Http\Controllers\ServiceBodyAgendaGuideController;
 use App\Http\Controllers\ServiceBodyController;
 use App\Http\Controllers\ServiceBodyMapController;
 use App\Http\Controllers\ServiceCommitteeController;
@@ -108,6 +109,9 @@ Route::group(
 
             // GSR Meetings Guide:
             Route::get('/gsr-guide', [GsrGuideController::class, 'index'])->name('gsr.guide');
+
+            // Service Body (Areas & Forums) Agendas Guide:
+            Route::get('/service-body-agendas-guide', [ServiceBodyAgendaGuideController::class, 'index'])->name('sb-agendas.guide');
 
             // Stocktaking Routes:
             Route::get('/store/stocktaking', [StocktakingController::class, 'index'])->name('store.stocktaking.index');
