@@ -9,6 +9,7 @@ use App\Models\Group;
 use App\Models\Meeting;
 use App\Models\Option;
 use App\Models\Topic;
+use App\Services\MeetingWriter;
 use App\Traits\PaginatesDataTables;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -152,47 +153,16 @@ class MeetingController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(MeetingRequest $request)
+    public function store(MeetingRequest $request, MeetingWriter $writer)
     {
         Gate::authorize('create', Meeting::class);
 
-        $fields = $request->validated();
-
-        if (in_array('weekly', $fields['recurrence']) && count($fields['recurrence']) > 1) {
-            return back()->withErrors(['recurrence' => 'Weekly recurrence cannot be selected with specific weeks.'])->withInput();
+        [$errors, $fields] = $writer->prepare($request->validated());
+        if ($errors) {
+            return back()->withErrors($errors)->withInput();
         }
 
-        $topics = empty($fields['topics']) ? [6] : $fields['topics'];
-
-        $businessTopic = Topic::where('en_name', 'Group Business Meeting')->first();
-        if ($businessTopic && in_array($businessTopic->id, $topics)) {
-            if (count($topics) > 1) {
-                return back()->withErrors(['topics' => __('messages.group_business_meeting_exclusive')])->withInput();
-            }
-            $fields['type'] = 'closed';
-        }
-
-        $meeting = Meeting::create([
-            'group_id' => $fields['group_id'] ?? null,
-            'direct_online_group_id' => $fields['direct_online_group_id'] ?? null,
-            'topic_id' => $topics[0],
-            'day_id' => $fields['day_id'],
-            'start_time' => $fields['start_time'],
-            'end_time' => $fields['end_time'],
-            'notes' => $fields['notes'] ?? null,
-            'type' => $fields['type'],
-            'lang' => $fields['lang'],
-            'status' => $fields['status'],
-            'recurrence' => $fields['recurrence'],
-        ]);
-
-        if (! empty($fields['options'])) {
-            $meeting->options()->sync($fields['options']);
-        } else {
-            $meeting->options()->detach();
-        }
-
-        $meeting->topics()->sync($topics);
+        $writer->save(new Meeting, $fields);
 
         if (auth()->user()->hasRole('super admin')) {
             return redirect()->route('meeting.index')->with('success', __('messages.meeting_created_success'));
@@ -226,41 +196,15 @@ class MeetingController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(MeetingRequest $request, Meeting $meeting)
+    public function update(MeetingRequest $request, Meeting $meeting, MeetingWriter $writer)
     {
         Gate::authorize('update', $meeting);
-        $fields = $request->validated();
-
-        if (in_array('weekly', $fields['recurrence']) && count($fields['recurrence']) > 1) {
-            return back()->withErrors(['recurrence' => 'Weekly recurrence cannot be selected with specific weeks.'])->withInput();
+        [$errors, $fields] = $writer->prepare($request->validated());
+        if ($errors) {
+            return back()->withErrors($errors)->withInput();
         }
 
-        $topics = empty($fields['topics']) ? [6] : $fields['topics'];
-
-        $businessTopic = Topic::where('en_name', 'Group Business Meeting')->first();
-        if ($businessTopic && in_array($businessTopic->id, $topics)) {
-            if (count($topics) > 1) {
-                return back()->withErrors(['topics' => __('messages.group_business_meeting_exclusive')])->withInput();
-            }
-            $fields['type'] = 'closed';
-        }
-
-        $meeting->update([
-            'group_id' => $fields['group_id'] ?? null,
-            'direct_online_group_id' => $fields['direct_online_group_id'] ?? null,
-            'topic_id' => $topics[0],
-            'day_id' => $fields['day_id'],
-            'start_time' => $fields['start_time'],
-            'end_time' => $fields['end_time'],
-            'notes' => $fields['notes'] ?? null,
-            'type' => $fields['type'],
-            'lang' => $fields['lang'],
-            'status' => $fields['status'],
-            'recurrence' => $fields['recurrence'],
-        ]);
-
-        $meeting->options()->sync($fields['options'] ?? []);
-        $meeting->topics()->sync($topics);
+        $writer->save($meeting, $fields);
 
         if (auth()->user()->hasRole('super admin')) {
             return redirect()->route('meeting.index')->with('success', __('messages.meeting_updated_success'));
