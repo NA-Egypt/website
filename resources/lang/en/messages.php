@@ -3522,4 +3522,14 @@ return [
     'whatsapp_bot_guide_badge' => 'Official WhatsApp Service',
     'whatsapp_bot_guide_link' => 'WhatsApp Bot Guide',
     'whatsapp_bot_start_chat' => 'Start Chat on WhatsApp',
+
+    // Group meetings bulk edit
+    'edit_all_meetings' => 'Edit all meetings',
+    'add_meeting' => 'Add meeting',
+    'save_all' => 'Save all',
+    'delete_meeting' => 'Delete',
+    'remove_row' => 'Remove',
+    'new_meeting' => 'New',
+    'meetings_bulk_saved' => 'Group meetings saved successfully',
+    'bulk_meetings_fix_errors' => 'Some meetings have errors. Please fix the highlighted fields and save again.',
 ];

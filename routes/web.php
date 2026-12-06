@@ -25,6 +25,7 @@ use App\Http\Controllers\ForPublicController;
 use App\Http\Controllers\FrontendEventController;
 use App\Http\Controllers\GreatingPagesController;
 use App\Http\Controllers\GroupController;
+use App\Http\Controllers\GroupMeetingsController;
 use App\Http\Controllers\GsrGuideController;
 use App\Http\Controllers\HelplineDashboardController;
 use App\Http\Controllers\HelplinePublicFormController;
@@ -302,6 +303,10 @@ Route::group(
             Route::post('/serviceBody/{serviceBody}/agendas/export', [ServiceBodyController::class, 'exportAgendasPdf'])->name('serviceBody.agendas.exportPdf');
 
             Route::middleware(['role:super admin'])->group(function () {
+                // Group meetings bulk edit (edit/add/delete all meetings of a group at once):
+                Route::get('/group/{group}/meetings/edit', [GroupMeetingsController::class, 'edit'])->name('group.meetings.edit');
+                Route::put('/group/{group}/meetings', [GroupMeetingsController::class, 'update'])->name('group.meetings.update');
+
                 // Agenda Delete Routes:
                 Route::delete('/agenda/{agenda}', [AgendaController::class, 'destroy'])->name('agenda.destroy');
                 Route::post('/groups-agendas/bulk-delete', [AgendaController::class, 'bulkDestroy'])->name('groups-agendas.bulk_delete');

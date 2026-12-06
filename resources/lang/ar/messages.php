@@ -3528,4 +3528,14 @@ return [
     'whatsapp_bot_guide_badge' => 'خدمة الواتساب الرسمية',
     'whatsapp_bot_guide_link' => 'دليل بوت الواتساب',
     'whatsapp_bot_start_chat' => 'ابدأ المحادثة على واتساب',
+
+    // Group meetings bulk edit
+    'edit_all_meetings' => 'تعديل كل الاجتماعات',
+    'add_meeting' => 'إضافة اجتماع',
+    'save_all' => 'حفظ الكل',
+    'delete_meeting' => 'حذف',
+    'remove_row' => 'إزالة',
+    'new_meeting' => 'جديد',
+    'meetings_bulk_saved' => 'تم حفظ اجتماعات المجموعة بنجاح',
+    'bulk_meetings_fix_errors' => 'بعض الاجتماعات بها أخطاء. يرجى تصحيح الحقول المحددة ثم الحفظ مرة أخرى.',
 ];
