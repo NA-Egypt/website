@@ -242,6 +242,11 @@ class WhatsAppBotService
             return;
         }
 
+        if ($lowerBody === '13') {
+            $this->handleSaCooperationInfo($conversation);
+            return;
+        }
+
         if (in_array($lowerBody, ['online', 'zoom', 'زووم', 'زوم', 'اونلاين', 'أونلاين', 'اجتماعات اونلاين', 'اجتماعات أونلاين'])) {
             $conversation->update(['current_step' => null, 'step_data' => null]);
             $this->handleOnlineMeetings($conversation);
@@ -744,6 +749,19 @@ class WhatsAppBotService
             . "https://naegypt.org/apk/direct-download";
 
         $this->replyAndLog($conversation, $message, 'app');
+    }
+
+    /**
+     * Handle unlisted option 13 (SA cooperation without affiliation notice).
+     */
+    protected function handleSaCooperationInfo(WhatsAppConversation $conversation): void
+    {
+        $message = "زمالة مدمني الجنس المجهولين (SA) هي زمالة مستقلة عن المدمنين المجهولين (NA)، ولا يوجد أي انتساب أو ارتباط بين الزمالتين.\n"
+            . "للاستفسار عن برنامجهم واجتماعاتهم، يمكنكم التواصل معهم مباشرةً عبر البريد الإلكتروني:\n"
+            . "arabessay@gmail.com\n"
+            . "تُقدَّم هذه المعلومات بناءً على طلبكم، بروح من التعاون دون الانتساب، ولا يمثل ذلك تأييدًا أو توصية ببرنامج آخر.";
+
+        $this->replyAndLog($conversation, $message, 'sa');
     }
 
     /**
