@@ -123,12 +123,12 @@
                         <div class="mb-4">
                             <h5 class="fw-bold text-dark mb-2">2. التدخل اليدوي (Live Agent Takeover)</h5>
                             <p class="text-muted small">
-                                بمجرد قيام المتطوع بكتابة رد يدوي وإرساله من لوحة التحكم، يقوم النظام تلقائياً بـ:
+                                بمجرد قيام المتطوع بكتابة رد يدوي وإرساله من لوحة التحكم أو الرد مباشرةً من الهاتف المربوط، يقوم النظام تلقائياً بـ:
                             </p>
                             <ul class="small text-muted">
                                 <li>تفعيل وضع المتطوع المباشر (Live Volunteer Mode) وتعيين المتطوع الحالي كمسؤول عن المحادثة.</li>
                                 <li>إيقاف الرد الآلي مؤقتاً لمدة <strong>30 دقيقة</strong> لإتاحة الفرصة للمتطوع للتواصل الإنساني دون مقاطعة من الروبوت.</li>
-                                <li>يمكن للمتطوع إنهاء التدخل يدوياً في أي وقت بالضغط على زر <strong>"استئناف الرد الآلي"</strong>.</li>
+                                <li>يمكن للمتطوع إنهاء التدخل واستئناف الرد الآلي بصمت في أي وقت بالضغط على زر <strong>"استئناف الرد الآلي"</strong> في صندوق الوارد، أو بإرسال كلمة <code>#bot</code> أو <code>انهاء</code> من الهاتف المربوط.</li>
                                 <li>كما يستطيع المتصل من هاتفه استئناف الرد الآلي بكتابة كلمة: <code>انهاء</code>.</li>
                             </ul>
                         </div>
@@ -176,7 +176,7 @@
                                     <tr>
                                         <td class="fw-bold text-center">3️⃣</td>
                                         <td><code>3</code>, <code>خط المساعدة</code>, <code>طوارئ</code>, <code>ارقام</code>, <code>helpline</code></td>
-                                        <td>عرض أرقام خط المساعدة الرسمية للرجال والسيدات مع خيار طلب التحدث مع متطوع مباشرة.</td>
+                                        <td>عرض أرقام خط المساعدة الرسمية للرجال والسيدات بسرية تامة.</td>
                                         <td><span class="badge bg-danger-subtle text-danger">helpline</span></td>
                                     </tr>
                                     <tr>
@@ -211,14 +211,32 @@
                                     </tr>
                                     <tr>
                                         <td class="fw-bold text-center">0️⃣</td>
-                                        <td><code>0</code>, <code>متطوع</code>, <code>agent</code>, <code>تحدث مع شخص</code></td>
-                                        <td>تفعيل وضع المتطوع وإيقاف الرد الآلي وتنبيه مسؤولي خط المساعدة للرد الفوري.</td>
-                                        <td><span class="badge bg-danger">live_agent</span></td>
+                                        <td><code>0</code>, <code>app</code>, <code>android</code>, <code>apk</code>, <code>تطبيق</code>, <code>اندرويد</code></td>
+                                        <td>إرسال رابط التحميل المباشر لتطبيق الأندرويد الرسمي (APK) عبر الموقع.</td>
+                                        <td><span class="badge bg-success-subtle text-success">app</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-bold text-center">💻</td>
+                                        <td><code>online</code>, <code>zoom</code>, <code>زووم</code>, <code>اونلاين</code></td>
+                                        <td>عرض روابط أقرب 3 اجتماعات أونلاين قادمة مرتبة حسب الأقرب زمنياً (بتوقيت القاهرة).</td>
+                                        <td><span class="badge bg-primary-subtle text-primary">meetings</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-bold text-center">🔍</td>
+                                        <td><code>اسم أي مجموعة</code> (عربي / إنجليزي)</td>
+                                        <td>البحث المباشر عن المجموعة وإرسال مواعيد اجتماعاتها لليوم الحالي.</td>
+                                        <td><span class="badge bg-primary-subtle text-primary">meetings</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-bold text-center">13</td>
+                                        <td><code>13</code>, <code>١٣</code> <span class="badge bg-light text-muted border">مخفي</span></td>
+                                        <td>إرسال رسالة التعاون دون الانتساب الخاصة بزمالة (SA) وبريدهم الإلكتروني (غير مدرج في القائمة الرئيسية).</td>
+                                        <td><span class="badge bg-secondary-subtle text-secondary">sa</span></td>
                                     </tr>
                                     <tr>
                                         <td class="fw-bold text-center">—</td>
-                                        <td><code>انهاء</code>, <code>إنهاء المحادثة</code>, <code>bot</code></td>
-                                        <td>إلغاء وضع المتطوع وإعادة تفعيل الرد الآلي فوراً مع إظهار القائمة الترحيبية.</td>
+                                        <td><code>#bot</code>, <code>انهاء</code>, <code>إنهاء المحادثة</code>, <code>bot</code></td>
+                                        <td>إنهاء وضع المتطوع بصمت عند إرساله من الهاتف المربوط، أو إعادة تفعيل الرد الآلي للمستخدم مع عرض القائمة الرئيسية.</td>
                                         <td><span class="badge bg-light text-dark border">menu</span></td>
                                     </tr>
                                 </tbody>
@@ -325,7 +343,7 @@ WHATSAPP_DEV_WHITELIST=201006979198,201060933888</code></pre>
                                 </h2>
                                 <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
                                     <div class="accordion-body text-muted small">
-                                        تحتوي وظيفة البث الجماعي <code>SendWhatsAppBroadcast</code> على نظام تأخير عشوائي (Anti-Ban Jitter Delay) بمعدل 2 إلى 5 ثوانٍ بين كل رسالة وأخرى، ويتم تقسيم الإرسال على دفعات لتفادي كشف خوارزميات مكافحة البريد المزعج (Spam) في شركة واتساب.
+                                        تحتوي وظيفة البث الجماعي <code>SendWhatsAppBroadcast</code> على نظام تأخير عشوائي (Anti-Ban Jitter Delay) بمعدل 2 إلى 5 ثوانٍ بين كل رسالة وأخرى، مع فحص مسبق لحالة الجهاز وقاطع دائرة تلقائي (Circuit-Breaker) يوقف البث فوراً عند انقطاع الاتصال لتفادي الأخطاء المتكررة أو حظر الحساب.
                                     </div>
                                 </div>
                             </div>

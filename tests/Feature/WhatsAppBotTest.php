@@ -534,4 +534,24 @@ class WhatsAppBotTest extends TestCase
         $sitemap->assertStatus(200);
         $sitemap->assertSee('/whatsapp-bot', false);
     }
+
+    public function test_unlisted_option_13_returns_sa_cooperation_message_and_is_not_in_main_menu(): void
+    {
+        $bot = $this->app->make(WhatsAppBotService::class);
+
+        // Main menu must not list option 13
+        $bot->handleIncomingMessage(['sender' => '201088889999@s.whatsapp.net', 'message' => 'مرحبا']);
+        $conv = WhatsAppConversation::where('jid', '201088889999@s.whatsapp.net')->first();
+        $menuMsg = WhatsAppMessage::where('conversation_id', $conv->id)->where('category', 'menu')->first();
+        $this->assertNotNull($menuMsg);
+        $this->assertStringNotContainsString('arabessay@gmail.com', $menuMsg->body);
+        $this->assertStringNotContainsString('13', $menuMsg->body);
+
+        // Sending 13 (or ١٣) returns the SA cooperation message
+        $bot->handleIncomingMessage(['sender' => '201088889999@s.whatsapp.net', 'message' => '١٣']);
+        $saMsg = WhatsAppMessage::where('conversation_id', $conv->id)->where('category', 'sa')->first();
+        $this->assertNotNull($saMsg);
+        $this->assertStringContainsString('زمالة مدمني الجنس المجهولين (SA)', $saMsg->body);
+        $this->assertStringContainsString('arabessay@gmail.com', $saMsg->body);
+    }
 }
