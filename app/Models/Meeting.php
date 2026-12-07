@@ -5,8 +5,10 @@ namespace App\Models;
 use App\Traits\FormatedDateTime;
 use App\Traits\MeetingDurationTrait;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\DB;
 
 class Meeting extends Model
 {
@@ -112,6 +114,23 @@ class Meeting extends Model
         return $query->whereDoesntHave('topics', function ($q) {
             $q->where('en_name', 'Group Business Meeting');
         });
+    }
+
+    /**
+     * Count meetings as distinct slots (group, day, start, end), so monthly
+     * recurrence variants stored as extra rows of the same slot count once.
+     */
+    public static function countDistinctSlots(Builder $query): int
+    {
+        $slots = $query->select(
+            'meetings.group_id',
+            'meetings.direct_online_group_id',
+            'meetings.day_id',
+            'meetings.start_time',
+            'meetings.end_time'
+        )->distinct();
+
+        return DB::query()->fromSub($slots, 'meeting_slots')->count();
     }
 
     public function scopeInPersonOnly($query)

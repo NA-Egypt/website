@@ -894,7 +894,7 @@ const confirmDelete = async (item) => {
       : `/meeting/${item.id}`;
 
     try {
-      await axios.delete(deleteUrl, {
+      const response = await axios.delete(deleteUrl, {
         headers: {
           'X-CSRF-TOKEN': props.csrfToken || document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
           'Accept': 'application/json',
@@ -909,11 +909,15 @@ const confirmDelete = async (item) => {
         showConfirmButton: false
       });
 
-      // Update KPI
-      if (kpiData.total_meetings > 0) kpiData.total_meetings--;
-      if (item.group_type === 'online' && kpiData.online_meetings > 0) kpiData.online_meetings--;
-      if (item.group_type === 'in_person' && kpiData.in_person_meetings > 0) kpiData.in_person_meetings--;
-      if (item.status === 'available' && kpiData.active_meetings > 0) kpiData.active_meetings--;
+      // Update KPI (server sends distinct-slot counts; decrement is a fallback)
+      if (response?.data?.kpi) {
+        Object.assign(kpiData, response.data.kpi);
+      } else {
+        if (kpiData.total_meetings > 0) kpiData.total_meetings--;
+        if (item.group_type === 'online' && kpiData.online_meetings > 0) kpiData.online_meetings--;
+        if (item.group_type === 'in_person' && kpiData.in_person_meetings > 0) kpiData.in_person_meetings--;
+        if (item.status === 'available' && kpiData.active_meetings > 0) kpiData.active_meetings--;
+      }
 
       fetchData();
     } catch (err) {

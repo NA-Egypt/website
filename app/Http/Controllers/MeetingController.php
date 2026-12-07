@@ -79,12 +79,7 @@ class MeetingController extends Controller
             return response()->json($meetings);
         }
 
-        $kpiStats = [
-            'total_meetings' => Meeting::count(),
-            'in_person_meetings' => Meeting::whereNotNull('group_id')->count(),
-            'online_meetings' => Meeting::whereNotNull('direct_online_group_id')->count(),
-            'active_meetings' => Meeting::where('status', 'available')->count(),
-        ];
+        $kpiStats = $this->kpiStats();
 
         $days = Day::all(['id', 'ar_name', 'en_name']);
 
@@ -231,6 +226,7 @@ class MeetingController extends Controller
                 'success' => true,
                 'message' => __('messages.meeting_deleted_success'),
                 'undo_url' => $undoUrl,
+                'kpi' => $this->kpiStats(),
             ]);
         }
 
@@ -256,5 +252,18 @@ class MeetingController extends Controller
         }
 
         return redirect()->back()->with('success', __('messages.flash.undo.restored_success'));
+    }
+
+    /**
+     * KPI card counts for the meetings page, counting distinct meeting slots.
+     */
+    private function kpiStats(): array
+    {
+        return [
+            'total_meetings' => Meeting::countDistinctSlots(Meeting::query()),
+            'in_person_meetings' => Meeting::countDistinctSlots(Meeting::whereNotNull('group_id')),
+            'online_meetings' => Meeting::countDistinctSlots(Meeting::whereNotNull('direct_online_group_id')),
+            'active_meetings' => Meeting::countDistinctSlots(Meeting::where('status', 'available')),
+        ];
     }
 }
