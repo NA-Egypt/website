@@ -111,9 +111,11 @@ class GreatingPagesController extends Controller
             
             $groupsCount = Group::inPersonOnly()->where('service_body_id', $sbId)->count();
             
-            $meetingsCount = Meeting::inPersonOnly()->whereHas('group', function($q) use ($sbId) {
-                $q->where('service_body_id', $sbId);
-            })->count();
+            $meetingsCount = Meeting::countDistinctSlots(
+                Meeting::inPersonOnly()->whereHas('group', function($q) use ($sbId) {
+                    $q->where('service_body_id', $sbId);
+                })
+            );
 
             $neighborhoodsCount = Neighborhood::whereHas('groups', function($q) use ($sbId) {
                 $q->where('service_body_id', $sbId);
@@ -123,7 +125,7 @@ class GreatingPagesController extends Controller
                 $agendas = $user->serviceBody->agendas()->orderBy('agenda_date', 'desc')->get();
             }
         } else {
-            $meetingsCount = Meeting::inPersonOnly()->count();
+            $meetingsCount = Meeting::countDistinctSlots(Meeting::inPersonOnly());
             $groupsCount = Group::inPersonOnly()->count();
             $neighborhoodsCount = Neighborhood::count();
         }
