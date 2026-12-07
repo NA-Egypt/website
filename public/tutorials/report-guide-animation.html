@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/build/assets/core-vendor-BHJtUl81.css">
-    <link rel="stylesheet" href="/build/assets/app-B1tuYdtP.css">
+    <link rel="stylesheet" href="/build/assets/app-CPVyPYAf.css">
     <link rel="stylesheet" href="/build/assets/vendor-select2-8yPzm9Re.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
@@ -297,6 +297,10 @@
 
         /* Desktop View mode expansion */
         .mode-desktop .phone-frame-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
             width: 100% !important;
             height: 680px !important;
             border: none !important;
@@ -675,7 +679,7 @@
                 </div>
 
                 <div class="ch-pills-row">
-                    <button type='button' class='ch-pill-btn active' id='chPill0' onclick='jumpToChapter(0)'>الجزء 1: تقرير مجموعة العمل (Draft)</button><button type='button' class='ch-pill-btn ' id='chPill1' onclick='jumpToChapter(1)'>الجزء 2: تقرير اللجنة وتضمين المسودة (RSC)</button>
+                    <button type='button' class='ch-pill-btn active' id='chPill0' onclick='jumpToChapter(0)'>١. تقرير مجموعة العمل</button><button type='button' class='ch-pill-btn' id='chPill1' onclick='jumpToChapter(1)'>٢. تقرير اللجنة والتضمين</button><button type='button' class='ch-pill-btn' id='chPill2' onclick='jumpToChapter(2)'>٣. مراجعة الإقليم والنشر</button>
                 </div>
             </div>
         </div>
@@ -1303,6 +1307,36 @@
 
                         <main class="page-content hanken-grotesk">
                             <div class="container-fluid" id="scenesContainer">
+
+<style>
+    .t-hl { outline: 3px solid #a78bfa !important; outline-offset: 3px; border-radius: 10px; box-shadow: 0 0 0 6px rgba(167,139,250,0.25) !important; transition: outline 0.2s, box-shadow 0.2s; }
+    .t-toast { display: none; }
+    .t-toast.show { display: block; animation: tIn 0.3s ease; }
+    @keyframes tIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+    .t-status { font-size: 0.75rem; padding: 4px 10px; border-radius: 999px; font-weight: 700; }
+    .t-status.draft { background: #e2e8f0; color: #475569; }
+    .t-status.returned { background: #fee2e2; color: #b91c1c; }
+    .t-status.submitted { background: #fef3c7; color: #b45309; }
+    .t-status.approved { background: #d1fae5; color: #047857; }
+    .t-folder { font-family: monospace; font-size: 0.78rem; background: #0f172a; color: #e2e8f0; padding: 10px 12px; border-radius: 10px; line-height: 1.9; direction: rtl; }
+    .t-folder .on { color: #34d399; font-weight: 700; }
+    .t-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; font-size: 0.8rem; }
+    .t-cal div { padding: 6px 0; border-radius: 8px; background: #f1f5f9; }
+    .t-cal .head { background: transparent; color: #64748b; font-weight: 700; }
+    .t-cal .meet { background: #2563eb; color: #fff; font-weight: 800; }
+    .t-cal .rel { background: #10b981; color: #fff; font-weight: 800; }
+    /* Bootstrap breakpoints follow the browser width, not the phone frame: force the phone layout inside the frame. */
+    .mode-mobile .real-system-viewport .tutorial-scene-box [class*="col-md-"],
+    .mode-mobile .phone-frame-wrapper #embedWorkgroupDrawer [class*="col-md-"] { flex: 0 0 auto; width: 100%; max-width: 100%; }
+    .mode-mobile .real-system-viewport .tutorial-scene-box .border-end { border: 0 !important; }
+    /* Embed drawer lives inside the device frame instead of covering the whole browser window. */
+    .phone-frame-wrapper #embedWorkgroupDrawer { position: absolute; top: 0; bottom: 0; right: 0; left: auto; width: min(880px, 100%) !important; z-index: 1800; box-shadow: -10px 0 40px rgba(0,0,0,0.35); }
+    .phone-frame-wrapper #embedWorkgroupDrawer .offcanvas-body .col-md-5,
+    .phone-frame-wrapper #embedWorkgroupDrawer .offcanvas-body .col-md-7 { max-height: none !important; }
+    .phone-frame-wrapper #embedWorkgroupDrawer .offcanvas-body { overflow-y: auto; }
+    .mode-mobile .phone-frame-wrapper #embedWorkgroupDrawer { top: 28px; }
+</style>
+<div class="alert alert-success border-0 shadow-sm t-toast" id="tToast"><i class="bi bi-check-circle-fill ms-1"></i> <span id="tToastText">تم الحفظ</span></div>
                                     <div class="tutorial-scene-box active" id="sceneBoxWgCreate">
         
           <div class="container-fluid">
@@ -1312,7 +1346,7 @@
     <div class="container mt-4">
         
                     <!-- Workgroup Report Guidance Banner -->
-            <div class="alert alert-info border-0 shadow-sm d-flex align-items-center gap-3 p-3 mb-4 rounded-4 bg-info bg-opacity-10 text-dark">
+            <div id="rWgBanner" class="alert alert-info border-0 shadow-sm d-flex align-items-center gap-3 p-3 mb-4 rounded-4 bg-info bg-opacity-10 text-dark">
                 <div class="rounded-circle bg-info bg-opacity-25 p-2 d-flex align-items-center justify-content-center text-info" style="width: 48px; height: 48px; min-width: 48px;">
                     <i class="bi bi-diagram-3-fill fs-4"></i>
                 </div>
@@ -1341,10 +1375,6 @@
                                 <h5 class="mb-0 fw-bold">مجموعة خطوط المساعدة</h5>
                             </div>
                             <div class="d-flex align-items-center gap-2">
-                                <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3 d-inline-flex align-items-center gap-1.5" data-bs-toggle="modal" data-bs-target="#reportsVideoModal" title="دليل فيديو متحرك: دورة إعداد ودمج التقارير">
-                                    <i class="bi bi-play-circle-fill"></i>
-                                    <span>فيديو توضيحي متحرك</span>
-                                </button>
                                 <span class="badge bg-success text-white px-3 py-2 rounded-pill fw-semibold">
                                     تقرير مجموعة العمل
                                 </span>
@@ -1352,7 +1382,7 @@
                         </div>
                                     </div>
                 <div class="card-body p-4">
-                    <div class="row mb-3 align-items-end g-3">
+                    <div class="row mb-3 align-items-end g-3" id="rWgDateRow">
                         <div class="col-md-4">
                             <label class="form-label fw-bold">تاريخ كتابة التقرير</label>
                             <input type="text" class="form-control bg-light" readonly value="2026-11-11">
@@ -1380,7 +1410,7 @@
             </div>
 
             <!-- Positions Section -->
-            <div class="card mb-4 shadow-sm border-0 rounded-4 overflow-hidden">
+            <div id="rWgPositions" class="card mb-4 shadow-sm border-0 rounded-4 overflow-hidden">
                 <div class="card-header bg-light py-3 border-bottom d-flex justify-content-between align-items-center">
                     <h5 class="mb-0 fw-bold d-flex align-items-center gap-2">
                         <i class="bi bi-people-fill text-primary"></i>
@@ -1422,7 +1452,7 @@
             </div>
 
             <!-- Report Body Sections (Repeatable + Embedded Workgroups) -->
-            <div class="mb-4">
+            <div class="mb-4" id="rWgSections">
                 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                     <h5 class="fw-bold mb-0 d-flex align-items-center gap-2">
                         <i class="bi bi-file-earmark-richtext-fill text-primary"></i>
@@ -1441,7 +1471,7 @@
             </div>
 
             <!-- Attachments Section -->
-            <div class="card mb-4 shadow-sm border-0 rounded-4 overflow-hidden">
+            <div id="rWgAttach" class="card mb-4 shadow-sm border-0 rounded-4 overflow-hidden">
                 <div class="card-header bg-light py-3 border-bottom fw-bold d-flex align-items-center gap-2">
                     <i class="bi bi-paperclip text-info"></i>
                     المرفقات
@@ -1459,6 +1489,7 @@
                                 </div>
                             </div>
                         </div>
+                        <div id="rWgFiles" class="d-flex flex-column gap-1"></div>
                         <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3 mt-2" id="addAttachmentBtn">
                             <i class="bi bi-plus-lg me-1"></i> إضافة مرفق
                         </button>
@@ -1482,11 +1513,11 @@
             </div>
 
             <!-- Form Actions -->
-            <div class="d-flex gap-3 mb-5">
-                <button type="submit" id="saveDraftBtn" class="btn btn-outline-secondary btn-lg flex-fill rounded-pill py-3 fw-semibold">
+            <div class="d-flex gap-3 mb-5" id="rWgActions">
+                <button type="button" id="saveDraftBtn" class="btn btn-outline-secondary btn-lg flex-fill rounded-pill py-3 fw-semibold">
                     <i class="bi bi-file-earmark me-1"></i> حفظ كمسودة للجنة
                 </button>
-                                    <button type="submit" id="submitToCommitteeBtn" class="btn btn-success btn-lg flex-fill rounded-pill py-3 fw-bold shadow-sm">
+                                    <button type="button" id="submitToCommitteeBtn" class="btn btn-success btn-lg flex-fill rounded-pill py-3 fw-bold shadow-sm">
                         <i class="bi bi-send-check me-1"></i> تقديم للجنة التابعة
                     </button>
                             </div>
@@ -1569,10 +1600,10 @@
                         return;
                     }
 
-                    if (document.querySelectorAll('.section-row').length > 1) {
+                    if (reportSectionsContainer.querySelectorAll('.section-row').length > 1) {
                         card.remove();
                         delete quillEditors[currentIndex];
-                        document.querySelectorAll('.section-row:not([data-wg-report-id])').forEach((row, idx) => {
+                        reportSectionsContainer.querySelectorAll('.section-row:not([data-wg-report-id])').forEach((row, idx) => {
                             const span = row.querySelector('.card-header span.fw-bold');
                             if (span) span.textContent = `قسم #${idx + 1}`;
                         });
@@ -1606,7 +1637,7 @@
             }
 
             form.onsubmit = function() {
-                document.querySelectorAll('.section-row').forEach(row => {
+                reportSectionsContainer.querySelectorAll('.section-row').forEach(row => {
                     const idx = row.dataset.index;
                     const contentInput = document.getElementById(`section-content-${idx}`);
                     if (quillEditors[idx] && contentInput) {
@@ -1722,30 +1753,6 @@
             // Offcanvas Workgroup Drawer & Embedding Logic
                     });
     </script>
-    <div class="modal fade" id="reportsVideoModal" tabindex="-1" aria-labelledby="reportsVideoModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered">
-        <div class="modal-content border-0 shadow-lg" style="background: #090d16; border-radius: 20px; overflow: hidden;">
-            <div class="modal-header border-0 py-3 px-4 d-flex justify-content-between align-items-center" style="background: #0f172a; border-bottom: 1px solid rgba(255,255,255,0.08);">
-                <div class="d-flex align-items-center gap-2">
-                    <span class="badge bg-primary px-2.5 py-1 rounded-pill fw-bold">NA Egypt</span>
-                    <h6 class="modal-title fw-bold text-white mb-0" id="reportsVideoModalLabel">
-                        دليل فيديو متحرك: دورة إعداد ودمج التقارير
-                    </h6>
-                </div>
-                <div class="d-flex align-items-center gap-2">
-                    <a href="/tutorials/report-guide-animation.html" target="_blank" class="btn btn-sm btn-outline-light rounded-pill px-3 d-inline-flex align-items-center gap-1.5" title="فتح في نافذة كاملة">
-                        <i class="bi bi-box-arrow-up-right"></i>
-                        <span>فتح في نافذة كاملة</span>
-                    </a>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="إغلاق"></button>
-                </div>
-            </div>
-            <div class="modal-body p-0 position-relative" style="height: 640px; max-height: 80vh;">
-                <iframe src="/tutorials/report-guide-animation.html" style="width: 100%; height: 100%; border: none;" allowfullscreen loading="lazy"></iframe>
-            </div>
-        </div>
-    </div>
-</div>
           </div>
         
     </div>
@@ -1757,7 +1764,7 @@
 </div>
     <div class="container mt-4">
                 
-                    <div class="alert alert-warning d-flex align-items-center justify-content-between mb-4 shadow-sm border-0">
+                    <div id="rCiAlert" class="alert alert-warning d-flex align-items-center justify-content-between mb-4 shadow-sm border-0">
                 <div class="d-flex align-items-center gap-2">
                     <i class="bi bi-bell-fill fs-4 text-warning"></i>
                     <div>
@@ -1768,7 +1775,7 @@
                     <a href="/committee-reports?tab=workgroups" class="btn btn-sm btn-outline-dark fw-bold">
                         <i class="bi bi-eye"></i> مسودات مجموعات العمل (1)
                     </a>
-                    <a href="/committee-reports/create" class="btn btn-sm btn-primary fw-bold">
+                    <a href="/committee-reports/create" id="rCiAdd" class="btn btn-sm btn-primary fw-bold">
                         <i class="bi bi-plus-lg"></i> إضافة تقرير
                     </a>
                 </div>
@@ -1796,10 +1803,6 @@
                                 <a href="/committee-reports-guide" class="btn btn-outline-primary" title="دليل تقارير اللجان ومجموعات العمل">
                     <i class="bi bi-book-half"></i> دليل التقارير
                 </a>
-                <button type="button" class="btn btn-outline-danger d-inline-flex align-items-center gap-1.5" data-bs-toggle="modal" data-bs-target="#reportsVideoModal" title="دليل فيديو متحرك: دورة إعداد ودمج التقارير">
-                    <i class="bi bi-play-circle-fill"></i>
-                    <span>فيديو توضيحي متحرك</span>
-                </button>
                 <button type="button" class="btn btn-outline-success copy-public-link-btn" data-url="/reports-guide?token=naegypt-reports-guide-secret-key-2025" title="نسخ الرابط العام">
                     <i class="bi bi-link-45deg"></i> نسخ الرابط العام
                 </button>
@@ -1995,31 +1998,6 @@
         }
     })();
 </script>
-
-    <div class="modal fade" id="reportsVideoModal" tabindex="-1" aria-labelledby="reportsVideoModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered">
-        <div class="modal-content border-0 shadow-lg" style="background: #090d16; border-radius: 20px; overflow: hidden;">
-            <div class="modal-header border-0 py-3 px-4 d-flex justify-content-between align-items-center" style="background: #0f172a; border-bottom: 1px solid rgba(255,255,255,0.08);">
-                <div class="d-flex align-items-center gap-2">
-                    <span class="badge bg-primary px-2.5 py-1 rounded-pill fw-bold">NA Egypt</span>
-                    <h6 class="modal-title fw-bold text-white mb-0" id="reportsVideoModalLabel">
-                        دليل فيديو متحرك: دورة إعداد ودمج التقارير
-                    </h6>
-                </div>
-                <div class="d-flex align-items-center gap-2">
-                    <a href="/tutorials/report-guide-animation.html" target="_blank" class="btn btn-sm btn-outline-light rounded-pill px-3 d-inline-flex align-items-center gap-1.5" title="فتح في نافذة كاملة">
-                        <i class="bi bi-box-arrow-up-right"></i>
-                        <span>فتح في نافذة كاملة</span>
-                    </a>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="إغلاق"></button>
-                </div>
-            </div>
-            <div class="modal-body p-0 position-relative" style="height: 640px; max-height: 80vh;">
-                <iframe src="/tutorials/report-guide-animation.html" style="width: 100%; height: 100%; border: none;" allowfullscreen loading="lazy"></iframe>
-            </div>
-        </div>
-    </div>
-</div>
           </div>
         
     </div>
@@ -2032,11 +2010,11 @@
     <div class="container mt-4">
         
         
-        <form action="/committee-reports" method="POST" id="reportForm" enctype="multipart/form-data">
-            <input type="hidden" name="_token" value="K6MHH7AYPE70FxW3elsFn0A4sWIJmS58ozYScTwl" autocomplete="off">            <input type="hidden" name="status" id="statusInput" value="draft">
+        <form action="/committee-reports" method="POST" id="creportForm" enctype="multipart/form-data">
+            <input type="hidden" name="_token" value="K6MHH7AYPE70FxW3elsFn0A4sWIJmS58ozYScTwl" autocomplete="off">            <input type="hidden" name="status" id="cstatusInput" value="draft">
 
             <!-- Container for embedded workgroup report IDs -->
-            <div id="embeddedWorkgroupReportsInputs"></div>
+            <div id="cembeddedWorkgroupReportsInputs"></div>
 
             <div class="card mb-4 shadow-sm border-0 rounded-4 overflow-hidden">
                 <div class="card-header bg-light py-3 border-bottom">
@@ -2046,10 +2024,6 @@
                                 <h5 class="mb-0 fw-bold">لجنة العلاقات العامة</h5>
                             </div>
                             <div class="d-flex align-items-center gap-2">
-                                <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3 d-inline-flex align-items-center gap-1.5" data-bs-toggle="modal" data-bs-target="#reportsVideoModal" title="دليل فيديو متحرك: دورة إعداد ودمج التقارير">
-                                    <i class="bi bi-play-circle-fill"></i>
-                                    <span>فيديو توضيحي متحرك</span>
-                                </button>
                                 <span class="badge bg-primary text-white px-3 py-2 rounded-pill fw-semibold">
                                     تقارير اللجان
                                 </span>
@@ -2064,18 +2038,18 @@
                         </div>
                         <div class="col-md-4">
                             <label class="form-label fw-bold">تاريخ الاجتماع <span class="text-danger">*</span></label>
-                            <input type="date" name="meeting_date" class="form-control" required value="">
+                            <input type="date" name="meeting_date" class="form-control" required value="2026-11-14">
                         </div>
                         <div class="col-md-4">
                             <label class="form-label fw-bold">وصف يوم الاجتماع <span class="text-danger">*</span></label>
-                            <input type="text" name="meeting_day_description" class="form-control" placeholder="مثال: أول أحد" required value="">
+                            <input type="text" name="meeting_day_description" class="form-control" placeholder="مثال: أول أحد" required value="السبت الثاني">
                         </div>
                     </div>
                     <div class="row">
                         <div class="col-12">
                             <div class="form-check form-switch mt-2">
-                                <input class="form-check-input" type="checkbox" name="is_exceptional" id="is_exceptional" value="1" >
-                                <label class="form-check-label fw-bold text-danger ms-2" for="is_exceptional">
+                                <input class="form-check-input" type="checkbox" name="is_exceptional" id="cis_exceptional" value="1" >
+                                <label class="form-check-label fw-bold text-danger ms-2" for="cis_exceptional">
                                     اجتماع استثنائي
                                 </label>
                             </div>
@@ -2091,7 +2065,7 @@
                         <i class="bi bi-people-fill text-primary"></i>
                         حالة المناصب
                     </h5>
-                    <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" id="addPositionBtn">
+                    <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" id="caddPositionBtn">
                         <i class="bi bi-plus-lg me-1"></i> إضافة منصب
                     </button>
                 </div>
@@ -2107,7 +2081,7 @@
                                     <th style="width: 60px;"></th>
                                 </tr>
                             </thead>
-                            <tbody id="positionsTableBody">
+                            <tbody id="cpositionsTableBody">
                                 <!-- Dynamic Rows -->
                             </tbody>
                         </table>
@@ -2128,13 +2102,13 @@
 
             <!-- Report Body Sections (Repeatable + Embedded Workgroups) -->
             <div class="mb-4">
-                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2" id="rCcSectionsHead">
                     <h5 class="fw-bold mb-0 d-flex align-items-center gap-2">
                         <i class="bi bi-file-earmark-richtext-fill text-primary"></i>
                         أقسام التقرير
                     </h5>
                     <div class="d-flex gap-2">
-                                                    <button type="button" class="btn btn-success shadow-sm rounded-pill px-3" data-bs-toggle="offcanvas" data-bs-target="#embedWorkgroupDrawer">
+                                                    <button type="button" class="btn btn-success shadow-sm rounded-pill px-3" id="rCcEmbedBtn">
                                 <i class="bi bi-box-arrow-in-down me-1"></i> إدراج تقرير مجموعة عمل
                                 <span class="badge bg-white text-success rounded-pill ms-1" id="availableDraftsCountBadge">1</span>
                             </button>
@@ -2144,7 +2118,7 @@
                     </div>
                 </div>
 
-                <div id="reportSectionsContainer">
+                <div id="creportSectionsContainer">
                     <!-- Dynamic standard sections and embedded workgroup cards will appear here -->
                 </div>
             </div>
@@ -2158,7 +2132,7 @@
                 <div class="card-body p-4">
                     <div class="mb-3">
                         <label class="form-label fw-bold">رفع المرفقات</label>
-                        <div id="attachmentsContainer">
+                        <div id="cattachmentsContainer">
                             <div class="attachment-row mb-2">
                                 <div class="input-group">
                                     <input class="form-control" type="file" name="attachments[]" accept=".pdf,.png,.jpg,.jpeg,.docx,.xlsx">
@@ -2168,7 +2142,7 @@
                                 </div>
                             </div>
                         </div>
-                        <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3 mt-2" id="addAttachmentBtn">
+                        <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3 mt-2" id="caddAttachmentBtn">
                             <i class="bi bi-plus-lg me-1"></i> إضافة مرفق
                         </button>
                         <div class="form-text text-muted mt-2">
@@ -2192,10 +2166,10 @@
 
             <!-- Form Actions -->
             <div class="d-flex gap-3 mb-5">
-                <button type="submit" id="saveDraftBtn" class="btn btn-outline-secondary btn-lg flex-fill rounded-pill py-3 fw-semibold">
+                <button type="button" id="csaveDraftBtn" class="btn btn-outline-secondary btn-lg flex-fill rounded-pill py-3 fw-semibold">
                     <i class="bi bi-file-earmark me-1"></i> حفظ كمسودة
                 </button>
-                                    <button type="submit" id="approveSendBtn" class="btn btn-primary btn-lg flex-fill rounded-pill py-3 fw-bold shadow-sm">
+                                    <button type="button" id="approveSendBtn" class="btn btn-primary btn-lg flex-fill rounded-pill py-3 fw-bold shadow-sm">
                         <i class="bi bi-check-circle me-1"></i> موافقة وإرسال إلى لجنة خدمة الإقليم
                     </button>
                             </div>
@@ -2233,7 +2207,7 @@
                         <small class="text-white-50">اختر مسودة مجموعة عمل لمعاينتها وتضمينها</small>
                     </div>
                 </div>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" aria-label="Close"></button>
             </div>
 
             <div class="offcanvas-body p-0">
@@ -2246,20 +2220,20 @@
 
                         <div class="list-group list-group-flush gap-2" id="drawerDraftsList">
                                                             <a href="javascript:void(0)" class="list-group-item list-group-item-action border rounded-3 p-3 shadow-sm draft-item active" 
-                                   id="drawer-item-" 
-                                   data-report-id="" 
-                                   onclick="selectDrawerReport()">
+                                   id="drawer-item-101" 
+                                   data-report-id="101" 
+                                   onclick="selectDrawerReport(101)">
                                     <div class="d-flex justify-content-between align-items-start mb-2">
                                         <h6 class="fw-bold mb-0 text-truncate" style="max-width: 200px;">مجموعة خطوط المساعدة</h6>
-                                        <span class="badge bg-success text-white rounded-pill small">0 أقسام</span>
+                                        <span class="badge bg-success text-white rounded-pill small">1 قسم</span>
                                     </div>
                                     <div class="text-muted small mb-2">
-                                        <i class="bi bi-calendar3 me-1"></i> 2026-11-11
+                                        <i class="bi bi-calendar3 me-1"></i> 2026-11-07
                                                                                     &bull; اجتماع الجمعة الأول
                                                                             </div>
                                     <div class="d-flex align-items-center justify-content-between">
                                         <span class="badge bg-secondary text-white rounded-pill small">
-                                            <i class="bi bi-paperclip me-1"></i> 0
+                                            <i class="bi bi-paperclip me-1"></i> 1
                                         </span>
                                         <span class="badge bg-primary text-white rounded-pill small px-2 py-1 embed-status-badge">
                                             <i class="bi bi-eye me-1"></i> معاينة المسودة
@@ -2277,10 +2251,10 @@
 
                         <!-- Sticky Embed Action -->
                         <div class="pt-3 border-top mt-3 d-flex justify-content-end gap-2 bg-white sticky-bottom">
-                            <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="offcanvas">
+                            <button type="button" class="btn btn-outline-secondary rounded-pill px-4">
                                 إغلاق
                             </button>
-                            <button type="button" class="btn btn-success rounded-pill px-4 fw-bold shadow-sm" id="drawerEmbedBtn" onclick="embedCurrentDrawerReport()">
+                            <button type="button" class="btn btn-success rounded-pill px-4 fw-bold shadow-sm" id="drawerEmbedBtn">
                                 <i class="bi bi-box-arrow-in-down me-1"></i> تضمين التقرير بالكامل
                             </button>
                         </div>
@@ -2295,7 +2269,7 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            const reportSectionsContainer = document.getElementById('reportSectionsContainer');
+            const reportSectionsContainer = document.getElementById('creportSectionsContainer');
             const addSectionBtn = document.getElementById('addSectionBtn');
             let sectionIndex = 0;
             const quillEditors = {};
@@ -2326,14 +2300,14 @@
                         </div>
                         <div class="mb-3">
                             <label class="form-label fw-bold">محتوى القسم</label>
-                            <div class="quill-editor mb-2" id="quill-editor-${sectionIndex}" style="height: 250px;"></div>
-                            <input type="hidden" name="sections[${sectionIndex}][content]" class="section-content-input" id="section-content-${sectionIndex}">
+                            <div class="quill-editor mb-2" id="cquill-editor-${sectionIndex}" style="height: 250px;"></div>
+                            <input type="hidden" name="sections[${sectionIndex}][content]" class="section-content-input" id="csection-content-${sectionIndex}">
                         </div>
                     </div>
                 `;
                 reportSectionsContainer.appendChild(card);
 
-                const editorId = `#quill-editor-${sectionIndex}`;
+                const editorId = `#cquill-editor-${sectionIndex}`;
                 const quill = new Quill(editorId, {
                     theme: 'snow',
                     modules: {
@@ -2363,10 +2337,10 @@
                         return;
                     }
 
-                    if (document.querySelectorAll('.section-row').length > 1) {
+                    if (reportSectionsContainer.querySelectorAll('.section-row').length > 1) {
                         card.remove();
                         delete quillEditors[currentIndex];
-                        document.querySelectorAll('.section-row:not([data-wg-report-id])').forEach((row, idx) => {
+                        reportSectionsContainer.querySelectorAll('.section-row:not([data-wg-report-id])').forEach((row, idx) => {
                             const span = row.querySelector('.card-header span.fw-bold');
                             if (span) span.textContent = `قسم #${idx + 1}`;
                         });
@@ -2383,9 +2357,9 @@
             addSectionBtn.addEventListener('click', () => addSectionRow());
 
             // Form Submit handler
-            const form = document.querySelector('#reportForm');
-            const statusInput = document.getElementById('statusInput');
-            const saveDraftBtn = document.getElementById('saveDraftBtn');
+            const form = document.querySelector('#creportForm');
+            const statusInput = document.getElementById('cstatusInput');
+            const saveDraftBtn = document.getElementById('csaveDraftBtn');
             const approveSendBtn = document.getElementById('approveSendBtn');
             const submitToCommitteeBtn = document.getElementById('submitToCommitteeBtn');
 
@@ -2400,9 +2374,9 @@
             }
 
             form.onsubmit = function() {
-                document.querySelectorAll('.section-row').forEach(row => {
+                reportSectionsContainer.querySelectorAll('.section-row').forEach(row => {
                     const idx = row.dataset.index;
-                    const contentInput = document.getElementById(`section-content-${idx}`);
+                    const contentInput = document.getElementById(`csection-content-${idx}`);
                     if (quillEditors[idx] && contentInput) {
                         contentInput.value = quillEditors[idx].root.innerHTML;
                     }
@@ -2410,8 +2384,8 @@
             };
 
             // Dynamic Positions Table
-            const positionsTableBody = document.getElementById('positionsTableBody');
-            const addPositionBtn = document.getElementById('addPositionBtn');
+            const positionsTableBody = document.getElementById('cpositionsTableBody');
+            const addPositionBtn = document.getElementById('caddPositionBtn');
             let positionIndex = 0;
 
             function addPositionRow(name = '', status = 'Present', election = false, memberName = '') {
@@ -2460,8 +2434,8 @@
             defaultPositions.forEach(pos => addPositionRow(pos));
 
             // Attachments Handling
-            const attachmentsContainer = document.getElementById('attachmentsContainer');
-            const addAttachmentBtn = document.getElementById('addAttachmentBtn');
+            const attachmentsContainer = document.getElementById('cattachmentsContainer');
+            const addAttachmentBtn = document.getElementById('caddAttachmentBtn');
             const maxAttachments = 5;
 
             function updateRemoveButtons() {
@@ -2514,7 +2488,7 @@
             });
 
             // Offcanvas Workgroup Drawer & Embedding Logic
-                            const availableDrafts = [{"id":null,"wg_name":"\u0645\u062c\u0645\u0648\u0639\u0629 \u062e\u0637\u0648\u0637 \u0627\u0644\u0645\u0633\u0627\u0639\u062f\u0629","meeting_date":"2026-11-11","meeting_day_description":"\u0627\u062c\u062a\u0645\u0627\u0639 \u0627\u0644\u062c\u0645\u0639\u0629 \u0627\u0644\u0623\u0648\u0644","sections":[],"positions":null,"attended_members":null,"attachments":[]}];
+                            const availableDrafts = [{"id":101,"wg_name":"مجموعة خطوط المساعدة","meeting_date":"2026-11-07","meeting_day_description":"اجتماع الجمعة الأول","sections":[{"headline":"أنشطة الشهر","content":"<p>تم الرد على 142 مكالمة على خط المساعدة، وتنظيم نوبات الخدام الأسبوعية.</p>"}],"positions":[{"name":"الرئيس","member_name":"أحمد س.","status":"Present","election":false},{"name":"السكرتير","member_name":"","status":"Vacant","election":true}],"attended_members":"أحمد س.، محمود ع.، كريم م.","attachments":[{"name":"محضر_الاجتماع.pdf","size":"240 KB"}]}];
                 const embeddedReportIds = new Set();
                 let activeSelectedReportId = availableDrafts.length > 0 ? availableDrafts[0].id : null;
 
@@ -2637,7 +2611,7 @@
                     embeddedReportIds.add(reportId);
 
                     // Add hidden input for form submission
-                    const hiddenContainer = document.getElementById('embeddedWorkgroupReportsInputs');
+                    const hiddenContainer = document.getElementById('cembeddedWorkgroupReportsInputs');
                     const input = document.createElement('input');
                     input.type = 'hidden';
                     input.name = 'embedded_workgroup_report_ids[]';
@@ -2659,7 +2633,7 @@
 
                     // Append attendees to attended_members textarea
                     if (r.attended_members) {
-                        const attendedTextarea = document.querySelector('textarea[name="attended_members"]');
+                        const attendedTextarea = document.querySelector('#creportForm textarea[name="attended_members"]');
                         if (attendedTextarea) {
                             const prefix = attendedTextarea.value.trim() ? '\n\n' : '';
                             attendedTextarea.value += prefix + `[${r.wg_name}]: ` + r.attended_members;
@@ -2692,7 +2666,7 @@
                     if (input) input.remove();
 
                     // Remove all section cards corresponding to this workgroup
-                    document.querySelectorAll(`.section-row[data-wg-report-id="${reportId}"]`).forEach(card => {
+                    reportSectionsContainer.querySelectorAll(`.section-row[data-wg-report-id="${reportId}"]`).forEach(card => {
                         const idx = card.dataset.index;
                         delete quillEditors[idx];
                         card.remove();
@@ -2729,33 +2703,84 @@
                 }
                     });
     </script>
-    <div class="modal fade" id="reportsVideoModal" tabindex="-1" aria-labelledby="reportsVideoModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered">
-        <div class="modal-content border-0 shadow-lg" style="background: #090d16; border-radius: 20px; overflow: hidden;">
-            <div class="modal-header border-0 py-3 px-4 d-flex justify-content-between align-items-center" style="background: #0f172a; border-bottom: 1px solid rgba(255,255,255,0.08);">
-                <div class="d-flex align-items-center gap-2">
-                    <span class="badge bg-primary px-2.5 py-1 rounded-pill fw-bold">NA Egypt</span>
-                    <h6 class="modal-title fw-bold text-white mb-0" id="reportsVideoModalLabel">
-                        دليل فيديو متحرك: دورة إعداد ودمج التقارير
-                    </h6>
+          </div>
+        
+    </div>
+<!-- SCENE: RSC review of the committee report -->
+<div class="tutorial-scene-box" id="sceneBoxRscShow">
+    <div class="container-fluid py-3">
+        <h2 class="text-center text-gradient mb-3" style="font-weight: 700;">تفاصيل تقرير اللجنة</h2>
+        <div class="alert alert-danger border-0 shadow-sm small" id="rRscReturnedAlert" style="display: none;">
+            <i class="bi bi-exclamation-octagon-fill ms-1"></i> <b>ملاحظات المراجعة:</b> <span id="rRscReturnedText"></span>
+        </div>
+        <div class="card border-0 shadow-sm rounded-4 mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="fw-bold">لجنة العلاقات العامة</span>
+                    <span class="t-status submitted" id="rRscStatus">مُقدّم</span>
                 </div>
-                <div class="d-flex align-items-center gap-2">
-                    <a href="/tutorials/report-guide-animation.html" target="_blank" class="btn btn-sm btn-outline-light rounded-pill px-3 d-inline-flex align-items-center gap-1.5" title="فتح في نافذة كاملة">
-                        <i class="bi bi-box-arrow-up-right"></i>
-                        <span>فتح في نافذة كاملة</span>
-                    </a>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="إغلاق"></button>
-                </div>
+                <div class="small text-secondary">تاريخ الاجتماع: 2026-11-14 &bull; السبت الثاني</div>
             </div>
-            <div class="modal-body p-0 position-relative" style="height: 640px; max-height: 80vh;">
-                <iframe src="/tutorials/report-guide-animation.html" style="width: 100%; height: 100%; border: none;" allowfullscreen loading="lazy"></iframe>
+        </div>
+        <div class="card border-0 shadow-sm rounded-4 mb-3">
+            <div class="card-body small">
+                <div class="fw-bold mb-1">أقسام التقرير</div>
+                <div class="border-start border-success border-4 ps-2 mb-2"><span class="badge bg-success rounded-pill"><i class="bi bi-link-45deg"></i> مجموعة خطوط المساعدة (2026-11-07)</span><div class="text-secondary mt-1">تم الرد على 142 مكالمة على خط المساعدة، وتنظيم نوبات الخدام الأسبوعية.</div></div>
+                <div class="text-secondary">أنشطة اللجنة: توزيع ٣٠٠ نشرة تعريفية في المستشفيات.</div>
+            </div>
+        </div>
+        <div class="card border-primary mb-5 shadow-sm" id="rRscActions">
+            <div class="card-header bg-primary text-white py-3">
+                <h6 class="mb-0 fw-bold"><i class="bi bi-shield-lock-fill ms-1"></i> إجراءات المراجعة من لجنة خدمة الإقليم</h6>
+            </div>
+            <div class="card-body p-3">
+                <div class="row align-items-start">
+                    <div class="col-md-6 border-end pe-md-4 mb-3 mb-md-0" id="rRscApproveSide">
+                        <h6 class="fw-bold text-success"><i class="bi bi-patch-check-fill ms-1"></i> موافقة ونشر</h6>
+                        <p class="text-muted small mb-2">هذا الإجراء سيجعل التقرير مرئياً لكل الأعضاء في أرشيف التقارير.</p>
+                        <button type="button" class="btn btn-success w-100 py-2 fw-bold" id="rRscApproveBtn"><i class="bi bi-check-lg"></i> موافقة ونشر</button>
+                    </div>
+                    <div class="col-md-6 ps-md-4" id="rRscReturnSide">
+                        <h6 class="fw-bold text-danger"><i class="bi bi-arrow-counterclockwise ms-1"></i> إرجاع إلى اللجنة كمسودة</h6>
+                        <p class="text-muted small mb-2">هذا الإجراء سيعيد التقرير إلى اللجنة ليتم تعديله وإعادة إرساله.</p>
+                        <textarea class="form-control mb-2" rows="2" id="rRscNotes" placeholder="أدخل ملاحظات المراجعة هنا..."></textarea>
+                        <button type="button" class="btn btn-danger w-100 py-2 fw-bold" id="rRscReturnBtn"><i class="bi bi-arrow-left-right"></i> إرجاع إلى المسودة مع الملاحظات</button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 </div>
-          </div>
-        
+
+<!-- SCENE: Release rule + archive -->
+<div class="tutorial-scene-box" id="sceneBoxArchive">
+    <div class="container-fluid py-3">
+        <h2 class="text-center text-gradient mb-3" style="font-weight: 700;">النشر والأرشيف</h2>
+        <div class="card border-0 shadow-sm rounded-4 mb-3" id="rRelease">
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-2 flex-wrap gap-1"><b>ديسمبر ٢٠٢٦</b><span class="small text-success fw-bold">يظهر للمناطق وممثلي المجموعات يوم ١٠</span></div>
+                <div class="t-cal" id="rCalDec"></div>
+                <div class="small text-secondary mt-2">اجتماع اللجنة يوم ١٤ نوفمبر ⟵ يتاح التقرير المعتمد لحسابات المناطق والـ GSR يوم ١٠ من الشهر التالي. اللجان الأخرى تراه فور اعتماده.</div>
+            </div>
+        </div>
+        <div class="fw-bold small mb-1"><i class="bi bi-folder2-open ms-1"></i> حُفظ تلقائياً في أرشيف الإقليم:</div>
+        <div class="t-folder mb-3" id="rFolder">
+            📁 Archives / أجندة إجتماع لجنة خدمة الاقليم<br>
+            &nbsp;&nbsp;📁 أجندة ديسمبر ٢٠٢٦<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;📁 التقارير الشهرية حتى ١٠ ديسمبر ٢٠٢٦<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;📁 لجنة العلاقات العامة<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span id="rFolderFile">📄 تقرير_لجنة_العلاقات_العامة_2026-11-14.pdf</span><br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;📁 المرفقات
+        </div>
+        <div class="card border-0 shadow-sm rounded-4 p-3 mb-5" id="rArchiveRow">
+            <div class="d-flex justify-content-between align-items-center">
+                <div><div class="fw-bold">لجنة العلاقات العامة &bull; نوفمبر ٢٠٢٦</div><div class="small text-secondary">أرشيف التقارير</div></div>
+                <span class="btn btn-sm btn-outline-danger rounded-pill"><i class="bi bi-file-earmark-pdf"></i> PDF</span>
+            </div>
+        </div>
     </div>
+</div>
+
                             </div>
                         </main>
                     </div>
@@ -2848,7 +2873,7 @@
 
     <!-- Script Engine -->
     <script>
-        const DURATION = 140;
+        let DURATION = 140;
         let curTime = 0;
         let isPlaying = false;
         let playSpeed = 1.0;
@@ -2874,245 +2899,328 @@
         const celebModal = document.getElementById('celebModal');
         const stepperDotsBar = document.getElementById('stepperDotsBar');
 
+        // ---------- Tutorial helpers (same pattern as the SB agenda tutorial) ----------
+        const tEl = (id) => document.getElementById(id);
+        const tq = (sel) => document.querySelector(sel);
+        let tLastHl = null;
+
+        function tTypeText(el, text, p) {
+            if (!el) return;
+            const n = Math.round(text.length * Math.min(1, Math.max(0, p)));
+            const val = text.slice(0, n);
+            if ('value' in el && el.tagName !== 'DIV') el.value = val; else el.textContent = val;
+        }
+
+        // Highlight a real element, scroll the viewport to it, and tap its centre.
+        function tHl(target) {
+            document.querySelectorAll('.t-hl').forEach(e => e.classList.remove('t-hl'));
+            const el = typeof target === 'string' ? (tEl(target) || tq(target)) : target;
+            if (!el) return;
+            el.classList.add('t-hl');
+            if (tLastHl === el) return;
+            tLastHl = el;
+            const inDrawer = !!el.closest('#embedWorkgroupDrawer');
+            requestAnimationFrame(() => {
+                const r = el.getBoundingClientRect();
+                const vp = sysViewport.getBoundingClientRect();
+                if (!inDrawer) {
+                    const y = r.top - vp.top + sysViewport.scrollTop;
+                    sysViewport.scrollTo({ top: Math.max(0, y - 120), behavior: 'smooth' });
+                } else {
+                    // Scroll only the drawer body (scrollIntoView would also shift the phone frame itself).
+                    const body = el.closest('.offcanvas-body');
+                    const br = body.getBoundingClientRect();
+                    body.scrollTo({ top: Math.max(0, body.scrollTop + r.top - br.top - 80), behavior: 'smooth' });
+                }
+                setTimeout(() => {
+                    const r2 = el.getBoundingClientRect();
+                    const vp2 = sysViewport.getBoundingClientRect();
+                    triggerTouch(r2.left - vp2.left + r2.width / 2, r2.top - vp2.top + sysViewport.scrollTop + r2.height / 2);
+                }, 450);
+            });
+        }
+
+        function tToast(text) {
+            if (text) { tEl('tToastText').textContent = text; tEl('tToast').classList.add('show'); }
+            else tEl('tToast').classList.remove('show');
+        }
+
+        function tSetStatus(el, status) {
+            const labels = { draft: 'مسودة', submitted: 'مُقدّم', approved: 'معتمد', returned: 'مسودة (أُعيد بملاحظات)' };
+            el.className = 't-status ' + status;
+            el.textContent = labels[status];
+        }
+
+        function tSidebar(open) {
+            sysViewport.classList.toggle('sidebar-drawer-open', open);
+            const menu = tEl('menuReportsAgendas');
+            if (menu) menu.classList.toggle('show', open);
+        }
+
+        // Keep the step sheet, toast, celebration card and embed drawer pinned to the device frame.
+        (function pinOverlays() {
+            const frame = document.getElementById('phoneWrapper');
+            frame.appendChild(document.getElementById('mobileSheet'));
+            frame.appendChild(celebModal);
+            const toast = tEl('tToast');
+            toast.style.cssText = 'position:absolute; top:44px; left:12px; right:12px; z-index:1900;';
+            frame.appendChild(toast);
+            frame.appendChild(tEl('embedWorkgroupDrawer'));
+        })();
+
+        (function buildCalendar() {
+            const head = ['سبت', 'أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة'];
+            let html = head.map(h => `<div class="head">${h}</div>`).join('');
+            for (let i = 0; i < 3; i++) html += '<div style="background:transparent"></div>'; // 1 Dec 2026 = Tuesday
+            for (let d = 1; d <= 31; d++) html += `<div data-d="${d}">${d}</div>`;
+            tEl('rCalDec').innerHTML = html;
+        })();
+
+        // ---------- Scene state (seek-safe: every call fully defines what the scene shows) ----------
+        const rLevel = (level, p) => (lvl) => level > lvl ? 1 : (level === lvl ? p : 0);
+
+        // level: 3 date, 4 positions + attendance, 5 sections, 6 attachments
+        function rWgState(level, p) {
+            const full = rLevel(level, p);
+            tq('#reportForm input[name="meeting_date"]').value = full(3) > 0.15 ? '2026-11-07' : '';
+            tTypeText(tq('#reportForm input[name="meeting_day_description"]'), 'اجتماع الجمعة الأول', (full(3) - 0.3) * 1.6);
+
+            const rows = document.querySelectorAll('#positionsTableBody tr');
+            const plan = [['أحمد س.', 'Present', false, 0.15], ['محمود ع.', 'Present', false, 0.3], ['', 'Vacant', true, 0.45], ['كريم م.', 'Excused', false, 0.6]];
+            rows.forEach((tr, i) => {
+                const [name, status, election, at] = plan[i] || ['', 'Present', false, 2];
+                const on = full(4) > at;
+                tr.querySelector('input[type="text"][name$="[member_name]"]').value = on ? name : '';
+                tr.querySelector('select').value = on ? status : 'Present';
+                tr.querySelector('input[type="checkbox"]').checked = on && election;
+            });
+            tTypeText(tq('#reportForm textarea[name="attended_members"]'), 'أحمد س.، محمود ع.، كريم م.', (full(4) - 0.7) * 3.5);
+
+            tTypeText(tq('#reportForm input[name="sections[0][headline]"]'), 'أنشطة الشهر', full(5) * 3);
+            const ed = tq('#quill-editor-0 .ql-editor');
+            if (ed) {
+                const text = 'تم الرد على 142 مكالمة على خط المساعدة، وتنظيم نوبات الخدام الأسبوعية.';
+                const n = Math.round(text.length * Math.min(1, Math.max(0, (full(5) - 0.3) * 1.5)));
+                const html = n ? `<p>${text.slice(0, n)}</p>` : '<p><br></p>';
+                if (ed.innerHTML !== html) ed.innerHTML = html;
+            }
+
+            const files = [];
+            if (full(6) > 0.3) files.push('<i class="bi bi-file-earmark-pdf text-danger"></i> محضر_الاجتماع.pdf <span class="text-secondary">(240 KB)</span>');
+            if (full(6) > 0.6) files.push('<i class="bi bi-file-earmark-image text-primary"></i> فاتورة_الاتصالات.jpg <span class="text-secondary">(1.1 MB)</span>');
+            const filesHtml = files.map(f => `<div class="border rounded-3 px-2 py-1 small bg-light">${f}</div>`).join('');
+            if (tEl('rWgFiles').innerHTML !== filesHtml) tEl('rWgFiles').innerHTML = filesHtml;
+        }
+
+        let rEmbedded = false;
+        function rSetDrawer(open) { tEl('embedWorkgroupDrawer').classList.toggle('show', open); }
+        function rSetEmbedded(on) {
+            if (on === rEmbedded) return;
+            rEmbedded = on;
+            if (on) {
+                window.embedWorkgroupReport(101);
+            } else {
+                window.unEmbedWorkgroupReport(101);
+                tq('#creportForm textarea[name="attended_members"]').value = '';
+            }
+        }
+
+        // level: 10 open drawer, 11 embed, 12 send
+        function rCcState(level, p) {
+            rSetDrawer((level === 10 && p > 0.3) || (level === 11 && p < 0.55));
+            rSetEmbedded(level > 11 || (level === 11 && p >= 0.55));
+        }
+
+        // mode: submitted | approved | returned; notesP: how much of the review note is typed
+        function rRscState(mode, notesP) {
+            tSetStatus(tEl('rRscStatus'), mode);
+            tEl('rRscActions').style.display = mode === 'submitted' ? '' : 'none';
+            tTypeText(tEl('rRscNotes'), 'يرجى إرفاق إيصالات مصروفات النشرات.', notesP);
+            tEl('rRscReturnedAlert').style.display = mode === 'returned' ? '' : 'none';
+            tEl('rRscReturnedText').textContent = 'يرجى إرفاق إيصالات مصروفات النشرات.';
+        }
+
+        function rResetAll() {
+            rWgState(0, 0); rCcState(0, 0); rRscState('submitted', 0);
+        }
+
+        const C_WG = '#10b981', C_COMM = '#2563eb', C_WARN = '#f59e0b', C_RSC = '#8b5cf6', C_DONE = '#06b6d4';
+
         const steps = [
+    // CHAPTER 1: WORKGROUP DRAFT
     {
-        start: 0,
-        end: 10,
-        chapterIdx: 0,
-        shortTitle: "بانر مجموعة العمل",
-        title: "الخطوة 1: مدخل تقرير مجموعة العمل وتحديد اللجنة التابعة لها",
-        desc: "استعراض بانر إرشادات مجموعة العمل باللون الأخضر والتأكد من تبعية المجموعة للجنة العلاقات العامة.",
-        icon: "bi-diagram-3-fill",
-        borderColor: "#10b981",
-        iconColor: "#10b981",
-        touchPos: { x: 200, y: 140 },
-        scrollTo: 0,
+        chapterIdx: 0, shortTitle: "القائمة الجانبية",
+        title: "الخطوة 1: الوصول لتقارير اللجان من القائمة الجانبية",
+        desc: "من قسم (التقارير والأجندات) اختر (تقارير اللجان). خادم مجموعة العمل يضيف تقريره من نفس الصفحة.",
+        icon: "bi-list", borderColor: C_WG, iconColor: C_WG,
         action: (p) => {
-            showScene('sceneBoxWgCreate');
-            celebModal.classList.remove('active');
-            sysViewport.classList.remove('sidebar-drawer-open');
+            showScene('sceneBoxWgCreate'); tToast(null); rResetAll();
+            tSidebar(true);
+            tHl(tq('#menuReportsAgendas a[href="/committee-reports"]'));
         }
     },
     {
-        start: 10,
-        end: 20,
-        chapterIdx: 0,
-        shortTitle: "التاريخ والوصف",
-        title: "الخطوة 2: تحديد تاريخ الاجتماع ووصف دورة الاجتماع",
-        desc: "إدخال تاريخ الاجتماع الفعلي (2026-11-07)، وكتابة وصف دورة الاجتماع (اجتماع الجمعة الأول من كل شهر).",
-        icon: "bi-calendar-check-fill",
-        borderColor: "#10b981",
-        iconColor: "#10b981",
-        touchPos: { x: 190, y: 220 },
-        scrollTo: 120,
-        action: (p) => {
-            showScene('sceneBoxWgCreate');
-            const dateIn = document.querySelector('#sceneBoxWgCreate input[name="meeting_date"]');
-            if (dateIn) dateIn.value = "2026-11-07";
-            const descIn = document.querySelector('#sceneBoxWgCreate input[name="meeting_day_description"]');
-            if (descIn) {
-                const text = "اجتماع الجمعة الأول من شهر نوفمبر";
-                descIn.value = text.slice(0, Math.floor(p * text.length));
-            }
-        }
+        chapterIdx: 0, shortTitle: "تنبيه مجموعة العمل",
+        title: "الخطوة 2: نموذج تقرير مجموعة العمل",
+        desc: "يظهر تنبيه يوضح اللجنة التابعة لها المجموعة (لجنة العلاقات العامة): التقرير يُحفظ كمسودة لتضمنه اللجنة في تقريرها للإقليم.",
+        icon: "bi-diagram-3-fill", borderColor: C_WG, iconColor: C_WG,
+        action: (p) => { showScene('sceneBoxWgCreate'); tSidebar(false); rWgState(2, p); tHl('rWgBanner'); }
     },
     {
-        start: 20,
-        end: 32,
-        chapterIdx: 0,
-        shortTitle: "حضور الخدام",
-        title: "الخطوة 3: جدول الخدام المؤتمنين والمراكز والحضور",
-        desc: "مراجعة صفوف الخدام المؤتمنين (خادم خط المساعدة، مقرر المجموعة، أمين الصندوق) وتحديد حالتهم (حاضر).",
-        icon: "bi-people-fill",
-        borderColor: "#10b981",
-        iconColor: "#10b981",
-        touchPos: { x: 190, y: 340 },
-        scrollTo: 260,
-        action: (p) => {
-            showScene('sceneBoxWgCreate');
-        }
+        chapterIdx: 0, shortTitle: "تاريخ الاجتماع",
+        title: "الخطوة 3: تاريخ الاجتماع ووصف يومه",
+        desc: "تاريخ الكتابة يُملأ تلقائياً. أدخل تاريخ الاجتماع (2026-11-07) ووصف اليوم (اجتماع الجمعة الأول).",
+        icon: "bi-calendar-check-fill", borderColor: C_WG, iconColor: C_WG,
+        action: (p) => { showScene('sceneBoxWgCreate'); rWgState(3, p); tHl('rWgDateRow'); }
     },
     {
-        start: 32,
-        end: 44,
-        chapterIdx: 0,
-        shortTitle: "أقسام التقرير",
-        title: "الخطوة 4: تدوين أقسام التقرير والأنشطة المنفذة",
-        desc: "كتابة إنجازات الشهر: الرد على 142 مكالمة مساعدة، وتحديث خطوط الدعم الإلكتروني.",
-        icon: "bi-pencil-square",
-        borderColor: "#10b981",
-        iconColor: "#10b981",
-        touchPos: { x: 180, y: 440 },
-        scrollTo: 380,
-        action: (p) => {
-            showScene('sceneBoxWgCreate');
-            const txt = document.querySelector('#sceneBoxWgCreate textarea');
-            if (txt) {
-                const val = "تم الرد على 142 مكالمة مساعدة هاتفية، وتحديث بيانات خطوط الدعم الأسبوعي وتنظيم نوبات الخدام بنجاح.";
-                txt.value = val.slice(0, Math.floor(p * val.length));
-            }
-        }
+        chapterIdx: 0, shortTitle: "المناصب والحضور",
+        title: "الخطوة 4: حالة المناصب والأعضاء الحاضرون",
+        desc: "لكل منصب اكتب اسم العضو واختر الحالة (حاضر، غائب، معتذر، شاغر)، وعلّم (مفتوح للترشيح) للمنصب الشاغر. ثم اكتب أسماء الحاضرين.",
+        icon: "bi-people-fill", borderColor: C_WG, iconColor: C_WG,
+        action: (p) => { showScene('sceneBoxWgCreate'); rWgState(4, p); tHl(p < 0.7 ? 'rWgPositions' : tq('#reportForm textarea[name="attended_members"]').closest('.card')); }
     },
     {
-        start: 44,
-        end: 56,
-        chapterIdx: 0,
-        shortTitle: "الموقف المالي",
-        title: "الخطوة 5: تقرير الخزينة والموقف المالي والعهد المنصرفة",
-        desc: "تسجيل الموقف المالي: الرصيد الافتتاحي، المنصرفات، والرصيد المتبقي (450 ج.م).",
-        icon: "bi-cash-coin",
-        borderColor: "#10b981",
-        iconColor: "#10b981",
-        touchPos: { x: 180, y: 520 },
-        scrollTo: 480,
-        action: (p) => {
-            showScene('sceneBoxWgCreate');
-        }
+        chapterIdx: 0, shortTitle: "أقسام التقرير",
+        title: "الخطوة 5: كتابة أقسام التقرير",
+        desc: "لكل قسم عنوان اختياري ومحتوى منسق. أضف أقساماً أخرى بزر (إضافة قسم).",
+        icon: "bi-pencil-square", borderColor: C_WG, iconColor: C_WG,
+        action: (p) => { showScene('sceneBoxWgCreate'); rWgState(5, p); tHl('rWgSections'); }
     },
     {
-        start: 56,
-        end: 68,
-        chapterIdx: 0,
-        shortTitle: "المرفقات (5 ملفات)",
-        title: "الخطوة 6: إرفاق المستندات ومحاضر الاجتماع (بحد أقصى 5 ملفات)",
-        desc: "رفع محضر الاجتماع وفواتير الاتصالات مع الالتزام بالحد الأقصى للنظام (5 ملفات مرفقة).",
-        icon: "bi-paperclip",
-        borderColor: "#10b981",
-        iconColor: "#10b981",
-        touchPos: { x: 180, y: 580 },
-        scrollTo: 540,
-        action: (p) => {
-            showScene('sceneBoxWgCreate');
-        }
+        chapterIdx: 0, shortTitle: "المرفقات",
+        title: "الخطوة 6: المرفقات (حتى ٥ ملفات)",
+        desc: "حتى ٥ ملفات بحجم أقصى ٥ ميجا لكل ملف: PDF أو صور أو Word أو Excel.",
+        icon: "bi-paperclip", borderColor: C_WG, iconColor: C_WG,
+        action: (p) => { showScene('sceneBoxWgCreate'); tToast(null); rWgState(6, p); tHl('rWgAttach'); }
     },
     {
-        start: 68,
-        end: 80,
-        chapterIdx: 0,
-        shortTitle: "الحفظ كمسودة (أصل)",
-        title: "الخطوة 7: ⚠️ الحفظ كمسودة (Draft) - القاعدة التشغيلية الجوهرية",
-        desc: "💡 تقارير مجموعات العمل تُحفظ كمسودة فقط ولا تُرسل لـ RSC مباشرة! بل تُراجع وتُضمن بواسطة لجنة الخدمة الأم.",
-        icon: "bi-shield-exclamation",
-        borderColor: "#f59e0b",
-        iconColor: "#f59e0b",
-        touchPos: { x: 190, y: 640 },
-        scrollTo: 600,
+        chapterIdx: 0, shortTitle: "يُحفظ كمسودة",
+        title: "الخطوة 7: تقرير مجموعة العمل يُحفظ كمسودة فقط",
+        desc: "مجموعة العمل لا ترسل للإقليم مباشرة. الزران (حفظ كمسودة للجنة) و(تقديم للجنة التابعة) يحفظان التقرير كمسودة تظهر للجنة الأم لتضمينها.",
+        icon: "bi-shield-exclamation", borderColor: C_WARN, iconColor: C_WARN,
         action: (p) => {
-            showScene('sceneBoxWgCreate');
-            if (p > 0.5) triggerTouch(190, 640);
+            showScene('sceneBoxWgCreate'); rWgState(7, p);
+            tToast(p > 0.5 ? 'تم الحفظ كمسودة بانتظار تضمين لجنة العلاقات العامة' : null);
+            tHl(p < 0.5 ? 'rWgActions' : 'rWgBanner');
         }
     },
 
-    // CHAPTER 2: COMMITTEE (80s - 140s)
+    // CHAPTER 2: COMMITTEE REPORT & EMBEDDING
     {
-        start: 80,
-        end: 92,
-        chapterIdx: 1,
-        shortTitle: "إشعار المسودة المعلقة",
-        title: "الخطوة 8: تسجيل دخول رئيس لجنة الخدمة وإشعار المسودة المعلقة",
-        desc: "يدخل رئيس لجنة العلاقات العامة، فيظهر التنبيه الأصفر: (يوجد عدد 1 تقرير غير مضمن لمجموعات العمل التابعة).",
-        icon: "bi-bell-fill",
-        borderColor: "#2563eb",
-        iconColor: "#2563eb",
-        touchPos: { x: 190, y: 150 },
-        scrollTo: 0,
+        chapterIdx: 1, shortTitle: "تنبيه المسودات",
+        title: "الخطوة 8: تنبيه اللجنة بمسودات مجموعات العمل",
+        desc: "عند دخول لجنة العلاقات العامة يظهر تنبيه أصفر بعدد مسودات مجموعات العمل التابعة بانتظار الإدراج، وتبويب (مسودات مجموعات العمل) لقراءتها.",
+        icon: "bi-bell-fill", borderColor: C_COMM, iconColor: C_COMM,
+        action: (p) => { showScene('sceneBoxCommIndex'); tToast(null); rWgState(7, 1); rCcState(9, 0); tHl('rCiAlert'); }
+    },
+    {
+        chapterIdx: 1, shortTitle: "إضافة تقرير",
+        title: "الخطوة 9: إضافة تقرير اللجنة",
+        desc: "اضغط (إضافة تقرير) لفتح نموذج تقرير اللجنة الموحد الذي سيُرسل إلى لجنة خدمة الإقليم.",
+        icon: "bi-plus-circle-fill", borderColor: C_COMM, iconColor: C_COMM,
+        action: (p) => { showScene('sceneBoxCommIndex'); rCcState(9, 0); tHl('rCiAdd'); }
+    },
+    {
+        chapterIdx: 1, shortTitle: "نافذة الإدراج",
+        title: "الخطوة 10: (إدراج تقرير مجموعة عمل)",
+        desc: "في قسم أقسام التقرير اضغط (إدراج تقرير مجموعة عمل) فتفتح نافذة جانبية لمعاينة المسودة: المناصب، الحضور، الأقسام، والمرفقات.",
+        icon: "bi-box-arrow-in-down", borderColor: C_COMM, iconColor: C_COMM,
+        action: (p) => { showScene('sceneBoxCommCreate'); rCcState(10, p); tHl(p < 0.3 ? 'rCcEmbedBtn' : 'drawerPreviewContent'); }
+    },
+    {
+        chapterIdx: 1, shortTitle: "التضمين",
+        title: "الخطوة 11: (تضمين التقرير بالكامل)",
+        desc: "يُضاف تقرير مجموعة العمل كقسم بإطار أخضر داخل تقرير اللجنة، وتتحول حالته إلى (مُضمَّن). (إلغاء التضمين) يعيده مسودة مستقلة.",
+        icon: "bi-link-45deg", borderColor: C_RSC, iconColor: C_RSC,
         action: (p) => {
-            showScene('sceneBoxCommIndex');
-            celebModal.classList.remove('active');
+            showScene('sceneBoxCommCreate'); tToast(null); rCcState(11, p);
+            tHl(p < 0.55 ? 'drawerEmbedBtn' : tq('#creportSectionsContainer .section-row[data-wg-report-id]'));
         }
     },
     {
-        start: 92,
-        end: 104,
-        chapterIdx: 1,
-        shortTitle: "إنشاء تقرير اللجنة",
-        title: "الخطوة 9: بدء إنشاء تقرير لجنة العلاقات العامة للشهر الحالي",
-        desc: "الضغط على زر (إضافة تقرير) للانتقال لنموذج تقرير اللجنة الأم الموجه إلى لجنة خدمة الإقليم (RSC).",
-        icon: "bi-plus-circle-fill",
-        borderColor: "#2563eb",
-        iconColor: "#2563eb",
-        touchPos: { x: 260, y: 180 },
-        scrollTo: 0,
+        chapterIdx: 1, shortTitle: "الإرسال للإقليم",
+        title: "الخطوة 12: (موافقة وإرسال إلى لجنة خدمة الإقليم)",
+        desc: "بعد مراجعة الأقسام والتضمينات اضغط (موافقة وإرسال إلى لجنة خدمة الإقليم) فتصبح حالة التقرير (مُقدّم).",
+        icon: "bi-send-check-fill", borderColor: C_COMM, iconColor: C_COMM,
         action: (p) => {
-            if (p > 0.6) {
-                triggerTouch(260, 180);
-                showScene('sceneBoxCommCreate');
-            } else {
-                showScene('sceneBoxCommIndex');
-            }
+            showScene('sceneBoxCommCreate'); rCcState(12, p);
+            tToast(p > 0.5 ? 'تم إرسال تقرير اللجنة إلى لجنة خدمة الإقليم' : null);
+            tHl('approveSendBtn');
+        }
+    },
+
+    // CHAPTER 3: RSC REVIEW, RELEASE & ARCHIVE
+    {
+        chapterIdx: 2, shortTitle: "مراجعة الإقليم",
+        title: "الخطوة 13: لجنة خدمة الإقليم تراجع التقرير",
+        desc: "التقرير الآن (مُقدّم). إجراءات المراجعة تظهر لحسابات لجنة خدمة الإقليم فقط: (موافقة ونشر) أو (إرجاع إلى اللجنة كمسودة).",
+        icon: "bi-shield-lock-fill", borderColor: C_RSC, iconColor: C_RSC,
+        action: (p) => { showScene('sceneBoxRscShow'); tToast(null); rRscState('submitted', 0); tHl(p < 0.4 ? 'rRscStatus' : 'rRscActions'); }
+    },
+    {
+        chapterIdx: 2, shortTitle: "موافقة ونشر",
+        title: "الخطوة 14: (موافقة ونشر)",
+        desc: "يصبح التقرير (معتمد)، ويُولَّد ملف PDF شامل (مع تقارير مجموعات العمل المضمنة) ويُحفظ تلقائياً في أرشيف الإقليم.",
+        icon: "bi-patch-check-fill", borderColor: C_DONE, iconColor: C_DONE,
+        action: (p) => {
+            showScene('sceneBoxRscShow');
+            const done = p > 0.5;
+            rRscState(done ? 'approved' : 'submitted', 0);
+            tToast(done ? 'تمت الموافقة وحُفظ التقرير في أرشيف الإقليم' : null);
+            tHl(done ? 'rRscStatus' : 'rRscApproveBtn');
         }
     },
     {
-        start: 104,
-        end: 116,
-        chapterIdx: 1,
-        shortTitle: "فتح نافذة التضمين",
-        title: "الخطوة 10: فتح النافذة الجانبية الحقيقية لمراجعة مسودات مجموعات العمل",
-        desc: "الضغط على زر (استعراض وتضمين التقارير) لفتح الـ Offcanvas ومراجعة مسودة مجموعة خطوط المساعدة.",
-        icon: "bi-box-arrow-in-left",
-        borderColor: "#2563eb",
-        iconColor: "#2563eb",
-        touchPos: { x: 190, y: 310 },
-        scrollTo: 220,
+        chapterIdx: 2, shortTitle: "الإرجاع بملاحظات",
+        title: "الخطوة 15: وإذا كانت هناك ملاحظات؟",
+        desc: "بدلاً من الاعتماد تكتب لجنة خدمة الإقليم ملاحظات المراجعة (إجبارية) وتضغط (إرجاع إلى المسودة مع الملاحظات)، فيعود للجنة مع تنبيه أحمر بالملاحظات لتعدل وتعيد الإرسال.",
+        icon: "bi-arrow-counterclockwise", borderColor: "#ef4444", iconColor: "#ef4444",
         action: (p) => {
-            showScene('sceneBoxCommCreate');
-            const drawerBtn = document.querySelector('#sceneBoxCommCreate [data-bs-target="#workgroupReportsOffcanvas"]');
-            if (drawerBtn && p > 0.4) {
-                triggerTouch(190, 310);
-                const offcanvasEl = document.getElementById('workgroupReportsOffcanvas');
-                if (offcanvasEl) {
-                    const bsOffcanvas = bootstrap.Offcanvas.getOrCreateInstance(offcanvasEl);
-                    bsOffcanvas.show();
-                }
-            }
+            showScene('sceneBoxRscShow'); tToast(null);
+            const returned = p > 0.7;
+            rRscState(returned ? 'returned' : 'submitted', (p - 0.05) * 2.2);
+            tHl(returned ? 'rRscReturnedAlert' : (p < 0.5 ? 'rRscNotes' : 'rRscReturnBtn'));
         }
     },
     {
-        start: 116,
-        end: 128,
-        chapterIdx: 1,
-        shortTitle: "التضمين الفوري",
-        title: "الخطوة 11: التضمين الرسمي وتحول الحالة الفوري إلى مُضمّن (Embedded)",
-        desc: "الضغط على زر تضمين في التقرير، فتتحول حالة تقرير مجموعة العمل فوراً إلى (مُضمّن - Embedded) باللون الأخضر.",
-        icon: "bi-link-45deg",
-        borderColor: "#8b5cf6",
-        iconColor: "#8b5cf6",
-        touchPos: { x: 200, y: 350 },
-        scrollTo: 260,
+        chapterIdx: 2, shortTitle: "قاعدة يوم ١٠",
+        title: "الخطوة 16: متى يظهر التقرير للمناطق وممثلي المجموعات؟",
+        desc: "التقرير المعتمد يظهر لحسابات المناطق والـ GSR يوم ١٠ من الشهر التالي لتاريخ الاجتماع: اجتماع ١٤ نوفمبر ⟵ يظهر يوم ١٠ ديسمبر. اللجان الأخرى تراه فور اعتماده.",
+        icon: "bi-calendar-check", borderColor: C_DONE, iconColor: C_DONE,
         action: (p) => {
-            showScene('sceneBoxCommCreate');
-            if (p > 0.5) {
-                triggerTouch(200, 350);
-                const offcanvasEl = document.getElementById('workgroupReportsOffcanvas');
-                if (offcanvasEl) {
-                    const bsOffcanvas = bootstrap.Offcanvas.getInstance(offcanvasEl);
-                    if (bsOffcanvas) bsOffcanvas.hide();
-                }
-            }
+            showScene('sceneBoxArchive'); tToast(null);
+            document.querySelectorAll('#rCalDec [data-d]').forEach(d => d.className = '');
+            if (p > 0.4) tq('#rCalDec [data-d="10"]').className = 'rel';
+            tEl('rFolderFile').className = '';
+            tHl('rRelease');
         }
     },
     {
-        start: 128,
-        end: 140,
-        chapterIdx: 1,
-        shortTitle: "الإرسال النهائي لـ RSC",
-        title: "الخطوة 12: الاعتماد والإرسال النهائي لتقرير اللجنة الشامل إلى خدمة الإقليم",
-        desc: "الضغط على زر (اعتماد وإرسال التقرير النهائي للإقليم) قبل الموعد النهائي (يوم 10 من الشهر) ليكتمل رفع التقرير الموحد.",
-        icon: "bi-send-check-fill",
-        borderColor: "#10b981",
-        iconColor: "#10b981",
-        touchPos: { x: 190, y: 460 },
-        scrollTo: 420,
+        chapterIdx: 2, shortTitle: "الأرشيف",
+        title: "الخطوة 17: الحفظ التلقائي في أرشيف الإقليم",
+        desc: "يُحفظ ملف الـ PDF ومرفقاته في مجلد اللجنة داخل (التقارير الشهرية حتى ١٠ ديسمبر ٢٠٢٦) لأجندة اجتماع الإقليم القادم، ويظهر في صفحة أرشيف التقارير.",
+        icon: "bi-folder-check", borderColor: C_DONE, iconColor: C_DONE,
         action: (p) => {
-            showScene('sceneBoxCommCreate');
-            if (p > 0.5) {
-                triggerTouch(190, 460);
+            showScene('sceneBoxArchive'); tToast(null);
+            tq('#rCalDec [data-d="10"]').className = 'rel';
+            tEl('rFolderFile').className = p > 0.3 ? 'on' : '';
+            tHl(p < 0.65 ? 'rFolder' : 'rArchiveRow');
+            if (p > 0.92) {
+                tEl('celebText').textContent = 'تعرفت على دورة التقارير كاملة: مسودة مجموعة العمل، التضمين في تقرير اللجنة، مراجعة الإقليم، النشر يوم ١٠، والأرشفة التلقائية.';
                 celebModal.classList.add('active');
-                document.getElementById('celebText').innerText = "تم إكمال دورة تقارير اللجان ومجموعات العمل بنجاح على واجهة الهاتف المحمول.";
+            } else {
+                celebModal.classList.remove('active');
             }
         }
     }
 ];
+
+        // Assign timings: 10 seconds per step.
+        const STEP_SECONDS = 10;
+        steps.forEach((s, i) => { s.start = i * STEP_SECONDS; s.end = (i + 1) * STEP_SECONDS; });
+        DURATION = steps.length * STEP_SECONDS;
+        document.getElementById('timeTotal').innerText = `${String(Math.floor(DURATION / 60)).padStart(2, '0')}:${String(DURATION % 60).padStart(2, '0')}`;
 
         // Initialize Stepper Dots
         function initStepperDots() {
@@ -3217,6 +3325,8 @@
                 }
             }
             currentStepIdx = stepIdx;
+            if (stepIdx !== steps.length - 1) celebModal.classList.remove('active');
+            if (stepIdx !== 0) tSidebar(false);
 
             // Execute step action
             activeStep.action(Math.min(1, Math.max(0, p)));
