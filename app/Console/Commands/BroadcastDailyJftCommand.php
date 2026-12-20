@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Jobs\SendWhatsAppBroadcast;
+use App\Models\WhatsAppBroadcastLog;
 use App\Services\JftService;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
@@ -12,7 +13,7 @@ class BroadcastDailyJftCommand extends Command
     /**
      * The name and signature of the console command.
      */
-    protected $signature = 'whatsapp:broadcast-jft';
+    protected $signature = 'whatsapp:broadcast-jft {--force : Dispatch even if today\'s JFT broadcast was already sent}';
 
     /**
      * The console command description.
@@ -65,8 +66,20 @@ class BroadcastDailyJftCommand extends Command
 
         $broadcastTitle = "Just For Today - {$pageDate}";
 
+        if (!$this->option('force')) {
+            $alreadyDispatched = WhatsAppBroadcastLog::where('channel', 'jft')
+                ->where('title', $broadcastTitle)
+                ->whereNotIn('status', ['failed', 'cancelled'])
+                ->exists();
+
+            if ($alreadyDispatched) {
+                $this->warn("Broadcast '{$broadcastTitle}' has already been dispatched today. Skipping (use --force to override).");
+                return Command::SUCCESS;
+            }
+        }
+
         $this->info("Dispatching broadcast job: {$broadcastTitle}");
-        SendWhatsAppBroadcast::dispatch('jft', $broadcastTitle, $message);
+        SendWhatsAppBroadcast::startBroadcast('jft', $broadcastTitle, $message);
 
         $this->info('Broadcast job dispatched successfully.');
         return Command::SUCCESS;

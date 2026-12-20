@@ -421,7 +421,7 @@ class WhatsAppSubscriberController extends Controller
             'message' => 'required|string|max:4000',
         ]);
 
-        SendWhatsAppBroadcast::dispatch(
+        SendWhatsAppBroadcast::startBroadcast(
             $validated['channel'],
             $validated['title'],
             $validated['message'],
