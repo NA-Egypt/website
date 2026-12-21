@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class InventoryItem extends Model
@@ -48,14 +50,16 @@ class InventoryItem extends Model
         return $this->hasMany(InventoryTransaction::class);
     }
 
-    public function damagedTransactions()
+    /** @return HasMany<InventoryTransaction, $this> */
+    public function damagedTransactions(): HasMany
     {
         return $this->hasMany(InventoryTransaction::class)
             ->where('type', 'damaged')
             ->orderBy('created_at', 'desc');
     }
 
-    public function lastActiveReceiveTransaction()
+    /** @return HasOne<InventoryTransaction, $this> */
+    public function lastActiveReceiveTransaction(): HasOne
     {
         return $this->hasOne(InventoryTransaction::class)
             ->where('type', 'receive')

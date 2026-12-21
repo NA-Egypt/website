@@ -87,7 +87,7 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Models\\CommitteeReport\:\:\$serviceCommittee\.$#'
 			identifier: property.notFound
-			count: 2
+			count: 1
 			path: app/Http/Controllers/Api/CommitteeReportController.php
 
 		-
@@ -183,7 +183,7 @@ parameters:
 		-
 			message: '#^Access to an undefined property Illuminate\\Contracts\\Auth\\Authenticatable\:\:\$service_body_id\.$#'
 			identifier: property.notFound
-			count: 4
+			count: 3
 			path: app/Http/Controllers/Api/ServiceBodyAgendaController.php
 
 		-
@@ -679,12 +679,6 @@ parameters:
 			path: app/Http/Controllers/InventorySlipController.php
 
 		-
-			message: '#^Relation ''damagedTransactions'' is not found in App\\Models\\InventoryItem model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/LitController.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$ar_name\.$#'
 			identifier: property.notFound
 			count: 1
@@ -1043,30 +1037,6 @@ parameters:
 			identifier: larastan.relationExistence
 			count: 1
 			path: app/Http/Controllers/StocktakingController.php
-
-		-
-			message: '#^Relation ''damagedTransactions'' is not found in App\\Models\\InventoryItem model\.$#'
-			identifier: larastan.relationExistence
-			count: 2
-			path: app/Http/Controllers/StoreController.php
-
-		-
-			message: '#^Relation ''item'' is not found in App\\Models\\InventoryTransaction model\.$#'
-			identifier: larastan.relationExistence
-			count: 6
-			path: app/Http/Controllers/StoreController.php
-
-		-
-			message: '#^Relation ''lastActiveReceiveTransaction'' is not found in App\\Models\\InventoryItem model\.$#'
-			identifier: larastan.relationExistence
-			count: 2
-			path: app/Http/Controllers/StoreController.php
-
-		-
-			message: '#^Relation ''user'' is not found in App\\Models\\InventoryTransaction model\.$#'
-			identifier: larastan.relationExistence
-			count: 3
-			path: app/Http/Controllers/StoreController.php
 
 		-
 			message: '#^Strict comparison using \!\=\= between mixed and null will always evaluate to true\.$#'
@@ -2149,18 +2119,6 @@ parameters:
 			path: app/Services/HelplineReportService.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\InventoryItem\:\:\$damagedTransactions\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/InventoryLedgerService.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\InventoryItem\:\:\$lastActiveReceiveTransaction\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/InventoryLedgerService.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$ar_name\.$#'
 			identifier: property.notFound
 			count: 2
@@ -2188,18 +2146,6 @@ parameters:
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$user\.$#'
 			identifier: property.notFound
 			count: 1
-			path: app/Services/InventoryLedgerService.php
-
-		-
-			message: '#^Relation ''damagedTransactions'' is not found in App\\Models\\InventoryItem model\.$#'
-			identifier: larastan.relationExistence
-			count: 2
-			path: app/Services/InventoryLedgerService.php
-
-		-
-			message: '#^Relation ''lastActiveReceiveTransaction'' is not found in App\\Models\\InventoryItem model\.$#'
-			identifier: larastan.relationExistence
-			count: 2
 			path: app/Services/InventoryLedgerService.php
 
 		-

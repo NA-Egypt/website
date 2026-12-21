@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\UserFacingException;
+use App\Http\Controllers\Concerns\RespondsWithStoreState;
 use App\Models\InventoryItem;
-use App\Models\InventoryTransaction;
 use App\Services\InventoryLedgerService;
+use App\Services\StockMovementService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
@@ -13,6 +15,8 @@ use Illuminate\Support\Facades\Auth;
 
 class LitController extends Controller implements HasMiddleware
 {
+    use RespondsWithStoreState;
+
     public static function middleware(): array
     {
         return [
@@ -44,49 +48,23 @@ class LitController extends Controller implements HasMiddleware
         return view('lit.index', compact('items', 'salesByItem', 'totalSoldThisMonth'));
     }
 
-    public function markDamaged(Request $request, InventoryItem $item)
+    public function markDamaged(Request $request, InventoryItem $item, StockMovementService $movements)
     {
         $fields = $request->validate([
             'quantity' => 'required|integer|min:1',
             'notes' => 'required|string|max:500',
         ]);
 
-        $qty = (int) $fields['quantity'];
-
-        if ($item->lit_quantity < $qty) {
-            if ($request->wantsJson() || $request->ajax()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => __('messages.insufficient_lit_stock'),
-                ], 422);
-            }
-
-            return redirect()->route('lit.index')->with('error', __('messages.insufficient_lit_stock'));
+        try {
+            $movements->apply(
+                [['item_id' => $item->id, 'type' => 'damaged', 'quantity' => (int) $fields['quantity'], 'source' => 'lit']],
+                (int) Auth::id(),
+                $fields['notes']
+            );
+        } catch (UserFacingException $e) {
+            return $this->stockError($request, $e->getMessage(), $e->statusCode, 'lit.index');
         }
 
-        $item->decrement('lit_quantity', $qty);
-        $item->increment('damaged_quantity', $qty);
-
-        InventoryTransaction::create([
-            'inventory_item_id' => $item->id,
-            'user_id' => Auth::id(),
-            'type' => 'damaged',
-            'source_location' => 'lit',
-            'quantity' => $qty,
-            'notes' => $fields['notes'],
-            'status' => 'active',
-        ]);
-
-        $ledgerService = app(InventoryLedgerService::class);
-        if ($request->wantsJson() || $request->ajax()) {
-            return response()->json([
-                'success' => true,
-                'message' => __('messages.damaged_recorded_success'),
-                'item' => $ledgerService->formatItemForLiveState($item->fresh()),
-                'live_state' => $ledgerService->getLiveInventoryState(),
-            ]);
-        }
-
-        return redirect()->route('lit.index')->with('success', __('messages.damaged_recorded_success'));
+        return $this->stockSuccess($request, __('messages.damaged_recorded_success'), $item, route: 'lit.index');
     }
 }

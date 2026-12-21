@@ -51,6 +51,8 @@ use App\Http\Controllers\ServiceBodyMapController;
 use App\Http\Controllers\ServiceCommitteeController;
 use App\Http\Controllers\StocktakingController;
 use App\Http\Controllers\StoreController;
+use App\Http\Controllers\StoreMovementController;
+use App\Http\Controllers\StoreReportController;
 use App\Http\Controllers\SubscriberController;
 use App\Http\Controllers\TopicController;
 use App\Http\Controllers\TransactionController;
@@ -127,28 +129,28 @@ Route::group(
             // Store Inventory Read Routes:
             Route::get('/store', [StoreController::class, 'index'])->name('store.index');
             Route::get('/store/live-state', [StoreController::class, 'liveState'])->name('store.live_state');
-            Route::get('/store/reports', [StoreController::class, 'reports'])->name('store.reports');
-            Route::get('/store/reports/pdf', [StoreController::class, 'exportPdf'])->name('store.reports.pdf');
-            Route::get('/store/reports/csv', [StoreController::class, 'exportCsv'])->name('store.reports.csv');
+            Route::get('/store/reports', [StoreReportController::class, 'reports'])->name('store.reports');
+            Route::get('/store/reports/pdf', [StoreReportController::class, 'exportPdf'])->name('store.reports.pdf');
+            Route::get('/store/reports/csv', [StoreReportController::class, 'exportCsv'])->name('store.reports.csv');
 
             // Store Inventory Mutation Routes (Locked during active stocktaking):
             Route::middleware([CheckStoreLocked::class])->group(function () {
                 Route::post('/store', [StoreController::class, 'store'])->name('store.store');
-                Route::post('/store/bulk-receive', [StoreController::class, 'bulkReceive'])->name('store.bulk_receive');
-                Route::post('/store/bulk-transfer', [StoreController::class, 'bulkTransfer'])->name('store.bulk_transfer');
-                Route::post('/store/bulk-return', [StoreController::class, 'bulkReturn'])->name('store.bulk_return');
+                Route::post('/store/bulk-receive', [StoreMovementController::class, 'bulkReceive'])->name('store.bulk_receive');
+                Route::post('/store/bulk-transfer', [StoreMovementController::class, 'bulkTransfer'])->name('store.bulk_transfer');
+                Route::post('/store/bulk-return', [StoreMovementController::class, 'bulkReturn'])->name('store.bulk_return');
                 Route::post('/store/bulk-delete', [StoreController::class, 'bulkDestroy'])->name('store.bulk_delete');
                 Route::post('/store/bulk-inline-update', [StoreController::class, 'bulkInlineUpdate'])->name('store.bulk_inline_update');
-                Route::post('/store/batch-movement', [StoreController::class, 'batchMovement'])->name('store.batch_movement');
+                Route::post('/store/batch-movement', [StoreMovementController::class, 'batchMovement'])->name('store.batch_movement');
                 Route::post('/store/{item}/inline-update', [StoreController::class, 'inlineUpdate'])->name('store.inline_update');
                 Route::put('/store/{item}', [StoreController::class, 'update'])->name('store.update');
                 Route::delete('/store/{item}', [StoreController::class, 'destroy'])->name('store.destroy');
                 Route::post('/store/{id}/restore', [StoreController::class, 'restore'])->name('store.restore');
-                Route::post('/store/{item}/receive', [StoreController::class, 'receive'])->name('store.receive');
-                Route::post('/store/{item}/transfer', [StoreController::class, 'transfer'])->name('store.transfer');
-                Route::post('/store/{item}/return', [StoreController::class, 'returnStock'])->name('store.return');
-                Route::post('/store/{item}/damage', [StoreController::class, 'markDamaged'])->name('store.damage');
-                Route::post('/store/{item}/cancel-wrong-receive', [StoreController::class, 'cancelWrongReceive'])->name('store.cancel_wrong_receive');
+                Route::post('/store/{item}/receive', [StoreMovementController::class, 'receive'])->name('store.receive');
+                Route::post('/store/{item}/transfer', [StoreMovementController::class, 'transfer'])->name('store.transfer');
+                Route::post('/store/{item}/return', [StoreMovementController::class, 'returnStock'])->name('store.return');
+                Route::post('/store/{item}/damage', [StoreMovementController::class, 'markDamaged'])->name('store.damage');
+                Route::post('/store/{item}/cancel-wrong-receive', [StoreMovementController::class, 'cancelWrongReceive'])->name('store.cancel_wrong_receive');
             });
 
             // Lit Inventory Routes:
