@@ -49,7 +49,7 @@
         "metismenu": "^3.0.7",
         "perfect-scrollbar": "^1.5.5",
         "pinia": "^4.0.2",
-        "rollup": "^4.30.1",
+        "rollup": "^5.0.2",
         "select2": "^4.1.0-rc.0",
         "shell-quote": "^1.8.4",
         "swagger-autogen": "^2.23.7",
