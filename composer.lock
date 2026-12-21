@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "3d8befc273376c738025b82f4d5b98bf",
+    "content-hash": "6e1b3d4e06e5dfeb2989240846dea438",
     "packages": [
         {
             "name": "barryvdh/laravel-dompdf",
@@ -3256,38 +3256,38 @@
         },
         {
             "name": "mydnic/laravel-subscribers",
-            "version": "v1.9.1",
+            "version": "v3.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/mydnic/kanpen.git",
-                "reference": "3528ee6d7ae0b99763c267f620d338573205fed5"
+                "reference": "dbd64c404b7d8ac00e73fca5e22ad8b104568fdc"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/mydnic/kanpen/zipball/3528ee6d7ae0b99763c267f620d338573205fed5",
-                "reference": "3528ee6d7ae0b99763c267f620d338573205fed5",
+                "url": "https://api.github.com/repos/mydnic/kanpen/zipball/dbd64c404b7d8ac00e73fca5e22ad8b104568fdc",
+                "reference": "dbd64c404b7d8ac00e73fca5e22ad8b104568fdc",
                 "shasum": ""
             },
             "require": {
-                "laravel/framework": ">=8.40.0",
-                "php": "^7.1|8.*"
+                "laravel/framework": ">=10.0",
+                "php": "^8.1"
             },
             "require-dev": {
-                "mockery/mockery": "^1.3",
-                "orchestra/testbench": "^6.17.0",
-                "phpunit/phpunit": "^9.5"
+                "mockery/mockery": "^1.6",
+                "orchestra/testbench": "^11.3.0",
+                "phpunit/phpunit": "^11.5.3|^12.0.1|^13.4.6"
             },
             "type": "library",
             "extra": {
                 "laravel": {
                     "providers": [
-                        "Mydnic\\Subscribers\\SubscribersServiceProvider"
+                        "Mydnic\\Kanpen\\KanpenServiceProvider"
                     ]
                 }
             },
             "autoload": {
                 "psr-4": {
-                    "Mydnic\\Subscribers\\": "src/"
+                    "Mydnic\\Kanpen\\": "src/"
                 }
             },
             "notification-url": "https://packagist.org/downloads/",
@@ -3300,16 +3300,19 @@
                     "email": "rigoclement@mydnic.be"
                 }
             ],
-            "description": "Easily Manage Internal Newsletter Subscribers in Laravel",
-            "homepage": "https://github.com/mydnic/laravel-subscribers",
+            "description": "Easily Manage Internal Newsletter Subscribers in Laravel — with campaigns, mail sending, and tracking",
+            "homepage": "https://github.com/mydnic/kanpen",
             "keywords": [
-                "customer",
-                "feedback",
-                "laravel"
+                "campaigns",
+                "email",
+                "laravel",
+                "newsletter",
+                "subscribers",
+                "tracking"
             ],
             "support": {
                 "issues": "https://github.com/mydnic/kanpen/issues",
-                "source": "https://github.com/mydnic/kanpen/tree/v1.9.1"
+                "source": "https://github.com/mydnic/kanpen/tree/v3.0.0"
             },
             "funding": [
                 {
@@ -3317,7 +3320,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2024-09-03T07:14:13+00:00"
+            "time": "2026-11-13T11:05:37+00:00"
         },
         {
             "name": "nesbot/carbon",

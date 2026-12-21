@@ -19,7 +19,7 @@
         "livewire/livewire": "^3.7",
         "mcamara/laravel-localization": "^2.4.0",
         "mpdf/mpdf": "^8.2",
-        "mydnic/laravel-subscribers": "^1.9",
+        "mydnic/laravel-subscribers": "^3.0",
         "owenvoke/blade-fontawesome": "^2.9",
         "phpseclib/phpseclib": "^3.0.54",
         "predis/predis": "^3.6",
