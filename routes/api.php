@@ -49,8 +49,8 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.read_all');
     });
 
-    Route::post('/auth/azure/login', [AzureAuthController::class, 'login']);
-    Route::post('/login/azure', [AzureAuthController::class, 'login']);
+    Route::post('/auth/azure/login', [AzureAuthController::class, 'login'])->middleware('throttle:api-auth');
+    Route::post('/login/azure', [AzureAuthController::class, 'login'])->middleware('throttle:api-auth');
     Route::post('/auth/logout', [AzureAuthController::class, 'logout'])->middleware('auth:sanctum');
     Route::post('/logout', [AzureAuthController::class, 'logout'])->middleware('auth:sanctum');
 
@@ -62,15 +62,16 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
 
     // Public Custom Form access & submission
     Route::get('/forms/public/{slug}', [CustomFormController::class, 'showPublic'])->name('forms.public.show');
-    Route::post('/forms/public/{slug}/submit', [CustomFormController::class, 'submitPublic'])->name('forms.public.submit');
+    Route::post('/forms/public/{slug}/submit', [CustomFormController::class, 'submitPublic'])->middleware('throttle:api-public-submit')->name('forms.public.submit');
 
     // Public Helpline Form Schema & Submission
     Route::get('/helpline-calls/schema', [HelplineCallApiController::class, 'schema'])->name('helpline-calls.schema');
-    Route::post('/helpline-calls', [HelplineCallApiController::class, 'store'])->name('helpline-calls.store');
+    Route::post('/helpline-calls', [HelplineCallApiController::class, 'store'])->middleware('throttle:api-public-submit')->name('helpline-calls.store');
     Route::get('/helpline-calls', [HelplineCallApiController::class, 'index'])->middleware('auth:sanctum')->name('helpline-calls.index');
 
     // WhatsApp Microservice Inbound Webhook
-    Route::post('/whatsapp/webhook', [WhatsAppWebhookController::class, 'handle'])->name('whatsapp.webhook');
+    // Not throttled: broadcasts produce bursts of delivery receipts. Authenticated by HMAC signature.
+    Route::post('/whatsapp/webhook', [WhatsAppWebhookController::class, 'handle'])->withoutMiddleware('throttle:api')->name('whatsapp.webhook');
 
     // Sensitive resources requiring authentication for all operations
     $protectedControllers = [

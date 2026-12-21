@@ -86,9 +86,7 @@ class WhatsAppClient
                 // Ensure webhook is configured on the new device
                 $webhookUrl = config('whatsapp.webhook_url');
                 if (!empty($webhookUrl)) {
-                    $this->client($cleanId)->patch("{$this->baseUrl}/devices/{$cleanId}/webhook", [
-                        'webhook_url' => $webhookUrl,
-                    ]);
+                    $this->client($cleanId)->patch("{$this->baseUrl}/devices/{$cleanId}/webhook", $this->webhookConfig($webhookUrl));
                 }
 
                 return [
@@ -147,9 +145,7 @@ class WhatsAppClient
             // Sync webhook callback URL to device
             $webhookUrl = config('whatsapp.webhook_url');
             if (!empty($webhookUrl)) {
-                $this->client($targetDevice)->patch("{$this->baseUrl}/devices/{$targetDevice}/webhook", [
-                    'webhook_url' => $webhookUrl,
-                ]);
+                $this->client($targetDevice)->patch("{$this->baseUrl}/devices/{$targetDevice}/webhook", $this->webhookConfig($webhookUrl));
             }
 
             return true;
@@ -157,6 +153,22 @@ class WhatsAppClient
             Log::warning("[WhatsAppClient] ensureDeviceExists exception: {$e->getMessage()}");
             return false;
         }
+    }
+
+    /**
+     * Webhook settings for a device. The service signs each webhook with the
+     * secret (X-Hub-Signature-256), which the webhook controller verifies.
+     */
+    private function webhookConfig(string $webhookUrl): array
+    {
+        $config = ['webhook_url' => $webhookUrl];
+
+        $secret = (string) config('whatsapp.webhook_secret');
+        if ($secret !== '') {
+            $config['webhook_secret'] = $secret;
+        }
+
+        return $config;
     }
 
     /**

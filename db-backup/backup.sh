@@ -1,19 +1,29 @@
 #!/usr/bin/env bash
+#
+# Nightly MySQL backup.
+#
+# Writes a gzipped dump OUTSIDE the git repository and keeps the most recent
+# $BACKUP_RETENTION_DAYS days. Backups contain personal data (users, sessions,
+# WhatsApp messages) and must never be committed to git.
+#
+# Optional .env keys:
+#   BACKUP_DIR              where dumps are written (default: $HOME/db-backups/<db name>)
+#   BACKUP_RETENTION_DAYS   how many days of dumps to keep (default: 14)
 
-# Resolve the absolute directory of this script
+set -euo pipefail
+umask 077
+
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ENV_FILE="$SCRIPT_DIR/../.env"
 
-# Check if .env file exists
 if [ ! -f "$ENV_FILE" ]; then
     echo "Error: .env file not found at $ENV_FILE" >&2
     exit 1
 fi
 
-# Function to extract environment variables from the .env file
 get_env_var() {
     local key=$1
-    grep -E "^${key}=" "$ENV_FILE" | head -n 1 | cut -d'=' -f2- | sed -e 's/^"//' -e 's/"$//' -e "s/^'//" -e "s/'$//"
+    grep -E "^${key}=" "$ENV_FILE" | head -n 1 | cut -d'=' -f2- | sed -e 's/^"//' -e 's/"$//' -e "s/^'//" -e "s/'$//" || true
 }
 
 DB_HOST=$(get_env_var "DB_HOST")
@@ -21,59 +31,46 @@ DB_PORT=$(get_env_var "DB_PORT")
 DB_DATABASE=$(get_env_var "DB_DATABASE")
 DB_USERNAME=$(get_env_var "DB_USERNAME")
 DB_PASSWORD=$(get_env_var "DB_PASSWORD")
+BACKUP_DIR=$(get_env_var "BACKUP_DIR")
+BACKUP_RETENTION_DAYS=$(get_env_var "BACKUP_RETENTION_DAYS")
 
-# Use defaults if host or port are not set
 DB_HOST=${DB_HOST:-"127.0.0.1"}
 DB_PORT=${DB_PORT:-"3306"}
+BACKUP_RETENTION_DAYS=${BACKUP_RETENTION_DAYS:-14}
 
 if [ -z "$DB_DATABASE" ] || [ -z "$DB_USERNAME" ]; then
-    echo "Error: Database name (DB_DATABASE) or username (DB_USERNAME) not found in .env" >&2
+    echo "Error: DB_DATABASE or DB_USERNAME not found in .env" >&2
     exit 1
 fi
 
-BACKUP_FILE="$SCRIPT_DIR/backup.sql"
+BACKUP_DIR=${BACKUP_DIR:-"$HOME/db-backups/$DB_DATABASE"}
 
-# Export password securely to environment variable for mysqldump
+# Refuse to write inside the git work tree.
+REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+mkdir -p "$BACKUP_DIR"
+BACKUP_DIR="$(cd "$BACKUP_DIR" && pwd)"
+case "$BACKUP_DIR/" in
+    "$REPO_ROOT"/*)
+        echo "Error: BACKUP_DIR ($BACKUP_DIR) is inside the repository. Choose a path outside $REPO_ROOT." >&2
+        exit 1
+        ;;
+esac
+chmod 700 "$BACKUP_DIR"
+
+BACKUP_FILE="$BACKUP_DIR/${DB_DATABASE}-$(date '+%Y-%m-%d_%H%M%S').sql.gz"
+TMP_FILE="$BACKUP_FILE.partial"
+
 export MYSQL_PWD="$DB_PASSWORD"
+trap 'unset MYSQL_PWD; rm -f "$TMP_FILE"' EXIT
 
-echo "Starting database backup for database: $DB_DATABASE..."
+echo "Starting database backup for $DB_DATABASE -> $BACKUP_FILE"
 
-# Perform mysqldump.
-mysqldump --skip-comments -h "$DB_HOST" -P "$DB_PORT" -u "$DB_USERNAME" "$DB_DATABASE" > "$BACKUP_FILE"
-MYSQLED_STATUS=$?
+mysqldump --single-transaction --quick --routines --triggers --skip-comments \
+    -h "$DB_HOST" -P "$DB_PORT" -u "$DB_USERNAME" "$DB_DATABASE" | gzip -9 > "$TMP_FILE"
 
-if [ $MYSQLED_STATUS -ne 0 ]; then
-    echo "Error: mysqldump failed with exit code $MYSQLED_STATUS" >&2
-    # Unset password variable
-    unset MYSQL_PWD
-    exit 1
-fi
+mv "$TMP_FILE" "$BACKUP_FILE"
 
-# Unset password variable to clean up memory
-unset MYSQL_PWD
+# Remove dumps older than the retention window.
+find "$BACKUP_DIR" -maxdepth 1 -type f -name "${DB_DATABASE}-*.sql.gz" -mtime +"$BACKUP_RETENTION_DAYS" -delete
 
-echo "Backup completed successfully: $BACKUP_FILE"
-
-# Change directory to the root of the Git repo to run Git commands
-cd "$SCRIPT_DIR/.." || exit 1
-
-# Stage the backup file
-git add db-backup/backup.sql
-
-# Check if there are changes staged
-if ! git diff --cached --quiet; then
-    echo "Changes detected in database backup. Committing..."
-    git commit -m "auto-backup: database update $(date '+%Y-%m-%d %H:%M:%S')"
-    
-    # Check if a remote "origin" is set up and we are on a branch
-    if git remote | grep -q "^origin$"; then
-        echo "Pushing changes to origin..."
-        git push origin
-    else
-        echo "No 'origin' remote found, skipped pushing."
-    fi
-else
-    echo "No changes detected in database backup since last commit."
-    # Unstage the file to keep clean
-    git reset db-backup/backup.sql > /dev/null 2>&1
-fi
+echo "Backup completed: $BACKUP_FILE ($(du -h "$BACKUP_FILE" | cut -f1))"

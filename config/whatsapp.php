@@ -36,7 +36,8 @@ return [
     | Webhook Verification Secret
     |--------------------------------------------------------------------------
     |
-    | Optional secret token sent in Webhook header or payload to verify incoming events.
+    | Shared secret the WhatsApp service uses to sign webhooks (HMAC-SHA256,
+    | X-Hub-Signature-256). Required in production: unsigned webhooks are rejected.
     |
     */
     'webhook_secret' => env('WHATSAPP_WEBHOOK_SECRET', ''),

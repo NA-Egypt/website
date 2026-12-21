@@ -1,28 +1,31 @@
 # Database Backups
 
-This directory contains the database backup script and the generated plain text backup file (`backup.sql`).
+`backup.sh` dumps the MySQL database to a gzipped file **outside this repository**
+(default `~/db-backups/<database>/`) and keeps the last 14 days.
 
-## Files
-- `backup.sh`: A shell script that automatically reads database credentials from the root `.env` file, performs a `mysqldump`, commits the changes, and pushes to the Git remote repository.
-- `backup.sql`: The exported MySQL database backup.
+Backups contain personal data (users, sessions, WhatsApp messages and subscribers).
+**Never commit a dump to git.** `*.sql` and `*.sql.gz` are ignored in this folder.
 
-## Manual Run
-To run the database backup manually, execute the script from the command line:
+## Settings (optional, in `.env`)
+- `BACKUP_DIR`: where dumps are written. Must be outside the repo.
+- `BACKUP_RETENTION_DAYS`: days of dumps to keep (default 14).
+
+## Manual run
 ```bash
 ./db-backup/backup.sh
 ```
 
-## Automating with Cron
-To run this backup automatically on a schedule (for example, daily at 2:00 AM), add a cron job to your system.
+## Restore
+```bash
+gunzip -c ~/db-backups/<database>/<file>.sql.gz | mysql -u <user> -p <database>
+```
 
-1. Open your crontab configuration:
-   ```bash
-   crontab -e
-   ```
+## Cron (daily at 02:00)
+```cron
+0 2 * * * /var/www/new/db-backup/backup.sh >> $HOME/db-backups/backup.log 2>&1
+```
 
-2. Add the following line at the end of the file (make sure to use the absolute path to your backup script):
-   ```cron
-   0 2 * * * /var/www/new/db-backup/backup.sh > /dev/null 2>&1
-   ```
-
-3. Save and close the editor.
+## Off-site copies
+A backup on the same disk doesn't protect against losing the server. Copy the
+dumps to encrypted off-site storage (for example S3, Backblaze B2 or rclone to
+a private drive) on a schedule.

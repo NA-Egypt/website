@@ -63,6 +63,48 @@ class WhatsAppWebhookTest extends TestCase
         $responseCorrect->assertStatus(200);
     }
 
+    public function test_webhook_accepts_valid_hmac_signature_and_rejects_invalid_one(): void
+    {
+        Config::set('whatsapp.webhook_secret', 'hmac_secret_456');
+        Queue::fake();
+
+        $body = json_encode(['sender' => '201006979198@s.whatsapp.net', 'message' => 'hello']);
+        $valid = 'sha256='.hash_hmac('sha256', $body, 'hmac_secret_456');
+        $invalid = 'sha256='.hash_hmac('sha256', $body, 'other_secret');
+
+        $server = ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json'];
+        $url = route('api.v1.whatsapp.webhook');
+
+        $this->call('POST', $url, [], [], [], $server + ['HTTP_X_HUB_SIGNATURE_256' => $invalid], $body)
+            ->assertStatus(401);
+
+        $this->call('POST', $url, [], [], [], $server + ['HTTP_X_HUB_SIGNATURE_256' => $valid], $body)
+            ->assertStatus(200);
+
+        Queue::assertPushed(ProcessIncomingWhatsAppMessage::class);
+    }
+
+    public function test_webhook_no_longer_accepts_secret_in_query_string(): void
+    {
+        Config::set('whatsapp.webhook_secret', 'correct_secret_token_123');
+
+        $this->postJson(route('api.v1.whatsapp.webhook', ['token' => 'correct_secret_token_123']), [
+            'sender' => '201006979198@s.whatsapp.net',
+            'message' => 'hello',
+        ])->assertStatus(401);
+    }
+
+    public function test_webhook_is_rejected_in_production_when_no_secret_configured(): void
+    {
+        Config::set('whatsapp.webhook_secret', '');
+        $this->app['env'] = 'production';
+
+        $this->postJson(route('api.v1.whatsapp.webhook'), [
+            'sender' => '201006979198@s.whatsapp.net',
+            'message' => 'hello',
+        ])->assertStatus(401);
+    }
+
     public function test_webhook_handles_message_ack_without_queueing_job(): void
     {
         Queue::fake();

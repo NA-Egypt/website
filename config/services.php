@@ -53,6 +53,12 @@ return [
         'token_expiry_hours' => (int) env('APK_TOKEN_EXPIRY_HOURS', 24),
     ],
 
+    'google_maps' => [
+        // Browser key: restrict it by HTTP referrer in Google Cloud Console.
+        'key' => env('GOOGLE_MAPS_API_KEY'),
+        'signing_secret' => env('GOOGLE_MAPS_SIGNING_SECRET'),
+    ],
+
     'reports_guide' => [
         'token' => env('REPORTS_GUIDE_ACCESS_TOKEN', 'naegypt-reports-guide-secret-key-2025'),
     ],

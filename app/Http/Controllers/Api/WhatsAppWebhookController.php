@@ -16,18 +16,12 @@ class WhatsAppWebhookController extends Controller
      */
     public function handle(Request $request): JsonResponse
     {
-        $secret = config('whatsapp.webhook_secret');
-        if (! empty($secret)) {
-            $headerSecret = $request->header('X-Webhook-Secret') ?? $request->query('token');
-            if ($headerSecret !== $secret) {
-                Log::warning('[WhatsAppWebhook] Unauthorized webhook attempt: secret mismatch.');
-
-                return response()->json([
-                    'message' => __('errors.unauthenticated'),
-                    'code' => 'unauthenticated',
-                    'errors' => null,
-                ], 401);
-            }
+        if (! $this->isAuthentic($request)) {
+            return response()->json([
+                'message' => __('errors.unauthenticated'),
+                'code' => 'unauthenticated',
+                'errors' => null,
+            ], 401);
         }
 
         $payload = $request->all();
@@ -74,5 +68,47 @@ class WhatsAppWebhookController extends Controller
             'status' => 'queued',
             'message' => 'Incoming message queued successfully',
         ], 200);
+    }
+
+    /**
+     * Verify the request came from our WhatsApp service.
+     *
+     * The go-whatsapp-web-multidevice service signs the raw body with
+     * HMAC-SHA256 and sends it as "X-Hub-Signature-256: sha256=<hex>".
+     * A plain shared secret in "X-Webhook-Secret" is also accepted.
+     * Without a configured secret, requests are rejected in production.
+     */
+    private function isAuthentic(Request $request): bool
+    {
+        $secret = (string) config('whatsapp.webhook_secret');
+
+        if ($secret === '') {
+            if (app()->isProduction()) {
+                Log::error('[WhatsAppWebhook] Rejected webhook: WHATSAPP_WEBHOOK_SECRET is not configured.');
+
+                return false;
+            }
+
+            return true;
+        }
+
+        $signature = (string) $request->header('X-Hub-Signature-256', '');
+        if ($signature !== '') {
+            $expected = 'sha256='.hash_hmac('sha256', $request->getContent(), $secret);
+            if (hash_equals($expected, strtolower($signature))) {
+                return true;
+            }
+        }
+
+        $headerSecret = (string) $request->header('X-Webhook-Secret', '');
+        if ($headerSecret !== '' && hash_equals($secret, $headerSecret)) {
+            return true;
+        }
+
+        Log::warning('[WhatsAppWebhook] Unauthorized webhook attempt: signature or secret mismatch.', [
+            'ip' => $request->ip(),
+        ]);
+
+        return false;
     }
 }

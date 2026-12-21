@@ -19,9 +19,12 @@ use App\Models\ServiceCommittee;
 use App\Models\Topic;
 use App\Models\User;
 use App\Observers\GenericObserver;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Support\Providers\RouteServiceProvider;
+use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
@@ -42,6 +45,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        $this->configureRateLimiting();
+
         Group::observe(GenericObserver::class);
         City::observe(GenericObserver::class);
         ServiceBody::observe(GenericObserver::class);
@@ -84,5 +89,18 @@ class AppServiceProvider extends ServiceProvider
                 ->middleware('web')
                 ->name('livewire.update');
         });
+    }
+
+    /**
+     * API rate limits. Peak real usage is about 65 requests/minute per IP.
+     */
+    private function configureRateLimiting(): void
+    {
+        RateLimiter::for('api', fn (Request $request) => Limit::perMinute(180)
+            ->by($request->user()?->getAuthIdentifier() ?: $request->ip()));
+
+        RateLimiter::for('api-auth', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
+
+        RateLimiter::for('api-public-submit', fn (Request $request) => Limit::perMinute(20)->by($request->ip()));
     }
 }

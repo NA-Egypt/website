@@ -2,7 +2,7 @@
     <x-backhead>{{ __('messages.Facebook Targeting Area Mapper') }}</x-backhead>
 
     <!-- Google Maps JS SDK -->
-    <script src="https://maps.googleapis.com/maps/api/js?key=***REMOVED-MAPS-API-KEY***" async defer></script>
+    <script src="https://maps.googleapis.com/maps/api/js?key={{ urlencode((string) config('services.google_maps.key')) }}" async defer></script>
 
     <div data-vue-app="FacebookTargeting"
          data-initial-groups='@json($groups)'

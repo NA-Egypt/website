@@ -296,8 +296,8 @@ class FacebookTargetingController extends Controller
         $selectedIds = $request->input('selected_groups', []);
         $radii = $request->input('radii', []);
 
-        $apiKey = env('GOOGLE_MAPS_API_KEY', '***REMOVED-MAPS-API-KEY***');
-        $signingSecret = env('GOOGLE_MAPS_SIGNING_SECRET', '***REMOVED-MAPS-SIGNING-SECRET***');
+        $apiKey = config('services.google_maps.key');
+        $signingSecret = config('services.google_maps.signing_secret');
 
         $baseUrl = "https://maps.googleapis.com/maps/api/staticmap";
         $params = [
