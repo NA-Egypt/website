@@ -32,7 +32,9 @@ use App\Http\Controllers\HelplineDashboardController;
 use App\Http\Controllers\HelplinePublicFormController;
 use App\Http\Controllers\InventorySlipController;
 use App\Http\Controllers\LitController;
+use App\Http\Controllers\LiteratureCommitteeController;
 use App\Http\Controllers\LiteratureRequestController;
+use App\Http\Controllers\LiteratureTreasurerController;
 use App\Http\Controllers\LitLedgerController;
 use App\Http\Controllers\LitReconciliationController;
 use App\Http\Controllers\LookupController;
@@ -174,12 +176,12 @@ Route::group(
             Route::get('/literature-requests/cart', [LiteratureRequestController::class, 'cart'])->name('literature-requests.cart');
             Route::post('/literature-requests/cart/update', [LiteratureRequestController::class, 'updateCart'])->name('literature-requests.cart.update');
             Route::post('/literature-requests/submit', [LiteratureRequestController::class, 'submitRequest'])->name('literature-requests.submit');
-            Route::get('/literature-requests/treasurer', [LiteratureRequestController::class, 'treasurerDashboard'])->name('literature-requests.treasurer');
-            Route::post('/literature-requests/{id}/approve-send', [LiteratureRequestController::class, 'approveAndSend'])->name('literature-requests.approve-send');
-            Route::post('/literature-requests/group/{id}/toggle-status', [LiteratureRequestController::class, 'toggleGroupRequestStatus'])->name('literature-requests.group.toggle-status');
-            Route::get('/literature-requests/committee', [LiteratureRequestController::class, 'committeeDashboard'])->name('literature-requests.committee');
-            Route::get('/literature-requests/committee/{id}/edit', [LiteratureRequestController::class, 'committeeEdit'])->name('literature-requests.committee.edit');
-            Route::post('/literature-requests/committee/{id}/update', [LiteratureRequestController::class, 'committeeUpdate'])->name('literature-requests.committee.update');
+            Route::get('/literature-requests/treasurer', [LiteratureTreasurerController::class, 'treasurerDashboard'])->name('literature-requests.treasurer');
+            Route::post('/literature-requests/{id}/approve-send', [LiteratureTreasurerController::class, 'approveAndSend'])->name('literature-requests.approve-send');
+            Route::post('/literature-requests/group/{id}/toggle-status', [LiteratureTreasurerController::class, 'toggleGroupRequestStatus'])->name('literature-requests.group.toggle-status');
+            Route::get('/literature-requests/committee', [LiteratureCommitteeController::class, 'committeeDashboard'])->name('literature-requests.committee');
+            Route::get('/literature-requests/committee/{id}/edit', [LiteratureCommitteeController::class, 'committeeEdit'])->name('literature-requests.committee.edit');
+            Route::post('/literature-requests/committee/{id}/update', [LiteratureCommitteeController::class, 'committeeUpdate'])->name('literature-requests.committee.update');
             Route::get('/literature-requests/archive', [LiteratureRequestController::class, 'archive'])->name('literature-requests.archive');
             Route::get('/literature-requests/{id}/pdf', [LiteratureRequestController::class, 'exportPdf'])->name('literature-requests.pdf');
 

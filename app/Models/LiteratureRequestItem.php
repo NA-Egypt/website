@@ -25,6 +25,7 @@ class LiteratureRequestItem extends Model
         return $this->belongsTo(LiteratureRequest::class, 'literature_request_id');
     }
 
+    /** @return BelongsTo<InventoryItem, $this> */
     public function item(): BelongsTo
     {
         return $this->belongsTo(InventoryItem::class, 'inventory_item_id');

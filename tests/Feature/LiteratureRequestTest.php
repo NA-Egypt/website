@@ -676,4 +676,79 @@ class LiteratureRequestTest extends TestCase
             'status' => 'draft',
         ]);
     }
+
+    public function test_resending_a_fulfilled_invoice_does_not_deduct_stock_twice()
+    {
+        Carbon::setTestNow('2026-07-20');
+        $this->item1->update(['lit_quantity' => 50]);
+
+        $accumulated = LiteratureRequest::create([
+            'service_body_id' => $this->serviceBody->id,
+            'month' => Carbon::now()->startOfMonth(),
+            'type' => 'servicebody',
+            'status' => 'sent_to_committee',
+            'total_items_count' => 10,
+            'total_price' => 100.00,
+        ]);
+        LiteratureRequestItem::create([
+            'literature_request_id' => $accumulated->id,
+            'inventory_item_id' => $this->item1->id,
+            'quantity' => 10,
+            'price' => $this->item1->selling_price,
+            'total' => 100.00,
+        ]);
+
+        $fulfil = fn (int $qty) => $this->actingAs($this->litUser)
+            ->post(route('literature-requests.committee.update', $accumulated->id), ['quantities' => [$this->item1->id => $qty]])
+            ->assertRedirect(route('literature-requests.committee'));
+
+        // Committee fulfils 10, treasurer sends the returned invoice again, committee saves it unchanged.
+        $fulfil(10);
+        $this->assertEquals(40, $this->item1->fresh()->lit_quantity);
+
+        $this->actingAs($this->treasurerUser)->post(route('literature-requests.approve-send', $accumulated->id))->assertRedirect();
+        $this->assertSame('sent_to_committee', $accumulated->fresh()->status);
+
+        $fulfil(10);
+        $this->assertEquals(40, $this->item1->fresh()->lit_quantity, 'the same 10 units must not be sold twice');
+
+        // A later change only moves the difference.
+        $fulfil(12);
+        $this->assertEquals(38, $this->item1->fresh()->lit_quantity);
+        $fulfil(7);
+        $this->assertEquals(43, $this->item1->fresh()->lit_quantity);
+    }
+
+    public function test_committee_cannot_fulfil_a_group_request_or_an_unsent_invoice()
+    {
+        Carbon::setTestNow('2026-07-20');
+        $this->item1->update(['lit_quantity' => 50]);
+
+        $groupRequest = LiteratureRequest::create([
+            'group_id' => $this->group->id,
+            'service_body_id' => $this->serviceBody->id,
+            'month' => Carbon::now()->startOfMonth(),
+            'type' => 'group',
+            'status' => 'submitted',
+            'total_items_count' => 0,
+            'total_price' => 0,
+        ]);
+        $draftInvoice = LiteratureRequest::create([
+            'service_body_id' => $this->serviceBody->id,
+            'month' => Carbon::now()->startOfMonth(),
+            'type' => 'servicebody',
+            'status' => 'draft',
+            'total_items_count' => 0,
+            'total_price' => 0,
+        ]);
+
+        foreach ([$groupRequest, $draftInvoice] as $request) {
+            $this->actingAs($this->litUser)
+                ->post(route('literature-requests.committee.update', $request->id), ['quantities' => [$this->item1->id => 5]])
+                ->assertNotFound();
+            $this->assertSame($request->status, $request->fresh()->status);
+        }
+
+        $this->assertEquals(50, $this->item1->fresh()->lit_quantity);
+    }
 }

@@ -193,12 +193,6 @@ parameters:
 			path: app/Http/Controllers/Api/WorkgroupController.php
 
 		-
-			message: '#^Relation ''user'' is not found in App\\Models\\ServiceCommittee model\.$#'
-			identifier: larastan.relationExistence
-			count: 4
-			path: app/Http/Controllers/Api/WorkgroupController.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$email\.$#'
 			identifier: property.notFound
 			count: 1
@@ -265,37 +259,13 @@ parameters:
 			path: app/Http/Controllers/CommitteeLiteratureController.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$inventory_item_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/CommitteeLiteratureController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$item\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/CommitteeLiteratureController.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$items\.$#'
 			identifier: property.notFound
 			count: 6
 			path: app/Http/Controllers/CommitteeLiteratureController.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$quantity\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/CommitteeLiteratureController.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$status\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/CommitteeLiteratureController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$user\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Http/Controllers/CommitteeLiteratureController.php
@@ -619,48 +589,6 @@ parameters:
 			path: app/Http/Controllers/InventorySlipController.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$ar_name\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/LiteratureRequestController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$en_name\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/LiteratureRequestController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$inventory_item_id\.$#'
-			identifier: property.notFound
-			count: 4
-			path: app/Http/Controllers/LiteratureRequestController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$price\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/LiteratureRequestController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$quantity\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Http/Controllers/LiteratureRequestController.php
-
-		-
-			message: '#^Access to protected property App\\Models\\LiteratureRequest\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\LiteratureRequest\>\:\:\$items\.$#'
-			identifier: property.protected
-			count: 1
-			path: app/Http/Controllers/LiteratureRequestController.php
-
-		-
-			message: '#^Parameter \#1 \$group of method App\\Http\\Controllers\\LiteratureRequestController\:\:isRequestLocked\(\) expects App\\Models\\Group, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/LiteratureRequestController.php
-
-		-
 			message: '#^Relation ''day'' is not found in App\\Models\\Meeting model\.$#'
 			identifier: larastan.relationExistence
 			count: 1
@@ -931,12 +859,6 @@ parameters:
 			path: app/Http/Controllers/ServiceCommitteeController.php
 
 		-
-			message: '#^Relation ''user'' is not found in App\\Models\\ServiceCommittee model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/ServiceCommitteeController.php
-
-		-
 			message: '#^Relation ''workgroups'' is not found in App\\Models\\ServiceCommittee model\.$#'
 			identifier: larastan.relationExistence
 			count: 5
@@ -1022,12 +944,6 @@ parameters:
 
 		-
 			message: '#^Relation ''parent'' is not found in App\\Models\\ServiceCommittee model\.$#'
-			identifier: larastan.relationExistence
-			count: 3
-			path: app/Http/Controllers/WorkgroupController.php
-
-		-
-			message: '#^Relation ''user'' is not found in App\\Models\\ServiceCommittee model\.$#'
 			identifier: larastan.relationExistence
 			count: 3
 			path: app/Http/Controllers/WorkgroupController.php
@@ -1999,18 +1915,6 @@ parameters:
 			path: app/Notifications/CommitteeReportStatusNotification.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$ar_name\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Notifications/LiteratureRequestStageNotification.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$en_name\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Notifications/LiteratureRequestStageNotification.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\Meeting\:\:\$group\.$#'
 			identifier: property.notFound
 			count: 1
@@ -2045,36 +1949,6 @@ parameters:
 			identifier: larastan.relationExistence
 			count: 1
 			path: app/Services/HelplineReportService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$ar_name\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/InventoryLedgerService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$en_name\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/InventoryLedgerService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$inventory_item_id\.$#'
-			identifier: property.notFound
-			count: 4
-			path: app/Services/InventoryLedgerService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$quantity\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/InventoryLedgerService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$user\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/InventoryLedgerService.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Meeting\:\:\$recurring_variations\.$#'

@@ -24,21 +24,25 @@ class LiteratureRequest extends Model
         'total_price' => 'decimal:2',
     ];
 
+    /** @return BelongsTo<Group, $this> */
     public function group(): BelongsTo
     {
         return $this->belongsTo(Group::class);
     }
 
+    /** @return BelongsTo<ServiceCommittee, $this> */
     public function serviceCommittee(): BelongsTo
     {
         return $this->belongsTo(ServiceCommittee::class);
     }
 
+    /** @return BelongsTo<ServiceBody, $this> */
     public function serviceBody(): BelongsTo
     {
         return $this->belongsTo(ServiceBody::class);
     }
 
+    /** @return HasMany<LiteratureRequestItem, $this> */
     public function items(): HasMany
     {
         return $this->hasMany(LiteratureRequestItem::class);
