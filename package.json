@@ -46,7 +46,6 @@
         "date-fns-tz": "^3.2.0",
         "flatpickr": "^4.6.13",
         "jquery": "^3.7.1",
-        "laravel-mix": "^6.0.3",
         "metismenu": "^3.0.7",
         "perfect-scrollbar": "^1.5.5",
         "pinia": "^4.0.2",
