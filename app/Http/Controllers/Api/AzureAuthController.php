@@ -27,6 +27,17 @@ class AzureAuthController extends Controller
             ], 401);
         }
 
+        // Graph accepts tokens from any Azure tenant, and another tenant can
+        // claim any email address. Only accept tokens issued by our tenant.
+        $expectedTenant = (string) config('services.azure.tenant');
+        if ($expectedTenant !== '' && ! hash_equals(strtolower($expectedTenant), strtolower((string) $this->tokenTenantId($request->access_token)))) {
+            return response()->json([
+                'message' => __('errors.invalid_azure_token'),
+                'code' => 'unauthenticated',
+                'errors' => null,
+            ], 401);
+        }
+
         $email = $azureUser->getEmail();
         if (! $email) {
             return response()->json([
@@ -54,6 +65,24 @@ class AzureAuthController extends Controller
             'user' => $user,
             'token' => $token,
         ]);
+    }
+
+    /**
+     * Read the tenant ID ("tid") claim from an Azure access token.
+     *
+     * The signature is not checked here: Microsoft Graph has already accepted
+     * the token, so its claims are genuine.
+     */
+    private function tokenTenantId(string $accessToken): ?string
+    {
+        $parts = explode('.', $accessToken);
+        if (count($parts) !== 3) {
+            return null;
+        }
+
+        $payload = json_decode((string) base64_decode(strtr($parts[1], '-_', '+/'), true), true);
+
+        return is_array($payload) && is_string($payload['tid'] ?? null) ? $payload['tid'] : null;
     }
 
     public function logout(Request $request)

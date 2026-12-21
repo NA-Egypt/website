@@ -14,10 +14,56 @@ class MobileAzureAuthTest extends TestCase
 
     public function test_redirect_for_mobile_stores_session_and_redirects()
     {
-        $response = $this->get('/auth/azure/redirect?redirect_uri=customapp://callback');
+        $response = $this->get('/auth/azure/redirect?redirect_uri=naegypt://auth-callback');
 
-        $response->assertSessionHas('mobile_redirect_uri', 'customapp://callback');
+        $response->assertSessionHas('mobile_redirect_uri', 'naegypt://auth-callback');
         $response->assertRedirect();
+    }
+
+    public function test_redirect_for_mobile_rejects_unlisted_redirect_uri()
+    {
+        $this->get('/auth/azure/redirect?redirect_uri='.urlencode('https://attacker.example/steal'))
+            ->assertStatus(400)
+            ->assertSessionMissing('mobile_redirect_uri');
+    }
+
+    public function test_callback_never_sends_token_to_unlisted_uri_from_session()
+    {
+        $abstractUser = Mockery::mock('Laravel\Socialite\Two\User');
+        $abstractUser->shouldReceive('getEmail')->andReturn('servant@egyptna.org');
+        $abstractUser->shouldReceive('getName')->andReturn('Servant User');
+        $abstractUser->shouldReceive('getUser')->andReturn([]);
+
+        $provider = Mockery::mock('Laravel\Socialite\Contracts\Provider');
+        $provider->shouldReceive('stateless')->andReturnSelf();
+        $provider->shouldReceive('user')->andReturn($abstractUser);
+        Socialite::shouldReceive('driver')->with('azure')->andReturn($provider);
+
+        $target = $this->withSession(['mobile_redirect_uri' => 'https://attacker.example/steal'])
+            ->get('/auth/azure/callback')
+            ->headers->get('Location');
+
+        $this->assertStringStartsWith('naegypt://auth-callback?', $target);
+    }
+
+    public function test_callback_without_email_does_not_fall_back_to_shared_account()
+    {
+        $abstractUser = Mockery::mock('Laravel\Socialite\Two\User');
+        $abstractUser->shouldReceive('getEmail')->andReturn(null);
+        $abstractUser->shouldReceive('getName')->andReturn('No Email');
+        $abstractUser->shouldReceive('getUser')->andReturn([]);
+
+        $provider = Mockery::mock('Laravel\Socialite\Contracts\Provider');
+        $provider->shouldReceive('stateless')->andReturnSelf();
+        $provider->shouldReceive('user')->andReturn($abstractUser);
+        Socialite::shouldReceive('driver')->with('azure')->andReturn($provider);
+
+        $target = $this->withSession(['mobile_redirect_uri' => 'naegypt://auth-callback'])
+            ->get('/auth/azure/callback')
+            ->headers->get('Location');
+
+        $this->assertSame('naegypt://auth-callback?error=azure_email_missing', $target);
+        $this->assertDatabaseMissing('users', ['email' => 'servant@egyptna.org']);
     }
 
     public function test_handle_callback_for_mobile_creates_user_and_redirects_with_token_and_user_data()

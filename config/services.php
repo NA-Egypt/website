@@ -40,6 +40,8 @@ return [
         'client_secret' => env('AZURE_CLIENT_SECRET'),
         'redirect' => env('AZURE_REDIRECT_URI'),
         'tenant' => env('AZURE_TENANT_ID'),
+        // Deep links allowed to receive a mobile login token (comma-separated).
+        'mobile_redirect_uris' => array_values(array_filter(array_map('trim', explode(',', (string) env('AZURE_MOBILE_REDIRECT_URIS', 'naegypt://auth-callback'))))),
     ],
 
     'turnstile' => [

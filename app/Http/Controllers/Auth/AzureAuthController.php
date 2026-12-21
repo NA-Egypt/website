@@ -10,17 +10,33 @@ use Laravel\Socialite\Facades\Socialite;
 
 class AzureAuthController extends Controller
 {
+    private const DEFAULT_REDIRECT_URI = 'naegypt://auth-callback';
+
+    /**
+     * @return array<int, string>
+     */
+    private function allowedRedirectUris(): array
+    {
+        return (array) config('services.azure.mobile_redirect_uris', [self::DEFAULT_REDIRECT_URI]);
+    }
+
     /**
      * Redirect mobile app users to Azure AD authorization URL.
      */
     public function redirectForMobile(Request $request)
     {
-        $redirectUri = $request->query('redirect_uri', 'naegypt://auth-callback');
+        $redirectUri = (string) $request->query('redirect_uri', self::DEFAULT_REDIRECT_URI);
+
+        // The login token is sent to this URI, so only the app's own deep links are allowed.
+        if (! in_array($redirectUri, $this->allowedRedirectUris(), true)) {
+            abort(400, 'Invalid redirect_uri.');
+        }
+
         session(['mobile_redirect_uri' => $redirectUri]);
 
         return Socialite::driver('azure')
             ->stateless()
-            ->with(['tenant' => env('AZURE_TENANT_ID')])
+            ->with(['tenant' => config('services.azure.tenant')])
             ->redirect()
             ->header('Cache-Control', 'no-store, no-cache, must-revalidate, post-check=0, pre-check=0');
     }
@@ -30,8 +46,12 @@ class AzureAuthController extends Controller
      */
     public function handleCallbackForMobile(Request $request)
     {
-        $redirectUri = session('mobile_redirect_uri', 'naegypt://auth-callback');
+        $redirectUri = (string) session('mobile_redirect_uri', self::DEFAULT_REDIRECT_URI);
         session()->forget('mobile_redirect_uri');
+
+        if (! in_array($redirectUri, $this->allowedRedirectUris(), true)) {
+            $redirectUri = self::DEFAULT_REDIRECT_URI;
+        }
 
         try {
             $azureUser = Socialite::driver('azure')->stateless()->user();
@@ -40,7 +60,11 @@ class AzureAuthController extends Controller
             return redirect("{$redirectUri}?error=invalid_grant&message=" . urlencode('Authorization code already redeemed or expired. Please try again.'));
         }
         
-        $email = $azureUser->getEmail() ?: ($azureUser->getUser()['mail'] ?? $azureUser->getUser()['userPrincipalName'] ?? 'servant@egyptna.org');
+        $email = $azureUser->getEmail() ?: ($azureUser->getUser()['mail'] ?? $azureUser->getUser()['userPrincipalName'] ?? null);
+        if (! $email) {
+            return redirect("{$redirectUri}?error=azure_email_missing");
+        }
+
         $name = $azureUser->getName() ?: 'Servant';
 
         $user = User::firstOrCreate(
