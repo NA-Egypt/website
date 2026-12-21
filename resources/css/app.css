@@ -2,16 +2,12 @@
 @import './plugin/bootstrap.min.css';
 @import './plugin/bootstrap-extended.css';
 
-
-
-
 @import './plugin/select2-bootstrap4.css';
 
 @import './plugin/icons.css';
 @import 'bootstrap-icons/font/bootstrap-icons.css';
 
 /* plugins */
-@import '@splidejs/splide/css';
 @import './plugin/simplebar.css';
 @import './plugin/perfect-scrollbar.css';
 
@@ -30,14 +26,6 @@
 @import 'datatables.net-bs5/css/dataTables.bootstrap5.min.css';
 @import 'datatables.net-buttons-bs5/css/buttons.bootstrap5.min.css';
 @import '@bhplugin/vue3-datatable/dist/style.css';
-
-
-
-
-/* @tailwind base;
-@tailwind components;
-@tailwind utilities; */
-
 
 /* @import url('https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,600;1,600&display=swap'); */
 

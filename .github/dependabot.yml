@@ -28,9 +28,6 @@ updates:
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
-      # metismenu 3.1 requires jQuery 4; the site is on jQuery 3.
-      - dependency-name: metismenu
-        versions: [">=3.1.0"]
 
   - package-ecosystem: github-actions
     directory: /

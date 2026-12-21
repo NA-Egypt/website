@@ -28,8 +28,8 @@ export default defineConfig({
             output: {
                 manualChunks(id) {
                     if (id.includes('node_modules')) {
-                        if (id.includes('@fullcalendar')) {
-                            return 'vendor-fullcalendar';
+                        if (id.includes('/node_modules/jquery/')) {
+                            return 'vendor-jquery';
                         }
                         if (id.includes('datatables.net')) {
                             return 'vendor-datatables';
@@ -40,7 +40,7 @@ export default defineConfig({
                         if (id.includes('select2')) {
                             return 'vendor-select2';
                         }
-                        if (id.includes('vue') || id.includes('pinia') || id.includes('axios')) {
+                        if (id.includes('vue') || id.includes('axios')) {
                             return 'core-vendor';
                         }
                     }
