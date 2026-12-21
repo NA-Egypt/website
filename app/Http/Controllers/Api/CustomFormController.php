@@ -197,7 +197,7 @@ class CustomFormController extends Controller implements HasMiddleware
 
             $inputKey = $request->has('field_'.$field->id)
                 ? 'field_'.$field->id
-                : ($request->has($field->id) ? (string) $field->id : 'field_'.$field->id);
+                : ($request->has((string) $field->id) ? (string) $field->id : 'field_'.$field->id);
 
             if ($field->required) {
                 $rules[$inputKey] = 'required';

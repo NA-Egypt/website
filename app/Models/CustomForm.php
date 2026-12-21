@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Exceptions\UserFacingException;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
@@ -57,12 +58,23 @@ class CustomForm extends Model
         return $this->belongsTo(User::class);
     }
 
-    public function fields()
+    /**
+     * Super admins and RSC manage every form; anyone else only their own.
+     */
+    public function canBeManagedBy(?User $user): bool
+    {
+        return $user !== null
+            && ($user->hasRole(['super admin', 'rsc']) || (int) $this->user_id === (int) $user->id);
+    }
+
+    /** @return HasMany<CustomFormField, $this> */
+    public function fields(): HasMany
     {
         return $this->hasMany(CustomFormField::class, 'custom_form_id')->orderBy('sort_order');
     }
 
-    public function submissions()
+    /** @return HasMany<CustomFormSubmission, $this> */
+    public function submissions(): HasMany
     {
         return $this->hasMany(CustomFormSubmission::class, 'custom_form_id');
     }

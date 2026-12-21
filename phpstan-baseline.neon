@@ -97,24 +97,6 @@ parameters:
 			path: app/Http/Controllers/Api/CommitteeReportController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\CustomForm\:\:\$fields\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Api/CustomFormController.php
-
-		-
-			message: '#^Relation ''fields'' is not found in App\\Models\\CustomForm model\.$#'
-			identifier: larastan.relationExistence
-			count: 6
-			path: app/Http/Controllers/Api/CustomFormController.php
-
-		-
-			message: '#^Relation ''submissions'' is not found in App\\Models\\CustomForm model\.$#'
-			identifier: larastan.relationExistence
-			count: 3
-			path: app/Http/Controllers/Api/CustomFormController.php
-
-		-
 			message: '#^Relation ''day'' is not found in App\\Models\\Event model\.$#'
 			identifier: larastan.relationExistence
 			count: 4
@@ -517,48 +499,6 @@ parameters:
 			path: app/Http/Controllers/CommitteeReportController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\CustomForm\:\:\$fields\.$#'
-			identifier: property.notFound
-			count: 4
-			path: app/Http/Controllers/CustomFormController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\CustomForm\:\:\$submissions\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/CustomFormController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\CustomFormSubmission\:\:\$user\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/CustomFormController.php
-
-		-
-			message: '#^Expression on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.expr
-			count: 18
-			path: app/Http/Controllers/CustomFormController.php
-
-		-
-			message: '#^Relation ''fields'' is not found in App\\Models\\CustomForm model\.$#'
-			identifier: larastan.relationExistence
-			count: 6
-			path: app/Http/Controllers/CustomFormController.php
-
-		-
-			message: '#^Relation ''submissions'' is not found in App\\Models\\CustomForm model\.$#'
-			identifier: larastan.relationExistence
-			count: 4
-			path: app/Http/Controllers/CustomFormController.php
-
-		-
-			message: '#^Variable \$val on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.variable
-			count: 1
-			path: app/Http/Controllers/CustomFormController.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$ar_name\.$#'
 			identifier: property.notFound
 			count: 1
@@ -797,18 +737,6 @@ parameters:
 			identifier: larastan.relationExistence
 			count: 3
 			path: app/Http/Controllers/NeighborhoodController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\CustomForm\:\:\$fields\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/PublicFormController.php
-
-		-
-			message: '#^Relation ''fields'' is not found in App\\Models\\CustomForm model\.$#'
-			identifier: larastan.relationExistence
-			count: 2
-			path: app/Http/Controllers/PublicFormController.php
 
 		-
 			message: '#^Access to an undefined property Spatie\\Permission\\Models\\Role\:\:\$is_system_role\.$#'

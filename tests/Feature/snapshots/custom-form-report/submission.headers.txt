@@ -1,0 +1,2 @@
+content-type: text/csv; charset=UTF-8
+content-disposition: attachment; filename="Snapshot_Form_كل_الحقول_Response_1.csv"

@@ -1,0 +1,87 @@
+{
+    "4": {
+        "field_id": 4,
+        "label": "Area",
+        "type": "select",
+        "labels": [
+            "Cairo",
+            "Giza",
+            "Alex",
+            "Other"
+        ],
+        "data": [
+            2,
+            0,
+            0,
+            1
+        ]
+    },
+    "5": {
+        "field_id": 5,
+        "label": "Days",
+        "type": "checkbox",
+        "labels": [
+            "Mon",
+            "Tue"
+        ],
+        "data": [
+            1,
+            2
+        ]
+    },
+    "6": {
+        "field_id": 6,
+        "label": "Clean date",
+        "type": "date",
+        "total_entries": 3,
+        "exact_total": "7 سنة، 10 شهر، 3 يوم",
+        "newest_elapsed": "0 سنة، 0 شهر، 0 يوم",
+        "oldest_elapsed": "7 سنة، 9 شهر، 6 يوم",
+        "labels": [
+            "under 30 days",
+            "under 60 days",
+            "under 90 days",
+            "under 6 months",
+            "under 1 year",
+            "1-5 Years",
+            "5-10 years",
+            "10+ years"
+        ],
+        "data": [
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+        ]
+    },
+    "7": {
+        "field_id": 7,
+        "label": "Sponsor?",
+        "type": "yes_no_textbox",
+        "labels": [
+            "نعم",
+            "لا"
+        ],
+        "data": [
+            2,
+            1
+        ]
+    },
+    "9": {
+        "field_id": 9,
+        "label": "Committee",
+        "type": "committees",
+        "labels": [
+            "#999",
+            "لجنة العلاقات العامة"
+        ],
+        "data": [
+            1,
+            1
+        ]
+    }
+}
