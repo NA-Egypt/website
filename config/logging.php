@@ -123,6 +123,14 @@ return [
             'handler' => NullHandler::class,
         ],
 
+        // Same as "null", for use from .env/phpunit.xml: env() turns the
+        // string "null" into PHP null, which leaves no channel at all and
+        // makes Laravel write to storage/logs/laravel.log as a fallback.
+        'discard' => [
+            'driver' => 'monolog',
+            'handler' => NullHandler::class,
+        ],
+
         'emergency' => [
             'path' => storage_path('logs/laravel.log'),
         ],

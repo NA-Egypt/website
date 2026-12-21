@@ -3,6 +3,7 @@
 namespace Tests;
 
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
 abstract class TestCase extends BaseTestCase
@@ -25,5 +26,17 @@ abstract class TestCase extends BaseTestCase
         }
 
         return parent::setUpTraits();
+    }
+
+    /**
+     * Keep tests off the outside world: the archive disk points at the real
+     * Storage Box mount, and the WhatsApp/OneDrive clients at real APIs.
+     */
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config(['filesystems.disks.storagebox.root' => storage_path('framework/testing/storagebox')]);
+        Http::preventStrayRequests();
     }
 }

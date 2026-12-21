@@ -120,7 +120,7 @@ class CustomFormReportController extends Controller
     public function exportCsv(CustomForm $form, CustomFormReport $report)
     {
         abort_unless($form->canBeManagedBy(auth()->user()), 403, 'Unauthorized access to this form.');
-        $form->load(['fields', 'submissions']);
+        $form->load(['fields', 'submissions.user']);
 
         $headers = [
             'Content-type' => 'text/csv; charset=UTF-8',

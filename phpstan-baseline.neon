@@ -547,12 +547,6 @@ parameters:
 			path: app/Http/Controllers/HelplineDashboardController.php
 
 		-
-			message: '#^Relation ''volunteer'' is not found in App\\Models\\HelplineCall model\.$#'
-			identifier: larastan.relationExistence
-			count: 2
-			path: app/Http/Controllers/HelplineDashboardController.php
-
-		-
 			message: '#^Ternary operator condition is always true\.$#'
 			identifier: ternary.alwaysTrue
 			count: 2
@@ -1825,12 +1819,6 @@ parameters:
 			path: app/Models/CalendarEvent.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\HelplineCall\:\:\$volunteer\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Models/HelplineCall.php
-
-		-
 			message: '#^Ternary operator condition is always true\.$#'
 			identifier: ternary.alwaysTrue
 			count: 1
@@ -1941,12 +1929,6 @@ parameters:
 		-
 			message: '#^Property App\\Models\\CommitteeReport\:\:\$report_date \(Carbon\\Carbon\|null\) does not accept string\.$#'
 			identifier: assign.propertyType
-			count: 1
-			path: app/Services/HelplineReportService.php
-
-		-
-			message: '#^Relation ''volunteer'' is not found in App\\Models\\HelplineCall model\.$#'
-			identifier: larastan.relationExistence
 			count: 1
 			path: app/Services/HelplineReportService.php
 

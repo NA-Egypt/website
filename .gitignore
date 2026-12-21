@@ -9,6 +9,8 @@ auth.json
 /storage/*.key
 /storage/pail
 /public/build
+/public/build-next
+/public/build-previous
 /public/hot
 /public/storage
 

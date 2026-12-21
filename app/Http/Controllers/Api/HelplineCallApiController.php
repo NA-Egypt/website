@@ -154,7 +154,7 @@ class HelplineCallApiController extends Controller implements HasMiddleware
      */
     public function index(Request $request): AnonymousResourceCollection
     {
-        $query = HelplineCall::query()->latest('call_date')->latest('id');
+        $query = HelplineCall::query()->with('volunteer')->latest('call_date')->latest('id');
 
         if ($request->filled('start_date')) {
             $query->whereDate('call_date', '>=', $request->start_date);

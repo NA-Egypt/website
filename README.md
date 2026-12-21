@@ -126,6 +126,17 @@ php artisan serve
 
 ## ⚙️ Production Operations
 
+Deploy with the script, from the live checkout:
+
+```bash
+scripts/deploy.sh <branch>   # fast-forward main to <branch>, then deploy
+scripts/deploy.sh            # redeploy as is, e.g. after editing .env
+```
+
+It installs packages, rebuilds assets when they changed (swapping the new build in
+at once), backs up the database before any pending migration, rebuilds the caches,
+restarts the queue workers and smoke-tests the site. It does not push.
+
 Production runs with cached config, routes, views and events. **`env()` is not read at runtime**, so:
 
 ```bash

@@ -5,6 +5,7 @@ namespace App\Models;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class HelplineCall extends Model
 {
@@ -44,7 +45,8 @@ class HelplineCall extends Model
         'duration_label',
     ];
 
-    public function volunteer()
+    /** @return BelongsTo<HelplineVolunteer, $this> */
+    public function volunteer(): BelongsTo
     {
         return $this->belongsTo(HelplineVolunteer::class, 'volunteer_id');
     }

@@ -20,10 +20,12 @@ use App\Models\Topic;
 use App\Models\User;
 use App\Observers\GenericObserver;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Support\Providers\RouteServiceProvider;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
@@ -45,6 +47,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        $this->detectLazyLoading();
         $this->configureRateLimiting();
 
         Group::observe(GenericObserver::class);
@@ -102,5 +105,32 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('api-auth', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
 
         RateLimiter::for('api-public-submit', fn (Request $request) => Limit::perMinute(20)->by($request->ip()));
+    }
+
+    /**
+     * Catch N+1 queries: a relation loaded one row at a time inside a loop.
+     * Tests fail on them; elsewhere they are logged once per relation per
+     * request (with the URL) and the relation still loads, so pages keep working.
+     */
+    private function detectLazyLoading(): void
+    {
+        Model::preventLazyLoading();
+
+        if ($this->app->environment('testing')) {
+            return;
+        }
+
+        $seen = [];
+        Model::handleLazyLoadingViolationUsing(function (Model $model, string $relation) use (&$seen) {
+            $key = $model::class.'::'.$relation;
+            if (isset($seen[$key])) {
+                return;
+            }
+            $seen[$key] = true;
+
+            Log::warning("N+1 query: lazy loading [{$relation}] on [".$model::class.'].', [
+                'url' => $this->app->runningInConsole() ? 'console' : request()->fullUrl(),
+            ]);
+        });
     }
 }
