@@ -73,7 +73,11 @@ AZURE_CLIENT_SECRET=your_azure_client_secret
 AZURE_REDIRECT_URI=https://your-domain.com/login/microsoft/callback
 AZURE_TENANT_ID=your_azure_tenant_id
 ALLOWED_DOMAIN=naegypt.org
+# Deep links allowed to receive a mobile login token (comma-separated)
+AZURE_MOBILE_REDIRECT_URIS=naegypt://auth-callback
 ```
+
+The mobile API login (`POST /api/v1/auth/azure/login`) only accepts Azure tokens issued by `AZURE_TENANT_ID`.
 
 ### 3. Cloudflare Turnstile
 ```env
@@ -120,7 +124,30 @@ php artisan serve
 
 ---
 
+## ⚙️ Production Operations
+
+Production runs with cached config, routes, views and events. **`env()` is not read at runtime**, so:
+
+```bash
+# After every deploy or any .env change:
+composer cache-site
+
+# To go back to uncached mode (reads .env on every request):
+composer clear-site-cache
+
+# Queue workers keep old config in memory; restart them after either command:
+php artisan queue:restart
+```
+
+Code must read settings with `config('...')`, never `env('...')` outside `config/`.
+
+---
+
 ## 🧪 Testing & Quality Assurance
+
+> **Never run tests with a production config cache present.** `tests/TestCase.php` refuses to run
+> database tests against anything but in-memory SQLite, but clear the cache first anyway:
+> `php artisan config:clear && php artisan test && composer cache-site`.
 
 The application is thoroughly covered by PHPUnit Feature and Unit test suites:
 

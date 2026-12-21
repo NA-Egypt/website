@@ -24,25 +24,13 @@ npm-debug.log
 yarn-error.log
 
 /bootstrap/compiled.php
+
+# Local tooling and build reports
 .antigravityignore
-/db-backup/backup.sh
-/db-backup/README.md
-stats.html
-composer.json
-composer.lock
-package-lock.json
-package.json
 .agents/reports/
-public/vendor/livewire/livewire.esm.js
-public/vendor/livewire/livewire.esm.js
-public/vendor/livewire/livewire.esm.js.map
-public/vendor/livewire/livewire.js
-public/vendor/livewire/livewire.min.js
-public/vendor/livewire/livewire.min.js.map
-public/vendor/livewire/manifest.json
-.agents/skills/overview/scripts/__pycache__/session_analyzer.cpython-312.pyc
-.agents/skills/overview/scripts/__pycache__/git_context_parser.cpython-312.pyc
-.agents/skills/overview/scripts/__pycache__/recap_generator.cpython-312.pyc
+__pycache__/
+*.pyc
+stats.html
 
 # Database dumps contain personal data: never commit them
 /db-backup/*.sql

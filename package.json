@@ -2,17 +2,11 @@
     "private": true,
     "type": "module",
     "scripts": {
+        "dev": "vite",
         "build": "vite build",
         "postbuild": "node .agents/skills/mobile-viewport-test/scripts/audit.mjs || true",
         "test:mobile": "node .agents/skills/mobile-viewport-test/scripts/audit.mjs",
-        "test:mobile:strict": "node .agents/skills/mobile-viewport-test/scripts/audit.mjs --strict",
-        "dev": "webpack-dev-server --mode development --env development",
-        "development": "mix",
-        "watch": "mix watch",
-        "watch-poll": "mix watch -- --watch-options-poll=1000",
-        "hot": "mix watch --hot",
-        "prod": "npm run production",
-        "production": "mix --production"
+        "test:mobile:strict": "node .agents/skills/mobile-viewport-test/scripts/audit.mjs --strict"
     },
     "devDependencies": {
         "@vitejs/plugin-vue": "^5.2.1",
@@ -25,9 +19,7 @@
         "rollup-plugin-visualizer": "^5.14.0",
         "tailwindcss": "^3.4.13",
         "uuid": "^14.0.1",
-        "vite": "^6.4.3",
-        "webpack": "^5.97.1",
-        "webpack-dev-server": "^6.0.0"
+        "vite": "^6.4.3"
     },
     "dependencies": {
         "@bhplugin/vue3-datatable": "^3.0.0",

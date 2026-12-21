@@ -19,7 +19,7 @@ class AzureAuthController extends Controller
 
         return Socialite::driver('azure')
             ->stateless()
-            ->with(['tenant' => env('AZURE_TENANT_ID')])
+            ->with(['tenant' => config('services.azure.tenant')])
             ->redirect()
             ->header('Cache-Control', 'no-store, no-cache, must-revalidate, post-check=0, pre-check=0');
     }

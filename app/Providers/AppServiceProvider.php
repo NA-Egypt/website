@@ -77,7 +77,7 @@ class AppServiceProvider extends ServiceProvider
         Paginator::useBootstrapFive();
         RouteServiceProvider::loadCachedRoutesUsing(fn () => $this->loadCachedRoutes());
 
-        if (env('APP_ENV') === 'production' || app()->environment('production')) {
+        if (app()->environment('production')) {
             URL::forceScheme('https');
         }
 
