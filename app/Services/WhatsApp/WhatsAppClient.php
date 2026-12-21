@@ -194,6 +194,22 @@ class WhatsAppClient
     }
 
     /**
+     * The `phone` value the gateway should get for a recipient. Phone numbers
+     * and @s.whatsapp.net JIDs become bare digits, as before. LID (@lid) and
+     * group (@g.us) JIDs are passed whole: their digits are not a phone
+     * number, so the gateway would address the wrong (non-existent) account.
+     */
+    public function recipientParam(string $phoneOrJid): string
+    {
+        $jid = trim($phoneOrJid);
+        if (preg_match('/^[0-9]+(:[0-9]+)?@(lid|g\.us)$/', $jid)) {
+            return preg_replace('/:[0-9]+@/', '@', $jid);
+        }
+
+        return $this->normalizePhone($jid);
+    }
+
+    /**
      * Format a phone number into a standard WhatsApp JID or phone param.
      */
     public function formatJid(string $phoneOrJid): string
@@ -383,7 +399,7 @@ class WhatsAppClient
             ];
         }
 
-        $phone = $this->normalizePhone($phoneOrJid);
+        $phone = $this->recipientParam($phoneOrJid);
         $targetDevice = $deviceId ?: $this->deviceId;
 
         try {
@@ -429,7 +445,7 @@ class WhatsAppClient
             ];
         }
 
-        $phone = $this->normalizePhone($phoneOrJid);
+        $phone = $this->recipientParam($phoneOrJid);
 
         try {
             $response = $this->client()->post("{$this->baseUrl}/send/image", [
@@ -465,7 +481,7 @@ class WhatsAppClient
      */
     public function checkUser(string $phoneOrJid, ?string $deviceId = null): array
     {
-        $phone = $this->normalizePhone($phoneOrJid);
+        $phone = $this->recipientParam($phoneOrJid);
         $targetDevice = $deviceId ?: $this->deviceId;
 
         try {
@@ -508,7 +524,7 @@ class WhatsAppClient
      */
     public function sendChatPresence(string $phoneOrJid, string $action = 'start', ?string $deviceId = null): bool
     {
-        $phone = $this->normalizePhone($phoneOrJid);
+        $phone = $this->recipientParam($phoneOrJid);
         $targetDevice = $deviceId ?: $this->deviceId;
 
         try {

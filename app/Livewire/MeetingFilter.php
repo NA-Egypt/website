@@ -51,6 +51,8 @@ class MeetingFilter extends Component
 
     public function mount()
     {
+        $this->sanitizeInput();
+
         if (empty($this->day)) {
             $englishDay = now()->format('l');
             $today = Day::where('en_name', $englishDay)->first();
@@ -86,8 +88,30 @@ class MeetingFilter extends Component
         $this->recurrence = 'weekly';
     }
 
+    /**
+     * Filters arrive from the URL and from the browser untyped; bots send
+     * arrays and the like. Anything that isn't plain text (or a flag) is dropped.
+     */
+    private function sanitizeInput(): void
+    {
+        foreach (['day', 'serviceBody', 'group', 'city', 'neighborhood', 'type', 'search'] as $field) {
+            $value = $this->{$field};
+            $this->{$field} = is_scalar($value) ? mb_substr((string) $value, 0, 200) : '';
+        }
+
+        if (! is_string($this->recurrence) || $this->recurrence === '') {
+            $this->recurrence = 'weekly';
+        }
+
+        foreach (['virtualOnly', 'englishOnly', 'businessMeetingsOnly'] as $flag) {
+            $this->{$flag} = is_scalar($this->{$flag}) && filter_var($this->{$flag}, FILTER_VALIDATE_BOOLEAN);
+        }
+    }
+
     private function normalizeFilters()
     {
+        $this->sanitizeInput();
+
         $locale = app()->getLocale();
         $targetField = $locale === 'ar' ? 'ar_name' : 'en_name';
 

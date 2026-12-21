@@ -2,14 +2,10 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Prunable;
 
 class Transaction extends Model
 {
-    use Prunable;
-
     protected $fillable = [
         'model',
         'operation',
@@ -27,14 +23,6 @@ class Transaction extends Model
         'old_values' => 'array',
         'new_values' => 'array',
     ];
-
-    /**
-     * Get the prunable model query.
-     */
-    public function pruning(): Builder
-    {
-        return static::where('created_at', '<=', now()->subDays(90));
-    }
 
     public function user()
     {

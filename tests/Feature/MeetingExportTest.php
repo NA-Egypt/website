@@ -200,7 +200,7 @@ class MeetingExportTest extends TestCase
 
         // Test Livewire component properties
         Livewire::test(MeetingExportWizard::class)
-            ->assertSet('cities', function ($cities) use ($cityA, $cityB, $cityC) {
+            ->assertViewHas('cities', function ($cities) use ($cityA, $cityB, $cityC) {
                 $ids = collect($cities)->pluck('id')->all();
 
                 return in_array($cityA->id, $ids) && ! in_array($cityB->id, $ids) && ! in_array($cityC->id, $ids);

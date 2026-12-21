@@ -12,11 +12,7 @@ class MeetingExportWizard extends Component
 
     public $exportType = 'service_bodies'; // default criteria type: 'cities' or 'service_bodies'
 
-    public $serviceBodies = [];
-
     public $selectedServiceBodies = [];
-
-    public $cities = [];
 
     public $selectedCities = [];
 
@@ -26,19 +22,24 @@ class MeetingExportWizard extends Component
 
     public $isModal = false;
 
-    public function mount()
+    /**
+     * The choices are built on each render rather than kept as public
+     * properties, which the browser could overwrite (bots did, crashing the view).
+     */
+    private function choices(): array
     {
-        // Load service bodies and cities for selection
-        $this->serviceBodies = ServiceBody::orderBy('ar_name')->get()->toArray();
-        $this->cities = City::whereHas('neighborhoods.groups', function ($g) {
-            $g->whereNotIn('group_type', ['اونلاين', 'اون لاين', 'online'])
-                ->whereHas('meetings', function ($m) {
-                    $m->where('status', 'available');
-                });
-        })
-            ->orderBy('ar_name')
-            ->get()
-            ->toArray();
+        return [
+            'serviceBodies' => ServiceBody::orderBy('ar_name')->get()->toArray(),
+            'cities' => City::whereHas('neighborhoods.groups', function ($g) {
+                $g->whereNotIn('group_type', ['اونلاين', 'اون لاين', 'online'])
+                    ->whereHas('meetings', function ($m) {
+                        $m->where('status', 'available');
+                    });
+            })
+                ->orderBy('ar_name')
+                ->get()
+                ->toArray(),
+        ];
     }
 
     public function updatedSelectedCities($value)
@@ -117,7 +118,7 @@ class MeetingExportWizard extends Component
 
     public function render()
     {
-        return view('livewire.meeting-export-wizard')
+        return view('livewire.meeting-export-wizard', $this->choices())
             ->layout('components.layout');
     }
 }
