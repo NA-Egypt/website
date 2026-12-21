@@ -16,7 +16,7 @@
         "laravel/sanctum": "^4.0",
         "laravel/socialite": "^5.28.0",
         "laravel/tinker": "^2.9",
-        "livewire/livewire": "^3.7",
+        "livewire/livewire": "^4.4",
         "mcamara/laravel-localization": "^2.4.0",
         "mpdf/mpdf": "^8.2",
         "mydnic/laravel-subscribers": "^1.9",
