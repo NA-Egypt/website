@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -10,6 +12,12 @@ class CommitteeReport extends Model
 {
     use HasFactory;
     use SoftDeletes;
+
+    /**
+     * Approved reports open to restricted consumers (GSRs, area service
+     * bodies, guests) on this day of the month after the meeting.
+     */
+    public const RELEASE_DAY = 10;
 
     protected $fillable = [
         'service_committee_id',
@@ -61,6 +69,55 @@ class CommitteeReport extends Model
     public function isEmbedded(): bool
     {
         return $this->status === 'embedded' || ! is_null($this->parent_report_id);
+    }
+
+    public function releaseDate(): CarbonInterface
+    {
+        return $this->meeting_date->copy()->startOfMonth()->addMonthNoOverflow()->day(self::RELEASE_DAY);
+    }
+
+    /**
+     * Whether restricted consumers may see this report. Must match scopeReleased().
+     */
+    public function isReleased(?CarbonInterface $now = null): bool
+    {
+        return $this->status === 'approved'
+            && ($now ?? now())->greaterThanOrEqualTo($this->releaseDate());
+    }
+
+    /**
+     * Approved reports restricted consumers may see. Must match isReleased().
+     *
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    public function scopeReleased(Builder $query, ?CarbonInterface $now = null): Builder
+    {
+        return $query->where('status', 'approved')
+            ->where('meeting_date', '<', self::releasedBefore($now));
+    }
+
+    /**
+     * Approved reports still held back from restricted consumers.
+     *
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    public function scopeNotYetReleased(Builder $query, ?CarbonInterface $now = null): Builder
+    {
+        return $query->where('status', 'approved')
+            ->where('meeting_date', '>=', self::releasedBefore($now));
+    }
+
+    /**
+     * Meetings before this date have reached their release day.
+     */
+    private static function releasedBefore(?CarbonInterface $now): string
+    {
+        $now ??= now();
+        $month = $now->day >= self::RELEASE_DAY ? $now->copy() : $now->copy()->subMonthNoOverflow();
+
+        return $month->startOfMonth()->toDateString();
     }
 
     public function scopeUnembeddedDrafts($query)

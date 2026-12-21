@@ -2,46 +2,32 @@
 
 namespace App\Traits;
 
-use App\Models\ServiceCommittee;
+use App\Models\CommitteeReport;
+use App\Services\CommitteeReportAccess;
 use Illuminate\Support\Facades\Auth;
 
+/**
+ * Controller shortcuts for CommitteeReportAccess, using the signed-in user.
+ */
 trait ResolvesCommitteeReportAccess
 {
     protected function getServiceCommittee()
     {
-        $user = Auth::user();
-        if (! $user) {
-            return null;
-        }
-
-        if ($user->hasRole('rsc')) {
-            $rscCommittee = ServiceCommittee::find(83) ?: ServiceCommittee::where('email', 'RSC@naegypt.org')->first();
-            if ($rscCommittee) {
-                return $rscCommittee;
-            }
-        }
-
-        return ServiceCommittee::where('user_id', $user->id)
-            ->orWhere('email', $user->email)
-            ->first();
+        return CommitteeReportAccess::committeeFor(Auth::user());
     }
 
     protected function isRsc()
     {
-        if (! Auth::check()) {
-            return false;
-        }
-        $user = Auth::user();
-
-        return $user->hasRole('super admin') || $user->hasRole('rsc');
+        return CommitteeReportAccess::isRsc(Auth::user());
     }
 
     protected function isRestrictedConsumer($user)
     {
-        if (! $user) {
-            return true;
-        }
+        return CommitteeReportAccess::isRestrictedConsumer($user);
+    }
 
-        return $user->hasRole('ServiceBody') || $user->hasRole('gsr');
+    protected function authorizeReportView(CommitteeReport $report): void
+    {
+        abort_unless(CommitteeReportAccess::canView($report, Auth::user()), 403, 'Unauthorized');
     }
 }

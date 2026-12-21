@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\CommitteeReport;
 use App\Models\ServiceCommittee;
+use App\Services\CommitteeReportAccess;
 use App\Services\OneDriveSyncService;
 use App\Services\ReportArchiver;
 use App\Traits\ResolvesCommitteeReportAccess;
@@ -30,37 +31,7 @@ class CommitteeReportArchiveController extends Controller
         $query = CommitteeReport::with(['serviceCommittee', 'attachments']);
         $now = now();
         $user = auth()->user();
-
-        if (! $this->isRsc()) {
-            $committee = $this->getServiceCommittee();
-            $committeeId = $committee ? $committee->id : null;
-            $query->where(function ($q) use ($committeeId, $now, $user) {
-                if ($committeeId) {
-                    $q->where('service_committee_id', $committeeId);
-                }
-                if ($this->isRestrictedConsumer($user)) {
-                    $q->orWhere(function ($sub) use ($now) {
-                        $sub->where('status', 'approved');
-                        $threshold = $now->day >= 10 ? $now : $now->copy()->subMonth();
-                        $sub->where(function ($dateQ) use ($threshold) {
-                            $dateQ->whereYear('meeting_date', '<', $threshold->year)
-                                ->orWhere(function ($inner) use ($threshold) {
-                                    $inner->whereYear('meeting_date', $threshold->year)
-                                        ->whereMonth('meeting_date', '<', $threshold->month);
-                                });
-                        });
-                    });
-                } else {
-                    $q->orWhereIn('status', ['submitted', 'approved']);
-                }
-            });
-        } else {
-            if ($user && $user->hasRole('super admin')) {
-                $query->whereIn('status', ['draft', 'submitted', 'approved']);
-            } else {
-                $query->whereIn('status', ['submitted', 'approved']);
-            }
-        }
+        CommitteeReportAccess::scopeVisibleTo($query, $user);
 
         $hasSearch = $request->filled('search');
         $hasCommittee = $request->filled('committee_id');
@@ -149,17 +120,7 @@ class CommitteeReportArchiveController extends Controller
         // If user is a restricted consumer (ServiceBody / GSR), identify restricted current-month report filenames to hide
         $restrictedFilenames = [];
         if (! $this->isRsc() && $this->isRestrictedConsumer($user)) {
-            $threshold = $now->day >= 10 ? $now : $now->copy()->subMonth();
-            $restrictedReports = CommitteeReport::with('serviceCommittee')
-                ->where('status', 'approved')
-                ->where(function ($q) use ($threshold) {
-                    $q->whereYear('meeting_date', '>', $threshold->year)
-                        ->orWhere(function ($sub) use ($threshold) {
-                            $sub->whereYear('meeting_date', $threshold->year)
-                                ->whereMonth('meeting_date', '>=', $threshold->month);
-                        });
-                })
-                ->get();
+            $restrictedReports = CommitteeReport::with('serviceCommittee')->notYetReleased()->get();
 
             foreach ($restrictedReports as $rReport) {
                 $restrictedFilenames[$archiver->getExpectedPdfFilename($rReport)] = true;

@@ -9,10 +9,10 @@ use App\Models\CommitteeReportLog;
 use App\Models\ServiceCommittee;
 use App\Models\User;
 use App\Notifications\CommitteeReportStatusNotification;
+use App\Services\CommitteeReportAccess;
 use App\Services\MpdfService;
 use App\Services\ReportArchiver;
 use App\Traits\ResolvesCommitteeReportAccess;
-use Carbon\Carbon;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -38,15 +38,7 @@ class CommitteeReportController extends Controller
         $committeeDraftsCount = 0;
 
         if ($this->isRestrictedConsumer($user)) {
-            $query->where('status', 'approved');
-            $threshold = now()->day >= 10 ? now() : now()->subMonth();
-            $query->where(function ($q) use ($threshold) {
-                $q->whereYear('meeting_date', '<', $threshold->year)
-                    ->orWhere(function ($sub) use ($threshold) {
-                        $sub->whereYear('meeting_date', $threshold->year)
-                            ->whereMonth('meeting_date', '<', $threshold->month);
-                    });
-            });
+            $query->released();
         } elseif (! $isRsc) {
             $committee = $this->getServiceCommittee();
             if (! $committee) {
@@ -275,54 +267,11 @@ class CommitteeReportController extends Controller
         return redirect()->route('committee-reports.index')->with('success', __('messages.report_created_success'));
     }
 
-    protected function isReportVisibleToUser($report)
-    {
-        $user = auth()->user();
-
-        $committee = $this->getServiceCommittee();
-        if ($committee && $committee->id === $report->service_committee_id) {
-            return true;
-        }
-
-        // Parent committee user can view child workgroups' reports
-        if ($committee && $committee->workgroups()->where('id', $report->service_committee_id)->exists()) {
-            return true;
-        }
-
-        // If they are a ServiceBody user or GSR/group user:
-        if ($this->isRestrictedConsumer($user)) {
-            // Only approved reports are visible
-            if ($report->status !== 'approved') {
-                return false;
-            }
-
-            // Available on the 10th of the month following the meeting date
-            $meetingDate = $report->meeting_date;
-            $publishDate = Carbon::parse($meetingDate)->addMonth()->day(10)->startOfDay();
-            if (now()->lt($publishDate)) {
-                return false;
-            }
-
-            return true;
-        }
-
-        // For other users (e.g. other committees): they can see submitted and approved reports at any time
-        return in_array($report->status, ['submitted', 'approved']);
-    }
-
     public function show($id)
     {
         $report = CommitteeReport::with(['serviceCommittee', 'attachments'])->findOrFail($id);
 
-        if ($this->isRsc()) {
-            if (! Auth::user()->hasRole('super admin') && ! in_array($report->status, ['submitted', 'approved'])) {
-                abort(403, 'Unauthorized');
-            }
-        } else {
-            if (! $this->isReportVisibleToUser($report)) {
-                abort(403, 'Unauthorized');
-            }
-        }
+        $this->authorizeReportView($report);
 
         return view('reports.show', compact('report'));
     }
@@ -569,15 +518,7 @@ class CommitteeReportController extends Controller
     {
         $report = CommitteeReport::with('serviceCommittee')->findOrFail($id);
 
-        if ($this->isRsc()) {
-            if (! Auth::user()->hasRole('super admin') && ! in_array($report->status, ['submitted', 'approved'])) {
-                abort(403, 'Unauthorized');
-            }
-        } else {
-            if (! $this->isReportVisibleToUser($report)) {
-                abort(403, 'Unauthorized');
-            }
-        }
+        $this->authorizeReportView($report);
 
         $mpdf = MpdfService::create();
 
@@ -607,38 +548,7 @@ class CommitteeReportController extends Controller
 
         $query = CommitteeReport::whereIn('id', $reportIds)->with('serviceCommittee');
 
-        if (! $this->isRsc()) {
-            $committee = $this->getServiceCommittee();
-            $committeeId = $committee ? $committee->id : 0;
-            $now = now();
-            $user = auth()->user();
-            $query->where(function ($q) use ($committeeId, $now, $user) {
-                if ($committeeId) {
-                    $q->where('service_committee_id', $committeeId);
-                }
-                if ($this->isRestrictedConsumer($user)) {
-                    $q->orWhere(function ($sub) use ($now) {
-                        $sub->where('status', 'approved');
-                        $threshold = $now->day >= 10 ? $now : $now->copy()->subMonth();
-                        $sub->where(function ($dateQ) use ($threshold) {
-                            $dateQ->whereYear('meeting_date', '<', $threshold->year)
-                                ->orWhere(function ($inner) use ($threshold) {
-                                    $inner->whereYear('meeting_date', $threshold->year)
-                                        ->whereMonth('meeting_date', '<', $threshold->month);
-                                });
-                        });
-                    });
-                } else {
-                    $q->orWhereIn('status', ['submitted', 'approved']);
-                }
-            });
-        } else {
-            if (Auth::user()->hasRole('super admin')) {
-                $query->whereIn('status', ['draft', 'submitted', 'approved']);
-            } else {
-                $query->whereIn('status', ['submitted', 'approved']);
-            }
-        }
+        CommitteeReportAccess::scopeVisibleTo($query, Auth::user());
 
         $reports = $query->orderBy('meeting_date', 'desc')->get();
 
@@ -700,16 +610,7 @@ class CommitteeReportController extends Controller
         $attachment = CommitteeReportAttachment::findOrFail($id);
         $report = $attachment->committeeReport;
 
-        // Enforce same view permission checks as for the report
-        if ($this->isRsc()) {
-            if (! Auth::user()->hasRole('super admin') && ! in_array($report->status, ['submitted', 'approved'])) {
-                abort(403, 'Unauthorized');
-            }
-        } else {
-            if (! $this->isReportVisibleToUser($report)) {
-                abort(403, 'Unauthorized');
-            }
-        }
+        $this->authorizeReportView($report);
 
         if (! Storage::exists($attachment->file_path)) {
             abort(404, 'File not found');

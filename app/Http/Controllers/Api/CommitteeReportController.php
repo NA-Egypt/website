@@ -8,6 +8,7 @@ use App\Jobs\SendCommitteeReportSubmissionNotification;
 use App\Models\CommitteeReport;
 use App\Models\CommitteeReportLog;
 use App\Models\ServiceCommittee;
+use App\Services\CommitteeReportAccess;
 use App\Traits\PaginatesApi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -19,25 +20,12 @@ class CommitteeReportController extends Controller
 
     protected function isRsc($user): bool
     {
-        return $user && ($user->hasRole('super admin') || $user->hasRole('rsc'));
+        return CommitteeReportAccess::isRsc($user);
     }
 
     protected function getServiceCommittee($user): ?ServiceCommittee
     {
-        if (! $user) {
-            return null;
-        }
-
-        if ($user->hasRole('rsc')) {
-            $rscCommittee = ServiceCommittee::find(83) ?: ServiceCommittee::where('email', 'RSC@naegypt.org')->first();
-            if ($rscCommittee) {
-                return $rscCommittee;
-            }
-        }
-
-        return ServiceCommittee::where('user_id', $user->id)
-            ->orWhere('email', $user->email)
-            ->first();
+        return CommitteeReportAccess::committeeFor($user);
     }
 
     /**
@@ -132,33 +120,16 @@ class CommitteeReportController extends Controller
     public function show(Request $request, CommitteeReport $committeeReport)
     {
         $user = $request->user();
-        $isRsc = $this->isRsc($user);
-        $committee = $this->getServiceCommittee($user);
 
-        if ($user && $user->hasRole('super admin')) {
-            return new CommitteeReportResource($committeeReport);
-        }
+        // The API serves reports only to RSC, the owning committee and area
+        // service bodies; within that, the usual visibility rules apply.
+        $servedByApi = CommitteeReportAccess::isRsc($user)
+            || CommitteeReportAccess::owns(CommitteeReportAccess::committeeFor($user), $committeeReport)
+            || $user->hasRole('ServiceBody');
 
-        if ($isRsc || ($user && $user->hasRole('ServiceBody'))) {
-            if (! in_array($committeeReport->status, ['submitted', 'approved'])) {
-                abort(403, 'Unauthorized');
-            }
+        abort_unless($servedByApi && CommitteeReportAccess::canView($committeeReport, $user), 403, 'Unauthorized');
 
-            return new CommitteeReportResource($committeeReport);
-        }
-
-        if ($committee) {
-            $isOwn = (int) $committeeReport->service_committee_id === (int) $committee->id;
-            $isChildWorkgroup = $committee->isCommittee()
-                && $committeeReport->serviceCommittee
-                && (int) $committeeReport->serviceCommittee->parent_id === (int) $committee->id;
-
-            if ($isOwn || $isChildWorkgroup) {
-                return new CommitteeReportResource($committeeReport);
-            }
-        }
-
-        abort(403, 'Unauthorized');
+        return new CommitteeReportResource($committeeReport);
     }
 
     /**
