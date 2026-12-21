@@ -9,6 +9,12 @@ updates:
     groups:
       composer-minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # Major upgrades need an upgrade guide and a manual check on the live
+      # site, so they're planned by hand instead of arriving as weekly PRs.
+      # The CI audit job still fails on high/critical advisories.
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: npm
     directory: /
@@ -19,8 +25,17 @@ updates:
     groups:
       npm-minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      # metismenu 3.1 requires jQuery 4; the site is on jQuery 3.
+      - dependency-name: metismenu
+        versions: [">=3.1.0"]
 
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+    groups:
+      github-actions:
+        patterns: ["*"]
