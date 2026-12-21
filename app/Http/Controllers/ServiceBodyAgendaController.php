@@ -6,14 +6,13 @@ use App\Models\ServiceBody;
 use App\Models\ServiceBodyAgenda;
 use App\Models\ServiceBodyAgendaAttachment;
 use App\Services\MpdfService;
+use App\Services\ServiceBodyAgendaAccess;
 use App\Services\ServiceBodyAgendaArchiver;
-use Carbon\Carbon;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
@@ -47,69 +46,17 @@ class ServiceBodyAgendaController extends Controller
 
     protected function isRsc()
     {
-        if (! Auth::check()) {
-            return false;
-        }
-        $user = Auth::user();
-
-        return $user->hasRole('super admin') || $user->hasRole('rsc');
+        return ServiceBodyAgendaAccess::isRsc(Auth::user());
     }
 
     protected function isRestrictedConsumer($user)
     {
-        if (! $user) {
-            return true;
-        }
-
-        // Super Admin and RSC are never restricted
-        if ($user->hasRole('super admin') || $user->hasRole('rsc')) {
-            return false;
-        }
-
-        // ServiceBody role (RCM) is not restricted
-        if ($user->hasRole('ServiceBody')) {
-            return false;
-        }
-
-        // Everyone else is restricted
-        return true;
+        return ServiceBodyAgendaAccess::isRestrictedConsumer($user);
     }
 
     protected function isAgendaVisibleToUser(ServiceBodyAgenda $agenda)
     {
-        $user = auth()->user();
-
-        // RSC can see it
-        if ($this->isRsc()) {
-            return true;
-        }
-
-        // Owner ServiceBody can see it
-        $sb = $this->getServiceBody();
-        if ($sb && $sb->id === $agenda->service_body_id) {
-            return true;
-        }
-
-        // Restricted consumers can only see approved agendas that are released
-        if ($agenda->status !== 'approved') {
-            return false;
-        }
-
-        if ($agenda->is_exceptional) {
-            return true;
-        }
-
-        // Release schedule: available of the coming 10th.
-        // If meeting_date <= 10th of its month, release date is 10th of that month.
-        // If meeting_date > 10th of its month, release date is 10th of next month.
-        $mDate = $agenda->meeting_date;
-        if ($mDate->day <= 10) {
-            $releaseDate = Carbon::create($mDate->year, $mDate->month, 10);
-        } else {
-            $releaseDate = Carbon::create($mDate->year, $mDate->month, 10)->addMonth();
-        }
-
-        return now()->greaterThanOrEqualTo($releaseDate);
+        return ServiceBodyAgendaAccess::canView($agenda, Auth::user());
     }
 
     public function index(Request $request)
@@ -119,47 +66,7 @@ class ServiceBodyAgendaController extends Controller
         $query = ServiceBodyAgenda::with('serviceBody');
 
         if ($this->isRestrictedConsumer($user)) {
-            // Only approved and released
-            $query->where('status', 'approved');
-
-            $daySql = DB::getDriverName() === 'sqlite'
-                ? "cast(strftime('%d', meeting_date) as integer)"
-                : 'DAY(meeting_date)';
-
-            $query->where(function ($q) use ($daySql) {
-                // Exceptional are visible immediately
-                $q->where('is_exceptional', true)
-                    ->orWhere(function ($subQ) use ($daySql) {
-                        $now = now();
-                        $subQ->where(function ($inner) use ($now, $daySql) {
-                            $inner->whereRaw("{$daySql} <= 10")
-                                ->where(function ($dateQ) use ($now) {
-                                    $dateQ->whereYear('meeting_date', '<', $now->year)
-                                        ->orWhere(function ($yQ) use ($now) {
-                                            $yQ->whereYear('meeting_date', $now->year)
-                                                ->where(function ($mQ) use ($now) {
-                                                    $mQ->whereMonth('meeting_date', '<', $now->month)
-                                                        ->orWhere(function ($dQ) use ($now) {
-                                                            $dQ->whereMonth('meeting_date', $now->month)
-                                                                ->whereDay('meeting_date', '<=', $now->day);
-                                                        });
-                                                });
-                                        });
-                                });
-                        })->orWhere(function ($inner) use ($now, $daySql) {
-                            $inner->whereRaw("{$daySql} > 10")
-                                ->where(function ($dateQ) use ($now) {
-                                    $dateQ->whereYear('meeting_date', '<', $now->year)
-                                        ->orWhere(function ($yQ) use ($now) {
-                                            $yQ->whereYear('meeting_date', $now->year)
-                                                ->where(function ($mQ) {
-                                                    $mQ->where('meeting_date', '<', Carbon::now()->startOfMonth()->subMonth()->day(10));
-                                                });
-                                        });
-                                });
-                        });
-                    });
-            });
+            $query->released();
         } elseif (! $isRsc) {
             $sb = $this->getServiceBody();
             if (! $sb) {
@@ -502,99 +409,7 @@ class ServiceBodyAgendaController extends Controller
         $user = auth()->user();
         $query = ServiceBodyAgenda::with('serviceBody');
 
-        $daySql = DB::getDriverName() === 'sqlite'
-            ? "cast(strftime('%d', meeting_date) as integer)"
-            : 'DAY(meeting_date)';
-
-        if ($this->isRestrictedConsumer($user)) {
-            $query->where('status', 'approved');
-            $query->where(function ($q) use ($daySql) {
-                $q->where('is_exceptional', true)
-                    ->orWhere(function ($subQ) use ($daySql) {
-                        $now = now();
-                        $subQ->where(function ($inner) use ($now, $daySql) {
-                            $inner->whereRaw("{$daySql} <= 10")
-                                ->where(function ($dateQ) use ($now) {
-                                    $dateQ->whereYear('meeting_date', '<', $now->year)
-                                        ->orWhere(function ($yQ) use ($now) {
-                                            $yQ->whereYear('meeting_date', $now->year)
-                                                ->where(function ($mQ) use ($now) {
-                                                    $mQ->whereMonth('meeting_date', '<', $now->month)
-                                                        ->orWhere(function ($dQ) use ($now) {
-                                                            $dQ->whereMonth('meeting_date', $now->month)
-                                                                ->whereDay('meeting_date', '<=', $now->day);
-                                                        });
-                                                });
-                                        });
-                                });
-                        })->orWhere(function ($inner) use ($now, $daySql) {
-                            $inner->whereRaw("{$daySql} > 10")
-                                ->where(function ($dateQ) use ($now) {
-                                    $dateQ->whereYear('meeting_date', '<', $now->year)
-                                        ->orWhere(function ($yQ) use ($now) {
-                                            $yQ->whereYear('meeting_date', $now->year)
-                                                ->where(function ($mQ) {
-                                                    $mQ->where('meeting_date', '<', Carbon::now()->startOfMonth()->subMonth()->day(10));
-                                                });
-                                        });
-                                });
-                        });
-                    });
-            });
-        } else {
-            // RSC / Super Admin / RCM
-            if (! $this->isRsc()) {
-                $sb = $this->getServiceBody();
-                $sbId = $sb ? $sb->id : 0;
-                $query->where(function ($q) use ($sbId, $daySql) {
-                    if ($sbId) {
-                        $q->where('service_body_id', $sbId);
-                    }
-                    $q->orWhere(function ($otherQ) use ($sbId, $daySql) {
-                        if ($sbId) {
-                            $otherQ->where('service_body_id', '!=', $sbId);
-                        }
-                        $otherQ->where('status', 'approved');
-                        $otherQ->where(function ($releaseQ) use ($daySql) {
-                            $releaseQ->where('is_exceptional', true)
-                                ->orWhere(function ($subQ) use ($daySql) {
-                                    $now = now();
-                                    $subQ->where(function ($inner) use ($now, $daySql) {
-                                        $inner->whereRaw("{$daySql} <= 10")
-                                            ->where(function ($dateQ) use ($now) {
-                                                $dateQ->whereYear('meeting_date', '<', $now->year)
-                                                    ->orWhere(function ($yQ) use ($now) {
-                                                        $yQ->whereYear('meeting_date', $now->year)
-                                                            ->where(function ($mQ) use ($now) {
-                                                                $mQ->whereMonth('meeting_date', '<', $now->month)
-                                                                    ->orWhere(function ($dQ) use ($now) {
-                                                                        $dQ->whereMonth('meeting_date', $now->month)
-                                                                            ->whereDay('meeting_date', '<=', $now->day);
-                                                                    });
-                                                            });
-                                                    });
-                                            });
-                                    })->orWhere(function ($inner) use ($now, $daySql) {
-                                        $inner->whereRaw("{$daySql} > 10")
-                                            ->where(function ($dateQ) use ($now) {
-                                                $dateQ->whereYear('meeting_date', '<', $now->year)
-                                                    ->orWhere(function ($yQ) use ($now) {
-                                                        $yQ->whereYear('meeting_date', $now->year)
-                                                            ->where(function ($mQ) {
-                                                                $mQ->where('meeting_date', '<', Carbon::now()->startOfMonth()->subMonth()->day(10));
-                                                            });
-                                                    });
-                                            });
-                                    });
-                                });
-                        });
-                    });
-                });
-            } else {
-                // Super Admin & RSC see all agendas (draft, submitted, approved)
-                // No status restriction
-            }
-        }
+        ServiceBodyAgendaAccess::scopeVisibleTo($query, $user);
 
         if ($request->has('search') && $request->search != '') {
             $search = $request->search;

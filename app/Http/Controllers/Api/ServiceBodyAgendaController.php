@@ -5,11 +5,10 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ServiceBodyAgendaResource;
 use App\Models\ServiceBodyAgenda;
+use App\Services\ServiceBodyAgendaAccess;
 use App\Traits\PaginatesApi;
-use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 
 class ServiceBodyAgendaController extends Controller
 {
@@ -17,51 +16,12 @@ class ServiceBodyAgendaController extends Controller
 
     protected function isRsc($user)
     {
-        if (! $user) {
-            return false;
-        }
-
-        return $user->hasRole('super admin') || $user->hasRole('rsc');
-    }
-
-    protected function isRestrictedConsumer($user)
-    {
-        if (! $user) {
-            return true;
-        }
-        if ($user->hasRole('super admin') || $user->hasRole('rsc') || $user->hasRole('ServiceBody')) {
-            return false;
-        }
-
-        return true;
+        return ServiceBodyAgendaAccess::isRsc($user);
     }
 
     protected function isAgendaVisibleToUser(ServiceBodyAgenda $agenda, $user)
     {
-        if ($this->isRsc($user)) {
-            return true;
-        }
-
-        if ($user && $user->hasRole('ServiceBody') && $user->service_body_id === $agenda->service_body_id) {
-            return true;
-        }
-
-        if ($agenda->status !== 'approved') {
-            return false;
-        }
-
-        if ($agenda->is_exceptional) {
-            return true;
-        }
-
-        $mDate = Carbon::parse($agenda->meeting_date);
-        if ($mDate->day <= 10) {
-            $releaseDate = Carbon::create($mDate->year, $mDate->month, 10);
-        } else {
-            $releaseDate = Carbon::create($mDate->year, $mDate->month, 10)->addMonth();
-        }
-
-        return now()->greaterThanOrEqualTo($releaseDate);
+        return ServiceBodyAgendaAccess::canView($agenda, $user);
     }
 
     /**
@@ -70,94 +30,8 @@ class ServiceBodyAgendaController extends Controller
     public function index(Request $request)
     {
         $user = Auth::guard('sanctum')->user() ?? auth()->user();
-        $isRsc = $this->isRsc($user);
         $query = ServiceBodyAgenda::with('serviceBody');
-
-        $daySql = DB::getDriverName() === 'sqlite'
-            ? "cast(strftime('%d', meeting_date) as integer)"
-            : 'DAY(meeting_date)';
-
-        if ($this->isRestrictedConsumer($user)) {
-            // Only approved and released
-            $query->where('status', 'approved');
-            $query->where(function ($q) use ($daySql) {
-                $q->where('is_exceptional', true)
-                    ->orWhere(function ($subQ) use ($daySql) {
-                        $now = now();
-                        $subQ->where(function ($inner) use ($now, $daySql) {
-                            $inner->whereRaw("{$daySql} <= 10")
-                                ->where(function ($dateQ) use ($now) {
-                                    $dateQ->whereYear('meeting_date', '<', $now->year)
-                                        ->orWhere(function ($yQ) use ($now) {
-                                            $yQ->whereYear('meeting_date', $now->year)
-                                                ->where(function ($mQ) use ($now) {
-                                                    $mQ->whereMonth('meeting_date', '<', $now->month)
-                                                        ->orWhere(function ($dQ) use ($now) {
-                                                            $dQ->whereMonth('meeting_date', $now->month)
-                                                                ->whereDay('meeting_date', '<=', $now->day);
-                                                        });
-                                                });
-                                        });
-                                });
-                        })->orWhere(function ($inner) use ($now, $daySql) {
-                            $inner->whereRaw("{$daySql} > 10")
-                                ->where(function ($dateQ) use ($now) {
-                                    $dateQ->whereYear('meeting_date', '<', $now->year)
-                                        ->orWhere(function ($yQ) use ($now) {
-                                            $yQ->whereYear('meeting_date', $now->year)
-                                                ->where(function ($mQ) {
-                                                    $mQ->where('meeting_date', '<', Carbon::now()->startOfMonth()->subMonth()->day(10));
-                                                });
-                                        });
-                                });
-                        });
-                    });
-            });
-        } elseif (! $isRsc) {
-            $sbId = $user ? $user->service_body_id : 0;
-            // ServiceBody role: sees all of their own, but others' only approved + released
-            $query->where(function ($q) use ($sbId, $daySql) {
-                if ($sbId) {
-                    $q->where('service_body_id', $sbId);
-                }
-                $q->orWhere(function ($otherQ) use ($sbId, $daySql) {
-                    if ($sbId) {
-                        $otherQ->where('service_body_id', '!=', $sbId);
-                    }
-                    $otherQ->where('status', 'approved');
-                    $otherQ->where(function ($releaseQ) use ($daySql) {
-                        $releaseQ->where('is_exceptional', true)
-                            ->orWhere(function ($subQ) use ($daySql) {
-                                $now = now();
-                                $subQ->where(function ($inner) use ($now, $daySql) {
-                                    $inner->whereRaw("{$daySql} <= 10")
-                                        ->where(function ($dateQ) use ($now) {
-                                            $dateQ->whereYear('meeting_date', '<', $now->year)
-                                                ->orWhere(function ($yQ) use ($now) {
-                                                    $yQ->whereYear('meeting_date', $now->year)
-                                                        ->where(function ($mQ) use ($now) {
-                                                            $mQ->whereMonth('meeting_date', '<', $now->month)
-                                                                ->orWhere(function ($dQ) use ($now) {
-                                                                    $dQ->whereMonth('meeting_date', $now->month)
-                                                                        ->whereDay('meeting_date', '<=', $now->day);
-                                                                });
-                                                        });
-                                                });
-                                        });
-                                })->orWhere(function ($inner) use ($now, $daySql) {
-                                    $inner->whereRaw("{$daySql} > 10")
-                                        ->where(function ($dateQ) use ($now) {
-                                            $dateQ->whereYear('meeting_date', '<', $now->year)
-                                                ->orWhere(function ($yQ) {
-                                                    $yQ->where('meeting_date', '<', Carbon::now()->startOfMonth()->subMonth()->day(10));
-                                                });
-                                        });
-                                });
-                            });
-                    });
-                });
-            });
-        }
+        ServiceBodyAgendaAccess::scopeVisibleTo($query, $user);
 
         return ServiceBodyAgendaResource::collection($query->paginate($this->resolvePerPage($request)));
     }
