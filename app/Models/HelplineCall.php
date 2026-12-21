@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -53,22 +54,25 @@ class HelplineCall extends Model
         if ($this->volunteer_name === 'أخرى' || $this->volunteer_name === 'Other') {
             return (string) ($this->volunteer_name_other ?: ($this->volunteer_name ?: ''));
         }
+
         return (string) ($this->volunteer ? $this->volunteer->name : ($this->volunteer_name ?: ''));
     }
 
     public function getEffectiveCallerTypeAttribute(): string
     {
-        if (($this->caller_type === 'أخرى' || $this->caller_type === 'Other') && !empty($this->caller_type_other)) {
+        if (($this->caller_type === 'أخرى' || $this->caller_type === 'Other') && ! empty($this->caller_type_other)) {
             return (string) $this->caller_type_other;
         }
+
         return (string) ($this->caller_type ?? '');
     }
 
     public function getEffectiveReferralSourceAttribute(): string
     {
-        if (($this->referral_source === 'أخرى' || $this->referral_source === 'Other') && !empty($this->referral_source_other)) {
+        if (($this->referral_source === 'أخرى' || $this->referral_source === 'Other') && ! empty($this->referral_source_other)) {
             return (string) $this->referral_source_other;
         }
+
         return (string) ($this->referral_source ?? '');
     }
 
@@ -80,11 +84,12 @@ class HelplineCall extends Model
     public function scopeInDateRange($query, $from, $to)
     {
         if ($from) {
-            $query->whereDate('call_date', '>=', $from instanceof \Carbon\CarbonInterface ? $from->toDateString() : $from);
+            $query->whereDate('call_date', '>=', $from instanceof CarbonInterface ? $from->toDateString() : $from);
         }
         if ($to) {
-            $query->whereDate('call_date', '<=', $to instanceof \Carbon\CarbonInterface ? $to->toDateString() : $to);
+            $query->whereDate('call_date', '<=', $to instanceof CarbonInterface ? $to->toDateString() : $to);
         }
+
         return $query;
     }
 }

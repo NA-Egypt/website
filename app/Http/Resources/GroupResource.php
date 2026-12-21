@@ -16,11 +16,11 @@ class GroupResource extends JsonResource
     public function toArray(Request $request): array
     {
         $canViewGsrData = ($request->user('sanctum') || auth('sanctum')->check() || auth()->check())
-            && !BotDetectionService::isBotOrAi($request);
+            && ! BotDetectionService::isBotOrAi($request);
 
         $data = parent::toArray($request);
 
-        if (!$canViewGsrData) {
+        if (! $canViewGsrData) {
             unset(
                 $data['ar_gsr_name'],
                 $data['en_gsr_name'],

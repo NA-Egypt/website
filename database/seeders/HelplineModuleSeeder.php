@@ -23,24 +23,24 @@ class HelplineModuleSeeder extends Seeder
 
         // 2. Assign to Super Admin role
         $superAdminRole = Role::where('name', 'super admin')->first();
-        if ($superAdminRole && !$superAdminRole->hasPermissionTo($perm)) {
+        if ($superAdminRole && ! $superAdminRole->hasPermissionTo($perm)) {
             $superAdminRole->givePermissionTo($perm);
         }
 
         // Assign to Phoneline role
         $phonelineRole = Role::where('name', 'Phoneline')->first();
-        if ($phonelineRole && !$phonelineRole->hasPermissionTo($perm)) {
+        if ($phonelineRole && ! $phonelineRole->hasPermissionTo($perm)) {
             $phonelineRole->givePermissionTo($perm);
         }
 
         // 3. Assign directly to target users
         $phoneUser = User::where('email', 'phone@naegypt.org')->first();
-        if ($phoneUser && !$phoneUser->hasPermissionTo($perm)) {
+        if ($phoneUser && ! $phoneUser->hasPermissionTo($perm)) {
             $phoneUser->givePermissionTo($perm);
         }
 
         $prUser = User::where('email', 'pr@naegypt.org')->first();
-        if ($prUser && !$prUser->hasPermissionTo($perm)) {
+        if ($prUser && ! $prUser->hasPermissionTo($perm)) {
             $prUser->givePermissionTo($perm);
         }
 

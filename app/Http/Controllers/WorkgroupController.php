@@ -4,12 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\ServiceCommittee;
 use App\Models\User;
+use App\Traits\PaginatesDataTables;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
-use App\Traits\PaginatesDataTables;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 
 class WorkgroupController extends Controller implements HasMiddleware
 {
@@ -25,7 +25,9 @@ class WorkgroupController extends Controller implements HasMiddleware
     protected function getMyCommittee(): ?ServiceCommittee
     {
         $user = Auth::user();
-        if (!$user) return null;
+        if (! $user) {
+            return null;
+        }
 
         if ($user->hasRole('rsc')) {
             $rscCommittee = ServiceCommittee::find(83) ?: ServiceCommittee::where('email', 'RSC@naegypt.org')->first();
@@ -49,7 +51,7 @@ class WorkgroupController extends Controller implements HasMiddleware
         $myCommittee = $this->getMyCommittee();
 
         // If user is strictly a Workgroup user, redirect to their workgroup show/edit
-        if (!$isSuperAdmin && !$user->hasRole('Committees') && !$user->hasRole('rsc') && $user->hasRole('Workgroups')) {
+        if (! $isSuperAdmin && ! $user->hasRole('Committees') && ! $user->hasRole('rsc') && $user->hasRole('Workgroups')) {
             $myWorkgroup = ServiceCommittee::workgroupsOnly()
                 ->where('user_id', $user->id)
                 ->orWhere('email', $user->email)
@@ -64,8 +66,8 @@ class WorkgroupController extends Controller implements HasMiddleware
         if ($request->wantsJson() || $request->ajax()) {
             $query = ServiceCommittee::workgroupsOnly()->with(['parent', 'user', 'meetings']);
 
-            if (!$isSuperAdmin) {
-                if (!$myCommittee) {
+            if (! $isSuperAdmin) {
+                if (! $myCommittee) {
                     return response()->json([
                         'data' => [],
                         'total' => 0,
@@ -90,13 +92,14 @@ class WorkgroupController extends Controller implements HasMiddleware
             $result = $this->paginateDataTable($query, $request, $searchableColumns);
 
             $locale = app()->getLocale();
-            $result->getCollection()->transform(function($item) use ($locale) {
+            $result->getCollection()->transform(function ($item) use ($locale) {
                 $item->primary_name = $locale === 'ar' ? ($item->ar_name ?: $item->en_name) : ($item->en_name ?: $item->ar_name);
                 $item->secondary_name = $locale === 'ar' ? $item->en_name : $item->ar_name;
                 $item->parent_name = $item->parent ? ($locale === 'ar' ? ($item->parent->ar_name ?: $item->parent->en_name) : ($item->parent->en_name ?: $item->parent->ar_name)) : 'N/A';
-                $item->status_label = $locale === 'ar' ? __('messages.' . $item->status) : ucfirst($item->status);
-                $item->type_label = $locale === 'ar' ? __('messages.' . $item->workgroup_type) : ucfirst($item->workgroup_type);
+                $item->status_label = $locale === 'ar' ? __('messages.'.$item->status) : ucfirst($item->status);
+                $item->type_label = $locale === 'ar' ? __('messages.'.$item->workgroup_type) : ucfirst($item->workgroup_type);
                 $item->meetings_count = $item->meetings ? $item->meetings->count() : 0;
+
                 return $item;
             });
 
@@ -104,24 +107,24 @@ class WorkgroupController extends Controller implements HasMiddleware
         }
 
         $baseKpiQuery = ServiceCommittee::workgroupsOnly();
-        if (!$isSuperAdmin && $myCommittee) {
+        if (! $isSuperAdmin && $myCommittee) {
             $baseKpiQuery->where('parent_id', $myCommittee->id);
         }
 
         $kpiStats = [
-            'total_workgroups'        => (clone $baseKpiQuery)->count(),
-            'active_workgroups'       => (clone $baseKpiQuery)->where('status', 'active')->count(),
+            'total_workgroups' => (clone $baseKpiQuery)->count(),
+            'active_workgroups' => (clone $baseKpiQuery)->where('status', 'active')->count(),
             'parent_committees_count' => ServiceCommittee::committeesOnly()->count(),
-            'temporary_workgroups'    => (clone $baseKpiQuery)->where('workgroup_type', 'temporary')->count(),
+            'temporary_workgroups' => (clone $baseKpiQuery)->where('workgroup_type', 'temporary')->count(),
         ];
 
         $committees = $isSuperAdmin ? ServiceCommittee::committeesOnly()->get(['id', 'ar_name', 'en_name']) : ($myCommittee ? collect([$myCommittee]) : collect());
 
         return view('workgroups.index', [
             'isSuperAdmin' => $isSuperAdmin,
-            'myCommittee'  => $myCommittee,
-            'kpiStats'     => $kpiStats,
-            'committees'   => $committees,
+            'myCommittee' => $myCommittee,
+            'kpiStats' => $kpiStats,
+            'committees' => $committees,
         ]);
     }
 
@@ -134,7 +137,7 @@ class WorkgroupController extends Controller implements HasMiddleware
         $isSuperAdmin = $user->hasRole('super admin');
         $myCommittee = $this->getMyCommittee();
 
-        if (!$isSuperAdmin && !$myCommittee) {
+        if (! $isSuperAdmin && ! $myCommittee) {
             abort(403, 'You must represent a committee to create a workgroup.');
         }
 
@@ -180,8 +183,8 @@ class WorkgroupController extends Controller implements HasMiddleware
 
         $fields = $request->except('logo');
 
-        if (!$isSuperAdmin) {
-            if (!$myCommittee) {
+        if (! $isSuperAdmin) {
+            if (! $myCommittee) {
                 abort(403, 'Unauthorized');
             }
             $fields['parent_id'] = $myCommittee->id;
@@ -189,7 +192,7 @@ class WorkgroupController extends Controller implements HasMiddleware
 
         // Resolve user assignment
         if (isset($fields['email']) && is_numeric($fields['email'])) {
-            $assignedUser = User::find((int)$fields['email']);
+            $assignedUser = User::find((int) $fields['email']);
             if ($assignedUser) {
                 $fields['user_id'] = $assignedUser->id;
                 $fields['email'] = $assignedUser->email;
@@ -280,13 +283,13 @@ class WorkgroupController extends Controller implements HasMiddleware
 
         $fields = $request->except('logo');
 
-        if (!$isSuperAdmin) {
+        if (! $isSuperAdmin) {
             // Keep existing parent_id unchanged for non-super-admins
             unset($fields['parent_id']);
         }
 
         if (isset($fields['email']) && is_numeric($fields['email'])) {
-            $assignedUser = User::find((int)$fields['email']);
+            $assignedUser = User::find((int) $fields['email']);
             if ($assignedUser) {
                 $fields['user_id'] = $assignedUser->id;
                 $fields['email'] = $assignedUser->email;

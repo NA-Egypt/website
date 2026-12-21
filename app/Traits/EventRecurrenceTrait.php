@@ -2,8 +2,8 @@
 
 namespace App\Traits;
 
-use Carbon\Carbon;
 use App\Models\CalendarEvent;
+use Carbon\Carbon;
 
 trait EventRecurrenceTrait
 {
@@ -14,7 +14,7 @@ trait EventRecurrenceTrait
     {
         $instances = [];
         $recurrences = $event->recurrence ?: [];
-        
+
         $baseStart = Carbon::parse($event->start);
         $baseEnd = Carbon::parse($event->end);
         $duration = $baseStart->diffInSeconds($baseEnd);
@@ -29,6 +29,7 @@ trait EventRecurrenceTrait
             if ($baseStart < $windowStartDt && $baseEnd > $windowStartDt) { // Overlapping window
                 return [['start' => $baseStart, 'end' => $baseEnd]];
             }
+
             return [];
         }
 
@@ -43,8 +44,7 @@ trait EventRecurrenceTrait
                 }
                 $current->addMonthNoOverflow();
             }
-        } 
-        elseif (in_array('every_two_months', $recurrences)) {
+        } elseif (in_array('every_two_months', $recurrences)) {
             $current = $baseStart->copy();
             while ($current <= $limitDate) {
                 if ($current >= $windowStartDt) {
@@ -52,8 +52,7 @@ trait EventRecurrenceTrait
                 }
                 $current->addMonthsNoOverflow(2);
             }
-        }
-        elseif (in_array('weekly', $recurrences)) {
+        } elseif (in_array('weekly', $recurrences)) {
             $current = $baseStart->copy();
             while ($current <= $limitDate) {
                 if ($current >= $windowStartDt) {
@@ -61,30 +60,29 @@ trait EventRecurrenceTrait
                 }
                 $current->addWeek();
             }
-        }
-        else {
+        } else {
             // Week of Month logic (1st, 2nd, 3rd, 4th, 5th, last)
             $startMonth = $baseStart->copy()->startOfMonth();
             $endMonth = $limitDate->copy()->endOfMonth();
-            
+
             $currentMonth = $startMonth->copy();
             $allowed = ['1st', '2nd', '3rd', '4th', '5th', 'last'];
             $selectedNths = array_intersect($recurrences, $allowed);
-            
+
             $nthMap = [
                 '1st' => 'first',
                 '2nd' => 'second',
                 '3rd' => 'third',
                 '4th' => 'fourth',
                 '5th' => 'fifth',
-                'last' => 'last'
+                'last' => 'last',
             ];
 
-            if (!empty($selectedNths)) {
+            if (! empty($selectedNths)) {
                 while ($currentMonth <= $endMonth) {
                     foreach ($selectedNths as $nth) {
                         $wordNth = $nthMap[$nth];
-                        $dateStr = $wordNth . ' ' . $baseStart->englishDayOfWeek . ' of ' . $currentMonth->format('F Y');
+                        $dateStr = $wordNth.' '.$baseStart->englishDayOfWeek.' of '.$currentMonth->format('F Y');
                         try {
                             $targetDate = Carbon::parse($dateStr)->setTimeFrom($baseStart);
                             if ($targetDate->month == $currentMonth->month) {
@@ -102,7 +100,7 @@ trait EventRecurrenceTrait
         }
 
         // Sort by start date to ensure order
-        usort($instances, function($a, $b) {
+        usort($instances, function ($a, $b) {
             return $a['start']->timestamp <=> $b['start']->timestamp;
         });
 
@@ -111,7 +109,7 @@ trait EventRecurrenceTrait
         $seen = [];
         foreach ($instances as $inst) {
             $key = $inst['start']->timestamp;
-            if (!isset($seen[$key])) {
+            if (! isset($seen[$key])) {
                 $seen[$key] = true;
                 $uniqueInstances[] = $inst;
             }

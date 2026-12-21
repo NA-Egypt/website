@@ -31,4 +31,3 @@ class Event extends Model
         return $this->belongsTo(ServiceBody::class, 'service_body_id');
     }
 }
-

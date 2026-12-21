@@ -2,8 +2,8 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
@@ -13,7 +13,7 @@ return new class extends Migration
     public function up(): void
     {
         // 1. Add review_notes to committee_reports
-        if (!Schema::hasColumn('committee_reports', 'review_notes')) {
+        if (! Schema::hasColumn('committee_reports', 'review_notes')) {
             Schema::table('committee_reports', function (Blueprint $table) {
                 $table->text('review_notes')->nullable()->after('status');
             });
@@ -23,7 +23,7 @@ return new class extends Migration
         $committees = DB::table('service_committees')->get();
         foreach ($committees as $committee) {
             if (isset($committee->email) && is_numeric($committee->email)) {
-                $user = DB::table('users')->where('id', (int)$committee->email)->first();
+                $user = DB::table('users')->where('id', (int) $committee->email)->first();
                 if ($user) {
                     DB::table('service_committees')
                         ->where('id', $committee->id)
@@ -32,7 +32,7 @@ return new class extends Migration
                             'email' => $user->email,
                         ]);
                 }
-            } else if (isset($committee->email)) {
+            } elseif (isset($committee->email)) {
                 $user = DB::table('users')->where('email', $committee->email)->first();
                 if ($user) {
                     DB::table('service_committees')

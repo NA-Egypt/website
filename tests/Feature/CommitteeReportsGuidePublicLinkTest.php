@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Http\Controllers\CommitteeReportsGuideController;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter;
+use Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect;
 use Tests\TestCase;
 
 class CommitteeReportsGuidePublicLinkTest extends TestCase
@@ -16,8 +18,8 @@ class CommitteeReportsGuidePublicLinkTest extends TestCase
         parent::setUp();
 
         $this->withoutMiddleware([
-            \Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect::class,
-            \Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter::class,
+            LocaleSessionRedirect::class,
+            LaravelLocalizationRedirectFilter::class,
         ]);
     }
 

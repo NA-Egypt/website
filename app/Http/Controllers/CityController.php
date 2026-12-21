@@ -4,9 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\CityNameRequest;
 use App\Models\City;
-use Illuminate\Http\Request;
-
+use App\Models\Group;
+use App\Models\Neighborhood;
 use App\Traits\PaginatesDataTables;
+use Illuminate\Http\Request;
 
 class CityController extends Controller
 {
@@ -31,15 +32,16 @@ class CityController extends Controller
             $cities = $this->paginateDataTable($query, $request, ['ar_name', 'en_name']);
 
             $locale = app()->getLocale();
-            $cities->getCollection()->transform(function($c) use ($locale) {
+            $cities->getCollection()->transform(function ($c) use ($locale) {
                 $c->primary_name = $locale === 'ar' ? ($c->ar_name ?: $c->en_name) : ($c->en_name ?: $c->ar_name);
                 $c->secondary_name = $locale === 'ar' ? $c->en_name : $c->ar_name;
                 $c->neighborhoods_count = $c->neighborhoods_count ?? 0;
-                $c->groups_count = $c->neighborhoods->sum(fn($n) => $n->groups->count());
-                $c->meetings_count = $c->neighborhoods->sum(fn($n) => $n->groups->sum(fn($g) => $g->meetings->count()));
-                $c->neighborhoods_list = $c->neighborhoods ? $c->neighborhoods->map(function($n) use ($locale) {
+                $c->groups_count = $c->neighborhoods->sum(fn ($n) => $n->groups->count());
+                $c->meetings_count = $c->neighborhoods->sum(fn ($n) => $n->groups->sum(fn ($g) => $g->meetings->count()));
+                $c->neighborhoods_list = $c->neighborhoods ? $c->neighborhoods->map(function ($n) use ($locale) {
                     return $locale === 'ar' ? ($n->ar_name ?: $n->en_name) : ($n->en_name ?: $n->ar_name);
                 })->filter()->values()->all() : [];
+
                 return $c;
             });
 
@@ -47,13 +49,13 @@ class CityController extends Controller
         }
 
         $kpiStats = [
-            'total_cities'        => City::count(),
-            'total_neighborhoods' => \App\Models\Neighborhood::count(),
-            'total_groups'        => \App\Models\Group::whereNotNull('neighborhood_id')->count(),
+            'total_cities' => City::count(),
+            'total_neighborhoods' => Neighborhood::count(),
+            'total_groups' => Group::whereNotNull('neighborhood_id')->count(),
         ];
 
         return view('city.index', [
-            'kpiStats' => $kpiStats
+            'kpiStats' => $kpiStats,
         ]);
     }
 

@@ -3,13 +3,13 @@
 namespace App\Console\Commands;
 
 use App\Services\OneDriveSyncService;
+use FilesystemIterator;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
-use FilesystemIterator;
 
 class CacheStorageboxArchives extends Command
 {
@@ -40,9 +40,10 @@ class CacheStorageboxArchives extends Command
             $storageboxRoot = (string) config('filesystems.disks.storagebox.root', '/mnt/storagebox-archives');
         }
 
-        if ($storageboxRoot === '' || !file_exists($storageboxRoot) || !is_dir($storageboxRoot) || !is_readable($storageboxRoot)) {
+        if ($storageboxRoot === '' || ! file_exists($storageboxRoot) || ! is_dir($storageboxRoot) || ! is_readable($storageboxRoot)) {
             $this->error("StorageBox root directory is not accessible: {$storageboxRoot}");
             Log::warning("StorageBox root directory is not accessible: {$storageboxRoot}");
+
             return Command::FAILURE;
         }
 
@@ -52,10 +53,10 @@ class CacheStorageboxArchives extends Command
         $totalSize = 0;
 
         // Fast path: use linux 'find' command if available for SMB/CIFS mount efficiency
-        $fileCommand = 'find ' . escapeshellarg($storageboxRoot) . ' -type f -printf "%P\t%s\t%T@\n" 2>/dev/null';
+        $fileCommand = 'find '.escapeshellarg($storageboxRoot).' -type f -printf "%P\t%s\t%T@\n" 2>/dev/null';
         $fileOutput = shell_exec($fileCommand);
 
-        $dirCommand = 'find ' . escapeshellarg($storageboxRoot) . ' -mindepth 1 -type d -printf "%P\t%T@\n" 2>/dev/null';
+        $dirCommand = 'find '.escapeshellarg($storageboxRoot).' -mindepth 1 -type d -printf "%P\t%T@\n" 2>/dev/null';
         $dirOutput = shell_exec($dirCommand);
 
         if ($fileOutput !== null && trim($fileOutput) !== '') {
@@ -135,10 +136,11 @@ class CacheStorageboxArchives extends Command
                             'path' => $relativePath,
                             'mtime' => $mtime,
                         ];
+
                         continue;
                     }
 
-                    if (!$fileInfo->isFile()) {
+                    if (! $fileInfo->isFile()) {
                         continue;
                     }
 
@@ -155,8 +157,9 @@ class CacheStorageboxArchives extends Command
                     $totalSize += $size;
                 }
             } catch (\Throwable $e) {
-                $this->error("Error indexing StorageBox files: " . $e->getMessage());
-                Log::error("Error indexing StorageBox files: " . $e->getMessage());
+                $this->error('Error indexing StorageBox files: '.$e->getMessage());
+                Log::error('Error indexing StorageBox files: '.$e->getMessage());
+
                 return Command::FAILURE;
             }
         }
@@ -177,8 +180,8 @@ class CacheStorageboxArchives extends Command
             'total_size' => $totalSize,
         ]), 86400 * 7);
 
-        $this->info("Successfully indexed " . count($archiveList) . " archive files and " . count($dirList) . " directories.");
-        Log::info("StorageBox archives indexed: " . count($archiveList) . " archive files, " . count($dirList) . " directories.");
+        $this->info('Successfully indexed '.count($archiveList).' archive files and '.count($dirList).' directories.');
+        Log::info('StorageBox archives indexed: '.count($archiveList).' archive files, '.count($dirList).' directories.');
 
         return Command::SUCCESS;
     }

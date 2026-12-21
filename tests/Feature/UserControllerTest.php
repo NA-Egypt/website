@@ -2,10 +2,13 @@
 
 namespace Tests\Feature;
 
-use App\Models\User;
+use App\Models\Day;
 use App\Models\ServiceBody;
-use Spatie\Permission\Models\Role;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter;
+use Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class UserControllerTest extends TestCase
@@ -17,8 +20,8 @@ class UserControllerTest extends TestCase
         parent::setUp();
 
         $this->withoutMiddleware([
-            \Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect::class,
-            \Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter::class,
+            LocaleSessionRedirect::class,
+            LaravelLocalizationRedirectFilter::class,
         ]);
 
         Role::firstOrCreate(['name' => 'super admin', 'guard_name' => 'web']);
@@ -55,7 +58,7 @@ class UserControllerTest extends TestCase
         ]);
 
         $role = Role::firstOrCreate(['name' => 'Committees', 'guard_name' => 'web']);
-        $day = \App\Models\Day::first() ?? \App\Models\Day::create(['ar_name' => 'السبت', 'en_name' => 'Saturday']);
+        $day = Day::first() ?? Day::create(['ar_name' => 'السبت', 'en_name' => 'Saturday']);
         $serviceBody = ServiceBody::create([
             'en_name' => 'English SB',
             'ar_name' => 'Arabic SB',
@@ -127,8 +130,8 @@ class UserControllerTest extends TestCase
                     'last_login_at',
                     'last_login_at_formatted',
                     'last_login_human',
-                ]
-            ]
+                ],
+            ],
         ]);
 
         $data = $response->json('data');
@@ -170,4 +173,3 @@ class UserControllerTest extends TestCase
         $this->assertLessThan($olderIndex, $recentIndex);
     }
 }
-

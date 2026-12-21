@@ -9,7 +9,7 @@ use App\Models\Meeting;
 use App\Models\Neighborhood;
 use App\Models\ServiceBody;
 use App\Models\Topic;
-use App\Models\CalendarEvent;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
@@ -61,7 +61,7 @@ class HomeApiTest extends TestCase
                         'email',
                     ],
                     'upcoming_events',
-                ]
+                ],
             ]);
 
         $helplines = $response->json('data.helplines');
@@ -89,7 +89,7 @@ class HomeApiTest extends TestCase
                 'data' => [
                     'date' => '2026-01-10',
                     'title' => 'الامتنان',
-                ]
+                ],
             ]);
 
         $data = $response->json('data');
@@ -109,7 +109,7 @@ class HomeApiTest extends TestCase
                     'date' => '2026-01-10',
                     'title' => 'Gratitude',
                     'page_date' => 'January 10',
-                ]
+                ],
             ]);
 
         $data = $response->json('data');
@@ -139,7 +139,7 @@ class HomeApiTest extends TestCase
             'end_time' => '12:00:00',
         ]);
 
-        $user = \App\Models\User::factory()->create();
+        $user = User::factory()->create();
 
         $group = Group::create([
             'user_id' => $user->id,
@@ -184,7 +184,7 @@ class HomeApiTest extends TestCase
                     'total_meetings' => 1,
                     'groups' => 1,
                     'governorates' => 1,
-                ]
+                ],
             ]);
     }
 }

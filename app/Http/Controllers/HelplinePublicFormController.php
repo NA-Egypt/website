@@ -4,9 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\HelplineCall;
 use App\Models\HelplineVolunteer;
+use App\Rules\Turnstile;
 use App\Services\HelplineReportService;
-use Illuminate\Http\Request;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 
 class HelplinePublicFormController extends Controller
 {
@@ -45,20 +46,19 @@ class HelplinePublicFormController extends Controller
     {
         // Verify Cloudflare Turnstile if configured
         $turnstileSecret = config('services.turnstile.secret_key');
-        if (!empty($turnstileSecret) && (!app()->environment('testing') || !empty($request->header('X-Test-Turnstile-Verification')))) {
+        if (! empty($turnstileSecret) && (! app()->environment('testing') || ! empty($request->header('X-Test-Turnstile-Verification')))) {
             $request->validate([
-                'cf-turnstile-response' => ['required', new \App\Rules\Turnstile],
+                'cf-turnstile-response' => ['required', new Turnstile],
             ], [
                 'cf-turnstile-response.required' => __('messages.turnstile_required'),
             ]);
         }
 
-
         $minDate = Carbon::today()->subDays(3)->format('Y-m-d');
 
         $validated = $request->validate([
             'duration' => 'required|in:less_than_5,more_than_5',
-            'call_date' => 'required|date|after_or_equal:' . $minDate . '|before_or_equal:today',
+            'call_date' => 'required|date|after_or_equal:'.$minDate.'|before_or_equal:today',
             'call_time_shift' => 'required|string|max:100',
             'caller_type' => 'required|string|max:100',
             'caller_type_other' => 'nullable|string|max:255',

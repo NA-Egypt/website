@@ -2,9 +2,9 @@
 
 namespace App\Console\Commands;
 
-use Illuminate\Console\Command;
 use App\Models\CommitteeReport;
 use App\Services\ReportArchiver;
+use Illuminate\Console\Command;
 
 class ArchiveReports extends Command
 {
@@ -37,6 +37,7 @@ class ArchiveReports extends Command
 
         if ($reports->isEmpty()) {
             $this->info('No approved reports found to archive.');
+
             return Command::SUCCESS;
         }
 
@@ -61,10 +62,11 @@ class ArchiveReports extends Command
         $bar->finish();
         $this->newLine();
 
-        $this->info("Archive sync completed.");
+        $this->info('Archive sync completed.');
         $this->info("Successfully archived: {$successCount} reports.");
         if ($failCount > 0) {
             $this->error("Failed to archive: {$failCount} reports. Check logs for details.");
+
             return Command::FAILURE;
         }
 

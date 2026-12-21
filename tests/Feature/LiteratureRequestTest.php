@@ -2,16 +2,20 @@
 
 namespace Tests\Feature;
 
-use App\Models\User;
+use App\Models\City;
+use App\Models\Day;
 use App\Models\Group;
-use App\Models\ServiceBody;
 use App\Models\InventoryItem;
 use App\Models\LiteratureRequest;
 use App\Models\LiteratureRequestItem;
-use Spatie\Permission\Models\Role;
-use Spatie\Permission\Models\Permission;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use App\Models\Neighborhood;
+use App\Models\ServiceBody;
+use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter;
+use Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class LiteratureRequestTest extends TestCase
@@ -19,11 +23,17 @@ class LiteratureRequestTest extends TestCase
     use RefreshDatabase;
 
     protected $gsrUser;
+
     protected $treasurerUser;
+
     protected $litUser;
+
     protected $group;
+
     protected $serviceBody;
+
     protected $item1;
+
     protected $item2;
 
     protected function setUp(): void
@@ -31,8 +41,8 @@ class LiteratureRequestTest extends TestCase
         parent::setUp();
 
         $this->withoutMiddleware([
-            \Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect::class,
-            \Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter::class,
+            LocaleSessionRedirect::class,
+            LaravelLocalizationRedirectFilter::class,
         ]);
 
         // Create Spatie Roles
@@ -42,7 +52,7 @@ class LiteratureRequestTest extends TestCase
         $superAdminRole = Role::firstOrCreate(['name' => 'super admin', 'guard_name' => 'web']);
 
         // Create service body and group
-        $day = new \App\Models\Day();
+        $day = new Day;
         $day->name = 'Saturday';
         $day->save();
         $this->serviceBody = ServiceBody::create([
@@ -58,8 +68,8 @@ class LiteratureRequestTest extends TestCase
         ]);
 
         // Create city & neighborhood
-        $city = \App\Models\City::create(['ar_name' => 'القاهرة', 'en_name' => 'Cairo']);
-        $neighborhood = \App\Models\Neighborhood::create([
+        $city = City::create(['ar_name' => 'القاهرة', 'en_name' => 'Cairo']);
+        $neighborhood = Neighborhood::create([
             'ar_name' => 'حي الاختبار',
             'en_name' => 'Test Neighborhood',
             'city_id' => $city->id,
@@ -126,7 +136,7 @@ class LiteratureRequestTest extends TestCase
             'quantities' => [
                 $this->item1->id => 5,
                 $this->item2->id => 2,
-            ]
+            ],
         ]);
 
         $response->assertRedirect(route('literature-requests.cart', ['group_id' => $this->group->id]));
@@ -147,7 +157,7 @@ class LiteratureRequestTest extends TestCase
         $response = $this->actingAs($this->gsrUser)->post(route('literature-requests.cart.update'), [
             'quantities' => [
                 $this->item1->id => 5,
-            ]
+            ],
         ]);
 
         $response->assertRedirect();
@@ -162,7 +172,7 @@ class LiteratureRequestTest extends TestCase
         $this->actingAs($this->gsrUser)->post(route('literature-requests.cart.update'), [
             'quantities' => [
                 $this->item1->id => 5,
-            ]
+            ],
         ]);
 
         // 2. Submit
@@ -179,7 +189,7 @@ class LiteratureRequestTest extends TestCase
         $this->actingAs($this->gsrUser)->post(route('literature-requests.cart.update'), [
             'quantities' => [
                 $this->item1->id => 8,
-            ]
+            ],
         ]);
 
         $this->assertDatabaseHas('literature_requests', [
@@ -205,7 +215,7 @@ class LiteratureRequestTest extends TestCase
         $this->actingAs($this->gsrUser)->post(route('literature-requests.cart.update'), [
             'quantities' => [
                 $this->item1->id => 10,
-            ]
+            ],
         ]);
         $this->actingAs($this->gsrUser)->post(route('literature-requests.submit'));
 
@@ -274,7 +284,7 @@ class LiteratureRequestTest extends TestCase
         $response = $this->actingAs($this->litUser)->post(route('literature-requests.committee.update', $accumulated->id), [
             'quantities' => [
                 $this->item1->id => 6, // Reduced quantity
-            ]
+            ],
         ]);
 
         $response->assertRedirect(route('literature-requests.committee'));
@@ -395,8 +405,8 @@ class LiteratureRequestTest extends TestCase
             'status' => 'submitted',
         ]);
 
-        $groupName = $this->group->{app()->getLocale() . '_name'};
-        $otherGroupName = $otherGroup->{app()->getLocale() . '_name'};
+        $groupName = $this->group->{app()->getLocale().'_name'};
+        $otherGroupName = $otherGroup->{app()->getLocale().'_name'};
 
         // 1. Super admin can filter and see group 1 archive
         $admin = User::factory()->create();
@@ -424,7 +434,7 @@ class LiteratureRequestTest extends TestCase
         $response->assertDontSee($otherGroupName);
 
         // 5. Generic Committees role receives 403 Forbidden
-        \Spatie\Permission\Models\Role::firstOrCreate(['name' => 'Committees', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'Committees', 'guard_name' => 'web']);
         $committeeUser = User::factory()->create();
         $committeeUser->assignRole('Committees');
         $response = $this->actingAs($committeeUser)->get(route('literature-requests.archive'));
@@ -462,7 +472,7 @@ class LiteratureRequestTest extends TestCase
             'group_id' => $otherGroup->id,
             'quantities' => [
                 $this->item1->id => 12,
-            ]
+            ],
         ]);
 
         $response->assertRedirect(route('literature-requests.cart', ['group_id' => $otherGroup->id]));

@@ -92,7 +92,7 @@ class MobileAzureAuthTest extends TestCase
 
         $response->assertRedirect();
         $targetUrl = $response->headers->get('Location');
-        
+
         $this->assertStringStartsWith('naegypt://auth-callback?', $targetUrl);
         $this->assertStringContainsString('token=', $targetUrl);
         $this->assertStringContainsString('user=', $targetUrl);

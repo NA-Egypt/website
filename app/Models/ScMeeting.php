@@ -17,5 +17,4 @@ class ScMeeting extends Model
     {
         return $this->belongsTo(Day::class);
     }
-
 }

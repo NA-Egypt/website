@@ -82,21 +82,21 @@ class Permission extends SpatiePermission
     /**
      * Return all (or given) permissions grouped by category with localized titles and icons.
      *
-     * @param iterable<\App\Models\Permission>|null $permissions
-     * @return array<string, array{key: string, title: string, icon: string, permissions: \Illuminate\Support\Collection}>
+     * @param  iterable<Permission>|null  $permissions
+     * @return array<string, array{key: string, title: string, icon: string, permissions: Collection}>
      */
     public static function getGrouped(?iterable $permissions = null): array
     {
         if ($permissions === null) {
             $permissions = static::all();
-        } elseif (!$permissions instanceof Collection) {
+        } elseif (! $permissions instanceof Collection) {
             $permissions = collect($permissions);
         }
 
         $locale = app()->getLocale();
         $categoriesConfig = trans('permissions.categories', [], $locale);
 
-        if (!is_array($categoriesConfig)) {
+        if (! is_array($categoriesConfig)) {
             $categoriesConfig = [
                 'agenda' => ['title' => 'Service Body Agendas', 'icon' => 'bi-journals'],
                 'store' => ['title' => 'Store & Literature', 'icon' => 'bi-box-seam'],
@@ -117,7 +117,7 @@ class Permission extends SpatiePermission
             ];
         }
 
-        if (!isset($grouped['general'])) {
+        if (! isset($grouped['general'])) {
             $grouped['general'] = [
                 'key' => 'general',
                 'title' => 'General & Others',
@@ -128,12 +128,12 @@ class Permission extends SpatiePermission
 
         foreach ($permissions as $permission) {
             // Ensure model instance with accessors
-            if (!$permission instanceof self && is_object($permission)) {
+            if (! $permission instanceof self && is_object($permission)) {
                 $permission = static::find($permission->id) ?? $permission;
             }
 
             $catKey = $permission->category ?? 'general';
-            if (!isset($grouped[$catKey])) {
+            if (! isset($grouped[$catKey])) {
                 $grouped[$catKey] = [
                     'key' => $catKey,
                     'title' => ucfirst($catKey),

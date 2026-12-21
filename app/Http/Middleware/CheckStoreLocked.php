@@ -2,9 +2,9 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\StocktakingSession;
 use Closure;
 use Illuminate\Http\Request;
-use App\Models\StocktakingSession;
 use Symfony\Component\HttpFoundation\Response;
 
 class CheckStoreLocked
@@ -16,7 +16,7 @@ class CheckStoreLocked
         if ($activeSession) {
             $msg = __('messages.store_locked_stocktaking_active', [
                 'id' => $activeSession->id,
-                'user' => $activeSession->user->name ?? 'System'
+                'user' => $activeSession->user->name ?? 'System',
             ]);
 
             if ($request->expectsJson() || $request->ajax()) {

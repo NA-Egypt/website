@@ -2,13 +2,16 @@
 
 namespace Tests\Feature;
 
-use App\Models\User;
+use App\Mail\ChangeRequestMail;
 use App\Models\ChangeRequest;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
-use App\Mail\ChangeRequestMail;
+use Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter;
+use Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class ChangeRequestTest extends TestCase
@@ -20,15 +23,15 @@ class ChangeRequestTest extends TestCase
         parent::setUp();
 
         $this->withoutMiddleware([
-            \Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect::class,
-            \Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter::class,
+            LocaleSessionRedirect::class,
+            LaravelLocalizationRedirectFilter::class,
         ]);
-        
+
         Storage::fake('local');
         Mail::fake();
 
-        \Spatie\Permission\Models\Role::firstOrCreate(['name' => 'Committees', 'guard_name' => 'web']);
-        \Spatie\Permission\Models\Role::firstOrCreate(['name' => 'super admin', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'Committees', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'super admin', 'guard_name' => 'web']);
     }
 
     public function test_guest_cannot_access_change_requests()
@@ -142,7 +145,7 @@ class ChangeRequestTest extends TestCase
         ]);
 
         $response->assertRedirect();
-        
+
         $this->assertDatabaseHas('change_requests', [
             'id' => $req->id,
             'status' => 'in_progress',

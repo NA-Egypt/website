@@ -2,13 +2,16 @@
 
 namespace Tests\Feature;
 
-use App\Models\User;
-use App\Models\ServiceBody;
-use App\Models\Group;
 use App\Models\City;
-use App\Models\Neighborhood;
 use App\Models\Day;
+use App\Models\Group;
+use App\Models\Neighborhood;
+use App\Models\ServiceBody;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter;
+use Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class ServiceBodyMapTest extends TestCase
@@ -20,11 +23,11 @@ class ServiceBodyMapTest extends TestCase
         parent::setUp();
 
         $this->withoutMiddleware([
-            \Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect::class,
-            \Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter::class,
+            LocaleSessionRedirect::class,
+            LaravelLocalizationRedirectFilter::class,
         ]);
 
-        \Spatie\Permission\Models\Role::firstOrCreate(['name' => 'super admin', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'super admin', 'guard_name' => 'web']);
     }
 
     public function test_public_service_body_map_page_is_accessible()
@@ -39,7 +42,7 @@ class ServiceBodyMapTest extends TestCase
         $day = Day::create(['ar_name' => 'الجمعة', 'en_name' => 'Friday']);
         $city = City::create(['ar_name' => 'القاهرة', 'en_name' => 'Cairo']);
         $neighborhood = Neighborhood::create(['ar_name' => 'المعادي', 'en_name' => 'Maadi', 'city_id' => $city->id, 'latitude' => 29.9602, 'longitude' => 31.2569]);
-        
+
         $sb1 = ServiceBody::create(['id' => 1, 'ar_name' => 'منتدى شمال شرق', 'en_name' => 'North East Cairo GSF', 'day_id' => $day->id, 'start_time' => '17:00:00', 'end_time' => '19:00:00', 'location' => 'مقر']);
         $sb2 = ServiceBody::create(['id' => 2, 'ar_name' => 'منتدى الأهرام', 'en_name' => 'Al Ahram GSF', 'day_id' => $day->id, 'start_time' => '17:00:00', 'end_time' => '19:00:00', 'location' => 'أونلاين']);
         $sb3 = ServiceBody::create(['id' => 3, 'ar_name' => 'منطقة وجه بحري', 'en_name' => 'Lower Egypt ASC', 'day_id' => $day->id, 'start_time' => '17:00:00', 'end_time' => '19:00:00', 'location' => 'مقر']);
@@ -58,7 +61,7 @@ class ServiceBodyMapTest extends TestCase
             'neighborhood_id' => $neighborhood->id,
             'group_type' => 'in_person',
             'phone' => '01000000000',
-            'location' => 'https://maps.app.goo.gl/example'
+            'location' => 'https://maps.app.goo.gl/example',
         ]);
 
         Group::create([
@@ -73,7 +76,7 @@ class ServiceBodyMapTest extends TestCase
             'neighborhood_id' => $neighborhood->id,
             'group_type' => 'online',
             'phone' => '01000000000',
-            'location' => 'https://zoom.us/j/123456'
+            'location' => 'https://zoom.us/j/123456',
         ]);
 
         $response = $this->get('/api/service-bodies/map-data');
@@ -86,12 +89,12 @@ class ServiceBodyMapTest extends TestCase
                     'color',
                     'groups_count',
                     'meetings_count',
-                    'groups'
-                ]
+                    'groups',
+                ],
             ],
             'total_service_bodies',
             'total_groups',
-            'total_meetings'
+            'total_meetings',
         ]);
 
         $data = $response->json();

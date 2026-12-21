@@ -7,10 +7,9 @@ use App\Models\InventoryTransaction;
 use App\Services\InventoryLedgerService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
+use Illuminate\Support\Facades\Auth;
 
 class LitController extends Controller implements HasMiddleware
 {
@@ -27,9 +26,9 @@ class LitController extends Controller implements HasMiddleware
 
         if ($request->filled('search')) {
             $query->where(function ($q) use ($request) {
-                $q->where('name', 'like', '%' . $request->search . '%')
-                  ->orWhere('name_en', 'like', '%' . $request->search . '%')
-                  ->orWhere('description', 'like', '%' . $request->search . '%');
+                $q->where('name', 'like', '%'.$request->search.'%')
+                    ->orWhere('name_en', 'like', '%'.$request->search.'%')
+                    ->orWhere('description', 'like', '%'.$request->search.'%');
             });
         }
 
@@ -61,6 +60,7 @@ class LitController extends Controller implements HasMiddleware
                     'message' => __('messages.insufficient_lit_stock'),
                 ], 422);
             }
+
             return redirect()->route('lit.index')->with('error', __('messages.insufficient_lit_stock'));
         }
 

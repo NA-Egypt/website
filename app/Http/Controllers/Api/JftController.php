@@ -18,9 +18,6 @@ class JftController extends Controller
 
     /**
      * Get the Just For Today spiritual reading.
-     *
-     * @param Request $request
-     * @return JsonResponse
      */
     public function show(Request $request): JsonResponse
     {

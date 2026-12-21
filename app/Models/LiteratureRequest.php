@@ -64,4 +64,3 @@ class LiteratureRequest extends Model
         return $this->slips()->where('type', 'return_from_committee');
     }
 }
-

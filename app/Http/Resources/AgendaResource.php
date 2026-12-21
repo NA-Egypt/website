@@ -16,7 +16,7 @@ class AgendaResource extends JsonResource
     public function toArray(Request $request): array
     {
         $canViewGsrData = ($request->user('sanctum') || auth('sanctum')->check() || auth()->check())
-            && !BotDetectionService::isBotOrAi($request);
+            && ! BotDetectionService::isBotOrAi($request);
 
         $data = parent::toArray($request);
         if ($this->agenda_date) {
@@ -26,7 +26,7 @@ class AgendaResource extends JsonResource
             $data['next_business_meeting'] = $this->next_business_meeting->format('Y-m-d H:i:s');
         }
 
-        if (!$canViewGsrData) {
+        if (! $canViewGsrData) {
             unset($data['submitter_name'], $data['alt_gsr_name']);
         }
 

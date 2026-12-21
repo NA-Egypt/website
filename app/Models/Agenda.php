@@ -21,7 +21,7 @@ class Agenda extends Model
         'recovery_atmosphere',
         'trusted_servants',
         'financial_issues',
-        'other_topics'
+        'other_topics',
     ];
 
     protected $casts = [

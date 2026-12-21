@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter;
+use Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -12,7 +14,9 @@ class RscStructureAndMeetingAuthorizationTest extends TestCase
     use RefreshDatabase;
 
     protected User $superAdmin;
+
     protected User $rscUser;
+
     protected User $regularUser;
 
     protected function setUp(): void
@@ -20,8 +24,8 @@ class RscStructureAndMeetingAuthorizationTest extends TestCase
         parent::setUp();
 
         $this->withoutMiddleware([
-            \Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect::class,
-            \Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter::class,
+            LocaleSessionRedirect::class,
+            LaravelLocalizationRedirectFilter::class,
         ]);
 
         Role::firstOrCreate(['name' => 'super admin', 'guard_name' => 'web']);

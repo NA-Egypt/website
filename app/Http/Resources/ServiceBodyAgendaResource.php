@@ -21,6 +21,7 @@ class ServiceBodyAgendaResource extends JsonResource
         if ($this->agenda_date) {
             $data['agenda_date'] = $this->agenda_date->format('Y-m-d');
         }
+
         return $data;
     }
 }

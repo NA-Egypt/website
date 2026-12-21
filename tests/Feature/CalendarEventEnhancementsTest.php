@@ -3,11 +3,14 @@
 namespace Tests\Feature;
 
 use App\Models\CalendarEvent;
+use App\Models\Day;
 use App\Models\ServiceBody;
 use App\Models\ServiceCommittee;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter;
+use Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -17,10 +20,15 @@ class CalendarEventEnhancementsTest extends TestCase
     use RefreshDatabase;
 
     protected User $superAdmin;
+
     protected User $rscUser;
+
     protected User $committeeUser;
+
     protected ServiceCommittee $prCommittee;
+
     protected ServiceCommittee $itWorkgroup;
+
     protected ServiceBody $cairoAsc;
 
     protected function setUp(): void
@@ -28,8 +36,8 @@ class CalendarEventEnhancementsTest extends TestCase
         parent::setUp();
 
         $this->withoutMiddleware([
-            \Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect::class,
-            \Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter::class,
+            LocaleSessionRedirect::class,
+            LaravelLocalizationRedirectFilter::class,
         ]);
 
         Permission::firstOrCreate(['name' => 'create calendar events', 'guard_name' => 'web']);
@@ -74,7 +82,7 @@ class CalendarEventEnhancementsTest extends TestCase
             'status' => 'active',
         ]);
 
-        $day = \App\Models\Day::create([
+        $day = Day::create([
             'ar_name' => 'الجمعة',
             'en_name' => 'Friday',
         ]);

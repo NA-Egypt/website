@@ -12,9 +12,9 @@ class TransactionController extends Controller
     {
         $perPage = $request->input('pagesize', 15);
         $sortColumn = $request->input('sort_column', 'created_at');
-        
+
         $allowedSorts = ['operation', 'model', 'created_at', 'id'];
-        if (!in_array($sortColumn, $allowedSorts)) {
+        if (! in_array($sortColumn, $allowedSorts)) {
             $sortColumn = 'created_at';
         }
         $sortDirection = $request->input('sort_direction', 'desc') === 'asc' ? 'asc' : 'desc';
@@ -33,19 +33,19 @@ class TransactionController extends Controller
             $searchUser = $request->input('search_user');
             $query->whereHas('user', function ($q) use ($searchUser) {
                 $q->where('name', 'like', "%{$searchUser}%")
-                  ->orWhere('email', 'like', "%{$searchUser}%");
+                    ->orWhere('email', 'like', "%{$searchUser}%");
             });
         }
 
         if ($request->filled('search')) {
             $search = $request->input('search');
-            $query->where(function($q) use ($search) {
+            $query->where(function ($q) use ($search) {
                 $q->where('model', 'like', "%{$search}%")
-                  ->orWhere('operation', 'like', "%{$search}%")
-                  ->orWhereHas('user', function ($uq) use ($search) {
-                      $uq->where('name', 'like', "%{$search}%")
-                        ->orWhere('email', 'like', "%{$search}%");
-                  });
+                    ->orWhere('operation', 'like', "%{$search}%")
+                    ->orWhereHas('user', function ($uq) use ($search) {
+                        $uq->where('name', 'like', "%{$search}%")
+                            ->orWhere('email', 'like', "%{$search}%");
+                    });
             });
         }
 
@@ -71,6 +71,7 @@ class TransactionController extends Controller
                 $group = Group::find($transaction->details['group_id']);
                 $transaction->group_name = $group ? $group->name : 'N/A';
             }
+
             return $transaction;
         });
 
@@ -80,8 +81,7 @@ class TransactionController extends Controller
 
         $availableModels = Transaction::distinct()->pluck('model')->toArray();
         $availableOperations = Transaction::distinct()->pluck('operation')->toArray();
-        
+
         return view('transactions.index', compact('transactions', 'availableModels', 'availableOperations'));
     }
-
 }

@@ -42,7 +42,7 @@ class ProcessIncomingWhatsAppMessage implements ShouldQueue
         try {
             $botService->handleIncomingMessage($this->payload);
         } catch (\Throwable $e) {
-            Log::error('[ProcessIncomingWhatsAppMessage] Execution failed: ' . $e->getMessage(), [
+            Log::error('[ProcessIncomingWhatsAppMessage] Execution failed: '.$e->getMessage(), [
                 'trace' => $e->getTraceAsString(),
                 'payload' => $this->payload,
             ]);

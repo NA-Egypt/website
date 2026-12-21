@@ -6,8 +6,12 @@ use App\Models\CustomForm;
 use App\Models\CustomFormField;
 use App\Models\CustomFormSubmission;
 use App\Models\User;
-use App\Models\ServiceCommittee;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Mail\Mailable;
+use Illuminate\Support\Facades\Mail;
+use Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter;
+use Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect;
+use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -20,13 +24,13 @@ class CustomFormFeaturesTest extends TestCase
         parent::setUp();
 
         $this->withoutMiddleware([
-            \Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect::class,
-            \Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter::class,
+            LocaleSessionRedirect::class,
+            LaravelLocalizationRedirectFilter::class,
         ]);
 
         Role::firstOrCreate(['name' => 'super admin', 'guard_name' => 'web']);
         $rsc = Role::firstOrCreate(['name' => 'rsc', 'guard_name' => 'web']);
-        $permission = \Spatie\Permission\Models\Permission::firstOrCreate(['name' => 'manage own forms', 'guard_name' => 'web']);
+        $permission = Permission::firstOrCreate(['name' => 'manage own forms', 'guard_name' => 'web']);
         $rsc->givePermissionTo($permission);
     }
 
@@ -148,8 +152,8 @@ class CustomFormFeaturesTest extends TestCase
 
         // 2. Submit form with repeatable table rows, yes_no_textbox with details, and dynamic other option
         $submitData = [
-            'field_' . $fNumber->id => 5,
-            'field_' . $fTable->id => [
+            'field_'.$fNumber->id => 5,
+            'field_'.$fTable->id => [
                 [
                     'Position' => 'GSR',
                     'Start Year' => '2022',
@@ -161,10 +165,10 @@ class CustomFormFeaturesTest extends TestCase
                     'End Year' => '2026',
                 ],
             ],
-            'field_' . $fYesNo->id => 'yes',
-            'field_' . $fYesNo->id . '_details' => 'Currently on step 11 with sponsor',
-            'field_' . $fDynamic->id => '__other__',
-            'field_' . $fDynamic->id . '_other' => 'New Ad-hoc Convention Committee',
+            'field_'.$fYesNo->id => 'yes',
+            'field_'.$fYesNo->id.'_details' => 'Currently on step 11 with sponsor',
+            'field_'.$fDynamic->id => '__other__',
+            'field_'.$fDynamic->id.'_other' => 'New Ad-hoc Convention Committee',
         ];
 
         $postResponse = $this->post(route('forms.submit.public', $form->slug), $submitData);
@@ -176,7 +180,7 @@ class CustomFormFeaturesTest extends TestCase
         $submission = $form->submissions()->first();
 
         $this->assertEquals(5, $submission->data[$fNumber->id]);
-        
+
         $this->assertIsArray($submission->data[$fTable->id]);
         $this->assertCount(2, $submission->data[$fTable->id]);
         $this->assertEquals('GSR', $submission->data[$fTable->id][0]['Position']);
@@ -261,7 +265,7 @@ class CustomFormFeaturesTest extends TestCase
                 [
                     'label' => 'Desired Service Position',
                     'type' => 'select',
-                    'options' => "Secretary: 2 years clean time required, Treasurer: 3 years clean time and accounting experience, General Member",
+                    'options' => 'Secretary: 2 years clean time required, Treasurer: 3 years clean time and accounting experience, General Member',
                     'required' => '1',
                 ],
             ],
@@ -289,7 +293,7 @@ class CustomFormFeaturesTest extends TestCase
 
         // 3. Submit form with selected option
         $submitResponse = $this->post(route('forms.submit.public', $form->slug), [
-            'field_' . $field->id => 'Secretary',
+            'field_'.$field->id => 'Secretary',
         ]);
         $submitResponse->assertStatus(200);
 
@@ -475,7 +479,7 @@ class CustomFormFeaturesTest extends TestCase
 
     public function test_submitting_form_sends_notification_email_to_configured_recipients()
     {
-        \Illuminate\Support\Facades\Mail::fake();
+        Mail::fake();
 
         $user = User::factory()->create();
 
@@ -498,7 +502,7 @@ class CustomFormFeaturesTest extends TestCase
         ]);
 
         $response = $this->post(route('forms.submit.public', $form->slug), [
-            'field_' . $field->id => 'Ahmed Ali',
+            'field_'.$field->id => 'Ahmed Ali',
         ]);
 
         $response->assertStatus(200);
@@ -506,7 +510,7 @@ class CustomFormFeaturesTest extends TestCase
             'custom_form_id' => $form->id,
         ]);
 
-        \Illuminate\Support\Facades\Mail::assertSent(\Illuminate\Mail\Mailable::class, 0); // Sent via Mail::send callback
+        Mail::assertSent(Mailable::class, 0); // Sent via Mail::send callback
     }
 
     public function test_notification_email_recipient_normalization_handles_various_delimiters()
@@ -692,7 +696,7 @@ class CustomFormFeaturesTest extends TestCase
 
         // Submit form
         $submitResponse = $this->post(route('forms.submit.public', $form->slug), [
-            'field_' . $field->id => 'I suggest creating an online archive of convention speakers.',
+            'field_'.$field->id => 'I suggest creating an online archive of convention speakers.',
         ]);
 
         $submitResponse->assertStatus(200);

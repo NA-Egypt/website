@@ -5,13 +5,12 @@ namespace Tests\Feature;
 use App\Models\InventoryItem;
 use App\Models\InventorySlip;
 use App\Models\InventoryTransaction;
-use App\Models\LiteratureRequest;
-use App\Models\LiteratureRequestItem;
-use App\Models\ServiceBody;
 use App\Models\User;
 use App\Services\InventoryLedgerService;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter;
+use Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -21,9 +20,13 @@ class LitSlipsAndLedgerTest extends TestCase
     use RefreshDatabase;
 
     protected $storeManager;
+
     protected $litUser;
+
     protected $rscUser;
+
     protected $item1;
+
     protected $item2;
 
     protected function setUp(): void
@@ -31,8 +34,8 @@ class LitSlipsAndLedgerTest extends TestCase
         parent::setUp();
 
         $this->withoutMiddleware([
-            \Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect::class,
-            \Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter::class,
+            LocaleSessionRedirect::class,
+            LaravelLocalizationRedirectFilter::class,
         ]);
 
         $manageStore = Permission::firstOrCreate(['name' => 'manage store', 'guard_name' => 'web']);
@@ -141,7 +144,7 @@ class LitSlipsAndLedgerTest extends TestCase
                 'inventory_item_id' => $this->item1->id,
                 'quantity' => 4,
                 'unit_price' => 150.00,
-            ]
+            ],
         ], $this->storeManager->id, 'Dispatched items');
 
         $this->assertEquals('transferred', $slip->status);
@@ -163,7 +166,7 @@ class LitSlipsAndLedgerTest extends TestCase
                 'inventory_item_id' => $this->item1->id,
                 'quantity' => 2,
                 'unit_price' => 150.00,
-            ]
+            ],
         ], $this->storeManager->id);
 
         $response = $this->actingAs($this->litUser)->get(route('slips.index'));
@@ -181,7 +184,7 @@ class LitSlipsAndLedgerTest extends TestCase
 
         // Record a transfer this month
         $ledgerService->createTransferSlip([
-            ['inventory_item_id' => $this->item1->id, 'quantity' => 10, 'unit_price' => 150.00]
+            ['inventory_item_id' => $this->item1->id, 'quantity' => 10, 'unit_price' => 150.00],
         ], $this->storeManager->id);
 
         InventoryTransaction::create([
@@ -227,6 +230,6 @@ class LitSlipsAndLedgerTest extends TestCase
 
         $csvResponse = $this->actingAs($this->litUser)->get(route('lit.ledger.csv'));
         $csvResponse->assertStatus(200);
-        $csvResponse->assertHeader('Content-Disposition', 'attachment; filename=inventory_ledger_' . Carbon::now()->format('Y-m') . '.csv');
+        $csvResponse->assertHeader('Content-Disposition', 'attachment; filename=inventory_ledger_'.Carbon::now()->format('Y-m').'.csv');
     }
 }

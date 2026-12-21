@@ -2,15 +2,18 @@
 
 namespace Tests\Feature;
 
-use App\Models\User;
-use App\Models\Group;
-use App\Models\Topic;
-use App\Models\Day;
-use App\Models\Meeting;
-use App\Models\ServiceBody;
 use App\Models\City;
+use App\Models\Day;
+use App\Models\Group;
+use App\Models\Meeting;
 use App\Models\Neighborhood;
+use App\Models\ServiceBody;
+use App\Models\Topic;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter;
+use Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class MeetingTopicExclusivityTest extends TestCase
@@ -22,11 +25,11 @@ class MeetingTopicExclusivityTest extends TestCase
         parent::setUp();
 
         $this->withoutMiddleware([
-            \Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect::class,
-            \Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter::class,
+            LocaleSessionRedirect::class,
+            LaravelLocalizationRedirectFilter::class,
         ]);
 
-        \Spatie\Permission\Models\Role::firstOrCreate(['name' => 'super admin', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'super admin', 'guard_name' => 'web']);
     }
 
     public function test_group_business_meeting_topic_cannot_be_saved_with_other_topics()
@@ -37,25 +40,25 @@ class MeetingTopicExclusivityTest extends TestCase
 
         // Seed required values
         $day = Day::firstOrCreate(['id' => 1], ['name' => 'Saturday']);
-        
+
         $serviceBody = ServiceBody::firstOrCreate(['id' => 1], [
             'en_name' => 'Cairo',
             'ar_name' => 'القاهرة',
             'day_id' => $day->id,
             'start_time' => '18:00',
             'end_time' => '19:00',
-            'location' => 'Cairo'
+            'location' => 'Cairo',
         ]);
 
         $city = City::firstOrCreate(['id' => 1], [
             'en_name' => 'Cairo',
-            'ar_name' => 'القاهرة'
+            'ar_name' => 'القاهرة',
         ]);
 
         $neighborhood = Neighborhood::firstOrCreate(['id' => 1], [
             'en_name' => 'Heliopolis',
             'ar_name' => 'مصر الجديدة',
-            'city_id' => $city->id
+            'city_id' => $city->id,
         ]);
 
         $group = Group::forceCreate([
@@ -71,19 +74,19 @@ class MeetingTopicExclusivityTest extends TestCase
             'neighborhood_id' => $neighborhood->id,
             'user_id' => $admin->id,
             'ar_address' => 'العنوان',
-            'en_address' => 'Address'
+            'en_address' => 'Address',
         ]);
 
         $businessTopic = Topic::forceCreate([
             'id' => 27,
             'en_name' => 'Group Business Meeting',
-            'ar_name' => 'اجتماع عمل المجموعة'
+            'ar_name' => 'اجتماع عمل المجموعة',
         ]);
 
         $otherTopic = Topic::forceCreate([
             'id' => 6,
             'en_name' => 'Speaker',
-            'ar_name' => 'متحدث'
+            'ar_name' => 'متحدث',
         ]);
 
         // Submit both topics
@@ -96,7 +99,7 @@ class MeetingTopicExclusivityTest extends TestCase
             'lang' => 'english',
             'status' => 'available',
             'recurrence' => ['weekly'],
-            'topics' => [$businessTopic->id, $otherTopic->id]
+            'topics' => [$businessTopic->id, $otherTopic->id],
         ]);
 
         $response->assertSessionHasErrors('topics');
@@ -117,18 +120,18 @@ class MeetingTopicExclusivityTest extends TestCase
             'day_id' => $day->id,
             'start_time' => '18:00',
             'end_time' => '19:00',
-            'location' => 'Cairo'
+            'location' => 'Cairo',
         ]);
 
         $city = City::firstOrCreate(['id' => 1], [
             'en_name' => 'Cairo',
-            'ar_name' => 'القاهرة'
+            'ar_name' => 'القاهرة',
         ]);
 
         $neighborhood = Neighborhood::firstOrCreate(['id' => 1], [
             'en_name' => 'Heliopolis',
             'ar_name' => 'مصر الجديدة',
-            'city_id' => $city->id
+            'city_id' => $city->id,
         ]);
 
         $group = Group::forceCreate([
@@ -144,19 +147,19 @@ class MeetingTopicExclusivityTest extends TestCase
             'neighborhood_id' => $neighborhood->id,
             'user_id' => $admin->id,
             'ar_address' => 'العنوان',
-            'en_address' => 'Address'
+            'en_address' => 'Address',
         ]);
 
         $businessTopic = Topic::forceCreate([
             'id' => 27,
             'en_name' => 'Group Business Meeting',
-            'ar_name' => 'اجتماع عمل المجموعة'
+            'ar_name' => 'اجتماع عمل المجموعة',
         ]);
 
         $otherTopic = Topic::forceCreate([
             'id' => 6,
             'en_name' => 'Speaker',
-            'ar_name' => 'متحدث'
+            'ar_name' => 'متحدث',
         ]);
 
         $meeting = Meeting::forceCreate([
@@ -169,7 +172,7 @@ class MeetingTopicExclusivityTest extends TestCase
             'type' => 'open',
             'lang' => 'english',
             'status' => 'available',
-            'recurrence' => ['weekly']
+            'recurrence' => ['weekly'],
         ]);
 
         // Submit both topics
@@ -182,7 +185,7 @@ class MeetingTopicExclusivityTest extends TestCase
             'lang' => 'english',
             'status' => 'available',
             'recurrence' => ['weekly'],
-            'topics' => [$businessTopic->id, $otherTopic->id]
+            'topics' => [$businessTopic->id, $otherTopic->id],
         ]);
 
         $response->assertSessionHasErrors('topics');
@@ -195,25 +198,25 @@ class MeetingTopicExclusivityTest extends TestCase
         $this->actingAs($admin);
 
         $day = Day::firstOrCreate(['id' => 1], ['name' => 'Saturday']);
-        
+
         $serviceBody = ServiceBody::firstOrCreate(['id' => 1], [
             'en_name' => 'Cairo',
             'ar_name' => 'القاهرة',
             'day_id' => $day->id,
             'start_time' => '18:00',
             'end_time' => '19:00',
-            'location' => 'Cairo'
+            'location' => 'Cairo',
         ]);
 
         $city = City::firstOrCreate(['id' => 1], [
             'en_name' => 'Cairo',
-            'ar_name' => 'القاهرة'
+            'ar_name' => 'القاهرة',
         ]);
 
         $neighborhood = Neighborhood::firstOrCreate(['id' => 1], [
             'en_name' => 'Heliopolis',
             'ar_name' => 'مصر الجديدة',
-            'city_id' => $city->id
+            'city_id' => $city->id,
         ]);
 
         $group = Group::forceCreate([
@@ -229,13 +232,13 @@ class MeetingTopicExclusivityTest extends TestCase
             'neighborhood_id' => $neighborhood->id,
             'user_id' => $admin->id,
             'ar_address' => 'العنوان',
-            'en_address' => 'Address'
+            'en_address' => 'Address',
         ]);
 
         $businessTopic = Topic::forceCreate([
             'id' => 27,
             'en_name' => 'Group Business Meeting',
-            'ar_name' => 'اجتماع عمل المجموعة'
+            'ar_name' => 'اجتماع عمل المجموعة',
         ]);
 
         // Submit 'open' type for business meeting
@@ -248,11 +251,11 @@ class MeetingTopicExclusivityTest extends TestCase
             'lang' => 'english',
             'status' => 'available',
             'recurrence' => ['weekly'],
-            'topics' => [$businessTopic->id]
+            'topics' => [$businessTopic->id],
         ]);
 
         $response->assertRedirect();
-        
+
         $meeting = Meeting::latest()->first();
         $this->assertEquals('closed', $meeting->type);
     }
@@ -271,18 +274,18 @@ class MeetingTopicExclusivityTest extends TestCase
             'day_id' => $day->id,
             'start_time' => '18:00',
             'end_time' => '19:00',
-            'location' => 'Cairo'
+            'location' => 'Cairo',
         ]);
 
         $city = City::firstOrCreate(['id' => 1], [
             'en_name' => 'Cairo',
-            'ar_name' => 'القاهرة'
+            'ar_name' => 'القاهرة',
         ]);
 
         $neighborhood = Neighborhood::firstOrCreate(['id' => 1], [
             'en_name' => 'Heliopolis',
             'ar_name' => 'مصر الجديدة',
-            'city_id' => $city->id
+            'city_id' => $city->id,
         ]);
 
         $group = Group::forceCreate([
@@ -298,13 +301,13 @@ class MeetingTopicExclusivityTest extends TestCase
             'neighborhood_id' => $neighborhood->id,
             'user_id' => $admin->id,
             'ar_address' => 'العنوان',
-            'en_address' => 'Address'
+            'en_address' => 'Address',
         ]);
 
         $businessTopic = Topic::forceCreate([
             'id' => 27,
             'en_name' => 'Group Business Meeting',
-            'ar_name' => 'اجتماع عمل المجموعة'
+            'ar_name' => 'اجتماع عمل المجموعة',
         ]);
 
         $meeting = Meeting::forceCreate([
@@ -317,7 +320,7 @@ class MeetingTopicExclusivityTest extends TestCase
             'type' => 'closed',
             'lang' => 'english',
             'status' => 'available',
-            'recurrence' => ['weekly']
+            'recurrence' => ['weekly'],
         ]);
 
         $meeting->topics()->sync([$businessTopic->id]);
@@ -332,11 +335,11 @@ class MeetingTopicExclusivityTest extends TestCase
             'lang' => 'english',
             'status' => 'available',
             'recurrence' => ['weekly'],
-            'topics' => [$businessTopic->id]
+            'topics' => [$businessTopic->id],
         ]);
 
         $response->assertRedirect();
-        
+
         $meeting->refresh();
         $this->assertEquals('closed', $meeting->type);
     }

@@ -15,13 +15,13 @@ class CustomFormSubmissionResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id'             => $this->id,
+            'id' => $this->id,
             'custom_form_id' => $this->custom_form_id,
-            'user_id'        => $this->user_id,
-            'responses'      => $this->data,
-            'user'           => new UserResource($this->whenLoaded('user')),
-            'created_at'     => $this->created_at,
-            'updated_at'     => $this->updated_at,
+            'user_id' => $this->user_id,
+            'responses' => $this->data,
+            'user' => new UserResource($this->whenLoaded('user')),
+            'created_at' => $this->created_at,
+            'updated_at' => $this->updated_at,
         ];
     }
 }

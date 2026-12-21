@@ -3,10 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Permission;
-use Spatie\Permission\Models\Role;
+use App\Traits\PaginatesDataTables;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use App\Traits\PaginatesDataTables;
+use Spatie\Permission\Models\Role;
 
 class RoleController extends Controller
 {
@@ -43,6 +43,7 @@ class RoleController extends Controller
 
                 $role->category_counts = $categoryCounts;
                 $role->is_system_role = in_array(strtolower($role->name), array_map('strtolower', self::SYSTEM_ROLES));
+
                 return $role;
             });
 
@@ -78,6 +79,7 @@ class RoleController extends Controller
     public function create()
     {
         $permissions = Permission::all();
+
         return view('roles.create', compact('permissions'));
     }
 
@@ -105,7 +107,7 @@ class RoleController extends Controller
         $isSystemRole = in_array(strtolower($role->name), array_map('strtolower', self::SYSTEM_ROLES));
 
         $validated = $request->validate([
-            'name' => 'required|string|max:255|unique:roles,name,' . $role->id,
+            'name' => 'required|string|max:255|unique:roles,name,'.$role->id,
             'description' => 'nullable|string|max:1000',
         ]);
 
@@ -116,6 +118,7 @@ class RoleController extends Controller
                     'message' => __('messages.system_role_cannot_be_renamed'),
                 ], 422);
             }
+
             return back()->with('error', __('messages.system_role_cannot_be_renamed'));
         }
 
@@ -138,6 +141,7 @@ class RoleController extends Controller
     public function assignPermissions(Role $role)
     {
         $permissions = Permission::all();
+
         return view('roles.assign-permissions', compact('role', 'permissions'));
     }
 
@@ -146,6 +150,7 @@ class RoleController extends Controller
     {
         $request->validate(['permissions' => 'required|array']);
         $role->permissions()->sync($request->permissions);
+
         return redirect()->route('roles.index')
             ->with('success', __('messages.permissions_updated'));
     }
@@ -159,6 +164,7 @@ class RoleController extends Controller
                     'message' => __('messages.system_role_cannot_be_deleted'),
                 ], 403);
             }
+
             return back()->with('error', __('messages.system_role_cannot_be_deleted'));
         }
 

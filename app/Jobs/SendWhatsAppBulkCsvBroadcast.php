@@ -51,7 +51,7 @@ class SendWhatsAppBulkCsvBroadcast implements ShouldQueue
             $log = WhatsAppBroadcastLog::find($broadcastLogId);
             if ($log) {
                 $meta = $log->metadata ?? [];
-                if (!isset($meta['recipients'])) {
+                if (! isset($meta['recipients'])) {
                     $meta['recipients'] = $recipients;
                     $meta['send_mode'] = $sendMode ?? 'template_to_all';
                     $meta['default_message'] = $defaultMessage;
@@ -81,8 +81,9 @@ class SendWhatsAppBulkCsvBroadcast implements ShouldQueue
     public function handle(WhatsAppClient $client): void
     {
         $log = WhatsAppBroadcastLog::find($this->broadcastLogId);
-        if (!$log) {
+        if (! $log) {
             Log::error("[BulkCsvBroadcast] Broadcast log #{$this->broadcastLogId} not found.");
+
             return;
         }
 
@@ -109,6 +110,7 @@ class SendWhatsAppBulkCsvBroadcast implements ShouldQueue
                 'metadata' => $meta,
             ]);
             Log::info("[BulkCsvBroadcast] Broadcast #{$log->id} completed successfully.");
+
             return;
         }
 
@@ -132,6 +134,7 @@ class SendWhatsAppBulkCsvBroadcast implements ShouldQueue
                 'metadata' => $meta,
             ]);
             Log::info("[BulkCsvBroadcast] Broadcast #{$log->id} paused: Session cap ({$sessionCap}) reached.");
+
             return;
         }
 
@@ -139,7 +142,7 @@ class SendWhatsAppBulkCsvBroadcast implements ShouldQueue
 
         // Pre-send check: verify that device is active & logged in
         $deviceHealth = $client->getDeviceStatus($deviceId);
-        if (!($deviceHealth['connected'] ?? false)) {
+        if (! ($deviceHealth['connected'] ?? false)) {
             $timeStr = Carbon::now()->format('H:i:s');
             $meta['logs'] = $meta['logs'] ?? [];
             $meta['logs'][] = "[{$timeStr}] ⚠️ Device '{$deviceId}' is disconnected or restricted. Campaign automatically PAUSED to protect account.";
@@ -150,6 +153,7 @@ class SendWhatsAppBulkCsvBroadcast implements ShouldQueue
                 'metadata' => $meta,
             ]);
             Log::warning("[BulkCsvBroadcast] Broadcast #{$log->id} paused: Device '{$deviceId}' is disconnected.");
+
             return;
         }
 
@@ -182,6 +186,7 @@ class SendWhatsAppBulkCsvBroadcast implements ShouldQueue
 
             // Dispatch next recipient after 1 second
             self::dispatch($log->id)->delay(Carbon::now()->addSeconds(1));
+
             return;
         }
 
@@ -197,13 +202,14 @@ class SendWhatsAppBulkCsvBroadcast implements ShouldQueue
 
             // Dispatch next recipient after 1 second without waiting full delay
             self::dispatch($log->id)->delay(Carbon::now()->addSeconds(1));
+
             return;
         }
 
         // Prepare message text
         $sendMode = $meta['send_mode'] ?? 'template_to_all';
         $defaultMsg = $meta['default_message'] ?? '';
-        if ($sendMode === 'custom_per_row' && !empty($customMsg)) {
+        if ($sendMode === 'custom_per_row' && ! empty($customMsg)) {
             $text = $customMsg;
         } else {
             $text = $defaultMsg ?: $customMsg;
@@ -218,7 +224,7 @@ class SendWhatsAppBulkCsvBroadcast implements ShouldQueue
         // Render Spintax dynamic variation {phrase1|phrase2} for non-fingerprinted messaging
         $text = $client->renderSpintax($text);
 
-        if (!empty($meta['append_optout'])) {
+        if (! empty($meta['append_optout'])) {
             $text .= "\n\n(للإلغاء أرسل: قف)";
         }
 
@@ -235,7 +241,7 @@ class SendWhatsAppBulkCsvBroadcast implements ShouldQueue
 
         // Check if device disconnected during dispatch
         $errorMsg = $res['error'] ?? '';
-        if (!($res['success'] ?? false) && (
+        if (! ($res['success'] ?? false) && (
             str_contains($errorMsg, 'INVALID_WA_CLI') ||
             str_contains($errorMsg, 'disconnected') ||
             str_contains($errorMsg, 'unlinked') ||
@@ -250,6 +256,7 @@ class SendWhatsAppBulkCsvBroadcast implements ShouldQueue
                 'metadata' => $meta,
             ]);
             Log::warning("[BulkCsvBroadcast] Broadcast #{$log->id} paused: Disconnected on send.");
+
             return;
         }
 
@@ -304,6 +311,7 @@ class SendWhatsAppBulkCsvBroadcast implements ShouldQueue
                 'metadata' => $meta,
             ]);
             Log::info("[BulkCsvBroadcast] Broadcast #{$log->id} reached end of recipient list.");
+
             return;
         }
 

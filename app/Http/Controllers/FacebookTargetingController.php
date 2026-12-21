@@ -2,11 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Group;
 use App\Models\City;
+use App\Models\Group;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Http;
 
 class FacebookTargetingController extends Controller
 {
@@ -73,7 +72,7 @@ class FacebookTargetingController extends Controller
     public function index()
     {
         $cached = $this->loadCache();
-        
+
         // Exclude online groups by group_type AND location Zoom URLs
         $groups = Group::with(['neighborhood.city'])
             ->whereNotIn('group_type', ['online', 'اونلاين', 'اون لاين'])
@@ -82,6 +81,7 @@ class FacebookTargetingController extends Controller
                 if ($g->location && preg_match('/zoom/i', $g->location)) {
                     return false;
                 }
+
                 return true;
             });
 
@@ -121,9 +121,9 @@ class FacebookTargetingController extends Controller
                 $defaultRadius = 5;
             } else {
                 // Fallback 1: Database Neighborhood Coordinates
-                if ($g->neighborhood && !is_null($g->neighborhood->latitude) && !is_null($g->neighborhood->longitude)) {
-                    $lat = (float)$g->neighborhood->latitude;
-                    $lng = (float)$g->neighborhood->longitude;
+                if ($g->neighborhood && ! is_null($g->neighborhood->latitude) && ! is_null($g->neighborhood->longitude)) {
+                    $lat = (float) $g->neighborhood->latitude;
+                    $lng = (float) $g->neighborhood->longitude;
                     $source = 'neighborhood_db';
                     $defaultRadius = 10;
                 }
@@ -135,9 +135,9 @@ class FacebookTargetingController extends Controller
                     $defaultRadius = 10;
                 }
                 // Fallback 3: Database City Coordinates
-                elseif ($g->neighborhood && $g->neighborhood->city && !is_null($g->neighborhood->city->latitude) && !is_null($g->neighborhood->city->longitude)) {
-                    $lat = (float)$g->neighborhood->city->latitude;
-                    $lng = (float)$g->neighborhood->city->longitude;
+                elseif ($g->neighborhood && $g->neighborhood->city && ! is_null($g->neighborhood->city->latitude) && ! is_null($g->neighborhood->city->longitude)) {
+                    $lat = (float) $g->neighborhood->city->latitude;
+                    $lng = (float) $g->neighborhood->city->longitude;
                     $source = 'city_db';
                     $defaultRadius = 20;
                 }
@@ -187,7 +187,7 @@ class FacebookTargetingController extends Controller
 
     public function sync()
     {
-        if (!auth()->user() || !auth()->user()->hasRole('super admin')) {
+        if (! auth()->user() || ! auth()->user()->hasRole('super admin')) {
             abort(403, 'Unauthorized action.');
         }
 
@@ -198,9 +198,10 @@ class FacebookTargetingController extends Controller
                 if ($g->location && preg_match('/zoom/i', $g->location)) {
                     return false;
                 }
+
                 return true;
             });
-            
+
         $cached = $this->loadCache();
 
         foreach ($groups as $g) {
@@ -209,8 +210,8 @@ class FacebookTargetingController extends Controller
                 continue;
             }
 
-            if (!preg_match('/^https?:\/\//i', $url)) {
-                $url = 'https://' . $url;
+            if (! preg_match('/^https?:\/\//i', $url)) {
+                $url = 'https://'.$url;
             }
 
             // Resolve redirect if shortened URL
@@ -256,9 +257,9 @@ class FacebookTargetingController extends Controller
             'Content-Disposition' => 'attachment; filename="facebook_targeting_areas.csv"',
         ];
 
-        $callback = function() use ($selectedIds, $radii) {
+        $callback = function () use ($selectedIds, $radii) {
             $file = fopen('php://output', 'w');
-            
+
             // UTF-8 BOM for correct Excel opening
             fprintf($file, chr(0xEF).chr(0xBB).chr(0xBF));
 
@@ -273,14 +274,14 @@ class FacebookTargetingController extends Controller
                     $lng = $parts[2];
                     $name = $parts[3];
 
-                    $radius = isset($radii[$id]) ? (float)$radii[$id] : 5;
+                    $radius = isset($radii[$id]) ? (float) $radii[$id] : 5;
 
                     fputcsv($file, [
                         $lat,
                         $lng,
                         $radius,
                         $name,
-                        'EG'
+                        'EG',
                     ]);
                 }
             }
@@ -299,7 +300,7 @@ class FacebookTargetingController extends Controller
         $apiKey = config('services.google_maps.key');
         $signingSecret = config('services.google_maps.signing_secret');
 
-        $baseUrl = "https://maps.googleapis.com/maps/api/staticmap";
+        $baseUrl = 'https://maps.googleapis.com/maps/api/staticmap';
         $params = [
             'size' => '800x600',
             'maptype' => 'roadmap',
@@ -313,13 +314,13 @@ class FacebookTargetingController extends Controller
             $parts = explode(':', $item, 4);
             if (count($parts) >= 4) {
                 $id = $parts[0];
-                $lat = (float)$parts[1];
-                $lng = (float)$parts[2];
-                
+                $lat = (float) $parts[1];
+                $lng = (float) $parts[2];
+
                 $markerCoords[] = "{$lat},{$lng}";
 
-                $radius = isset($radii[$id]) ? (float)$radii[$id] : 5;
-                
+                $radius = isset($radii[$id]) ? (float) $radii[$id] : 5;
+
                 $circlePoints = [];
                 $earthRadius = 6371;
                 $latRad = deg2rad($lat);
@@ -330,38 +331,38 @@ class FacebookTargetingController extends Controller
                     $bearing = deg2rad($i);
                     $pLat = asin(sin($latRad) * cos($d) + cos($latRad) * sin($d) * cos($bearing));
                     $pLng = $lngRad + atan2(sin($bearing) * sin($d) * cos($latRad), cos($d) - sin($latRad) * sin($pLat));
-                    
+
                     $pLatDeg = round(rad2deg($pLat), 6);
                     $pLngDeg = round(rad2deg($pLng), 6);
                     $circlePoints[] = "{$pLatDeg},{$pLngDeg}";
                 }
                 $circlePoints[] = $circlePoints[0];
 
-                $paths[] = "color:0x3461ff|weight:1|fillcolor:0x3461ff22|" . implode('|', $circlePoints);
+                $paths[] = 'color:0x3461ff|weight:1|fillcolor:0x3461ff22|'.implode('|', $circlePoints);
             }
         }
 
         $queryParams = http_build_query($params);
 
-        if (!empty($markerCoords)) {
-            $queryParams .= "&markers=color:red|size:small|" . implode('|', $markerCoords);
+        if (! empty($markerCoords)) {
+            $queryParams .= '&markers=color:red|size:small|'.implode('|', $markerCoords);
         }
 
         foreach ($paths as $path) {
-            $queryParams .= "&path=" . urlencode($path);
+            $queryParams .= '&path='.urlencode($path);
         }
 
-        $fullUrl = $baseUrl . '?' . $queryParams;
+        $fullUrl = $baseUrl.'?'.$queryParams;
 
-        if (!empty($signingSecret)) {
+        if (! empty($signingSecret)) {
             try {
                 $urlParts = parse_url($fullUrl);
-                $urlToSign = $urlParts['path'] . '?' . $urlParts['query'];
+                $urlToSign = $urlParts['path'].'?'.$urlParts['query'];
                 $decodedKey = base64_decode(str_replace(['-', '_'], ['+', '/'], $signingSecret));
                 if ($decodedKey) {
-                    $signature = hash_hmac("sha1", $urlToSign, $decodedKey, true);
+                    $signature = hash_hmac('sha1', $urlToSign, $decodedKey, true);
                     $encodedSignature = str_replace(['+', '/'], ['-', '_'], base64_encode($signature));
-                    $fullUrl .= '&signature=' . $encodedSignature;
+                    $fullUrl .= '&signature='.$encodedSignature;
                 }
             } catch (\Exception $e) {
                 // Return unsigned url
@@ -375,12 +376,12 @@ class FacebookTargetingController extends Controller
     {
         $url = urldecode($url);
         if (preg_match('/(?:@|search\/|q=)(-?\d+\.\d+)\s*,\s*\+?(-?\d+\.\d+)/i', $url, $matches)) {
-            return ['lat' => (float)$matches[1], 'lng' => (float)$matches[2]];
+            return ['lat' => (float) $matches[1], 'lng' => (float) $matches[2]];
         }
-        
+
         if (preg_match('/(-?\d+\.\d+)\s*,\s*\+?(-?\d+\.\d+)/', $url, $matches)) {
-            $lat = (float)$matches[1];
-            $lng = (float)$matches[2];
+            $lat = (float) $matches[1];
+            $lng = (float) $matches[2];
             if ($lat >= 20 && $lat <= 34 && $lng >= 24 && $lng <= 37) {
                 return ['lat' => $lat, 'lng' => $lng];
             }
@@ -393,15 +394,17 @@ class FacebookTargetingController extends Controller
     {
         if (File::exists($this->cacheFile)) {
             $content = File::get($this->cacheFile);
+
             return json_decode($content, true) ?: [];
         }
+
         return [];
     }
 
     private function saveCache(array $data)
     {
         $dir = dirname($this->cacheFile);
-        if (!File::exists($dir)) {
+        if (! File::exists($dir)) {
             File::makeDirectory($dir, 0755, true);
         }
         File::put($this->cacheFile, json_encode($data, JSON_PRETTY_PRINT));

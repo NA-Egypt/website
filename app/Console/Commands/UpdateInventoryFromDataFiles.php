@@ -2,15 +2,15 @@
 
 namespace App\Console\Commands;
 
-use Illuminate\Console\Command;
 use App\Models\InventoryItem;
-use App\Models\InventoryTransaction;
 use App\Models\InventorySlip;
 use App\Models\InventorySlipItem;
-use App\Models\StocktakingSession;
+use App\Models\InventoryTransaction;
 use App\Models\StocktakingItem;
+use App\Models\StocktakingSession;
 use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use ZipArchive;
 
@@ -25,22 +25,24 @@ class UpdateInventoryFromDataFiles extends Command
     public function handle(): int
     {
         $filePath = base_path($this->option('file'));
-        if (!file_exists($filePath)) {
+        if (! file_exists($filePath)) {
             $this->error("Excel file not found at: {$filePath}");
+
             return 1;
         }
 
         $parsedItems = $this->parseInvstartXlsx($filePath);
         if (empty($parsedItems)) {
             $this->error("No inventory items could be parsed from {$filePath}");
+
             return 1;
         }
 
-        $this->info("Parsed " . count($parsedItems) . " inventory items from {$filePath}.");
+        $this->info('Parsed '.count($parsedItems)." inventory items from {$filePath}.");
 
         $isDryRun = (bool) $this->option('dry-run');
         if ($isDryRun) {
-            $this->warn("Running in DRY-RUN mode. No changes will be saved to the database.");
+            $this->warn('Running in DRY-RUN mode. No changes will be saved to the database.');
         }
 
         $adminUser = User::role('super admin')->first() ?? User::first();
@@ -81,8 +83,8 @@ class UpdateInventoryFromDataFiles extends Command
             $this->info("Cleared old records: {$deletedTransactions} transactions, {$deletedSlips} slips, {$deletedStocktakingSessions} stocktaking sessions.");
 
             $existingItems = InventoryItem::all();
-            $byExactName = $existingItems->keyBy(fn(InventoryItem $it) => trim($it->name));
-            $byNormalizedName = $existingItems->keyBy(fn(InventoryItem $it) => $this->normalizeName($it->name));
+            $byExactName = $existingItems->keyBy(fn (InventoryItem $it) => trim($it->name));
+            $byNormalizedName = $existingItems->keyBy(fn (InventoryItem $it) => $this->normalizeName($it->name));
 
             $updatedCount = 0;
             $createdCount = 0;
@@ -102,7 +104,7 @@ class UpdateInventoryFromDataFiles extends Command
                 // Special case: "Sponsorship" appears in both English Books (id 57) and English IP (new item)
                 if ($rawName === 'Sponsorship' && $category === 'English IP') {
                     $matchedItem = $existingItems->first(
-                        fn(InventoryItem $it) => $it->category === 'English IP' && in_array($it->name, ['Sponsorship', 'Sponsorship (IP)'], true)
+                        fn (InventoryItem $it) => $it->category === 'English IP' && in_array($it->name, ['Sponsorship', 'Sponsorship (IP)'], true)
                     );
                     $cleanName = 'Sponsorship (IP)';
                 } elseif (isset($explicitNameToIdMap[$rawName])) {
@@ -168,17 +170,20 @@ class UpdateInventoryFromDataFiles extends Command
             if ($isDryRun) {
                 DB::rollBack();
                 $this->info("DRY-RUN COMPLETE: Would update {$updatedCount} items, create {$createdCount} new items, and log {$openingTxCount} opening transactions.");
+
                 return 0;
             }
 
             DB::commit();
 
             $this->info("SUCCESS! Updated {$updatedCount} existing items, added {$createdCount} new items, and logged {$openingTxCount} opening balance transactions.");
+
             return 0;
         } catch (\Throwable $e) {
             DB::rollBack();
-            $this->error("Error executing inventory update: " . $e->getMessage());
+            $this->error('Error executing inventory update: '.$e->getMessage());
             $this->error($e->getTraceAsString());
+
             return 1;
         }
     }
@@ -188,7 +193,7 @@ class UpdateInventoryFromDataFiles extends Command
      */
     private function parseInvstartXlsx(string $filePath): array
     {
-        $zip = new ZipArchive();
+        $zip = new ZipArchive;
         if ($zip->open($filePath) !== true) {
             return [];
         }
@@ -233,14 +238,17 @@ class UpdateInventoryFromDataFiles extends Command
 
             if ($name === 'الكتيبات (IP)') {
                 $currentCategory = 'Arabic IP';
+
                 continue;
             }
             if ($name === 'الشيبات Chips' || $name === 'Name Key Tag to be sold at event') {
                 $currentCategory = 'Chips';
+
                 continue;
             }
             if ($name === 'Readings القراءات') {
                 $currentCategory = 'Readings';
+
                 continue;
             }
 
@@ -269,10 +277,12 @@ class UpdateInventoryFromDataFiles extends Command
             }
             if ($name === 'English Books') {
                 $currentCategory = 'English Books';
+
                 continue;
             }
             if ($name === 'English IP (s)') {
                 $currentCategory = 'English IP';
+
                 continue;
             }
             if (in_array($name, $skipNamesSheet2, true)) {
@@ -325,7 +335,7 @@ class UpdateInventoryFromDataFiles extends Command
         }
 
         $xml = simplexml_load_string($xmlContent);
-        if ($xml === false || !isset($xml->sheetData->row)) {
+        if ($xml === false || ! isset($xml->sheetData->row)) {
             return [];
         }
 
@@ -352,7 +362,7 @@ class UpdateInventoryFromDataFiles extends Command
                     $cells[$col] = trim($val);
                 }
             }
-            if (!empty($cells)) {
+            if (! empty($cells)) {
                 $rows[$rowIdx] = $cells;
             }
         }
@@ -368,6 +378,7 @@ class UpdateInventoryFromDataFiles extends Command
             ['ا', 'ا', 'ا', 'ه', 'ي', '', '', '', '', '', '', '', ''],
             $normalized
         );
+
         return mb_strtolower($normalized, 'UTF-8');
     }
 }

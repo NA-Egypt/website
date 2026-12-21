@@ -14,4 +14,3 @@ class GsrGuideController extends Controller
         return view('guides.gsr-meetings');
     }
 }
-

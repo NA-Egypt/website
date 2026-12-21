@@ -14,8 +14,11 @@ class CommitteeReportSubmittedMail extends Mailable
     use Queueable, SerializesModels;
 
     public CommitteeReport $report;
+
     public string $committeeName;
+
     public string $meetingDate;
+
     public string $reportUrl;
 
     /**
@@ -55,4 +58,3 @@ class CommitteeReportSubmittedMail extends Mailable
         );
     }
 }
-

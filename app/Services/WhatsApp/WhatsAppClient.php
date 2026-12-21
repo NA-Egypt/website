@@ -8,10 +8,15 @@ use Illuminate\Support\Facades\Log;
 class WhatsAppClient
 {
     protected string $baseUrl;
+
     protected string $apiKey;
+
     protected int $timeout;
+
     protected bool $devMode;
+
     protected array $devWhitelist = [];
+
     protected string $deviceId;
 
     public function __construct()
@@ -46,6 +51,7 @@ class WhatsAppClient
             $response = $this->client()->get("{$this->baseUrl}/devices");
             if ($response->successful()) {
                 $json = $response->json();
+
                 return [
                     'success' => true,
                     'devices' => $json['results'] ?? [],
@@ -58,7 +64,8 @@ class WhatsAppClient
                 'error' => $response->body(),
             ];
         } catch (\Throwable $e) {
-            Log::warning('[WhatsAppClient] listDevices failed: ' . $e->getMessage());
+            Log::warning('[WhatsAppClient] listDevices failed: '.$e->getMessage());
+
             return [
                 'success' => false,
                 'devices' => [],
@@ -85,7 +92,7 @@ class WhatsAppClient
             if ($response->successful()) {
                 // Ensure webhook is configured on the new device
                 $webhookUrl = config('whatsapp.webhook_url');
-                if (!empty($webhookUrl)) {
+                if (! empty($webhookUrl)) {
                     $this->client($cleanId)->patch("{$this->baseUrl}/devices/{$cleanId}/webhook", $this->webhookConfig($webhookUrl));
                 }
 
@@ -100,7 +107,8 @@ class WhatsAppClient
                 'error' => $response->body(),
             ];
         } catch (\Throwable $e) {
-            Log::error('[WhatsAppClient] createDevice exception: ' . $e->getMessage());
+            Log::error('[WhatsAppClient] createDevice exception: '.$e->getMessage());
+
             return [
                 'success' => false,
                 'error' => $e->getMessage(),
@@ -115,9 +123,11 @@ class WhatsAppClient
     {
         try {
             $response = $this->client($deviceId)->delete("{$this->baseUrl}/devices/{$deviceId}");
+
             return $response->successful();
         } catch (\Throwable $e) {
-            Log::error('[WhatsAppClient] deleteDevice exception: ' . $e->getMessage());
+            Log::error('[WhatsAppClient] deleteDevice exception: '.$e->getMessage());
+
             return false;
         }
     }
@@ -131,26 +141,27 @@ class WhatsAppClient
 
         try {
             $statusCheck = $this->client($targetDevice)->get("{$this->baseUrl}/devices/{$targetDevice}/status");
-            if (!$statusCheck->successful()) {
+            if (! $statusCheck->successful()) {
                 // Create device slot if not found
                 $create = $this->client($targetDevice)->post("{$this->baseUrl}/devices", [
                     'device_id' => $targetDevice,
                 ]);
 
-                if (!$create->successful()) {
+                if (! $create->successful()) {
                     return false;
                 }
             }
 
             // Sync webhook callback URL to device
             $webhookUrl = config('whatsapp.webhook_url');
-            if (!empty($webhookUrl)) {
+            if (! empty($webhookUrl)) {
                 $this->client($targetDevice)->patch("{$this->baseUrl}/devices/{$targetDevice}/webhook", $this->webhookConfig($webhookUrl));
             }
 
             return true;
         } catch (\Throwable $e) {
             Log::warning("[WhatsAppClient] ensureDeviceExists exception: {$e->getMessage()}");
+
             return false;
         }
     }
@@ -178,6 +189,7 @@ class WhatsAppClient
     {
         $clean = preg_replace('/@.*$/', '', $phoneOrJid);
         $clean = preg_replace('/[^0-9]/', '', $clean);
+
         return $clean;
     }
 
@@ -190,7 +202,8 @@ class WhatsAppClient
             return $phoneOrJid;
         }
         $digits = $this->normalizePhone($phoneOrJid);
-        return $digits . '@s.whatsapp.net';
+
+        return $digits.'@s.whatsapp.net';
     }
 
     /**
@@ -198,13 +211,14 @@ class WhatsAppClient
      */
     public function isRecipientAllowed(string $phoneOrJid): bool
     {
-        if (!$this->devMode) {
+        if (! $this->devMode) {
             return true;
         }
 
         $phone = $this->normalizePhone($phoneOrJid);
         if (empty($this->devWhitelist)) {
             Log::warning("[WhatsApp Dev Mode] Outbound blocked to {$phone}: No dev whitelist numbers configured.");
+
             return false;
         }
 
@@ -216,6 +230,7 @@ class WhatsAppClient
         }
 
         Log::info("[WhatsApp Dev Mode] Outbound skipped for {$phone}: Number not in dev whitelist.");
+
         return false;
     }
 
@@ -232,7 +247,7 @@ class WhatsAppClient
             if ($response->successful()) {
                 $json = $response->json();
                 $results = $json['results'] ?? [];
-                $isConnected = !empty($results['is_connected']) || !empty($results['is_logged_in']);
+                $isConnected = ! empty($results['is_connected']) || ! empty($results['is_logged_in']);
 
                 return [
                     'success' => true,
@@ -248,7 +263,8 @@ class WhatsAppClient
                 'status' => $response->status(),
             ];
         } catch (\Throwable $e) {
-            Log::warning('[WhatsAppClient] getDeviceStatus failed: ' . $e->getMessage());
+            Log::warning('[WhatsAppClient] getDeviceStatus failed: '.$e->getMessage());
+
             return [
                 'success' => false,
                 'connected' => false,
@@ -267,7 +283,7 @@ class WhatsAppClient
         try {
             $this->ensureDeviceExists($targetDevice);
             $response = $this->client($targetDevice)->get("{$this->baseUrl}/devices/{$targetDevice}/login");
-            
+
             // Check if device is already logged in
             if ($response->status() === 400 && str_contains($response->body(), 'ALREADY_LOGGED_IN')) {
                 return [
@@ -283,11 +299,11 @@ class WhatsAppClient
                 $qrImage = $json['results']['qr_image'] ?? null;
 
                 // If a qr_link URL is returned on localhost, fetch and convert to base64 data URI for direct browser rendering
-                if (!$qrImage && $qrLink) {
+                if (! $qrImage && $qrLink) {
                     try {
                         $imgResponse = Http::timeout(5)->get($qrLink);
                         if ($imgResponse->successful()) {
-                            $qrImage = 'data:image/png;base64,' . base64_encode($imgResponse->body());
+                            $qrImage = 'data:image/png;base64,'.base64_encode($imgResponse->body());
                         }
                     } catch (\Throwable $imgEx) {
                         Log::warning("[WhatsAppClient] could not convert qr_link to base64: {$imgEx->getMessage()}");
@@ -307,7 +323,8 @@ class WhatsAppClient
                 'error' => $response->body(),
             ];
         } catch (\Throwable $e) {
-            Log::error('[WhatsAppClient] getLoginQrCode failed: ' . $e->getMessage());
+            Log::error('[WhatsAppClient] getLoginQrCode failed: '.$e->getMessage());
+
             return [
                 'success' => false,
                 'error' => $e->getMessage(),
@@ -325,9 +342,11 @@ class WhatsAppClient
         try {
             $this->ensureDeviceExists($targetDevice);
             $response = $this->client($targetDevice)->post("{$this->baseUrl}/devices/{$targetDevice}/reconnect");
+
             return $response->successful();
         } catch (\Throwable $e) {
-            Log::error('[WhatsAppClient] reconnectDevice failed: ' . $e->getMessage());
+            Log::error('[WhatsAppClient] reconnectDevice failed: '.$e->getMessage());
+
             return false;
         }
     }
@@ -342,9 +361,11 @@ class WhatsAppClient
         try {
             $this->ensureDeviceExists($targetDevice);
             $response = $this->client($targetDevice)->post("{$this->baseUrl}/devices/{$targetDevice}/logout");
+
             return $response->successful();
         } catch (\Throwable $e) {
-            Log::error('[WhatsAppClient] logoutDevice failed: ' . $e->getMessage());
+            Log::error('[WhatsAppClient] logoutDevice failed: '.$e->getMessage());
+
             return false;
         }
     }
@@ -354,7 +375,7 @@ class WhatsAppClient
      */
     public function sendTextMessage(string $phoneOrJid, string $message, ?string $deviceId = null): array
     {
-        if (!$this->isRecipientAllowed($phoneOrJid)) {
+        if (! $this->isRecipientAllowed($phoneOrJid)) {
             return [
                 'success' => true,
                 'dev_skipped' => true,
@@ -378,14 +399,16 @@ class WhatsAppClient
                 ];
             }
 
-            Log::error("[WhatsAppClient] sendTextMessage HTTP {$response->status()}: " . $response->body());
+            Log::error("[WhatsAppClient] sendTextMessage HTTP {$response->status()}: ".$response->body());
+
             return [
                 'success' => false,
                 'status' => $response->status(),
                 'error' => $response->body(),
             ];
         } catch (\Throwable $e) {
-            Log::error('[WhatsAppClient] sendTextMessage exception: ' . $e->getMessage());
+            Log::error('[WhatsAppClient] sendTextMessage exception: '.$e->getMessage());
+
             return [
                 'success' => false,
                 'error' => $e->getMessage(),
@@ -398,7 +421,7 @@ class WhatsAppClient
      */
     public function sendImageMessage(string $phoneOrJid, string $imageUrl, string $caption = ''): array
     {
-        if (!$this->isRecipientAllowed($phoneOrJid)) {
+        if (! $this->isRecipientAllowed($phoneOrJid)) {
             return [
                 'success' => true,
                 'dev_skipped' => true,
@@ -428,7 +451,8 @@ class WhatsAppClient
                 'error' => $response->body(),
             ];
         } catch (\Throwable $e) {
-            Log::error('[WhatsAppClient] sendImageMessage exception: ' . $e->getMessage());
+            Log::error('[WhatsAppClient] sendImageMessage exception: '.$e->getMessage());
+
             return [
                 'success' => false,
                 'error' => $e->getMessage(),
@@ -453,6 +477,7 @@ class WhatsAppClient
             if ($response->successful()) {
                 $json = $response->json();
                 $isOnWhatsApp = (bool) ($json['results']['is_on_whatsapp'] ?? false);
+
                 return [
                     'success' => true,
                     'is_on_whatsapp' => $isOnWhatsApp,
@@ -467,7 +492,8 @@ class WhatsAppClient
                 'error' => $response->body(),
             ];
         } catch (\Throwable $e) {
-            Log::warning("[WhatsAppClient] checkUser failed for {$phone}: " . $e->getMessage());
+            Log::warning("[WhatsAppClient] checkUser failed for {$phone}: ".$e->getMessage());
+
             // If the check request itself fails unexpectedly, fail-open to avoid halting broadcasts
             return [
                 'success' => false,
@@ -494,7 +520,8 @@ class WhatsAppClient
 
             return $response->successful();
         } catch (\Throwable $e) {
-            Log::warning("[WhatsAppClient] sendChatPresence failed for {$phone}: " . $e->getMessage());
+            Log::warning("[WhatsAppClient] sendChatPresence failed for {$phone}: ".$e->getMessage());
+
             return false;
         }
     }
@@ -508,9 +535,11 @@ class WhatsAppClient
         while (preg_match($pattern, $text)) {
             $text = preg_replace_callback($pattern, function ($matches) {
                 $options = explode('|', $matches[1]);
+
                 return $options[array_rand($options)];
             }, $text);
         }
+
         return $text;
     }
 }

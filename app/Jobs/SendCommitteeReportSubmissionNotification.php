@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Mail\CommitteeReportSubmittedMail;
 use App\Models\CommitteeReport;
 use App\Services\WhatsApp\WhatsAppClient;
 use Illuminate\Bus\Queueable;
@@ -33,8 +34,9 @@ class SendCommitteeReportSubmissionNotification implements ShouldQueue
     {
         $report = CommitteeReport::with('serviceCommittee')->find($this->reportId);
 
-        if (!$report) {
+        if (! $report) {
             Log::warning("[SendCommitteeReportSubmissionNotification] Report #{$this->reportId} not found.");
+
             return;
         }
 
@@ -61,11 +63,11 @@ class SendCommitteeReportSubmissionNotification implements ShouldQueue
                 'arsc@naegypt.org',
             ];
 
-            Mail::to($recipients)->send(new \App\Mail\CommitteeReportSubmittedMail($report));
+            Mail::to($recipients)->send(new CommitteeReportSubmittedMail($report));
 
-            Log::info("[SendCommitteeReportSubmissionNotification] Email sent for report #{$report->id} to " . implode(', ', $recipients));
+            Log::info("[SendCommitteeReportSubmissionNotification] Email sent for report #{$report->id} to ".implode(', ', $recipients));
         } catch (\Throwable $e) {
-            Log::error("[SendCommitteeReportSubmissionNotification] Failed to send email alert for report #{$report->id}: " . $e->getMessage());
+            Log::error("[SendCommitteeReportSubmissionNotification] Failed to send email alert for report #{$report->id}: ".$e->getMessage());
         }
     }
 
@@ -77,15 +79,16 @@ class SendCommitteeReportSubmissionNotification implements ShouldQueue
     {
         $numbers = config('whatsapp.rsc_notification_numbers', []);
 
-        if (empty($numbers) || !is_array($numbers)) {
-            Log::info("[SendCommitteeReportSubmissionNotification] WhatsApp notification bypassed (no RSC recipient numbers configured).");
+        if (empty($numbers) || ! is_array($numbers)) {
+            Log::info('[SendCommitteeReportSubmissionNotification] WhatsApp notification bypassed (no RSC recipient numbers configured).');
+
             return;
         }
 
         $message = "🔔 *إشعار تقديم تقرير لجنة*\n\n"
-                 . "تم تقديم تقرير جديد من لجنة: *{$committeeName}*\n"
-                 . "تاريخ الاجتماع: *{$meetingDate}*\n\n"
-                 . "رابط الاطلاع على التقرير:\n{$reportUrl}";
+                 ."تم تقديم تقرير جديد من لجنة: *{$committeeName}*\n"
+                 ."تاريخ الاجتماع: *{$meetingDate}*\n\n"
+                 ."رابط الاطلاع على التقرير:\n{$reportUrl}";
 
         try {
             $client = app(WhatsAppClient::class);
@@ -97,15 +100,15 @@ class SendCommitteeReportSubmissionNotification implements ShouldQueue
                 }
 
                 $res = $client->sendTextMessage($trimmed, $message);
-                if (!empty($res['success'])) {
+                if (! empty($res['success'])) {
                     Log::info("[SendCommitteeReportSubmissionNotification] WhatsApp alert delivered to {$trimmed} for report #{$this->reportId}");
                 } else {
-                    Log::warning("[SendCommitteeReportSubmissionNotification] WhatsApp alert failed for {$trimmed}: " . json_encode($res));
+                    Log::warning("[SendCommitteeReportSubmissionNotification] WhatsApp alert failed for {$trimmed}: ".json_encode($res));
                 }
             }
         } catch (\Throwable $e) {
             // Bypass failure cleanly without breaking the job execution
-            Log::warning("[SendCommitteeReportSubmissionNotification] WhatsApp notification bypassed due to service exception: " . $e->getMessage());
+            Log::warning('[SendCommitteeReportSubmissionNotification] WhatsApp notification bypassed due to service exception: '.$e->getMessage());
         }
     }
 }

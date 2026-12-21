@@ -8,6 +8,9 @@ use App\Models\DirectOnlineGroup;
 use App\Models\Group;
 use App\Models\Meeting;
 use App\Models\Neighborhood;
+use App\Models\ServiceBody;
+use App\Models\Topic;
+use App\Models\User;
 use App\Models\WhatsAppConversation;
 use App\Models\WhatsAppMessage;
 use App\Models\WhatsAppSubscriber;
@@ -15,6 +18,8 @@ use App\Services\WhatsApp\WhatsAppBotService;
 use App\Services\WhatsApp\WhatsAppClient;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter;
+use Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect;
 use Mockery;
 use Tests\TestCase;
 
@@ -31,10 +36,11 @@ class WhatsAppBotTest extends TestCase
         $this->mockClient = Mockery::mock(WhatsAppClient::class);
         $this->mockClient->shouldReceive('normalizePhone')->andReturnUsing(function ($val) {
             $c = preg_replace('/@.*$/', '', $val);
+
             return preg_replace('/[^0-9]/', '', $c);
         });
         $this->mockClient->shouldReceive('formatJid')->andReturnUsing(function ($val) {
-            return str_contains($val, '@') ? $val : $val . '@s.whatsapp.net';
+            return str_contains($val, '@') ? $val : $val.'@s.whatsapp.net';
         });
         $this->mockClient->shouldReceive('sendTextMessage')->andReturn([
             'success' => true,
@@ -100,7 +106,7 @@ class WhatsAppBotTest extends TestCase
         $this->assertNotNull($outgoing);
     }
 
-    public function test_helpline_keyword_returns_Helpline_numbers(): void
+    public function test_helpline_keyword_returns_helpline_numbers(): void
     {
         $bot = $this->app->make(WhatsAppBotService::class);
 
@@ -330,9 +336,9 @@ class WhatsAppBotTest extends TestCase
         $day = Day::firstOrCreate(['en_name' => $todayName], ['ar_name' => 'اليوم']);
         $city = City::create(['en_name' => 'Cairo', 'ar_name' => 'القاهرة']);
         $neighborhood = Neighborhood::create(['en_name' => 'Maadi', 'ar_name' => 'المعادي', 'city_id' => $city->id]);
-        $user = \App\Models\User::factory()->create();
-        $serviceBody = \App\Models\ServiceBody::create(['ar_name' => 'لجنة', 'en_name' => 'ASC', 'day_id' => $day->id, 'start_time' => '18:00', 'end_time' => '19:00', 'location' => 'Cairo']);
-        $topic = \App\Models\Topic::create(['ar_name' => 'موضوع', 'en_name' => 'Topic']);
+        $user = User::factory()->create();
+        $serviceBody = ServiceBody::create(['ar_name' => 'لجنة', 'en_name' => 'ASC', 'day_id' => $day->id, 'start_time' => '18:00', 'end_time' => '19:00', 'location' => 'Cairo']);
+        $topic = Topic::create(['ar_name' => 'موضوع', 'en_name' => 'Topic']);
 
         $group = new Group([
             'en_name' => 'Maadi Hope',
@@ -395,9 +401,9 @@ class WhatsAppBotTest extends TestCase
 
         $city = City::create(['en_name' => 'Cairo', 'ar_name' => 'القاهرة']);
         $neighborhood = Neighborhood::create(['en_name' => 'Abbaseya', 'ar_name' => 'العباسية', 'city_id' => $city->id]);
-        $user = \App\Models\User::factory()->create();
-        $serviceBody = \App\Models\ServiceBody::create(['ar_name' => 'لجنة', 'en_name' => 'ASC', 'day_id' => $todayDay->id, 'start_time' => '18:00', 'end_time' => '19:00', 'location' => 'Cairo']);
-        $topic = \App\Models\Topic::create(['ar_name' => 'موضوع', 'en_name' => 'Topic']);
+        $user = User::factory()->create();
+        $serviceBody = ServiceBody::create(['ar_name' => 'لجنة', 'en_name' => 'ASC', 'day_id' => $todayDay->id, 'start_time' => '18:00', 'end_time' => '19:00', 'location' => 'Cairo']);
+        $topic = Topic::create(['ar_name' => 'موضوع', 'en_name' => 'Topic']);
 
         $group = new Group([
             'en_name' => 'Abbaseya',
@@ -481,7 +487,7 @@ class WhatsAppBotTest extends TestCase
 
         $todayDay = Day::firstOrCreate(['en_name' => 'Saturday'], ['ar_name' => 'السبت']);
         $tomorrowDay = Day::firstOrCreate(['en_name' => 'Sunday'], ['ar_name' => 'الأحد']);
-        $topic = \App\Models\Topic::create(['ar_name' => 'موضوع', 'en_name' => 'Topic']);
+        $topic = Topic::create(['ar_name' => 'موضوع', 'en_name' => 'Topic']);
 
         $og1 = DirectOnlineGroup::create(['ar_name' => 'أونلاين 1', 'en_name' => 'Online 1', 'ar_gsr_name' => 'خادم', 'en_gsr_name' => 'GSR', 'phone' => '0101', 'location' => 'https://zoom.us/j/111']);
         $og2 = DirectOnlineGroup::create(['ar_name' => 'أونلاين 2', 'en_name' => 'Online 2', 'ar_gsr_name' => 'خادم', 'en_gsr_name' => 'GSR', 'phone' => '0102', 'location' => 'https://zoom.us/j/222']);
@@ -521,8 +527,8 @@ class WhatsAppBotTest extends TestCase
     public function test_public_whatsapp_bot_documentation_page_renders_and_is_in_sitemap(): void
     {
         $response = $this->withoutMiddleware([
-            \Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect::class,
-            \Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter::class,
+            LocaleSessionRedirect::class,
+            LaravelLocalizationRedirectFilter::class,
         ])->get(route('frontend.whatsapp_bot'));
 
         $response->assertStatus(200);

@@ -51,7 +51,7 @@ class PageBreakAwareTag extends Tag
 
         $result = parent::OpenTag($tag, $attr, $ahtml, $ihtml);
 
-        if (!$wasKeeping && $this->mpdfInstance->keep_block_together) {
+        if (! $wasKeeping && $this->mpdfInstance->keep_block_together) {
             $this->mpdfInstance->captureKeepBlockSnapshot((int) $this->mpdfInstance->blklvl);
         }
 
@@ -62,7 +62,7 @@ class PageBreakAwareTag extends Tag
     {
         $blklvl = (int) $this->mpdfInstance->blklvl;
         $currBlk = $this->mpdfInstance->blk[$blklvl] ?? null;
-        $isClosingKeepBlock = !empty($currBlk['keep_block_together']) && ($currBlk['tag'] ?? '') === $tag;
+        $isClosingKeepBlock = ! empty($currBlk['keep_block_together']) && ($currBlk['tag'] ?? '') === $tag;
 
         if ($isClosingKeepBlock) {
             $this->mpdfInstance->beginClosingKeepBlock();
@@ -77,4 +77,3 @@ class PageBreakAwareTag extends Tag
         return $result;
     }
 }
-

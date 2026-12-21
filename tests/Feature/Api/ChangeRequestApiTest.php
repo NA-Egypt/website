@@ -17,6 +17,7 @@ class ChangeRequestApiTest extends TestCase
     use RefreshDatabase;
 
     private User $memberUser;
+
     private User $adminUser;
 
     protected function setUp(): void
@@ -39,8 +40,8 @@ class ChangeRequestApiTest extends TestCase
 
         $postResponse = $this->postJson('/api/v1/change-requests', [
             'request_type' => 'general',
-            'subject'      => 'Test',
-            'description'  => 'Description',
+            'subject' => 'Test',
+            'description' => 'Description',
         ]);
         $postResponse->assertStatus(401);
     }
@@ -53,9 +54,9 @@ class ChangeRequestApiTest extends TestCase
 
         $response = $this->postJson('/api/v1/change-requests', [
             'request_type' => 'meetings_groups',
-            'subject'      => 'طلب تعديل عنوان اجتماع',
-            'description'  => 'يرجى تغيير عنوان اجتماع الأربعاء',
-            'attachment'   => $file,
+            'subject' => 'طلب تعديل عنوان اجتماع',
+            'description' => 'يرجى تغيير عنوان اجتماع الأربعاء',
+            'attachment' => $file,
         ]);
 
         $response->assertStatus(201)
@@ -64,9 +65,9 @@ class ChangeRequestApiTest extends TestCase
             ->assertJsonPath('data.status', 'pending');
 
         $this->assertDatabaseHas('change_requests', [
-            'user_id'      => $this->memberUser->id,
+            'user_id' => $this->memberUser->id,
             'request_type' => 'meetings_groups',
-            'status'       => 'pending',
+            'status' => 'pending',
         ]);
     }
 
@@ -82,9 +83,9 @@ class ChangeRequestApiTest extends TestCase
         $invalidFile = UploadedFile::fake()->create('bad.exe', 500);
         $invalidResponse = $this->postJson('/api/v1/change-requests', [
             'request_type' => 'general',
-            'subject'      => 'Test',
-            'description'  => 'Test',
-            'attachment'   => $invalidFile,
+            'subject' => 'Test',
+            'description' => 'Test',
+            'attachment' => $invalidFile,
         ]);
         $invalidResponse->assertStatus(422)
             ->assertJsonValidationErrors(['attachment']);
@@ -95,19 +96,19 @@ class ChangeRequestApiTest extends TestCase
         $otherUser = User::factory()->create();
 
         ChangeRequest::create([
-            'user_id'      => $this->memberUser->id,
+            'user_id' => $this->memberUser->id,
             'request_type' => 'general',
-            'subject'      => 'Member Request',
-            'description'  => 'Details',
-            'status'       => 'pending',
+            'subject' => 'Member Request',
+            'description' => 'Details',
+            'status' => 'pending',
         ]);
 
         ChangeRequest::create([
-            'user_id'      => $otherUser->id,
+            'user_id' => $otherUser->id,
             'request_type' => 'general',
-            'subject'      => 'Other Request',
-            'description'  => 'Details',
-            'status'       => 'pending',
+            'subject' => 'Other Request',
+            'description' => 'Details',
+            'status' => 'pending',
         ]);
 
         // Regular member sees only 1
@@ -127,11 +128,11 @@ class ChangeRequestApiTest extends TestCase
     public function test_admin_can_update_request_status(): void
     {
         $request = ChangeRequest::create([
-            'user_id'      => $this->memberUser->id,
+            'user_id' => $this->memberUser->id,
             'request_type' => 'committee_info',
-            'subject'      => 'تحديث بيانات اللجنة',
-            'description'  => 'تفاصيل التحديث',
-            'status'       => 'pending',
+            'subject' => 'تحديث بيانات اللجنة',
+            'description' => 'تفاصيل التحديث',
+            'status' => 'pending',
         ]);
 
         // Regular member cannot update status
@@ -150,7 +151,7 @@ class ChangeRequestApiTest extends TestCase
             ->assertJsonPath('data.status', 'in_progress');
 
         $this->assertDatabaseHas('change_requests', [
-            'id'     => $request->id,
+            'id' => $request->id,
             'status' => 'in_progress',
         ]);
     }
@@ -160,11 +161,11 @@ class ChangeRequestApiTest extends TestCase
         Sanctum::actingAs($this->memberUser);
 
         $request = ChangeRequest::create([
-            'user_id'      => $this->memberUser->id,
+            'user_id' => $this->memberUser->id,
             'request_type' => 'other',
-            'subject'      => 'طلب للإلغاء',
-            'description'  => 'تم الحل',
-            'status'       => 'pending',
+            'subject' => 'طلب للإلغاء',
+            'description' => 'تم الحل',
+            'status' => 'pending',
         ]);
 
         $response = $this->deleteJson("/api/v1/change-requests/{$request->id}");

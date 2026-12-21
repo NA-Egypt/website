@@ -1,4 +1,5 @@
 <?php
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -14,7 +15,10 @@ return new class extends Migration
             }
             if (Schema::hasColumn('service_committees', 'email')) {
                 // If email is a foreign key, drop it first
-                try { $table->dropForeign(['email']); } catch (\Exception $e) {}
+                try {
+                    $table->dropForeign(['email']);
+                } catch (Exception $e) {
+                }
                 $table->dropColumn('email');
             }
         });

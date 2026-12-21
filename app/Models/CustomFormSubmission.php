@@ -9,7 +9,7 @@ class CustomFormSubmission extends Model
     protected $fillable = [
         'custom_form_id',
         'user_id',
-        'data'
+        'data',
     ];
 
     protected $casts = [

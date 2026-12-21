@@ -3,10 +3,10 @@
 namespace App\Services;
 
 use App\Models\ServiceBodyAgenda;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Log;
-use App\Services\MpdfService;
+use Carbon\Carbon;
 use Exception;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 
 class ServiceBodyAgendaArchiver
 {
@@ -22,7 +22,7 @@ class ServiceBodyAgendaArchiver
         9 => 'سبتمبر',
         10 => 'أكتوبر',
         11 => 'نوفمبر',
-        12 => 'ديسمبر'
+        12 => 'ديسمبر',
     ];
 
     /**
@@ -34,15 +34,14 @@ class ServiceBodyAgendaArchiver
      * - October meeting is September (9) (exception): Aug 11 – Oct 10
      * - December meeting: Oct 11 – Dec 10
      *
-     * @param mixed $date
-     * @return array
+     * @param  mixed  $date
      */
     public function getTargetMeetingPeriod($date): array
     {
-        $carbonDate = $date instanceof \Carbon\Carbon ? $date : \Carbon\Carbon::parse($date);
-        $m = (int)$carbonDate->format('n');
-        $d = (int)$carbonDate->format('j');
-        $y = (int)$carbonDate->format('Y');
+        $carbonDate = $date instanceof Carbon ? $date : Carbon::parse($date);
+        $m = (int) $carbonDate->format('n');
+        $d = (int) $carbonDate->format('j');
+        $y = (int) $carbonDate->format('Y');
 
         if (($m == 12 && $d >= 11) || $m == 1 || ($m == 2 && $d <= 10)) {
             $targetMonth = 2;
@@ -67,20 +66,18 @@ class ServiceBodyAgendaArchiver
         return [
             'month' => $targetMonth,
             'year' => $targetYear,
-            'arabic_month' => $this->arabicMonths[$targetMonth] ?? ''
+            'arabic_month' => $this->arabicMonths[$targetMonth] ?? '',
         ];
     }
 
     /**
      * Archive the given ServiceBody agenda.
-     *
-     * @param ServiceBodyAgenda $agenda
-     * @return bool
      */
     public function archive(ServiceBodyAgenda $agenda): bool
     {
         if ($agenda->status !== 'approved') {
             Log::warning("ServiceBodyAgendaArchiver: Attempted to archive agenda {$agenda->id} with status {$agenda->status}. Archiving is restricted to approved agendas.");
+
             return false;
         }
 
@@ -92,7 +89,7 @@ class ServiceBodyAgendaArchiver
             $arabicMonth = $period['arabic_month'];
 
             $year = $agenda->meeting_date->format('Y');
-            $monthNum = (int)$agenda->meeting_date->format('m');
+            $monthNum = (int) $agenda->meeting_date->format('m');
             $monthStr = $agenda->meeting_date->format('m');
 
             $sbArabicName = $agenda->serviceBody ? $agenda->serviceBody->ar_name : 'خدمة';
@@ -105,9 +102,9 @@ class ServiceBodyAgendaArchiver
             // Filename: {ServiceBody Arabic Name}_{Month Arabic Name}_{year}.pdf (add _EX if exceptional)
             $suffix = $agenda->is_exceptional ? '_EX' : '';
             $pdfFilename = sprintf('%s_%s_%s%s.pdf', $cleanedSbName, $monthArabicName, $year, $suffix);
-            
+
             // Put it under a folder structure in storagebox (prefixed with Archives/ so it merges into the main archive)
-            $pdfPath = "Archives/أجندة إجتماع لجنة خدمة الاقليم/{$targetYear}/أجندة {$arabicMonth} {$targetYear}/التقارير الشهرية حتى 10 {$arabicMonth} {$targetYear}/أجندات المناطق و المنتديات/{$sbArabicName}/" . $pdfFilename;
+            $pdfPath = "Archives/أجندة إجتماع لجنة خدمة الاقليم/{$targetYear}/أجندة {$arabicMonth} {$targetYear}/التقارير الشهرية حتى 10 {$arabicMonth} {$targetYear}/أجندات المناطق و المنتديات/{$sbArabicName}/".$pdfFilename;
 
             $pdfContent = $this->generatePdfContent($agenda);
 
@@ -116,16 +113,14 @@ class ServiceBodyAgendaArchiver
 
             return true;
         } catch (Exception $e) {
-            Log::error("ServiceBodyAgendaArchiver: Failed to archive agenda {$agenda->id}. Error: " . $e->getMessage());
+            Log::error("ServiceBodyAgendaArchiver: Failed to archive agenda {$agenda->id}. Error: ".$e->getMessage());
+
             return false;
         }
     }
 
     /**
      * Generate PDF content using Mpdf.
-     *
-     * @param ServiceBodyAgenda $agenda
-     * @return string
      */
     protected function generatePdfContent(ServiceBodyAgenda $agenda): string
     {

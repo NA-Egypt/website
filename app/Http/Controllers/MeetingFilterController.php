@@ -2,16 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\City;
-use Illuminate\Http\Request;
+use App\Models\Group;
+use App\Models\Meeting;
+use App\Models\Transaction;
 use App\Services\BotDetectionService;
 use App\Services\MeetingFilterService;
-use App\Models\Day;
-use App\Models\ServiceBody;
-use App\Models\Group;
-use App\Models\Neighborhood;
-use App\Models\Meeting;
 use App\Services\MpdfService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class MeetingFilterController extends Controller
 {
@@ -37,7 +35,7 @@ class MeetingFilterController extends Controller
         }
 
         $group = $meeting->groupOrDirect;
-        if (!$group) {
+        if (! $group) {
             abort(404, 'Meeting has no associated group.');
         }
 
@@ -47,10 +45,10 @@ class MeetingFilterController extends Controller
             : ($group->en_gsr_name ?: $group->ar_gsr_name);
 
         return response()->json([
-            'gsr_name'    => $gsrName,
+            'gsr_name' => $gsrName,
             'ar_gsr_name' => $group->ar_gsr_name,
             'en_gsr_name' => $group->en_gsr_name,
-            'phone'       => $group->phone,
+            'phone' => $group->phone,
         ], 200, array_merge(BotDetectionService::noIndexAiHeaders(), [
             'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0',
         ]));
@@ -71,15 +69,15 @@ class MeetingFilterController extends Controller
             : ($group->en_gsr_name ?: $group->ar_gsr_name);
 
         return response()->json([
-            'gsr_name'    => $gsrName,
+            'gsr_name' => $gsrName,
             'ar_gsr_name' => $group->ar_gsr_name,
             'en_gsr_name' => $group->en_gsr_name,
-            'phone'       => $group->phone,
+            'phone' => $group->phone,
         ], 200, array_merge(BotDetectionService::noIndexAiHeaders(), [
             'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0',
         ]));
     }
-    
+
     public function exportMeetingsToPDF()
     {
         if (BotDetectionService::isBotOrAi()) {
@@ -88,7 +86,7 @@ class MeetingFilterController extends Controller
 
         $filters = request()->only([
             'day', 'serviceBody', 'group', 'neighborhood', 'type', 'city', 'search',
-            'recurrence', 'businessMeetingsOnly', 'virtualOnly', 'englishOnly'
+            'recurrence', 'businessMeetingsOnly', 'virtualOnly', 'englishOnly',
         ]);
         $meetings = $this->meetingFilterService->filterMeetings($filters);
 
@@ -101,7 +99,7 @@ class MeetingFilterController extends Controller
         $mpdf->WriteHTML($html);
 
         try {
-            \App\Models\Transaction::create([
+            Transaction::create([
                 'model' => 'PDF',
                 'operation' => 'download',
                 'details' => ['type' => 'meetings_pdf'],
@@ -111,14 +109,15 @@ class MeetingFilterController extends Controller
                 'user_id' => auth()->id(),
             ]);
         } catch (\Exception $e) {
-            \Illuminate\Support\Facades\Log::error('Failed to log PDF download: ' . $e->getMessage());
+            Log::error('Failed to log PDF download: '.$e->getMessage());
         }
 
         return response($mpdf->Output('meetings.pdf', 'S'), 200)
-               ->header('Content-Type', 'application/pdf')
-               ->header('Content-Disposition', 'attachment; filename="meetings.pdf"')
-               ->header('X-Robots-Tag', 'noindex, nofollow, noarchive, nosnippet, noai, noimageai');
+            ->header('Content-Type', 'application/pdf')
+            ->header('Content-Disposition', 'attachment; filename="meetings.pdf"')
+            ->header('X-Robots-Tag', 'noindex, nofollow, noarchive, nosnippet, noai, noimageai');
     }
+
     public function exportMeetingsToCSV()
     {
         if (BotDetectionService::isBotOrAi()) {
@@ -127,7 +126,7 @@ class MeetingFilterController extends Controller
 
         $filters = request()->only([
             'day', 'serviceBody', 'group', 'neighborhood', 'type', 'city', 'search',
-            'recurrence', 'businessMeetingsOnly', 'virtualOnly', 'englishOnly'
+            'recurrence', 'businessMeetingsOnly', 'virtualOnly', 'englishOnly',
         ]);
         $meetings = $this->meetingFilterService->filterMeetings($filters);
         $isAuthenticated = auth()->check();
@@ -137,7 +136,7 @@ class MeetingFilterController extends Controller
             'Content-Disposition' => 'attachment; filename="meetings.csv"',
         ], BotDetectionService::noIndexAiHeaders());
 
-        $callback = function() use ($meetings, $isAuthenticated) {
+        $callback = function () use ($meetings, $isAuthenticated) {
             $handle = fopen('php://output', 'w');
             if (app()->getLocale() == 'en') {
                 $csvHeader = [
@@ -164,7 +163,7 @@ class MeetingFilterController extends Controller
                     $row = [
                         $meeting->day->en_name ?? '',
                         $meeting->group->en_name ?? '',
-                        $meeting->formatted_start_time . ' - ' . $meeting->formatted_end_time ?? '',
+                        $meeting->formatted_start_time.' - '.$meeting->formatted_end_time ?? '',
                         $meeting->topic->en_name ?? '',
                         $meeting->lang ?? '',
                         $meeting->group->neighborhood->en_name ?? '',
@@ -206,7 +205,7 @@ class MeetingFilterController extends Controller
                     $row = [
                         $meeting->day->ar_name ?? '',
                         $meeting->group->ar_name ?? '',
-                        $meeting->formatted_start_time . ' - ' . $meeting->formatted_end_time ?? '',
+                        $meeting->formatted_start_time.' - '.$meeting->formatted_end_time ?? '',
                         $meeting->topic->ar_name ?? '',
                         $meeting->lang ?? '',
                         $meeting->group->neighborhood->ar_name ?? '',

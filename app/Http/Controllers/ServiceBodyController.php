@@ -1,22 +1,24 @@
 <?php
 
 namespace App\Http\Controllers;
+
 use App\Http\Requests\ServiceBodyRequest;
-
-use App\Models\Day;
-use App\Models\ServiceBody;
-use Illuminate\Http\Request;
-
 use App\Models\Agenda;
+use App\Models\Day;
+use App\Models\Group;
+use App\Models\Meeting;
+use App\Models\ServiceBody;
 use App\Services\MpdfService;
-
 use App\Traits\PaginatesDataTables;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class ServiceBodyController extends Controller
 {
     use PaginatesDataTables;
-    
-    public function index(Request $request) {
+
+    public function index(Request $request)
+    {
         if ($request->wantsJson() || $request->ajax()) {
             $query = ServiceBody::with('day')->withCount('groups');
 
@@ -25,9 +27,9 @@ class ServiceBodyController extends Controller
             }
 
             $sb = $this->paginateDataTable($query, $request, ['ar_name', 'en_name', 'email', 'helpline']);
-            
+
             $locale = app()->getLocale();
-            $sb->getCollection()->transform(function($s) use ($locale) {
+            $sb->getCollection()->transform(function ($s) use ($locale) {
                 $s->primary_name = $locale === 'ar' ? ($s->ar_name ?: $s->en_name) : ($s->en_name ?: $s->ar_name);
                 $s->secondary_name = $locale === 'ar' ? $s->en_name : $s->ar_name;
                 $s->day_name = $s->day ? ($locale === 'ar' ? $s->day->ar_name : $s->day->en_name) : '-';
@@ -35,6 +37,7 @@ class ServiceBodyController extends Controller
                 $s->to_time = $s->formatted_end_time;
                 $s->groups_count = $s->groups_count ?? 0;
                 $s->location_url = $s->location;
+
                 return $s;
             });
 
@@ -43,26 +46,29 @@ class ServiceBodyController extends Controller
 
         $kpiStats = [
             'total_service_bodies' => ServiceBody::count(),
-            'total_groups'         => \App\Models\Group::whereNotNull('service_body_id')->count(),
-            'total_meetings'       => \App\Models\Meeting::whereNotNull('group_id')->count(),
+            'total_groups' => Group::whereNotNull('service_body_id')->count(),
+            'total_meetings' => Meeting::whereNotNull('group_id')->count(),
         ];
 
         $days = Day::all(['id', 'ar_name', 'en_name']);
 
         return view('serviceBody.index', [
-            'sb'       => collect(),
+            'sb' => collect(),
             'kpiStats' => $kpiStats,
-            'days'     => $days
+            'days' => $days,
         ]);
     }
 
-    public function create() {
+    public function create()
+    {
 
         $days = Day::all();
-        return view('serviceBody.create', ['days'=>$days]);
+
+        return view('serviceBody.create', ['days' => $days]);
     }
 
-    public function store(ServiceBodyRequest $request) {
+    public function store(ServiceBodyRequest $request)
+    {
 
         $fields = $request->except('logo');
 
@@ -77,19 +83,22 @@ class ServiceBodyController extends Controller
 
     }
 
-    public function edit(ServiceBody $serviceBody) {
+    public function edit(ServiceBody $serviceBody)
+    {
 
         $days = Day::all();
-        return view('serviceBody.edit', ['serviceBody'=>$serviceBody, 'days'=>$days]);
+
+        return view('serviceBody.edit', ['serviceBody' => $serviceBody, 'days' => $days]);
     }
 
-    public function update(ServiceBodyRequest $request, ServiceBody $serviceBody) {
+    public function update(ServiceBodyRequest $request, ServiceBody $serviceBody)
+    {
 
         $fields = $request->except('logo');
 
         if ($request->hasFile('logo')) {
             if ($serviceBody->logo) {
-                \Illuminate\Support\Facades\Storage::disk('public')->delete($serviceBody->logo);
+                Storage::disk('public')->delete($serviceBody->logo);
             }
             $path = $request->file('logo')->store('logos', 'public');
             $fields['logo'] = $path;
@@ -98,10 +107,11 @@ class ServiceBodyController extends Controller
         $serviceBody->update($fields);
 
         return redirect()->route('serviceBody.index');
-        
+
     }
 
-    public function destroy(ServiceBody $serviceBody, Request $request) {
+    public function destroy(ServiceBody $serviceBody, Request $request)
+    {
         $serviceBody->delete();
 
         if ($request->wantsJson() || $request->ajax()) {
@@ -111,19 +121,21 @@ class ServiceBodyController extends Controller
         return redirect()->route('serviceBody.index')->with('success', __('messages.service_body_deleted_success'));
     }
 
-    public function agendas(ServiceBody $serviceBody) {
+    public function agendas(ServiceBody $serviceBody)
+    {
         // Eager load groups and agendas to avoid N+1 problem
         $serviceBody->load('agendas.group');
-        
+
         return view('serviceBody.agendas', [
             'serviceBody' => $serviceBody,
-            'agendas' => $serviceBody->agendas()->orderBy('agenda_date', 'desc')->get()
+            'agendas' => $serviceBody->agendas()->orderBy('agenda_date', 'desc')->get(),
         ]);
     }
 
-    public function exportAgendasPdf(Request $request, ServiceBody $serviceBody) {
+    public function exportAgendasPdf(Request $request, ServiceBody $serviceBody)
+    {
         $agendaIds = $request->input('agenda_ids', []);
-        
+
         if (empty($agendaIds)) {
             return back()->with('error', __('messages.no_agendas_selected') ?? 'No agendas selected for export.');
         }
@@ -141,10 +153,10 @@ class ServiceBodyController extends Controller
         $html = view('pdf.agenda', compact('agendas'))->render();
         $mpdf->WriteHTML($html);
 
-        $filename = 'agendas_export_' . date('Y-m-d') . '.pdf';
-        
+        $filename = 'agendas_export_'.date('Y-m-d').'.pdf';
+
         return response($mpdf->Output($filename, 'S'), 200)
-               ->header('Content-Type', 'application/pdf')
-               ->header('Content-Disposition', 'attachment; filename="' . $filename . '"');
+            ->header('Content-Type', 'application/pdf')
+            ->header('Content-Disposition', 'attachment; filename="'.$filename.'"');
     }
 }

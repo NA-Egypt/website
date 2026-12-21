@@ -2,10 +2,17 @@
 
 namespace Tests\Feature;
 
-use App\Models\User;
-use App\Models\Group;
 use App\Models\Agenda;
+use App\Models\City;
+use App\Models\Day;
+use App\Models\Group;
+use App\Models\Neighborhood;
+use App\Models\ServiceBody;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter;
+use Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class GroupsAgendasArchiveTest extends TestCase
@@ -17,14 +24,14 @@ class GroupsAgendasArchiveTest extends TestCase
         parent::setUp();
 
         $this->withoutMiddleware([
-            \Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect::class,
-            \Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter::class,
+            LocaleSessionRedirect::class,
+            LaravelLocalizationRedirectFilter::class,
         ]);
 
-        \Spatie\Permission\Models\Role::firstOrCreate(['name' => 'super admin', 'guard_name' => 'web']);
-        \Spatie\Permission\Models\Role::firstOrCreate(['name' => 'ServiceBody', 'guard_name' => 'web']);
-        \Spatie\Permission\Models\Role::firstOrCreate(['name' => 'gsr', 'guard_name' => 'web']);
-        \Spatie\Permission\Models\Role::firstOrCreate(['name' => 'rsc', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'super admin', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'ServiceBody', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'gsr', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'rsc', 'guard_name' => 'web']);
     }
 
     public function test_unauthenticated_user_cannot_access_groups_agendas_archive()
@@ -35,11 +42,11 @@ class GroupsAgendasArchiveTest extends TestCase
 
     public function test_gsr_user_can_access_archive_and_see_only_own_group_agendas()
     {
-        $day = \App\Models\Day::first() ?? \App\Models\Day::create([
+        $day = Day::first() ?? Day::create([
             'ar_name' => 'السبت',
             'en_name' => 'Saturday',
         ]);
-        $serviceBody = \App\Models\ServiceBody::create([
+        $serviceBody = ServiceBody::create([
             'ar_name' => 'كيان خدمي',
             'en_name' => 'Service Body',
             'description' => 'Desc',
@@ -49,11 +56,11 @@ class GroupsAgendasArchiveTest extends TestCase
             'end_time' => '12:00:00',
             'location' => 'Location',
         ]);
-        $city = \App\Models\City::first() ?? \App\Models\City::create([
+        $city = City::first() ?? City::create([
             'ar_name' => 'القاهرة',
             'en_name' => 'Cairo',
         ]);
-        $neighborhood = \App\Models\Neighborhood::first() ?? \App\Models\Neighborhood::create([
+        $neighborhood = Neighborhood::first() ?? Neighborhood::create([
             'ar_name' => 'حي الاختبار',
             'en_name' => 'Test Neighborhood',
             'city_id' => $city->id,
@@ -129,8 +136,8 @@ class GroupsAgendasArchiveTest extends TestCase
         $superAdmin->assignRole('super admin');
         $this->actingAs($superAdmin);
 
-        $day = \App\Models\Day::first() ?? \App\Models\Day::create(['ar_name' => 'السبت', 'en_name' => 'Saturday']);
-        $serviceBody = \App\Models\ServiceBody::first() ?? \App\Models\ServiceBody::create([
+        $day = Day::first() ?? Day::create(['ar_name' => 'السبت', 'en_name' => 'Saturday']);
+        $serviceBody = ServiceBody::first() ?? ServiceBody::create([
             'ar_name' => 'كيان خدمي',
             'en_name' => 'Service Body',
             'description' => 'Desc',
@@ -141,12 +148,12 @@ class GroupsAgendasArchiveTest extends TestCase
             'location' => 'Test Location',
         ]);
 
-        $city = \App\Models\City::first() ?? \App\Models\City::create([
+        $city = City::first() ?? City::create([
             'ar_name' => 'القاهرة',
             'en_name' => 'Cairo',
         ]);
 
-        $neighborhood = \App\Models\Neighborhood::first() ?? \App\Models\Neighborhood::create([
+        $neighborhood = Neighborhood::first() ?? Neighborhood::create([
             'ar_name' => 'حي الاختبار',
             'en_name' => 'Test Neighborhood',
             'city_id' => $city->id,
@@ -201,13 +208,13 @@ class GroupsAgendasArchiveTest extends TestCase
 
     public function test_servicebody_user_can_only_access_their_own_groups_agendas_in_archive()
     {
-        $day = \App\Models\Day::first() ?? \App\Models\Day::create([
+        $day = Day::first() ?? Day::create([
             'ar_name' => 'السبت',
             'en_name' => 'Saturday',
         ]);
 
         // Setup two different service bodies
-        $sb1 = \App\Models\ServiceBody::create([
+        $sb1 = ServiceBody::create([
             'ar_name' => 'كيان خدمي 1',
             'en_name' => 'Service Body 1',
             'description' => 'Desc 1',
@@ -217,7 +224,7 @@ class GroupsAgendasArchiveTest extends TestCase
             'end_time' => '12:00:00',
             'location' => 'Location 1',
         ]);
-        $sb2 = \App\Models\ServiceBody::create([
+        $sb2 = ServiceBody::create([
             'ar_name' => 'كيان خدمي 2',
             'en_name' => 'Service Body 2',
             'description' => 'Desc 2',
@@ -228,11 +235,11 @@ class GroupsAgendasArchiveTest extends TestCase
             'location' => 'Location 2',
         ]);
 
-        $city = \App\Models\City::first() ?? \App\Models\City::create([
+        $city = City::first() ?? City::create([
             'ar_name' => 'القاهرة',
             'en_name' => 'Cairo',
         ]);
-        $neighborhood = \App\Models\Neighborhood::first() ?? \App\Models\Neighborhood::create([
+        $neighborhood = Neighborhood::first() ?? Neighborhood::create([
             'ar_name' => 'حي الاختبار',
             'en_name' => 'Test Neighborhood',
             'city_id' => $city->id,
@@ -314,8 +321,8 @@ class GroupsAgendasArchiveTest extends TestCase
         $user->assignRole('super admin');
         $this->actingAs($user);
 
-        $day = \App\Models\Day::first() ?? \App\Models\Day::create(['ar_name' => 'السبت', 'en_name' => 'Saturday']);
-        $serviceBody = \App\Models\ServiceBody::create([
+        $day = Day::first() ?? Day::create(['ar_name' => 'السبت', 'en_name' => 'Saturday']);
+        $serviceBody = ServiceBody::create([
             'ar_name' => 'كيان خدمي',
             'en_name' => 'Service Body',
             'description' => 'Desc',
@@ -325,8 +332,8 @@ class GroupsAgendasArchiveTest extends TestCase
             'end_time' => '12:00:00',
             'location' => 'Test Location',
         ]);
-        $city = \App\Models\City::create(['ar_name' => 'القاهرة', 'en_name' => 'Cairo']);
-        $neighborhood = \App\Models\Neighborhood::create([
+        $city = City::create(['ar_name' => 'القاهرة', 'en_name' => 'Cairo']);
+        $neighborhood = Neighborhood::create([
             'ar_name' => 'حي الاختبار',
             'en_name' => 'Test Neighborhood',
             'city_id' => $city->id,
@@ -381,8 +388,8 @@ class GroupsAgendasArchiveTest extends TestCase
         $user->assignRole('gsr');
         $this->actingAs($user);
 
-        $day = \App\Models\Day::first() ?? \App\Models\Day::create(['ar_name' => 'السبت', 'en_name' => 'Saturday']);
-        $serviceBody = \App\Models\ServiceBody::first() ?? \App\Models\ServiceBody::create([
+        $day = Day::first() ?? Day::create(['ar_name' => 'السبت', 'en_name' => 'Saturday']);
+        $serviceBody = ServiceBody::first() ?? ServiceBody::create([
             'ar_name' => 'كيان خدمي',
             'en_name' => 'Service Body',
             'description' => 'Desc',
@@ -392,8 +399,8 @@ class GroupsAgendasArchiveTest extends TestCase
             'end_time' => '12:00:00',
             'location' => 'Test Location',
         ]);
-        $city = \App\Models\City::first() ?? \App\Models\City::create(['ar_name' => 'القاهرة', 'en_name' => 'Cairo']);
-        $neighborhood = \App\Models\Neighborhood::first() ?? \App\Models\Neighborhood::create([
+        $city = City::first() ?? City::create(['ar_name' => 'القاهرة', 'en_name' => 'Cairo']);
+        $neighborhood = Neighborhood::first() ?? Neighborhood::create([
             'ar_name' => 'حي الاختبار',
             'en_name' => 'Test Neighborhood',
             'city_id' => $city->id,
@@ -429,8 +436,8 @@ class GroupsAgendasArchiveTest extends TestCase
 
     public function test_super_admin_and_rsc_can_see_all_groups_agendas_in_archive()
     {
-        $day = \App\Models\Day::first() ?? \App\Models\Day::create(['ar_name' => 'السبت', 'en_name' => 'Saturday']);
-        $serviceBody = \App\Models\ServiceBody::first() ?? \App\Models\ServiceBody::create([
+        $day = Day::first() ?? Day::create(['ar_name' => 'السبت', 'en_name' => 'Saturday']);
+        $serviceBody = ServiceBody::first() ?? ServiceBody::create([
             'ar_name' => 'كيان خدمي',
             'en_name' => 'Service Body',
             'description' => 'Desc',
@@ -440,8 +447,8 @@ class GroupsAgendasArchiveTest extends TestCase
             'end_time' => '12:00:00',
             'location' => 'Test Location',
         ]);
-        $city = \App\Models\City::first() ?? \App\Models\City::create(['ar_name' => 'القاهرة', 'en_name' => 'Cairo']);
-        $neighborhood = \App\Models\Neighborhood::first() ?? \App\Models\Neighborhood::create([
+        $city = City::first() ?? City::create(['ar_name' => 'القاهرة', 'en_name' => 'Cairo']);
+        $neighborhood = Neighborhood::first() ?? Neighborhood::create([
             'ar_name' => 'حي الاختبار',
             'en_name' => 'Test Neighborhood',
             'city_id' => $city->id,

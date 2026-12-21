@@ -11,6 +11,8 @@ use App\Models\ServiceBody;
 use App\Models\Topic;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter;
+use Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect;
 use Tests\TestCase;
 
 class GsrPrivacyProtectionTest extends TestCase
@@ -18,9 +20,13 @@ class GsrPrivacyProtectionTest extends TestCase
     use RefreshDatabase;
 
     private User $user;
+
     private Group $group;
+
     private Meeting $meeting;
+
     private City $city;
+
     private ServiceBody $serviceBody;
 
     protected function setUp(): void
@@ -28,8 +34,8 @@ class GsrPrivacyProtectionTest extends TestCase
         parent::setUp();
 
         $this->withoutMiddleware([
-            \Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect::class,
-            \Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter::class,
+            LocaleSessionRedirect::class,
+            LaravelLocalizationRedirectFilter::class,
         ]);
 
         $this->user = User::factory()->create();
@@ -124,7 +130,7 @@ class GsrPrivacyProtectionTest extends TestCase
 
         foreach ($botAgents as $idx => $ua) {
             $response = $this->withServerVariables([
-                'REMOTE_ADDR' => '192.0.2.' . ($idx + 1),
+                'REMOTE_ADDR' => '192.0.2.'.($idx + 1),
             ])->withHeaders([
                 'User-Agent' => $ua,
             ])->postJson(route('meetings.group.contact', ['group' => $this->group->id]));

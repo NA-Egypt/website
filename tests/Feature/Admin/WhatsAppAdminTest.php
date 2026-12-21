@@ -2,11 +2,19 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Jobs\SendWhatsAppBulkCsvBroadcast;
 use App\Models\User;
+use App\Models\WhatsAppBroadcastLog;
 use App\Models\WhatsAppConversation;
 use App\Models\WhatsAppMessage;
 use App\Services\WhatsApp\WhatsAppClient;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Queue;
+use Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect;
+use Mcamara\LaravelLocalization\Middleware\LocaleViewPath;
+use Mcamara\LaravelLocalization\Middleware\LocalizationRedirect;
 use Mockery;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -18,7 +26,9 @@ class WhatsAppAdminTest extends TestCase
     use RefreshDatabase;
 
     protected User $superAdmin;
+
     protected User $unauthorizedUser;
+
     protected User $volunteerUser;
 
     protected function setUp(): void
@@ -26,9 +36,9 @@ class WhatsAppAdminTest extends TestCase
         parent::setUp();
 
         $this->withoutMiddleware([
-            \Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect::class,
-            \Mcamara\LaravelLocalization\Middleware\LocalizationRedirect::class,
-            \Mcamara\LaravelLocalization\Middleware\LocaleViewPath::class,
+            LocaleSessionRedirect::class,
+            LocalizationRedirect::class,
+            LocaleViewPath::class,
         ]);
 
         $this->app->make(PermissionRegistrar::class)->forgetCachedPermissions();
@@ -132,10 +142,10 @@ class WhatsAppAdminTest extends TestCase
 
     public function test_super_admin_can_dispatch_bulk_csv_campaign(): void
     {
-        \Illuminate\Support\Facades\Queue::fake();
+        Queue::fake();
 
         $csvContent = "phone,name,message\n+201011112222,Ahmed,مرحبا بك\n01122223333,Mohamed,أهلاً وسهلاً\n";
-        $file = \Illuminate\Http\UploadedFile::fake()->createWithContent('contacts.csv', $csvContent);
+        $file = UploadedFile::fake()->createWithContent('contacts.csv', $csvContent);
 
         $response = $this->actingAs($this->superAdmin)->post(route('whatsapp.subscribers.bulk-csv'), [
             'csv_file' => $file,
@@ -152,7 +162,7 @@ class WhatsAppAdminTest extends TestCase
             'total_recipients' => 2,
         ]);
 
-        \Illuminate\Support\Facades\Queue::assertPushed(\App\Jobs\SendWhatsAppBulkCsvBroadcast::class);
+        Queue::assertPushed(SendWhatsAppBulkCsvBroadcast::class);
     }
 
     public function test_device_check_returns_json_status(): void
@@ -178,7 +188,7 @@ class WhatsAppAdminTest extends TestCase
 
     public function test_bulk_csv_excludes_recently_sent_contacts(): void
     {
-        \Illuminate\Support\Facades\Queue::fake();
+        Queue::fake();
 
         // Create an already-sent contact in the last 2 hours
         $conv = WhatsAppConversation::create([
@@ -195,11 +205,11 @@ class WhatsAppAdminTest extends TestCase
             'message_type' => 'text',
             'body' => 'Previous message',
             'status' => 'sent',
-            'created_at' => \Carbon\Carbon::now()->subHours(2),
+            'created_at' => Carbon::now()->subHours(2),
         ]);
 
         $csvContent = "phone,name,message\n+201011112222,Ahmed,رسالة مكررة\n01122223333,Mohamed,أهلاً وسهلاً\n";
-        $file = \Illuminate\Http\UploadedFile::fake()->createWithContent('contacts.csv', $csvContent);
+        $file = UploadedFile::fake()->createWithContent('contacts.csv', $csvContent);
 
         $response = $this->actingAs($this->superAdmin)->post(route('whatsapp.subscribers.bulk-csv'), [
             'csv_file' => $file,
@@ -221,7 +231,7 @@ class WhatsAppAdminTest extends TestCase
 
     public function test_super_admin_can_resume_paused_broadcast(): void
     {
-        \Illuminate\Support\Facades\Queue::fake();
+        Queue::fake();
 
         $mockClient = Mockery::mock(WhatsAppClient::class);
         $mockClient->shouldReceive('getDeviceStatus')->with('default')->andReturn([
@@ -232,7 +242,7 @@ class WhatsAppAdminTest extends TestCase
         ]);
         $this->app->instance(WhatsAppClient::class, $mockClient);
 
-        $broadcast = \App\Models\WhatsAppBroadcastLog::create([
+        $broadcast = WhatsAppBroadcastLog::create([
             'channel' => 'bulk_csv',
             'device_id' => 'default',
             'title' => 'Paused Campaign',
@@ -254,15 +264,15 @@ class WhatsAppAdminTest extends TestCase
         $broadcast->refresh();
         $this->assertEquals('processing', $broadcast->status);
 
-        \Illuminate\Support\Facades\Queue::assertPushed(\App\Jobs\SendWhatsAppBulkCsvBroadcast::class);
+        Queue::assertPushed(SendWhatsAppBulkCsvBroadcast::class);
     }
 
     public function test_bulk_csv_accepts_warmup_profile(): void
     {
-        \Illuminate\Support\Facades\Queue::fake();
+        Queue::fake();
 
         $csvContent = "phone,name,message\n+201011112222,Ahmed,مرحبا بك\n";
-        $file = \Illuminate\Http\UploadedFile::fake()->createWithContent('contacts.csv', $csvContent);
+        $file = UploadedFile::fake()->createWithContent('contacts.csv', $csvContent);
 
         $response = $this->actingAs($this->superAdmin)->post(route('whatsapp.subscribers.bulk-csv'), [
             'csv_file' => $file,
@@ -279,15 +289,15 @@ class WhatsAppAdminTest extends TestCase
             'anti_ban_profile' => 'warmup',
         ]);
 
-        \Illuminate\Support\Facades\Queue::assertPushed(\App\Jobs\SendWhatsAppBulkCsvBroadcast::class);
+        Queue::assertPushed(SendWhatsAppBulkCsvBroadcast::class);
     }
 
     public function test_bulk_csv_accepts_ultra_safe_profile_and_custom_session_cap(): void
     {
-        \Illuminate\Support\Facades\Queue::fake();
+        Queue::fake();
 
         $csvContent = "phone,name,message\n+201011112222,Ahmed,مرحبا بك\n";
-        $file = \Illuminate\Http\UploadedFile::fake()->createWithContent('contacts.csv', $csvContent);
+        $file = UploadedFile::fake()->createWithContent('contacts.csv', $csvContent);
 
         $response = $this->actingAs($this->superAdmin)->post(route('whatsapp.subscribers.bulk-csv'), [
             'csv_file' => $file,
@@ -305,11 +315,11 @@ class WhatsAppAdminTest extends TestCase
             'anti_ban_profile' => 'ultra_safe',
         ]);
 
-        $log = \App\Models\WhatsAppBroadcastLog::where('device_id', 'ss')->latest()->first();
+        $log = WhatsAppBroadcastLog::where('device_id', 'ss')->latest()->first();
         $this->assertEquals(35, $log->metadata['session_cap']);
         $this->assertEquals(0, $log->metadata['session_sent_count']);
 
-        \Illuminate\Support\Facades\Queue::assertPushed(\App\Jobs\SendWhatsAppBulkCsvBroadcast::class);
+        Queue::assertPushed(SendWhatsAppBulkCsvBroadcast::class);
     }
 
     public function test_inbox_conversations_api_returns_json_list(): void
@@ -379,4 +389,3 @@ class WhatsAppAdminTest extends TestCase
         ]);
     }
 }
-

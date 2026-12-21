@@ -16,7 +16,6 @@ return new class extends Migration
             $table->dropForeign(['email']);
             $table->dropColumn('email');
 
-
             $table->foreignId('user_id')
                 ->after('id')
                 ->constrained()

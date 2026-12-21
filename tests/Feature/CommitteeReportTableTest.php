@@ -2,10 +2,14 @@
 
 namespace Tests\Feature;
 
-use App\Models\User;
-use App\Models\ServiceCommittee;
 use App\Models\CommitteeReport;
+use App\Models\ServiceCommittee;
+use App\Models\User;
+use App\Services\MpdfService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter;
+use Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class CommitteeReportTableTest extends TestCase
@@ -17,12 +21,12 @@ class CommitteeReportTableTest extends TestCase
         parent::setUp();
 
         $this->withoutMiddleware([
-            \Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect::class,
-            \Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter::class,
+            LocaleSessionRedirect::class,
+            LaravelLocalizationRedirectFilter::class,
         ]);
 
-        \Spatie\Permission\Models\Role::firstOrCreate(['name' => 'super admin', 'guard_name' => 'web']);
-        \Spatie\Permission\Models\Role::firstOrCreate(['name' => 'rsc', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'super admin', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'rsc', 'guard_name' => 'web']);
     }
 
     protected function createCommittee($user)
@@ -53,11 +57,11 @@ class CommitteeReportTableTest extends TestCase
             'meeting_date' => '2026-06-16',
             'meeting_day_description' => 'Tuesday',
             'sections' => [
-                ['headline' => 'Table Section', 'content' => $tableHtml]
+                ['headline' => 'Table Section', 'content' => $tableHtml],
             ],
             'positions' => [
                 ['name' => 'Chairman', 'status' => 'Present', 'election' => '0', 'member_name' => 'Ahmed Ali'],
-                ['name' => 'Treasurer', 'status' => 'Absent', 'election' => '1', 'member_name' => 'Hassan']
+                ['name' => 'Treasurer', 'status' => 'Absent', 'election' => '1', 'member_name' => 'Hassan'],
             ],
             'status' => 'draft',
             'is_exceptional' => '0',
@@ -69,7 +73,7 @@ class CommitteeReportTableTest extends TestCase
         // Retrieve and check DB
         $report = CommitteeReport::where('service_committee_id', $committee->id)->first();
         $this->assertNotNull($report);
-        
+
         $bodySections = $report->body_sections;
         $this->assertCount(1, $bodySections);
         $this->assertEquals('Table Section', $bodySections[0]['headline']);
@@ -141,7 +145,7 @@ class CommitteeReportTableTest extends TestCase
         $this->assertStringContainsString('class="keep-together"', $html);
         $this->assertStringContainsString('page-break-inside: avoid', $html);
 
-        $mpdf = \App\Services\MpdfService::create();
+        $mpdf = MpdfService::create();
         $mpdf->WriteHTML($html);
 
         // Verify that the blocks pushed to subsequent pages and the oversized section moved to a fresh page

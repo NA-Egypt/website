@@ -2,7 +2,7 @@
 
 namespace App\Http\Middleware;
 
-use App\Models\ApiLog;
+use App\Jobs\LogApiUsageJob;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -37,7 +37,7 @@ class TrackApiUsage
 
             $userId = auth('sanctum')->id() ?? $request->user()?->id;
             $routeName = $request->route()?->getName();
-            $endpoint = '/' . ltrim($request->path(), '/');
+            $endpoint = '/'.ltrim($request->path(), '/');
 
             // Limit endpoint string length to prevent DB overflow if path is abnormally long
             $endpoint = mb_substr($endpoint, 0, 500);
@@ -57,7 +57,7 @@ class TrackApiUsage
                 'created_at' => now(),
             ];
 
-            \App\Jobs\LogApiUsageJob::dispatch($logData);
+            LogApiUsageJob::dispatch($logData);
         } catch (\Throwable $e) {
             // Silently fail in terminating hook to ensure zero impact on API client
         }

@@ -2,11 +2,11 @@
 
 namespace App\Services;
 
+use App\Models\CalendarEvent;
 use App\Models\City;
-use App\Models\Group;
 use App\Models\DirectOnlineGroup;
+use App\Models\Group;
 use App\Models\Meeting;
-use App\Models\Event;
 use Illuminate\Support\Facades\Cache;
 
 class StatsService
@@ -18,9 +18,6 @@ class StatsService
 
     /**
      * Get system statistics (cached).
-     *
-     * @param bool $refresh
-     * @return array
      */
     public function getStats(bool $refresh = false): array
     {
@@ -37,8 +34,6 @@ class StatsService
 
     /**
      * Compute statistics from database.
-     *
-     * @return array
      */
     protected function computeStats(): array
     {
@@ -51,8 +46,8 @@ class StatsService
 
         $upcomingEvents = 0;
         try {
-            if (class_exists(\App\Models\CalendarEvent::class)) {
-                $upcomingEvents = \App\Models\CalendarEvent::where('start', '>=', now())->count();
+            if (class_exists(CalendarEvent::class)) {
+                $upcomingEvents = CalendarEvent::where('start', '>=', now())->count();
             }
         } catch (\Exception $e) {
             $upcomingEvents = 0;

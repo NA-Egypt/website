@@ -6,7 +6,8 @@ use App\Models\City;
 use App\Models\Group;
 use App\Models\Neighborhood;
 use App\Models\ServiceBody;
-use Illuminate\Http\Request;
+use App\Services\BotDetectionService;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
 
 class ServiceBodyMapController extends Controller
@@ -93,6 +94,7 @@ class ServiceBodyMapController extends Controller
     public function index()
     {
         $mapData = $this->getServiceBodiesMapData();
+
         return view('frontend.service_body_map', compact('mapData'));
     }
 
@@ -102,6 +104,7 @@ class ServiceBodyMapController extends Controller
     public function dashboardMap()
     {
         $mapData = $this->getServiceBodiesMapData();
+
         return view('serviceBody.map', compact('mapData'));
     }
 
@@ -113,7 +116,7 @@ class ServiceBodyMapController extends Controller
         return response()->json(
             $this->getServiceBodiesMapData(),
             200,
-            \App\Services\BotDetectionService::noIndexAiHeaders()
+            BotDetectionService::noIndexAiHeaders()
         );
     }
 
@@ -123,7 +126,8 @@ class ServiceBodyMapController extends Controller
     public function getServiceBodiesMapData()
     {
         $locale = app()->getLocale();
-        return \Illuminate\Support\Facades\Cache::remember('service_bodies_map_data_v2_' . $locale, 3600, function () {
+
+        return Cache::remember('service_bodies_map_data_v2_'.$locale, 3600, function () {
             return $this->computeServiceBodiesMapData();
         });
     }
@@ -141,7 +145,7 @@ class ServiceBodyMapController extends Controller
             'neighborhood.city',
             'meetings' => function ($q) {
                 $q->with(['day', 'topic']);
-            }
+            },
         ])
             ->whereNotIn('group_type', ['online', 'اونلاين', 'اون لاين'])
             ->get()
@@ -149,6 +153,7 @@ class ServiceBodyMapController extends Controller
                 if ($g->location && preg_match('/zoom/i', $g->location)) {
                     return false;
                 }
+
                 return true;
             });
 
@@ -219,32 +224,32 @@ class ServiceBodyMapController extends Controller
 
                 // Hierarchy 1: Direct location URL parse
                 if (isset($directParsedCoords[$g->id])) {
-                    $lat = (float)$directParsedCoords[$g->id]['lat'];
-                    $lng = (float)$directParsedCoords[$g->id]['lng'];
+                    $lat = (float) $directParsedCoords[$g->id]['lat'];
+                    $lng = (float) $directParsedCoords[$g->id]['lng'];
                     $source = 'live_url';
                 }
                 // Hierarchy 2: Cached coordinate
                 elseif (isset($cached[$g->id])) {
-                    $lat = (float)$cached[$g->id]['lat'];
-                    $lng = (float)$cached[$g->id]['lng'];
+                    $lat = (float) $cached[$g->id]['lat'];
+                    $lng = (float) $cached[$g->id]['lng'];
                     $source = 'cached';
                 }
                 // Hierarchy 3: Neighborhood DB coordinates
-                elseif ($g->neighborhood && !is_null($g->neighborhood->latitude) && !is_null($g->neighborhood->longitude)) {
-                    $lat = (float)$g->neighborhood->latitude;
-                    $lng = (float)$g->neighborhood->longitude;
+                elseif ($g->neighborhood && ! is_null($g->neighborhood->latitude) && ! is_null($g->neighborhood->longitude)) {
+                    $lat = (float) $g->neighborhood->latitude;
+                    $lng = (float) $g->neighborhood->longitude;
                     $source = 'neighborhood_db';
                 }
                 // Hierarchy 4: Neighborhood live average
                 elseif ($g->neighborhood_id && isset($neighborhoodCenters[$g->neighborhood_id])) {
-                    $lat = (float)$neighborhoodCenters[$g->neighborhood_id]['lat'];
-                    $lng = (float)$neighborhoodCenters[$g->neighborhood_id]['lng'];
+                    $lat = (float) $neighborhoodCenters[$g->neighborhood_id]['lat'];
+                    $lng = (float) $neighborhoodCenters[$g->neighborhood_id]['lng'];
                     $source = 'neighborhood_avg';
                 }
                 // Hierarchy 5: City DB coordinates
-                elseif ($g->neighborhood && $g->neighborhood->city && !is_null($g->neighborhood->city->latitude) && !is_null($g->neighborhood->city->longitude)) {
-                    $lat = (float)$g->neighborhood->city->latitude;
-                    $lng = (float)$g->neighborhood->city->longitude;
+                elseif ($g->neighborhood && $g->neighborhood->city && ! is_null($g->neighborhood->city->latitude) && ! is_null($g->neighborhood->city->longitude)) {
+                    $lat = (float) $g->neighborhood->city->latitude;
+                    $lng = (float) $g->neighborhood->city->longitude;
                     $source = 'city_db';
                 }
                 // Hierarchy 6: City preset
@@ -253,17 +258,17 @@ class ServiceBodyMapController extends Controller
                     $cityArName = $g->neighborhood && $g->neighborhood->city ? $g->neighborhood->city->ar_name : null;
 
                     if ($cityName && isset($this->cityCoordinates[$cityName])) {
-                        $lat = (float)$this->cityCoordinates[$cityName]['lat'];
-                        $lng = (float)$this->cityCoordinates[$cityName]['lng'];
+                        $lat = (float) $this->cityCoordinates[$cityName]['lat'];
+                        $lng = (float) $this->cityCoordinates[$cityName]['lng'];
                         $source = 'city_preset';
                     } elseif ($cityArName && isset($this->cityCoordinates[$cityArName])) {
-                        $lat = (float)$this->cityCoordinates[$cityArName]['lat'];
-                        $lng = (float)$this->cityCoordinates[$cityArName]['lng'];
+                        $lat = (float) $this->cityCoordinates[$cityArName]['lat'];
+                        $lng = (float) $this->cityCoordinates[$cityArName]['lng'];
                         $source = 'city_preset';
                     } else {
                         // Default Cairo
-                        $lat = (float)$this->cityCoordinates['Cairo']['lat'];
-                        $lng = (float)$this->cityCoordinates['Cairo']['lng'];
+                        $lat = (float) $this->cityCoordinates['Cairo']['lat'];
+                        $lng = (float) $this->cityCoordinates['Cairo']['lng'];
                         $source = 'default';
                     }
                 }
@@ -363,12 +368,12 @@ class ServiceBodyMapController extends Controller
     {
         $url = urldecode($url);
         if (preg_match('/(?:@|search\/|q=)(-?\d+\.\d+)\s*,\s*\+?(-?\d+\.\d+)/i', $url, $matches)) {
-            return ['lat' => (float)$matches[1], 'lng' => (float)$matches[2]];
+            return ['lat' => (float) $matches[1], 'lng' => (float) $matches[2]];
         }
 
         if (preg_match('/(-?\d+\.\d+)\s*,\s*\+?(-?\d+\.\d+)/', $url, $matches)) {
-            $lat = (float)$matches[1];
-            $lng = (float)$matches[2];
+            $lat = (float) $matches[1];
+            $lng = (float) $matches[2];
             if ($lat >= 20 && $lat <= 34 && $lng >= 24 && $lng <= 37) {
                 return ['lat' => $lat, 'lng' => $lng];
             }
@@ -384,8 +389,10 @@ class ServiceBodyMapController extends Controller
     {
         if (File::exists($this->cacheFile)) {
             $data = json_decode(File::get($this->cacheFile), true);
+
             return is_array($data) ? $data : [];
         }
+
         return [];
     }
 }

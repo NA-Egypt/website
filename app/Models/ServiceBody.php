@@ -3,13 +3,14 @@
 namespace App\Models;
 
 use App\Traits\FormatedDateTime;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ServiceBody extends Model
 {
     use FormatedDateTime;
-    protected $fillable =[
+
+    protected $fillable = [
 
         'ar_name',
         'en_name',
@@ -27,27 +28,33 @@ class ServiceBody extends Model
         'recurrence' => 'array',
     ];
 
-    public function serviceBodyAgendas() {
+    public function serviceBodyAgendas()
+    {
         return $this->hasMany(ServiceBodyAgenda::class);
     }
 
-    public function groups() {
+    public function groups()
+    {
         return $this->hasMany(Group::class);
     }
 
-    public function meetings() {
+    public function meetings()
+    {
         return $this->hasManyThrough(Meeting::class, Group::class);
     }
 
-    public function agendas() {
+    public function agendas()
+    {
         return $this->hasManyThrough(Agenda::class, Group::class);
     }
 
-    public function day() {
+    public function day()
+    {
         return $this->belongsTo(Day::class);
     }
 
-    public function events() {
+    public function events()
+    {
         return $this->hasMany(Event::class);
     }
 
@@ -69,7 +76,7 @@ class ServiceBody extends Model
         return $this->formatDate($this->date);
     }
 
-    public function literatureRequests(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function literatureRequests(): HasMany
     {
         return $this->hasMany(LiteratureRequest::class);
     }

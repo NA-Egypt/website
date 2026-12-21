@@ -8,15 +8,18 @@ class Day extends Model
 {
     protected $fillable = ['name', 'ar_name', 'en_name'];
 
-    public function serviceBodies() {
+    public function serviceBodies()
+    {
         return $this->hasMany(ServiceBody::class);
     }
 
-    public function meetings() {
+    public function meetings()
+    {
         return $this->hasMany(Meeting::class);
     }
 
-    public function events() {
+    public function events()
+    {
         return $this->hasMany(Event::class);
     }
 

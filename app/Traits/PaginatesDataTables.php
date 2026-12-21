@@ -18,12 +18,12 @@ trait PaginatesDataTables
             $perPage = 15;
         }
 
-        $sortColumn    = $request->input('sort_column') ?: $request->input('sort_by');
+        $sortColumn = $request->input('sort_column') ?: $request->input('sort_by');
         $sortDirection = ($request->input('sort_direction') ?: $request->input('sort_dir', 'desc')) === 'asc' ? 'asc' : 'desc';
-        $search        = $request->input('search');
+        $search = $request->input('search');
 
         // Apply global search across specified columns (and relation columns)
-        if (!empty($search) && !empty($searchableColumns)) {
+        if (! empty($search) && ! empty($searchableColumns)) {
             $query->where(function ($q) use ($search, $searchableColumns) {
                 foreach ($searchableColumns as $column) {
                     if (str_contains($column, '.')) {
@@ -39,7 +39,7 @@ trait PaginatesDataTables
         }
 
         // Apply sorting
-        if (!empty($sortColumn)) {
+        if (! empty($sortColumn)) {
             $model = $query->getModel();
             $table = $model->getTable();
 
@@ -47,7 +47,7 @@ trait PaginatesDataTables
             $columnMap = [
                 'created_at_formatted' => 'created_at',
                 'updated_at_formatted' => 'updated_at',
-                'status'               => ($table === 'subscribers') ? 'email_verified_at' : 'status',
+                'status' => ($table === 'subscribers') ? 'email_verified_at' : 'status',
             ];
 
             if (isset($columnMap[$sortColumn])) {
@@ -62,9 +62,9 @@ trait PaginatesDataTables
                 if (method_exists($model, $relation)) {
                     try {
                         $relationInstance = $model->$relation();
-                        $relatedTable     = $relationInstance->getRelated()->getTable();
-                        $foreignKey       = $relationInstance->getForeignKeyName();
-                        $ownerKey         = $relationInstance->getOwnerKeyName();
+                        $relatedTable = $relationInstance->getRelated()->getTable();
+                        $foreignKey = $relationInstance->getForeignKeyName();
+                        $ownerKey = $relationInstance->getOwnerKeyName();
 
                         $query
                             ->join($relatedTable, "$table.$foreignKey", '=', "$relatedTable.$ownerKey")

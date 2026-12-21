@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\WhatsAppConversation;
 use App\Models\WhatsAppMessage;
+use App\Models\WhatsAppSubscriber;
 use App\Services\WhatsApp\WhatsAppClient;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
@@ -28,20 +29,20 @@ class WhatsAppInboxController extends Controller
             $search = trim($request->input('search'));
             $query->where(function ($q) use ($search) {
                 $q->where('phone', 'like', "%{$search}%")
-                  ->orWhere('name', 'like', "%{$search}%")
-                  ->orWhere('jid', 'like', "%{$search}%");
+                    ->orWhere('name', 'like', "%{$search}%")
+                    ->orWhere('jid', 'like', "%{$search}%");
             });
         }
 
         $filter = $request->input('filter', 'all');
         if ($filter === 'live') {
             $query->where('is_live_agent_mode', true)
-                  ->where('live_agent_until', '>', Carbon::now());
+                ->where('live_agent_until', '>', Carbon::now());
         } elseif ($filter === 'bot') {
             $query->where(function ($q) {
                 $q->where('is_live_agent_mode', false)
-                  ->orWhereNull('live_agent_until')
-                  ->orWhere('live_agent_until', '<=', Carbon::now());
+                    ->orWhereNull('live_agent_until')
+                    ->orWhere('live_agent_until', '<=', Carbon::now());
             });
         } elseif ($filter === 'unread') {
             $query->has('messages', '>=', 1, 'and', function ($q) {
@@ -57,7 +58,7 @@ class WhatsAppInboxController extends Controller
 
         if ($selectedId) {
             $selectedConversation = WhatsAppConversation::with(['lastAssignedUser', 'subscriber'])->find($selectedId);
-        } elseif ($conversations->isNotEmpty() && !$request->has('conversation_id')) {
+        } elseif ($conversations->isNotEmpty() && ! $request->has('conversation_id')) {
             $selectedConversation = $conversations->first();
         }
 
@@ -94,20 +95,20 @@ class WhatsAppInboxController extends Controller
             $search = trim($request->input('search'));
             $query->where(function ($q) use ($search) {
                 $q->where('phone', 'like', "%{$search}%")
-                  ->orWhere('name', 'like', "%{$search}%")
-                  ->orWhere('jid', 'like', "%{$search}%");
+                    ->orWhere('name', 'like', "%{$search}%")
+                    ->orWhere('jid', 'like', "%{$search}%");
             });
         }
 
         $filter = $request->input('filter', 'all');
         if ($filter === 'live') {
             $query->where('is_live_agent_mode', true)
-                  ->where('live_agent_until', '>', Carbon::now());
+                ->where('live_agent_until', '>', Carbon::now());
         } elseif ($filter === 'bot') {
             $query->where(function ($q) {
                 $q->where('is_live_agent_mode', false)
-                  ->orWhereNull('live_agent_until')
-                  ->orWhere('live_agent_until', '<=', Carbon::now());
+                    ->orWhereNull('live_agent_until')
+                    ->orWhere('live_agent_until', '<=', Carbon::now());
             });
         } elseif ($filter === 'unread') {
             $query->has('messages', '>=', 1, 'and', function ($q) {
@@ -191,7 +192,7 @@ class WhatsAppInboxController extends Controller
     {
         abort_unless(auth()->user()->can('reply whatsapp messages'), 403);
 
-        $subscriber = \App\Models\WhatsAppSubscriber::where('jid', $conversation->jid)
+        $subscriber = WhatsAppSubscriber::where('jid', $conversation->jid)
             ->orWhere('phone', $conversation->phone)
             ->first();
 
@@ -202,7 +203,7 @@ class WhatsAppInboxController extends Controller
             ]);
             $isSubscribed = false;
         } else {
-            \App\Models\WhatsAppSubscriber::updateOrCreate(
+            WhatsAppSubscriber::updateOrCreate(
                 ['jid' => $conversation->jid],
                 [
                     'phone' => $conversation->phone,

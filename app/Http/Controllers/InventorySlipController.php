@@ -5,9 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\InventorySlip;
 use App\Services\MpdfService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
+use Illuminate\Support\Facades\Auth;
 
 class InventorySlipController extends Controller implements HasMiddleware
 {
@@ -21,7 +21,7 @@ class InventorySlipController extends Controller implements HasMiddleware
     private function authorizeViewSlips(): void
     {
         $user = Auth::user();
-        if (!$user || (!$user->can('view inventory slips') && !$user->hasRole('Lit User') && !$user->hasRole('Store Manager') && !$user->hasRole('rsc') && !$user->hasRole('super admin'))) {
+        if (! $user || (! $user->can('view inventory slips') && ! $user->hasRole('Lit User') && ! $user->hasRole('Store Manager') && ! $user->hasRole('rsc') && ! $user->hasRole('super admin'))) {
             abort(403, 'Unauthorized');
         }
     }
@@ -46,17 +46,17 @@ class InventorySlipController extends Controller implements HasMiddleware
 
         if ($request->filled('search')) {
             $search = $request->search;
-            $query->where(function($q) use ($search) {
+            $query->where(function ($q) use ($search) {
                 $q->where('slip_number', 'like', "%{$search}%")
-                  ->orWhere('notes', 'like', "%{$search}%")
-                  ->orWhereHas('issuer', function($uq) use ($search) {
-                      $uq->where('name', 'like', "%{$search}%");
-                  });
+                    ->orWhere('notes', 'like', "%{$search}%")
+                    ->orWhereHas('issuer', function ($uq) use ($search) {
+                        $uq->where('name', 'like', "%{$search}%");
+                    });
             });
         }
 
         if ($request->filled('month')) {
-            $query->where('created_at', 'like', $request->month . '%');
+            $query->where('created_at', 'like', $request->month.'%');
         }
 
         $slips = $query->orderBy('created_at', 'desc')->paginate(15)->withQueryString();
@@ -95,7 +95,7 @@ class InventorySlipController extends Controller implements HasMiddleware
     public function acknowledgeReceipt(Request $request, InventorySlip $slip)
     {
         $user = Auth::user();
-        if (!$user || (!$user->can('acknowledge inventory slips') && !$user->hasRole('super admin') && !$user->hasRole('Lit User'))) {
+        if (! $user || (! $user->can('acknowledge inventory slips') && ! $user->hasRole('super admin') && ! $user->hasRole('Lit User'))) {
             abort(403, 'Unauthorized');
         }
 
@@ -130,8 +130,9 @@ class InventorySlipController extends Controller implements HasMiddleware
         $mpdf->WriteHTML($html);
 
         $filename = "slip_{$slip->slip_number}.pdf";
+
         return response($mpdf->Output($filename, 'S'), 200)
             ->header('Content-Type', 'application/pdf')
-            ->header('Content-Disposition', 'attachment; filename="' . $filename . '"');
+            ->header('Content-Disposition', 'attachment; filename="'.$filename.'"');
     }
 }

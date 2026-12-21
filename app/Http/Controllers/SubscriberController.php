@@ -2,14 +2,15 @@
 
 namespace App\Http\Controllers;
 
-use Mydnic\Subscribers\Subscriber;
-use Illuminate\Http\Request;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 use App\Traits\PaginatesDataTables;
+use Illuminate\Http\Request;
+use Mydnic\Subscribers\Subscriber;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class SubscriberController extends Controller
 {
     use PaginatesDataTables;
+
     public function index(Request $request)
     {
         if ($request->wantsJson() || $request->ajax()) {
@@ -24,11 +25,12 @@ class SubscriberController extends Controller
             }
 
             $subscribers = $this->paginateDataTable($query, $request, ['email']);
-            
-            $subscribers->getCollection()->transform(function($s) {
+
+            $subscribers->getCollection()->transform(function ($s) {
                 $s->status = $s->hasVerifiedEmail() ? __('messages.Verified') : __('messages.Unverified');
                 $s->is_verified = $s->hasVerifiedEmail();
                 $s->created_at_formatted = $s->created_at ? $s->created_at->format('Y-m-d H:i') : '';
+
                 return $s;
             });
 
@@ -38,7 +40,7 @@ class SubscriberController extends Controller
         $totalSubscribers = Subscriber::count();
         $verifiedSubscribers = Subscriber::whereNotNull('email_verified_at')->count();
         $unverifiedSubscribers = $totalSubscribers - $verifiedSubscribers;
-        $verificationRate = $totalSubscribers > 0 ? round(($verifiedSubscribers / $totalSubscribers) * 100, 1) . '%' : '0%';
+        $verificationRate = $totalSubscribers > 0 ? round(($verifiedSubscribers / $totalSubscribers) * 100, 1).'%' : '0%';
 
         $kpiStats = [
             'total_subscribers' => $totalSubscribers,
@@ -48,6 +50,7 @@ class SubscriberController extends Controller
         ];
 
         $subscribers = collect();
+
         return view('subscribers.index', compact('subscribers', 'kpiStats'));
     }
 
@@ -62,7 +65,7 @@ class SubscriberController extends Controller
             'email' => 'required|email|unique:subscribers,email',
         ]);
 
-        if (!$this->verifyEmailExists($request->email)) {
+        if (! $this->verifyEmailExists($request->email)) {
             return redirect()->back()
                 ->withErrors(['email' => __('messages.invalid_email_domain')])
                 ->withInput();
@@ -82,7 +85,7 @@ class SubscriberController extends Controller
             'email' => 'required|email|unique:subscribers,email',
         ]);
 
-        if (!$this->verifyEmailExists($request->email)) {
+        if (! $this->verifyEmailExists($request->email)) {
             return redirect()->back()
                 ->withErrors(['email' => __('messages.invalid_email_domain')])
                 ->withInput();
@@ -94,6 +97,7 @@ class SubscriberController extends Controller
 
         if (config('laravel-subscribers.verify')) {
             $subscriber->sendEmailVerificationNotification();
+
             return redirect()->route(config('laravel-subscribers.redirect_url'))
                 ->with('subscribed', __('messages.Please verify your email address!'));
         }
@@ -123,7 +127,7 @@ class SubscriberController extends Controller
         if ($request->wantsJson() || $request->ajax()) {
             return response()->json([
                 'success' => true,
-                'message' => __('messages.Subscriber deleted successfully')
+                'message' => __('messages.Subscriber deleted successfully'),
             ]);
         }
 
@@ -146,6 +150,7 @@ class SubscriberController extends Controller
             foreach ($subscribers as $subscriber) {
                 $subscriber->delete();
             }
+
             return redirect()->route('subscribers.index')->with('success', __('messages.selected_subscribers_deleted'));
         }
 
@@ -153,6 +158,7 @@ class SubscriberController extends Controller
             foreach ($subscribers as $subscriber) {
                 $subscriber->markEmailAsVerified();
             }
+
             return redirect()->route('subscribers.index')->with('success', __('messages.selected_subscribers_verified'));
         }
 
@@ -161,6 +167,7 @@ class SubscriberController extends Controller
                 $subscriber->email_verified_at = null;
                 $subscriber->save();
             }
+
             return redirect()->route('subscribers.index')->with('success', __('messages.selected_subscribers_unverified'));
         }
 
@@ -182,7 +189,7 @@ class SubscriberController extends Controller
                 __('messages.ID'),
                 __('messages.Email'),
                 __('messages.Status'),
-                __('messages.Created At')
+                __('messages.Created At'),
             ]);
 
             foreach ($subscribers as $subscriber) {
@@ -197,7 +204,7 @@ class SubscriberController extends Controller
             fclose($handle);
         }, 200, [
             'Content-Type' => 'text/csv; charset=UTF-8',
-            'Content-Disposition' => 'attachment; filename="subscribers_' . date('Y-m-d_H-i-s') . '.csv"',
+            'Content-Disposition' => 'attachment; filename="subscribers_'.date('Y-m-d_H-i-s').'.csv"',
         ]);
 
         return $response;
@@ -206,6 +213,7 @@ class SubscriberController extends Controller
     public function getSubscriberIds()
     {
         $ids = Subscriber::whereNull('email_verified_at')->pluck('id');
+
         return response()->json($ids);
     }
 
@@ -213,7 +221,7 @@ class SubscriberController extends Controller
     {
         $request->validate([
             'subscriber_ids' => 'required|array',
-            'subscriber_ids.*' => 'integer|exists:subscribers,id'
+            'subscriber_ids.*' => 'integer|exists:subscribers,id',
         ]);
 
         $ids = $request->input('subscriber_ids');
@@ -221,7 +229,7 @@ class SubscriberController extends Controller
         $deletedCount = 0;
 
         foreach ($subscribers as $subscriber) {
-            if (!$this->verifyEmailExists($subscriber->email)) {
+            if (! $this->verifyEmailExists($subscriber->email)) {
                 $subscriber->delete();
                 $deletedCount++;
             } else {
@@ -231,22 +239,22 @@ class SubscriberController extends Controller
 
         return response()->json([
             'processed' => count($ids),
-            'deleted' => $deletedCount
+            'deleted' => $deletedCount,
         ]);
     }
 
     private function verifyEmailExists($email)
     {
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
             return false;
         }
 
-        $domain = substr(strrchr($email, "@"), 1);
+        $domain = substr(strrchr($email, '@'), 1);
 
         // Get MX records
         $mxHosts = [];
         $mxWeights = [];
-        if (!getmxrr($domain, $mxHosts, $mxWeights)) {
+        if (! getmxrr($domain, $mxHosts, $mxWeights)) {
             // Fallback: check A records
             if (checkdnsrr($domain, 'A') || checkdnsrr($domain, 'AAAA')) {
                 $mxHosts[] = $domain;
@@ -264,7 +272,7 @@ class SubscriberController extends Controller
         $timeout = 5;
 
         $socket = @fsockopen($mxHost, $port, $errno, $errstr, $timeout);
-        if (!$socket) {
+        if (! $socket) {
             // If connection fails, assume it exists to prevent false negatives (server blocked us, etc)
             return true;
         }
@@ -276,25 +284,26 @@ class SubscriberController extends Controller
         $response = fgets($socket, 1024);
         if (strpos($response, '220') !== 0) {
             fclose($socket);
-            return true; 
+
+            return true;
         }
 
         // HELO/EHLO
         $host = request()->getHost() ?: 'localhost';
-        fputs($socket, "EHLO " . $host . "\r\n");
+        fwrite($socket, 'EHLO '.$host."\r\n");
         $response = fgets($socket, 1024);
-        
+
         // MAIL FROM
-        $from = "verify@" . $host;
-        fputs($socket, "MAIL FROM:<" . $from . ">\r\n");
+        $from = 'verify@'.$host;
+        fwrite($socket, 'MAIL FROM:<'.$from.">\r\n");
         $response = fgets($socket, 1024);
 
         // RCPT TO
-        fputs($socket, "RCPT TO:<" . $email . ">\r\n");
+        fwrite($socket, 'RCPT TO:<'.$email.">\r\n");
         $response = fgets($socket, 1024);
 
         // QUIT
-        fputs($socket, "QUIT\r\n");
+        fwrite($socket, "QUIT\r\n");
         fclose($socket);
 
         // Check if mailbox exists: 250 or 251 codes mean it exists

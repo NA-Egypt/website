@@ -69,7 +69,7 @@ class JftFeatureTest extends TestCase
                     'date' => '2026-01-10',
                     'title' => 'Gratitude',
                     'page_date' => 'January 10',
-                ]
+                ],
             ]);
     }
 

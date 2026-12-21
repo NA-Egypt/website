@@ -32,7 +32,7 @@ class WhatsAppPermissionSeeder extends Seeder
         $superAdminRole = Role::where('name', 'super admin')->first();
         if ($superAdminRole) {
             foreach ($created as $p) {
-                if (!$superAdminRole->hasPermissionTo($p)) {
+                if (! $superAdminRole->hasPermissionTo($p)) {
                     $superAdminRole->givePermissionTo($p);
                 }
             }
@@ -42,7 +42,7 @@ class WhatsAppPermissionSeeder extends Seeder
         $adminRole = Role::where('name', 'admin')->first();
         if ($adminRole) {
             foreach ($created as $p) {
-                if (!$adminRole->hasPermissionTo($p)) {
+                if (! $adminRole->hasPermissionTo($p)) {
                     $adminRole->givePermissionTo($p);
                 }
             }
@@ -51,10 +51,10 @@ class WhatsAppPermissionSeeder extends Seeder
         // Grant view & reply to Helpline / Phoneline roles
         $phonelineRole = Role::where('name', 'Phoneline')->first();
         if ($phonelineRole) {
-            if (!$phonelineRole->hasPermissionTo('view whatsapp chats')) {
+            if (! $phonelineRole->hasPermissionTo('view whatsapp chats')) {
                 $phonelineRole->givePermissionTo('view whatsapp chats');
             }
-            if (!$phonelineRole->hasPermissionTo('reply whatsapp messages')) {
+            if (! $phonelineRole->hasPermissionTo('reply whatsapp messages')) {
                 $phonelineRole->givePermissionTo('reply whatsapp messages');
             }
         }

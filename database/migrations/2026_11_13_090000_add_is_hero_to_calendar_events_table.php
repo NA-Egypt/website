@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('calendar_events', function (Blueprint $table) {
-            if (!Schema::hasColumn('calendar_events', 'is_hero')) {
+            if (! Schema::hasColumn('calendar_events', 'is_hero')) {
                 $table->boolean('is_hero')->default(false)->index()->after('is_featured');
             }
         });
@@ -30,4 +30,3 @@ return new class extends Migration
         });
     }
 };
-

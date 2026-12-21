@@ -2,12 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Models\Meeting;
-use App\Models\Group;
 use App\Models\Day;
+use App\Models\Group;
+use App\Models\Meeting;
 use App\Services\BotDetectionService;
+use App\Services\MeetingFilterService;
 use App\Services\MpdfService;
+use Illuminate\Http\Request;
 
 class MeetingExportController extends Controller
 {
@@ -38,27 +39,27 @@ class MeetingExportController extends Controller
 
         if ($exportType === 'cities') {
             $cityIds = $request->input('cities');
-            $meetingsQuery = Meeting::whereHas('group.neighborhood', function($q) use ($cityIds) {
+            $meetingsQuery = Meeting::whereHas('group.neighborhood', function ($q) use ($cityIds) {
                 $q->whereIn('city_id', $cityIds);
             })
-            ->whereHas('group', function($q) {
-                $q->whereNotIn('group_type', ['اونلاين', 'اون لاين', 'online']);
-            })
-            ->where('status', 'available')
-            ->notMonthlyRecurrent()
-            ->with(['group', 'day', 'topic', 'topics']);
+                ->whereHas('group', function ($q) {
+                    $q->whereNotIn('group_type', ['اونلاين', 'اون لاين', 'online']);
+                })
+                ->where('status', 'available')
+                ->notMonthlyRecurrent()
+                ->with(['group', 'day', 'topic', 'topics']);
         } else {
             $serviceBodyIds = $request->input('service_bodies');
-            $meetingsQuery = Meeting::whereHas('group', function($q) use ($serviceBodyIds) {
+            $meetingsQuery = Meeting::whereHas('group', function ($q) use ($serviceBodyIds) {
                 $q->whereIn('service_body_id', $serviceBodyIds)
-                  ->whereNotIn('group_type', ['اونلاين', 'اون لاين', 'online']);
+                    ->whereNotIn('group_type', ['اونلاين', 'اون لاين', 'online']);
             })
-            ->where('status', 'available')
-            ->notMonthlyRecurrent()
-            ->with(['group', 'day', 'topic', 'topics']);
+                ->where('status', 'available')
+                ->notMonthlyRecurrent()
+                ->with(['group', 'day', 'topic', 'topics']);
         }
 
-        $filterService = app(\App\Services\MeetingFilterService::class);
+        $filterService = app(MeetingFilterService::class);
         $meetings = $filterService->mergeRecurringMeetings($meetingsQuery->get(), []);
 
         // Group meetings by day name in Arabic
@@ -74,7 +75,7 @@ class MeetingExportController extends Controller
         ];
 
         foreach ($dayOrderAr as $engName => $arName) {
-            $dayMeetings = $meetings->filter(function($meeting) use ($engName) {
+            $dayMeetings = $meetings->filter(function ($meeting) use ($engName) {
                 return $meeting->day && strtolower($meeting->day->en_name) === strtolower($engName);
             })->sortBy('start_time');
 
@@ -91,7 +92,7 @@ class MeetingExportController extends Controller
         $exportDate = now()->format('Y-m-d');
 
         $pageSize = $request->input('page_size', 'A4');
-        if (!in_array($pageSize, ['A4', 'A5'])) {
+        if (! in_array($pageSize, ['A4', 'A5'])) {
             $pageSize = 'A4';
         }
 
@@ -142,15 +143,15 @@ class MeetingExportController extends Controller
 
             // Set HTML Header programmatically
             $mpdf->SetHTMLHeader('
-                <div style="text-align: center; font-size: ' . $headerFontSize . '; font-weight: bold; color: #00698f; border-bottom: 1px solid #00698f; padding-bottom: ' . $headerPadding . '; font-family: cairo, sans-serif;">
-                    اجتماعات التعافي - ' . $exportDate . '
+                <div style="text-align: center; font-size: '.$headerFontSize.'; font-weight: bold; color: #00698f; border-bottom: 1px solid #00698f; padding-bottom: '.$headerPadding.'; font-family: cairo, sans-serif;">
+                    اجتماعات التعافي - '.$exportDate.'
                 </div>
             ');
 
             // Set HTML Footer programmatically
             $mpdf->SetHTMLFooter('
                 <hr style="height: 0.5px; border: none; background-color: #ccc; margin: 0; padding: 0;">
-                <table style="width: 100%; border: none; font-size: ' . $footerFontSize . '; color: #666; font-family: cairo, sans-serif; margin-top: ' . $footerMarginTop . ';" dir="rtl">
+                <table style="width: 100%; border: none; font-size: '.$footerFontSize.'; color: #666; font-family: cairo, sans-serif; margin-top: '.$footerMarginTop.';" dir="rtl">
                     <tr>
                         <td width="55%" style="text-align: right; border: none;"><strong>خطوط المساعدة:</strong> <span dir="ltr">+201006979198</span> / <span dir="ltr">+201060933888</span> (الرئيسي) - <span dir="ltr">+201503884411</span> (الإسكندرية)</td>
                         <td width="15%" style="text-align: center; direction: ltr; border: none;">{PAGENO} / {nbpg}</td>
@@ -161,7 +162,7 @@ class MeetingExportController extends Controller
 
             $mpdf->WriteHTML($html);
 
-            $filename = 'meetings_print_export_' . $exportDate . '.pdf';
+            $filename = 'meetings_print_export_'.$exportDate.'.pdf';
             $pdfContent = $mpdf->Output($filename, 'S');
         } finally {
             error_reporting($oldErrorReporting);
@@ -169,7 +170,7 @@ class MeetingExportController extends Controller
 
         return response($pdfContent, 200)
             ->header('Content-Type', 'application/pdf')
-            ->header('Content-Disposition', 'attachment; filename="' . $filename . '"')
+            ->header('Content-Disposition', 'attachment; filename="'.$filename.'"')
             ->header('X-Robots-Tag', 'noindex, nofollow, noarchive, nosnippet, noai, noimageai');
     }
 }

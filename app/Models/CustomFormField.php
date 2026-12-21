@@ -12,7 +12,7 @@ class CustomFormField extends Model
         'type',
         'required',
         'options',
-        'sort_order'
+        'sort_order',
     ];
 
     protected $casts = [

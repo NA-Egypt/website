@@ -41,7 +41,7 @@ class SyncOneDriveArchives extends Command
             $diagnostics['storagebox_mounted'] ? 'yes' : 'no'
         ));
 
-        $archiveDb = !$this->option('skip-db');
+        $archiveDb = ! $this->option('skip-db');
         $forceResync = (bool) ($this->option('resync') || $this->option('force-resync'));
         $subPath = $this->option('path') ? (string) $this->option('path') : null;
 
@@ -55,11 +55,10 @@ class SyncOneDriveArchives extends Command
             $state['duration_ms'] ?? 0
         ));
 
-        if (!empty($state['error'])) {
-            $this->warn('Diagnostic Note / Error: ' . $state['error']);
+        if (! empty($state['error'])) {
+            $this->warn('Diagnostic Note / Error: '.$state['error']);
         }
 
         return $state['status'] === 'failed' ? Command::FAILURE : Command::SUCCESS;
     }
 }
-

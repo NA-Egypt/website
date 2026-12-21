@@ -2,13 +2,14 @@
 
 namespace App\Services;
 
+use App\Jobs\SyncOneDriveArchivesJob;
 use App\Models\CommitteeReport;
 use App\Models\CommitteeReportAttachment;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Log;
-use App\Services\MpdfService;
+use Carbon\Carbon;
 use Exception;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 
 class ReportArchiver
 {
@@ -86,9 +87,11 @@ class ReportArchiver
     {
         try {
             $root = rtrim(str_replace('\\', '/', Storage::disk('storagebox')->path('')), '/');
+
             return basename($root) === 'Archives';
         } catch (\Throwable $e) {
             $root = rtrim(str_replace('\\', '/', (string) config('filesystems.disks.storagebox.root', '')), '/');
+
             return basename($root) === 'Archives';
         }
     }
@@ -102,8 +105,8 @@ class ReportArchiver
         if ($this->diskRootIsArchives() && str_starts_with($clean, 'Archives/')) {
             return substr($clean, strlen('Archives/'));
         }
-        if (!$this->diskRootIsArchives() && !str_starts_with($clean, 'Archives/')) {
-            return 'Archives/' . $clean;
+        if (! $this->diskRootIsArchives() && ! str_starts_with($clean, 'Archives/')) {
+            return 'Archives/'.$clean;
         }
 
         return $clean;
@@ -119,7 +122,7 @@ class ReportArchiver
             return 'Archives';
         }
 
-        return str_starts_with($clean, 'Archives/') ? $clean : 'Archives/' . $clean;
+        return str_starts_with($clean, 'Archives/') ? $clean : 'Archives/'.$clean;
     }
 
     /**
@@ -132,12 +135,11 @@ class ReportArchiver
      * - October/September meeting: Aug 11 – Oct 10 (Cutoffs: Sep 10 [month 9] & Oct 10 [month 10 / 9])
      * - December meeting: Oct 11 – Dec 10 (Cutoffs: Nov 10 [month 11] & Dec 10 [month 12])
      *
-     * @param mixed $date
-     * @return array
+     * @param  mixed  $date
      */
     public function getTargetMeetingPeriod($date): array
     {
-        $carbonDate = $date instanceof \Carbon\Carbon ? $date : \Carbon\Carbon::parse($date);
+        $carbonDate = $date instanceof Carbon ? $date : Carbon::parse($date);
         $m = (int) $carbonDate->format('n');
         $d = (int) $carbonDate->format('j');
         $y = (int) $carbonDate->format('Y');
@@ -216,7 +218,7 @@ class ReportArchiver
             }
         }
 
-        if (!empty($indexedPaths)) {
+        if (! empty($indexedPaths)) {
             $normRoot = $this->normalizeArabicForMatch($rootSection);
             $normTargetAgendaMonth = $this->normalizeArabicForMatch($arabicMonth);
             $normCutoffMonth = $this->normalizeArabicForMatch($cutoffArabicMonth);
@@ -273,11 +275,11 @@ class ReportArchiver
                 }
             }
 
-            if (!empty($agendaCandidates)) {
+            if (! empty($agendaCandidates)) {
                 arsort($agendaCandidates);
                 $matchedAgendaFolder = array_key_first($agendaCandidates);
 
-                if (!empty($cutoffCandidates[$matchedAgendaFolder])) {
+                if (! empty($cutoffCandidates[$matchedAgendaFolder])) {
                     // Prefer exact cutoff month match over fallback agenda month match
                     $bestCutoff = null;
                     foreach ($cutoffCandidates[$matchedAgendaFolder] as $cDir => $count) {
@@ -288,7 +290,7 @@ class ReportArchiver
                     }
                     $matchedCutoffFolder = $bestCutoff ?? array_key_first($cutoffCandidates[$matchedAgendaFolder]);
 
-                    if (!empty($committeeCandidates[$matchedAgendaFolder][$matchedCutoffFolder])) {
+                    if (! empty($committeeCandidates[$matchedAgendaFolder][$matchedCutoffFolder])) {
                         $matchedCommitteeFolder = array_key_first($committeeCandidates[$matchedAgendaFolder][$matchedCutoffFolder]);
                     }
                 }
@@ -323,7 +325,7 @@ class ReportArchiver
                 ->toArray();
         }
 
-        if (!in_array($report->id, $reportsInMonth) && $report->status === 'approved') {
+        if (! in_array($report->id, $reportsInMonth) && $report->status === 'approved') {
             $reportsInMonth[] = $report->id;
         }
 
@@ -332,7 +334,7 @@ class ReportArchiver
         if ($totalReports > 1) {
             $index = array_search($report->id, $reportsInMonth);
             $indexNumber = $index !== false ? $index + 1 : $totalReports;
-            $suffix = '_' . $indexNumber;
+            $suffix = '_'.$indexNumber;
         }
 
         $committeeName = $report->serviceCommittee ? ($report->serviceCommittee->ar_name ?? $report->serviceCommittee->en_name ?? '') : '';
@@ -344,16 +346,13 @@ class ReportArchiver
 
     /**
      * Archive the given committee report (PDF and attachments).
-     *
-     * @param CommitteeReport $report
-     * @param bool $triggerOneDriveSync
-     * @return bool
      */
     public function archive(CommitteeReport $report, bool $triggerOneDriveSync = false): bool
     {
         // Only archive approved reports
         if ($report->status !== 'approved') {
             Log::warning("ReportArchiver: Attempted to archive report {$report->id} with status {$report->status}. Archiving is restricted to approved reports.");
+
             return false;
         }
 
@@ -376,24 +375,22 @@ class ReportArchiver
 
             if ($triggerOneDriveSync) {
                 try {
-                    \App\Jobs\SyncOneDriveArchivesJob::dispatch($baseFolder);
+                    SyncOneDriveArchivesJob::dispatch($baseFolder);
                 } catch (\Throwable $syncErr) {
-                    Log::warning("ReportArchiver: Could not dispatch OneDrive sync job: " . $syncErr->getMessage());
+                    Log::warning('ReportArchiver: Could not dispatch OneDrive sync job: '.$syncErr->getMessage());
                 }
             }
 
             return true;
         } catch (Exception $e) {
-            Log::error("ReportArchiver: Failed to archive report {$report->id}. Error: " . $e->getMessage());
+            Log::error("ReportArchiver: Failed to archive report {$report->id}. Error: ".$e->getMessage());
+
             return false;
         }
     }
 
     /**
      * Generate PDF content using Mpdf.
-     *
-     * @param CommitteeReport $report
-     * @return string
      */
     public function generatePdfContent(CommitteeReport $report): string
     {
@@ -408,15 +405,12 @@ class ReportArchiver
 
     /**
      * Archive a single attachment to the storagebox disk under the given base folder.
-     *
-     * @param CommitteeReportAttachment $attachment
-     * @param string $baseFolder
-     * @return void
      */
     protected function archiveAttachment(CommitteeReportAttachment $attachment, string $baseFolder): void
     {
-        if (!Storage::exists($attachment->file_path)) {
+        if (! Storage::exists($attachment->file_path)) {
             Log::warning("ReportArchiver: Attachment file {$attachment->file_path} for attachment {$attachment->id} does not exist locally.");
+
             return;
         }
 
@@ -437,7 +431,7 @@ class ReportArchiver
                 Log::error("ReportArchiver: Failed to open read stream for local attachment file {$attachment->file_path}");
             }
         } catch (Exception $e) {
-            Log::error("ReportArchiver: Failed to archive attachment {$attachment->id} to {$archivePath}. Error: " . $e->getMessage());
+            Log::error("ReportArchiver: Failed to archive attachment {$attachment->id} to {$archivePath}. Error: ".$e->getMessage());
         }
     }
 }

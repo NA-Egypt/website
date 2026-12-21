@@ -6,9 +6,9 @@ use App\Services\InventoryLedgerService;
 use App\Services\MpdfService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
+use Illuminate\Support\Facades\Auth;
 
 class LitLedgerController extends Controller implements HasMiddleware
 {
@@ -22,7 +22,7 @@ class LitLedgerController extends Controller implements HasMiddleware
     private function authorizeAccess(): void
     {
         $user = Auth::user();
-        if (!$user || (!$user->can('view lit ledger') && !$user->hasRole('Lit User') && !$user->hasRole('Store Manager') && !$user->hasRole('rsc') && !$user->hasRole('super admin'))) {
+        if (! $user || (! $user->can('view lit ledger') && ! $user->hasRole('Lit User') && ! $user->hasRole('Store Manager') && ! $user->hasRole('rsc') && ! $user->hasRole('super admin'))) {
             abort(403, 'Unauthorized');
         }
     }
@@ -32,7 +32,7 @@ class LitLedgerController extends Controller implements HasMiddleware
         $this->authorizeAccess();
 
         $monthStr = $request->input('month');
-        $month = $monthStr ? Carbon::parse($monthStr . '-01')->startOfMonth() : Carbon::now()->startOfMonth();
+        $month = $monthStr ? Carbon::parse($monthStr.'-01')->startOfMonth() : Carbon::now()->startOfMonth();
 
         return response()->json([
             'success' => true,
@@ -45,7 +45,7 @@ class LitLedgerController extends Controller implements HasMiddleware
         $this->authorizeAccess();
 
         $monthStr = $request->input('month', Carbon::now()->format('Y-m'));
-        $month = Carbon::parse($monthStr . '-01')->startOfMonth();
+        $month = Carbon::parse($monthStr.'-01')->startOfMonth();
 
         $ledgerData = $ledgerService->getMonthlyLedger($month);
 
@@ -59,7 +59,7 @@ class LitLedgerController extends Controller implements HasMiddleware
         $this->authorizeAccess();
 
         $monthStr = $request->input('month', Carbon::now()->format('Y-m'));
-        $month = Carbon::parse($monthStr . '-01')->startOfMonth();
+        $month = Carbon::parse($monthStr.'-01')->startOfMonth();
 
         $ledgerData = $ledgerService->getMonthlyLedger($month);
 
@@ -71,9 +71,10 @@ class LitLedgerController extends Controller implements HasMiddleware
         $mpdf->WriteHTML($html);
 
         $filename = "inventory_ledger_{$monthStr}.pdf";
+
         return response($mpdf->Output($filename, 'S'), 200)
             ->header('Content-Type', 'application/pdf')
-            ->header('Content-Disposition', 'attachment; filename="' . $filename . '"');
+            ->header('Content-Disposition', 'attachment; filename="'.$filename.'"');
     }
 
     public function exportCsv(Request $request, InventoryLedgerService $ledgerService)
@@ -81,18 +82,18 @@ class LitLedgerController extends Controller implements HasMiddleware
         $this->authorizeAccess();
 
         $monthStr = $request->input('month', Carbon::now()->format('Y-m'));
-        $month = Carbon::parse($monthStr . '-01')->startOfMonth();
+        $month = Carbon::parse($monthStr.'-01')->startOfMonth();
 
         $ledgerData = $ledgerService->getMonthlyLedger($month);
 
         $fileName = "inventory_ledger_{$monthStr}.csv";
 
         $headers = [
-            "Content-type"        => "text/csv; charset=UTF-8",
-            "Content-Disposition" => "attachment; filename={$fileName}",
-            "Pragma"              => "no-cache",
-            "Cache-Control"       => "must-revalidate, post-check=0, pre-check=0",
-            "Expires"             => "0"
+            'Content-type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => "attachment; filename={$fileName}",
+            'Pragma' => 'no-cache',
+            'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
+            'Expires' => '0',
         ];
 
         $columns = [
@@ -119,7 +120,7 @@ class LitLedgerController extends Controller implements HasMiddleware
 
         $callback = function () use ($ledgerData, $columns) {
             $file = fopen('php://output', 'w');
-            fputs($file, "\xEF\xBB\xBF"); // UTF-8 BOM
+            fwrite($file, "\xEF\xBB\xBF"); // UTF-8 BOM
 
             fputcsv($file, $columns);
 

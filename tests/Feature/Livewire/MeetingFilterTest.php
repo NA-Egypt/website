@@ -3,12 +3,14 @@
 namespace Tests\Feature\Livewire;
 
 use App\Livewire\MeetingFilter;
-use App\Models\Meeting;
-use App\Models\Topic;
+use App\Models\City;
 use App\Models\Day;
 use App\Models\Group;
-use App\Models\ServiceBody;
+use App\Models\Meeting;
 use App\Models\Neighborhood;
+use App\Models\ServiceBody;
+use App\Models\Topic;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -27,10 +29,10 @@ class MeetingFilterTest extends TestCase
         $topic = Topic::forceCreate(['id' => 27, 'en_name' => 'Group Business Meeting', 'ar_name' => 'اجتماع عمل المجموعة']);
 
         // 3. Setup parent records
-        $city = \App\Models\City::forceCreate([
+        $city = City::forceCreate([
             'id' => 1,
             'en_name' => 'Cairo',
-            'ar_name' => 'القاهرة'
+            'ar_name' => 'القاهرة',
         ]);
 
         $serviceBody = ServiceBody::forceCreate([
@@ -40,17 +42,17 @@ class MeetingFilterTest extends TestCase
             'day_id' => 6,
             'start_time' => '18:00',
             'end_time' => '19:00',
-            'location' => 'Cairo'
+            'location' => 'Cairo',
         ]);
 
         $neighborhood = Neighborhood::forceCreate([
             'id' => 1,
             'en_name' => 'Heliopolis',
             'ar_name' => 'مصر الجديدة',
-            'city_id' => 1
+            'city_id' => 1,
         ]);
 
-        $user = \App\Models\User::factory()->create();
+        $user = User::factory()->create();
 
         // 4. Setup group
         $group = Group::forceCreate([
@@ -66,7 +68,7 @@ class MeetingFilterTest extends TestCase
             'neighborhood_id' => 1,
             'user_id' => $user->id,
             'ar_address' => 'روكسي',
-            'en_address' => 'Roxy'
+            'en_address' => 'Roxy',
         ]);
 
         // 5. Setup meeting
@@ -80,7 +82,7 @@ class MeetingFilterTest extends TestCase
             'type' => 'closed',
             'lang' => 'arabic',
             'status' => 'available',
-            'recurrence' => ['3rd']
+            'recurrence' => ['3rd'],
         ]);
         $meeting->topics()->attach($topic->id);
 
@@ -100,50 +102,50 @@ class MeetingFilterTest extends TestCase
         $friday = Day::find(7);
         $topic = Topic::forceCreate(['id' => 1, 'en_name' => 'Discussion', 'ar_name' => 'مناقشة']);
         $speakerTopic = Topic::forceCreate(['id' => 2, 'en_name' => 'Speaker', 'ar_name' => 'متحدث']);
-        $city = \App\Models\City::forceCreate(['id' => 2, 'en_name' => 'Giza', 'ar_name' => 'الجيزة']);
+        $city = City::forceCreate(['id' => 2, 'en_name' => 'Giza', 'ar_name' => 'الجيزة']);
         $serviceBody = ServiceBody::forceCreate([
             'id' => 2, 'en_name' => 'Giza', 'ar_name' => 'الجيزة', 'day_id' => 6,
-            'start_time' => '18:00', 'end_time' => '19:00', 'location' => 'Giza'
+            'start_time' => '18:00', 'end_time' => '19:00', 'location' => 'Giza',
         ]);
         $neighborhood = Neighborhood::forceCreate(['id' => 2, 'en_name' => 'Dokki', 'ar_name' => 'الدقي', 'city_id' => 2]);
-        $user = \App\Models\User::factory()->create();
+        $user = User::factory()->create();
         $group = Group::forceCreate([
             'id' => 186, 'en_name' => 'Dokki Group', 'ar_name' => 'مجموعة الدقي', 'group_type' => 'فعلي',
             'ar_gsr_name' => 'Test', 'en_gsr_name' => 'Test', 'phone' => '1234567890', 'location' => 'https://maps.google.com',
             'service_body_id' => 2, 'neighborhood_id' => 2, 'user_id' => $user->id,
-            'ar_address' => 'الدقي', 'en_address' => 'Dokki'
+            'ar_address' => 'الدقي', 'en_address' => 'Dokki',
         ]);
         $weeklyOnlyGroup = Group::forceCreate([
             'id' => 187, 'en_name' => 'Agouza Group', 'ar_name' => 'مجموعة العجوزة', 'group_type' => 'فعلي',
             'ar_gsr_name' => 'Test', 'en_gsr_name' => 'Test', 'phone' => '1234567890', 'location' => '',
             'service_body_id' => 2, 'neighborhood_id' => 2, 'user_id' => $user->id,
-            'ar_address' => 'العجوزة', 'en_address' => 'Agouza'
+            'ar_address' => 'العجوزة', 'en_address' => 'Agouza',
         ]);
 
         // Create a weekly closed meeting for Dokki Group on Thursday
         $weeklyMeeting = Meeting::forceCreate([
             'id' => 320, 'day_id' => 6, 'group_id' => 186, 'topic_id' => 1, 'start_time' => '20:45', 'end_time' => '21:45',
-            'type' => 'closed', 'lang' => 'arabic', 'status' => 'available', 'recurrence' => null
+            'type' => 'closed', 'lang' => 'arabic', 'status' => 'available', 'recurrence' => null,
         ]);
         $weeklyMeeting->topics()->attach($topic->id);
 
         // Create a monthly recurring open meeting on the same day for the same group (recurrence has '1st')
         $monthlyMeeting = Meeting::forceCreate([
             'id' => 321, 'day_id' => 6, 'group_id' => 186, 'topic_id' => 2, 'start_time' => '21:00', 'end_time' => '22:00',
-            'type' => 'open', 'lang' => 'arabic', 'status' => 'available', 'recurrence' => ['1st']
+            'type' => 'open', 'lang' => 'arabic', 'status' => 'available', 'recurrence' => ['1st'],
         ]);
         $monthlyMeeting->topics()->attach($speakerTopic->id);
 
         // Create a weekly-only closed meeting for Agouza Group on Thursday
         Meeting::forceCreate([
             'id' => 322, 'day_id' => 6, 'group_id' => 187, 'topic_id' => 1, 'start_time' => '19:00', 'end_time' => '20:00',
-            'type' => 'closed', 'lang' => 'arabic', 'status' => 'available', 'recurrence' => ['weekly']
+            'type' => 'closed', 'lang' => 'arabic', 'status' => 'available', 'recurrence' => ['weekly'],
         ]);
 
         // Create a standalone monthly meeting on Friday (no weekly sibling on Friday)
         Meeting::forceCreate([
             'id' => 323, 'day_id' => 7, 'group_id' => 187, 'topic_id' => 1, 'start_time' => '20:00', 'end_time' => '21:00',
-            'type' => 'open', 'lang' => 'arabic', 'status' => 'available', 'recurrence' => ['3rd']
+            'type' => 'open', 'lang' => 'arabic', 'status' => 'available', 'recurrence' => ['3rd'],
         ]);
 
         // 1. Default ('weekly') on Thursday -> merges 321 into 320's recurring_variations (no separate card for 321)
@@ -210,15 +212,15 @@ class MeetingFilterTest extends TestCase
         app()->setLocale('en');
 
         // Setup parent and meeting with a group that has GSR phone
-        $city = \App\Models\City::forceCreate(['id' => 10, 'en_name' => 'Giza', 'ar_name' => 'الجيزة']);
+        $city = City::forceCreate(['id' => 10, 'en_name' => 'Giza', 'ar_name' => 'الجيزة']);
         $serviceBody = ServiceBody::forceCreate([
             'id' => 10, 'en_name' => 'Giza Area', 'ar_name' => 'منطقة الجيزة',
-            'day_id' => 1, 'start_time' => '18:00', 'end_time' => '19:00', 'location' => 'Giza'
+            'day_id' => 1, 'start_time' => '18:00', 'end_time' => '19:00', 'location' => 'Giza',
         ]);
         $neighborhood = Neighborhood::forceCreate([
-            'id' => 10, 'en_name' => 'Dokki', 'ar_name' => 'الدقي', 'city_id' => 10
+            'id' => 10, 'en_name' => 'Dokki', 'ar_name' => 'الدقي', 'city_id' => 10,
         ]);
-        $user = \App\Models\User::factory()->create();
+        $user = User::factory()->create();
 
         $group = Group::forceCreate([
             'id' => 250,
@@ -233,7 +235,7 @@ class MeetingFilterTest extends TestCase
             'ar_gsr_name' => 'جون دو',
             'ar_address' => 'الدقي',
             'en_address' => 'Dokki',
-            'location' => 'https://maps.google.com'
+            'location' => 'https://maps.google.com',
         ]);
 
         $topic = Topic::firstOrCreate(['id' => 1], ['en_name' => 'General Topic', 'ar_name' => 'موضوع عام']);
@@ -249,14 +251,14 @@ class MeetingFilterTest extends TestCase
             'end_time' => '20:30',
             'type' => 'open',
             'lang' => 'english',
-            'status' => 'available'
+            'status' => 'available',
         ]);
 
         // 1. As a public guest (unauthenticated): GSR name & phone MUST NOT be in initial HTML
         $this->assertFalse(auth()->check());
         $responseGuest = Livewire::test(MeetingFilter::class);
         $responseGuest->assertSeeHtml('wire:key="meeting-card-450"');
-        $responseGuest->assertSeeHtml('data-contact-url="' . route('meetings.contact', ['meeting' => 450]) . '"');
+        $responseGuest->assertSeeHtml('data-contact-url="'.route('meetings.contact', ['meeting' => 450]).'"');
         $responseGuest->assertSeeHtml('revealed: false');
         $responseGuest->assertSeeHtml('@click="handleNameClick()"');
         $responseGuest->assertSeeHtml('style="display: none;"');

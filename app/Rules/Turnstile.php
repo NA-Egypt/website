@@ -6,13 +6,14 @@ use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Translation\PotentiallyTranslatedString;
 
 class Turnstile implements ValidationRule
 {
     /**
      * Run the validation rule.
      *
-     * @param  \Closure(string, ?string=): \Illuminate\Translation\PotentiallyTranslatedString  $fail
+     * @param  Closure(string, ?string=): PotentiallyTranslatedString  $fail
      */
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
@@ -27,8 +28,9 @@ class Turnstile implements ValidationRule
             return;
         }
 
-        if (empty($value) || !is_string($value)) {
+        if (empty($value) || ! is_string($value)) {
             $fail(__('messages.turnstile_required'));
+
             return;
         }
 
@@ -39,7 +41,7 @@ class Turnstile implements ValidationRule
                 'remoteip' => request()->ip(),
             ]);
 
-            if (!$response->successful() || !$response->json('success')) {
+            if (! $response->successful() || ! $response->json('success')) {
                 Log::warning('Turnstile verification failed', [
                     'errors' => $response->json('error-codes'),
                     'ip' => request()->ip(),
@@ -47,7 +49,7 @@ class Turnstile implements ValidationRule
                 $fail(__('messages.turnstile_failed'));
             }
         } catch (\Throwable $e) {
-            Log::error('Turnstile verification exception: ' . $e->getMessage());
+            Log::error('Turnstile verification exception: '.$e->getMessage());
             $fail(__('messages.turnstile_failed'));
         }
     }

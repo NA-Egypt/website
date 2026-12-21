@@ -4,8 +4,8 @@ namespace Tests\Feature\Api;
 
 use App\Models\CalendarEvent;
 use App\Models\City;
+use App\Models\Day;
 use App\Models\Group;
-use App\Models\Meeting;
 use App\Models\Neighborhood;
 use App\Models\ServiceBody;
 use App\Models\User;
@@ -60,7 +60,7 @@ class CompositeApiTest extends TestCase
                             'whatsapp',
                             'hours',
                             'hours_ar',
-                        ]
+                        ],
                     ],
                     'social_links' => [
                         'facebook',
@@ -70,7 +70,7 @@ class CompositeApiTest extends TestCase
                         'email',
                     ],
                     'upcoming_events',
-                ]
+                ],
             ]);
     }
 
@@ -85,7 +85,7 @@ class CompositeApiTest extends TestCase
                     'helplines',
                     'social_links',
                     'upcoming_events',
-                ]
+                ],
             ]);
     }
 
@@ -111,7 +111,7 @@ class CompositeApiTest extends TestCase
                     'content',
                     'thought_for_the_day',
                     'content_html',
-                ]
+                ],
             ])
             ->assertJsonPath('data.date', '2026-01-10');
     }
@@ -119,7 +119,7 @@ class CompositeApiTest extends TestCase
     public function test_stats_endpoint_returns_live_computed_counters(): void
     {
         $user = User::factory()->create();
-        $day = \App\Models\Day::create([
+        $day = Day::create([
             'ar_name' => 'السبت',
             'en_name' => 'Saturday',
         ]);
@@ -183,7 +183,7 @@ class CompositeApiTest extends TestCase
                     'governorates',
                     'cities',
                     'upcoming_events',
-                ]
+                ],
             ])
             ->assertJsonPath('data.cities', 1)
             ->assertJsonPath('data.in_person_groups', 1)

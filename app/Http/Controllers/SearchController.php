@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\City;
 use App\Models\Group;
-use Illuminate\Http\Request;
 
 class SearchController extends Controller
 {
@@ -14,7 +13,7 @@ class SearchController extends Controller
         $city = City::with([
             'neighborhoods.groups.serviceBody',
             'neighborhoods.groups.neighborhood.city',
-            'neighborhoods.groups.meetings'
+            'neighborhoods.groups.meetings',
         ])->findOrFail($cityId);
 
         // Flatten the groups from all neighborhoods
@@ -25,7 +24,7 @@ class SearchController extends Controller
         // Return a view or JSON response with the groups
         return view('searches.city', [
             'city' => $city,
-            'groups' => $groups
+            'groups' => $groups,
         ]);
     }
 
@@ -36,7 +35,7 @@ class SearchController extends Controller
             'meetings.group',
             'meetings.day',
             'meetings.topic',
-            'meetings.options'
+            'meetings.options',
         ])->findOrFail($groupId);
 
         // Get the meetings associated with the group
@@ -45,8 +44,7 @@ class SearchController extends Controller
         // Return a view with the meetings
         return view('searches.meeting', [
             'group' => $group,
-            'meetings' => $meetings
+            'meetings' => $meetings,
         ]);
     }
-
 }

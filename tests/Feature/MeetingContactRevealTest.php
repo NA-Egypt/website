@@ -2,26 +2,30 @@
 
 namespace Tests\Feature;
 
-use Tests\TestCase;
-use App\Models\Meeting;
-use App\Models\Group;
-use App\Models\DirectOnlineGroup;
+use App\Models\City;
 use App\Models\Day;
+use App\Models\DirectOnlineGroup;
+use App\Models\Group;
+use App\Models\Meeting;
+use App\Models\Neighborhood;
+use App\Models\ServiceBody;
 use App\Models\Topic;
 use App\Models\User;
-use App\Models\City;
-use App\Models\ServiceBody;
-use App\Models\Neighborhood;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
 
 class MeetingContactRevealTest extends TestCase
 {
     use RefreshDatabase;
 
     protected $user;
+
     protected $topic;
+
     protected $day;
+
     protected $serviceBody;
+
     protected $neighborhood;
 
     protected function setUp(): void
@@ -43,7 +47,7 @@ class MeetingContactRevealTest extends TestCase
         $city = City::forceCreate([
             'id' => 1,
             'en_name' => 'Cairo',
-            'ar_name' => 'القاهرة'
+            'ar_name' => 'القاهرة',
         ]);
 
         $this->serviceBody = ServiceBody::forceCreate([
@@ -53,14 +57,14 @@ class MeetingContactRevealTest extends TestCase
             'day_id' => $this->day->id,
             'start_time' => '18:00',
             'end_time' => '19:00',
-            'location' => 'Cairo'
+            'location' => 'Cairo',
         ]);
 
         $this->neighborhood = Neighborhood::forceCreate([
             'id' => 1,
             'en_name' => 'Heliopolis',
             'ar_name' => 'مصر الجديدة',
-            'city_id' => $city->id
+            'city_id' => $city->id,
         ]);
     }
 

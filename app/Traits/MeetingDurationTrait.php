@@ -9,8 +9,8 @@ trait MeetingDurationTrait
     /**
      * Calculate the duration between two times and return it in localized format.
      *
-     * @param string $startTime (formatted as "H:i A", e.g., "08:00 PM")
-     * @param string $endTime (formatted as "H:i A", e.g., "09:30 PM")
+     * @param  string  $startTime  (formatted as "H:i A", e.g., "08:00 PM")
+     * @param  string  $endTime  (formatted as "H:i A", e.g., "09:30 PM")
      * @return string
      */
     public function calculateMeetingDuration($startTime, $endTime)
@@ -60,4 +60,3 @@ trait MeetingDurationTrait
         return "$hours $hourText and $minutes minutes";
     }
 }
-

@@ -8,7 +8,6 @@ use App\Models\Day;
 use App\Models\DirectOnlineGroup;
 use App\Models\Group;
 use App\Models\Meeting;
-use App\Models\WhatsAppBroadcastLog;
 use App\Models\WhatsAppConversation;
 use App\Models\WhatsAppMessage;
 use App\Models\WhatsAppSubscriber;
@@ -19,7 +18,9 @@ use Illuminate\Support\Facades\Log;
 class WhatsAppBotService
 {
     protected WhatsAppClient $client;
+
     protected JftService $jftService;
+
     protected ?string $activeSessionId = null;
 
     public function __construct(WhatsAppClient $client, JftService $jftService)
@@ -40,20 +41,21 @@ class WhatsAppBotService
 
         $this->activeSessionId = $payload['session_id'] ?? $inner['session_id'] ?? null;
 
-        $isFromMe = !empty($inner['is_from_me']) || !empty($inner['from_me']) || !empty($payload['is_from_me']) || !empty($payload['from_me']);
+        $isFromMe = ! empty($inner['is_from_me']) || ! empty($inner['from_me']) || ! empty($payload['is_from_me']) || ! empty($payload['from_me']);
 
         $senderJid = $inner['sender'] ?? $inner['from'] ?? $inner['phone'] ?? $payload['sender'] ?? $payload['from'] ?? $payload['phone'] ?? null;
         $chatJid = $inner['chat'] ?? $inner['to'] ?? $inner['remote_jid'] ?? $payload['chat'] ?? $payload['to'] ?? null;
 
         // If the message is outgoing from our phone, the contact is in chatJid or senderJid
-        $targetJid = ($isFromMe && !empty($chatJid)) ? $chatJid : ($senderJid ?: $chatJid);
+        $targetJid = ($isFromMe && ! empty($chatJid)) ? $chatJid : ($senderJid ?: $chatJid);
 
         $body = trim((string) ($inner['message'] ?? $inner['text'] ?? $inner['body'] ?? $payload['message'] ?? $payload['text'] ?? $payload['body'] ?? ''));
         $messageId = $inner['message_id'] ?? $inner['id'] ?? $payload['message_id'] ?? $payload['id'] ?? null;
         $pushName = $inner['name'] ?? $inner['push_name'] ?? $payload['name'] ?? $payload['push_name'] ?? null;
 
         if (empty($targetJid)) {
-            Log::warning('[WhatsAppBot] Ignored webhook payload without sender/target: ' . json_encode($payload));
+            Log::warning('[WhatsAppBot] Ignored webhook payload without sender/target: '.json_encode($payload));
+
             return;
         }
 
@@ -104,6 +106,7 @@ class WhatsAppBotService
                 $conversation->disableLiveAgent();
                 $conversation->update(['current_step' => null, 'step_data' => null]);
                 Log::info("[WhatsAppBot] Volunteer ended Live Agent takeover from phone for {$phone}; autoreply resumed silently.");
+
                 return;
             }
 
@@ -112,6 +115,7 @@ class WhatsAppBotService
             $conversation->update(['last_interaction_at' => Carbon::now()]);
 
             Log::info("[WhatsAppBot] Recorded volunteer message from phone to {$phone}; Live Agent active.");
+
             return;
         }
 
@@ -134,8 +138,9 @@ class WhatsAppBotService
         ]);
 
         // If master bot automation switch is disabled, skip autoreply
-        if (!config('whatsapp.bot_enabled', true)) {
+        if (! config('whatsapp.bot_enabled', true)) {
             Log::info("[WhatsAppBot] Bot automation disabled; message recorded for {$phone}");
+
             return;
         }
 
@@ -148,21 +153,24 @@ class WhatsAppBotService
             $conversation->update(['current_step' => null, 'step_data' => null]);
             $this->replyAndLog(
                 $conversation,
-                "تم إعادة تفعيل الرد الآلي بنجاح 🤖\nشكراً لتواصلك مع زمالة المدمنين المجهولين - مصر.\n\n" . $this->getMainMenuText(),
+                "تم إعادة تفعيل الرد الآلي بنجاح 🤖\nشكراً لتواصلك مع زمالة المدمنين المجهولين - مصر.\n\n".$this->getMainMenuText(),
                 'menu'
             );
+
             return;
         }
 
         // 2. Check if Live Agent Mode is actively suppressing the bot
         if ($conversation->isLiveAgentActive()) {
             Log::info("[WhatsAppBot] Suppressed autoreply for {$phone}: Live Agent active until {$conversation->live_agent_until}");
+
             return;
         }
 
         // 3. Handle Active Multi-Step Flow (HIGHEST PRIORITY before keyword routing)
         if ($conversation->current_step === 'awaiting_city') {
             $this->handleMeetingCitySelection($conversation, $lowerBody);
+
             return;
         }
 
@@ -186,6 +194,7 @@ class WhatsAppBotService
                 "تم اشتراكك بنجاح في خدمة رسائل \"لليوم فقط\" اليومية 🌅\n\nستصلك القراءة اليومية كل صباح في تمام الساعة 7:00 بتوقيت القاهرة.\n(لإلغاء الاشتراك في أي وقت، أرسل: *الغاء الاشتراك*)",
                 'subscription'
             );
+
             return;
         }
 
@@ -203,53 +212,63 @@ class WhatsAppBotService
                 "تم إلغاء اشتراكك من خدمة رسائل \"لليوم فقط\" بنجاح 🕊️\n\nيمكنك إعادة الاشتراك في أي وقت بإرسال كلمة: *اشتراك* أو رقم *7*.",
                 'subscription'
             );
+
             return;
         }
 
         // 6. Direct Keyword / Numeric Option Triggers
         if (in_array($lowerBody, ['1', 'jft', 'فقط لليوم', 'قراءة اليوم', 'قراءه اليوم', 'today'])) {
             $this->handleJftReading($conversation);
+
             return;
         }
 
         if (in_array($lowerBody, ['2', 'اجتماعات', 'اجتماع', 'meetings', 'مواعيد', 'meeting'])) {
             $this->promptMeetingCitySelection($conversation);
+
             return;
         }
 
         if (in_array($lowerBody, ['3', 'خط المساعدة', 'طوارئ', 'ارقام', 'أرقام', 'helpline', 'تليفون', 'اتصال'])) {
             $this->handleHelplineInfo($conversation);
+
             return;
         }
 
         if (in_array($lowerBody, ['4', 'فعاليات', 'مؤتمرات', 'مؤتمر', 'events', 'حدث'])) {
             $this->handleEventsInfo($conversation);
+
             return;
         }
 
         if (in_array($lowerBody, ['5', 'نماذج', 'مطبوعات', 'استمارات', 'طلب ادبيات', 'forms'])) {
             $this->handleFormsInfo($conversation);
+
             return;
         }
 
         if (in_array($lowerBody, ['6', 'سوشيال', 'social', 'موقع', 'فيس بوك', 'فيسبوك', 'روابط', 'links'])) {
             $this->handleSocialMediaInfo($conversation);
+
             return;
         }
 
         if (in_array($lowerBody, ['0', 'app', 'android', 'apk', 'تطبيق', 'التطبيق', 'اندرويد', 'أندرويد', 'تحميل التطبيق'])) {
             $this->handleAndroidAppInfo($conversation);
+
             return;
         }
 
         if ($lowerBody === '13') {
             $this->handleSaCooperationInfo($conversation);
+
             return;
         }
 
         if (in_array($lowerBody, ['online', 'zoom', 'زووم', 'زوم', 'اونلاين', 'أونلاين', 'اجتماعات اونلاين', 'اجتماعات أونلاين'])) {
             $conversation->update(['current_step' => null, 'step_data' => null]);
             $this->handleOnlineMeetings($conversation);
+
             return;
         }
 
@@ -269,18 +288,18 @@ class WhatsAppBotService
     protected function getMainMenuText(): string
     {
         $menu = "أهلاً بك في واتساب زمالة المدمنين المجهولين - مصر 🇪🇬\n"
-            . "Welcome to NA Egypt WhatsApp Service\n\n"
-            . "الرجاء اختيار رقم الخدمة أو إرسال الكلمة المطلوبة:\n"
-            . "1️⃣ *قراءة لليوم فقط* (Just For Today)\n"
-            . "2️⃣ *البحث عن اجتماعات التعافي* (Find Meetings)\n"
-            . "3️⃣ *أرقام خط المساعدة* (Helpline Numbers)\n"
-            . "4️⃣ *الفعاليات والمؤتمرات* (Upcoming Events)\n"
-            . "5️⃣ *النماذج الإلكترونية وطلب الأدبيات* (Forms & Literature)\n"
-            . "6️⃣ *وسائل التواصل والموقع الرسمي* (Social Media & Website)\n"
-            . "7️⃣ *الاشتراك في رسائل لليوم فقط يومياً* (Daily JFT Broadcast)\n";
+            ."Welcome to NA Egypt WhatsApp Service\n\n"
+            ."الرجاء اختيار رقم الخدمة أو إرسال الكلمة المطلوبة:\n"
+            ."1️⃣ *قراءة لليوم فقط* (Just For Today)\n"
+            ."2️⃣ *البحث عن اجتماعات التعافي* (Find Meetings)\n"
+            ."3️⃣ *أرقام خط المساعدة* (Helpline Numbers)\n"
+            ."4️⃣ *الفعاليات والمؤتمرات* (Upcoming Events)\n"
+            ."5️⃣ *النماذج الإلكترونية وطلب الأدبيات* (Forms & Literature)\n"
+            ."6️⃣ *وسائل التواصل والموقع الرسمي* (Social Media & Website)\n"
+            ."7️⃣ *الاشتراك في رسائل لليوم فقط يومياً* (Daily JFT Broadcast)\n";
 
         $menu .= "0️⃣ *تحميل تطبيق الأندرويد* (Download Android App)\n\n"
-            . "🌐 موقعنا الرسمي: https://naegypt.org";
+            .'🌐 موقعنا الرسمي: https://naegypt.org';
 
         return $menu;
     }
@@ -292,8 +311,8 @@ class WhatsAppBotService
     {
         try {
             $reading = $this->jftService->getReading();
-            $title = !empty($reading['title']) ? $reading['title'] : 'لليوم فقط';
-            $pageDate = !empty($reading['page_date']) ? $reading['page_date'] : Carbon::now('Africa/Cairo')->translatedFormat('j F');
+            $title = ! empty($reading['title']) ? $reading['title'] : 'لليوم فقط';
+            $pageDate = ! empty($reading['page_date']) ? $reading['page_date'] : Carbon::now('Africa/Cairo')->translatedFormat('j F');
             $thought = $reading['thought'] ?? ($reading['thought_for_the_day'] ?? '');
             $quote = $reading['quote'] ?? '';
             $content = $reading['content'] ?? '';
@@ -307,16 +326,16 @@ class WhatsAppBotService
             $cleanContent = trim(preg_replace("/\n{3,}/", "\n\n", $cleanContent));
 
             if (empty($cleanContent)) {
-                $cleanContent = "يمكنك متابعة قراءة لليوم فقط كاملة عبر موقعنا الرسمي.";
+                $cleanContent = 'يمكنك متابعة قراءة لليوم فقط كاملة عبر موقعنا الرسمي.';
             }
 
             // Truncate cleanly for WhatsApp if very long
             if (mb_strlen($cleanContent) > 1500) {
-                $cleanContent = mb_substr($cleanContent, 0, 1500) . "...\n\n(لقراءة النص كاملاً يرجى زيارة موقعنا)";
+                $cleanContent = mb_substr($cleanContent, 0, 1500)."...\n\n(لقراءة النص كاملاً يرجى زيارة موقعنا)";
             }
 
             $message = "📖 *لليوم فقط - {$pageDate}*\n\n"
-                . "📌 *{$title}*\n\n";
+                ."📌 *{$title}*\n\n";
 
             if ($quote) {
                 $cleanQuote = strip_tags($quote);
@@ -330,11 +349,11 @@ class WhatsAppBotService
                 $message .= "✨ *لليوم فقط:* {$cleanThought}\n\n";
             }
 
-            $message .= "🔗 للقراءة كاملة على الموقع: https://naegypt.org/jft";
+            $message .= '🔗 للقراءة كاملة على الموقع: https://naegypt.org/jft';
 
             $this->replyAndLog($conversation, $message, 'jft');
         } catch (\Throwable $e) {
-            Log::error('[WhatsAppBot] Error fetching JFT: ' . $e->getMessage());
+            Log::error('[WhatsAppBot] Error fetching JFT: '.$e->getMessage());
             $this->replyAndLog(
                 $conversation,
                 "📖 يمكنك متابعة قراءة لليوم فقط عبر موقعنا الرسمي:\nhttps://naegypt.org/jft",
@@ -351,14 +370,14 @@ class WhatsAppBotService
         $conversation->update(['current_step' => 'awaiting_city']);
 
         $message = "🔍 *البحث عن اجتماعات التعافي اليوم*\n\n"
-            . "الرجاء اختيار رقم المحافظة أو نوع الاجتماع:\n"
-            . "1️⃣ القاهرة (Cairo)\n"
-            . "2️⃣ الجيزة (Giza)\n"
-            . "3️⃣ الإسكندرية (Alexandria)\n"
-            . "4️⃣ اجتماعات عبر الإنترنت (Online Meetings)\n"
-            . "5️⃣ باقي المحافظات (Other Governorates)\n"
-            . "0️⃣ رجوع للقائمة الرئيسية\n\n"
-            . "🔗 دليل الاجتماعات الكامل: https://naegypt.org/meetings";
+            ."الرجاء اختيار رقم المحافظة أو نوع الاجتماع:\n"
+            ."1️⃣ القاهرة (Cairo)\n"
+            ."2️⃣ الجيزة (Giza)\n"
+            ."3️⃣ الإسكندرية (Alexandria)\n"
+            ."4️⃣ اجتماعات عبر الإنترنت (Online Meetings)\n"
+            ."5️⃣ باقي المحافظات (Other Governorates)\n"
+            ."0️⃣ رجوع للقائمة الرئيسية\n\n"
+            .'🔗 دليل الاجتماعات الكامل: https://naegypt.org/meetings';
 
         $this->replyAndLog($conversation, $message, 'meetings');
     }
@@ -371,6 +390,7 @@ class WhatsAppBotService
         if ($input === '0' || $input === 'رجوع' || $input === 'خروج' || $input === 'انهاء' || $input === 'إنهاء') {
             $conversation->update(['current_step' => null, 'step_data' => null]);
             $this->replyAndLog($conversation, $this->getMainMenuText(), 'menu');
+
             return;
         }
 
@@ -398,10 +418,11 @@ class WhatsAppBotService
 
         if ($isOnline) {
             $this->handleOnlineMeetings($conversation);
+
             return;
         }
 
-        if (!$targetCityName && !$isOther && $this->handleGroupNameSearch($conversation, $input)) {
+        if (! $targetCityName && ! $isOther && $this->handleGroupNameSearch($conversation, $input)) {
             return;
         }
 
@@ -435,6 +456,7 @@ class WhatsAppBotService
                 "لم يتم العثور على اجتماعات مسجلة اليوم في {$cityNameLabel}.\n\nيمكنك البحث في دليل الاجتماعات المحدث بالكامل عبر الرابط:\nhttps://naegypt.org/meetings",
                 'meetings'
             );
+
             return;
         }
 
@@ -487,6 +509,7 @@ class WhatsAppBotService
                 ->get()
                 ->map(function ($m) {
                     $m->relative_day_label = 'اليوم';
+
                     return $m;
                 });
 
@@ -504,6 +527,7 @@ class WhatsAppBotService
                 ->get()
                 ->map(function ($m) {
                     $m->relative_day_label = 'غداً';
+
                     return $m;
                 });
 
@@ -516,6 +540,7 @@ class WhatsAppBotService
                 "🌐 يمكنك متابعة الاجتماعات الأونلاين عبر الإنترنت من خلال الدليل المحدث:\nhttps://naegypt.org/meetings?type=online",
                 'meetings'
             );
+
             return;
         }
 
@@ -582,10 +607,10 @@ class WhatsAppBotService
         $meetingsQuery = Meeting::with(['group.neighborhood.city', 'directOnlineGroup', 'day'])
             ->whereIn('status', ['available', 'active'])
             ->where(function ($q) use ($physicalIds, $onlineIds) {
-                if (!empty($physicalIds)) {
+                if (! empty($physicalIds)) {
                     $q->orWhereIn('group_id', $physicalIds);
                 }
-                if (!empty($onlineIds)) {
+                if (! empty($onlineIds)) {
                     $q->orWhereIn('direct_online_group_id', $onlineIds);
                 }
             })
@@ -598,8 +623,8 @@ class WhatsAppBotService
         $meetings = $meetingsQuery->get();
 
         if ($meetings->isEmpty()) {
-            $matchedNames = $physicalGroups->map(fn($g) => $g->ar_name ?: $g->en_name)
-                ->merge($onlineGroups->map(fn($g) => $g->ar_name ?: $g->en_name))
+            $matchedNames = $physicalGroups->map(fn ($g) => $g->ar_name ?: $g->en_name)
+                ->merge($onlineGroups->map(fn ($g) => $g->ar_name ?: $g->en_name))
                 ->filter()
                 ->unique()
                 ->implode('، ');
@@ -609,6 +634,7 @@ class WhatsAppBotService
                 "📍 *{$matchedNames}*\n\nلا توجد اجتماعات مسجلة لهذه المجموعة اليوم ({$dayArName}).\n\n🔗 يمكنك مراجعة مواعيد المجموعة باقي أيام الأسبوع عبر:\nhttps://naegypt.org/meetings",
                 'meetings'
             );
+
             return true;
         }
 
@@ -643,6 +669,7 @@ class WhatsAppBotService
 
         $message .= "\n🔗 دليل الاجتماعات الكامل:\nhttps://naegypt.org/meetings";
         $this->replyAndLog($conversation, $message, 'meetings');
+
         return true;
     }
 
@@ -652,14 +679,14 @@ class WhatsAppBotService
     protected function handleHelplineInfo(WhatsAppConversation $conversation): void
     {
         $message = "📞 *أرقام خط المساعدة لزمالة المدمنين المجهولين - مصر*\n"
-            . "متاح للمساعدة والرد على جميع الاستفسارات:\n\n"
-            . "📞 *خطوط المساعدة (Regional Helplines):*\n"
-            . "📱 +201006979198\n"
-            . "📱 +201060933888\n\n"
-            . "📞 *خط مساعدة الاسكندرية (Alexandria Helpline):*\n"
-            . "📱 +201503884411\n\n"
-            . "💬 للتحدث مع أحد متطوعي الخدمة عبر واتساب الآن، أرسل رقم: *0* أو كلمة: *متطوع*\n\n"
-            . "🔗 صفحة التواصل بالموقع: https://naegypt.org/contactus";
+            ."متاح للمساعدة والرد على جميع الاستفسارات:\n\n"
+            ."📞 *خطوط المساعدة (Regional Helplines):*\n"
+            ."📱 +201006979198\n"
+            ."📱 +201060933888\n\n"
+            ."📞 *خط مساعدة الاسكندرية (Alexandria Helpline):*\n"
+            ."📱 +201503884411\n\n"
+            ."💬 للتحدث مع أحد متطوعي الخدمة عبر واتساب الآن، أرسل رقم: *0* أو كلمة: *متطوع*\n\n"
+            .'🔗 صفحة التواصل بالموقع: https://naegypt.org/contactus';
 
         $this->replyAndLog($conversation, $message, 'helpline');
     }
@@ -680,6 +707,7 @@ class WhatsAppBotService
                 "📅 لا توجد فعاليات أو مؤتمرات قادمة مسجلة حالياً.\n\n🔗 يمكنك دائماً متابعة جدول الفعاليات والمؤتمرات المحدث عبر الموقع الرسمي:\nhttps://naegypt.org/events",
                 'events'
             );
+
             return;
         }
 
@@ -693,7 +721,7 @@ class WhatsAppBotService
                 $message .= "📍 المكان: {$ev->location}\n";
             }
             if ($ev->description) {
-                $message .= "📝 " . mb_substr(strip_tags($ev->description), 0, 100) . "...\n";
+                $message .= '📝 '.mb_substr(strip_tags($ev->description), 0, 100)."...\n";
             }
             $message .= "───────────────\n";
         }
@@ -708,14 +736,14 @@ class WhatsAppBotService
     protected function handleFormsInfo(WhatsAppConversation $conversation): void
     {
         $message = "📋 *النماذج الإلكترونية وطلب المطبوعات لزمالة المدمنين المجهولين - مصر:*\n\n"
-            . "1️⃣ *طلب التعاون مع الزمالة (للمؤسسات والجهات الطبية والإعلامية):*\n"
-            . "🔗 https://naegypt.org/cooperation\n\n"
-            . "2️⃣ *استمارة طلب الأدبيات والمطبوعات (للمجموعات واللجان الخدمية):*\n"
-            . "🔗 https://naegypt.org/literature-requests/create\n\n"
-            . "3️⃣ *قراءة وتحميل الأدبيات المعتمدة مجاناً:*\n"
-            . "🔗 https://naegypt.org/literature\n\n"
-            . "4️⃣ *استمارة التواصل العامة (اتصل بنا):*\n"
-            . "🔗 https://naegypt.org/contactus";
+            ."1️⃣ *طلب التعاون مع الزمالة (للمؤسسات والجهات الطبية والإعلامية):*\n"
+            ."🔗 https://naegypt.org/cooperation\n\n"
+            ."2️⃣ *استمارة طلب الأدبيات والمطبوعات (للمجموعات واللجان الخدمية):*\n"
+            ."🔗 https://naegypt.org/literature-requests/create\n\n"
+            ."3️⃣ *قراءة وتحميل الأدبيات المعتمدة مجاناً:*\n"
+            ."🔗 https://naegypt.org/literature\n\n"
+            ."4️⃣ *استمارة التواصل العامة (اتصل بنا):*\n"
+            .'🔗 https://naegypt.org/contactus';
 
         $this->replyAndLog($conversation, $message, 'forms');
     }
@@ -726,14 +754,14 @@ class WhatsAppBotService
     protected function handleSocialMediaInfo(WhatsAppConversation $conversation): void
     {
         $message = "🌐 *وسائل التواصل الرسمي لزمالة المدمنين المجهولين - مصر:*\n\n"
-            . "💻 *الموقع الإلكتروني الرسمي:*\n"
-            . "https://naegypt.org\n\n"
-            . "📘 *صفحة فيسبوك الرسمية (Facebook):*\n"
-            . "https://www.facebook.com/naegypt.org\n\n"
-            . "📺 *قناة يوتيوب (YouTube):*\n"
-            . "https://www.youtube.com/@naegypt\n\n"
-            . "✉️ *البريد الإلكتروني العام:*\n"
-            . "info@naegypt.org";
+            ."💻 *الموقع الإلكتروني الرسمي:*\n"
+            ."https://naegypt.org\n\n"
+            ."📘 *صفحة فيسبوك الرسمية (Facebook):*\n"
+            ."https://www.facebook.com/naegypt.org\n\n"
+            ."📺 *قناة يوتيوب (YouTube):*\n"
+            ."https://www.youtube.com/@naegypt\n\n"
+            ."✉️ *البريد الإلكتروني العام:*\n"
+            .'info@naegypt.org';
 
         $this->replyAndLog($conversation, $message, 'social');
     }
@@ -744,9 +772,9 @@ class WhatsAppBotService
     protected function handleAndroidAppInfo(WhatsAppConversation $conversation): void
     {
         $message = "📱 *تطبيق زمالة المدمنين المجهولين - مصر للأندرويد*\n"
-            . "NA Egypt Android App\n\n"
-            . "⬇️ رابط التحميل المباشر (APK):\n"
-            . "https://naegypt.org/apk/direct-download";
+            ."NA Egypt Android App\n\n"
+            ."⬇️ رابط التحميل المباشر (APK):\n"
+            .'https://naegypt.org/apk/direct-download';
 
         $this->replyAndLog($conversation, $message, 'app');
     }
@@ -757,9 +785,9 @@ class WhatsAppBotService
     protected function handleSaCooperationInfo(WhatsAppConversation $conversation): void
     {
         $message = "زمالة مدمني الجنس المجهولين (SA) هي زمالة مستقلة عن المدمنين المجهولين (NA)، ولا يوجد أي انتساب أو ارتباط بين الزمالتين.\n"
-            . "للاستفسار عن برنامجهم واجتماعاتهم، يمكنكم التواصل معهم مباشرةً عبر البريد الإلكتروني:\n"
-            . "arabessay@gmail.com\n"
-            . "تُقدَّم هذه المعلومات بناءً على طلبكم، بروح من التعاون دون الانتساب، ولا يمثل ذلك تأييدًا أو توصية ببرنامج آخر.";
+            ."للاستفسار عن برنامجهم واجتماعاتهم، يمكنكم التواصل معهم مباشرةً عبر البريد الإلكتروني:\n"
+            ."arabessay@gmail.com\n"
+            .'تُقدَّم هذه المعلومات بناءً على طلبكم، بروح من التعاون دون الانتساب، ولا يمثل ذلك تأييدًا أو توصية ببرنامج آخر.';
 
         $this->replyAndLog($conversation, $message, 'sa');
     }
@@ -771,6 +799,7 @@ class WhatsAppBotService
     {
         $arabicIndic = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
         $standard = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+
         return str_replace($arabicIndic, $standard, $str);
     }
 

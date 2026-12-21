@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter;
+use Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect;
 use Tests\TestCase;
 
 class ContactUsRecaptchaSafeTest extends TestCase
@@ -14,8 +16,8 @@ class ContactUsRecaptchaSafeTest extends TestCase
     public function test_contact_form_displays_correctly()
     {
         $this->withoutMiddleware([
-            \Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect::class,
-            \Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter::class,
+            LocaleSessionRedirect::class,
+            LaravelLocalizationRedirectFilter::class,
         ]);
 
         $response = $this->get(route('contactus.create'));
@@ -29,8 +31,8 @@ class ContactUsRecaptchaSafeTest extends TestCase
     public function test_contact_form_has_required_fields()
     {
         $this->withoutMiddleware([
-            \Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect::class,
-            \Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter::class,
+            LocaleSessionRedirect::class,
+            LaravelLocalizationRedirectFilter::class,
         ]);
 
         $response = $this->get(route('contactus.create'));

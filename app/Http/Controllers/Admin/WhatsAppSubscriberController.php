@@ -6,9 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Jobs\SendWhatsAppBroadcast;
 use App\Jobs\SendWhatsAppBulkCsvBroadcast;
 use App\Models\WhatsAppBroadcastLog;
-use App\Models\WhatsAppSubscriber;
 use App\Models\WhatsAppConversation;
 use App\Models\WhatsAppMessage;
+use App\Models\WhatsAppSubscriber;
 use App\Services\WhatsApp\WhatsAppClient;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
@@ -98,7 +98,7 @@ class WhatsAppSubscriberController extends Controller
         $csvContent = stream_get_contents($output);
         fclose($output);
 
-        return response($bom . $csvContent, 200, $headers);
+        return response($bom.$csvContent, 200, $headers);
     }
 
     /**
@@ -123,14 +123,15 @@ class WhatsAppSubscriberController extends Controller
 
         $file = $request->file('csv_file');
         $handle = fopen($file->getRealPath(), 'r');
-        if (!$handle) {
+        if (! $handle) {
             return back()->with('error', __('messages.whatsapp_csv_read_failed'));
         }
 
         // Detect BOM or skip header
         $rawHeader = fgetcsv($handle);
-        if (!$rawHeader) {
+        if (! $rawHeader) {
             fclose($handle);
+
             return back()->with('error', __('messages.whatsapp_csv_empty'));
         }
 
@@ -147,8 +148,9 @@ class WhatsAppSubscriberController extends Controller
             }
         }
 
-        if (!isset($headerMap['phone'])) {
+        if (! isset($headerMap['phone'])) {
             fclose($handle);
+
             return back()->with('error', __('messages.whatsapp_csv_missing_phone_column'));
         }
 
@@ -167,7 +169,7 @@ class WhatsAppSubscriberController extends Controller
             if ($recentlySentConvs->isNotEmpty()) {
                 $recentlySentPhones = WhatsAppConversation::whereIn('id', $recentlySentConvs)
                     ->pluck('phone')
-                    ->map(fn($p) => $client->normalizePhone($p))
+                    ->map(fn ($p) => $client->normalizePhone($p))
                     ->flip()
                     ->toArray();
             }
@@ -198,6 +200,7 @@ class WhatsAppSubscriberController extends Controller
             // Exclude if already sent in the last 48 hours
             if ($excludeRecent && isset($recentlySentPhones[$phone])) {
                 $skippedCount++;
+
                 continue;
             }
 
@@ -216,6 +219,7 @@ class WhatsAppSubscriberController extends Controller
             if ($skippedCount > 0) {
                 return back()->with('error', __('messages.whatsapp_csv_all_already_sent', ['count' => $skippedCount]));
             }
+
             return back()->with('error', __('messages.whatsapp_csv_no_valid_recipients'));
         }
 
@@ -232,18 +236,18 @@ class WhatsAppSubscriberController extends Controller
         $enableCooldown = $request->boolean('enable_cooldown', true);
         $appendOptout = $request->boolean('append_optout', false);
 
-        $initLogMsg = "[00:00:00] Initialized campaign for " . count($recipients) . " recipients (safety batch cap: {$sessionCap})";
+        $initLogMsg = '[00:00:00] Initialized campaign for '.count($recipients)." recipients (safety batch cap: {$sessionCap})";
         if ($skippedCount > 0) {
             $initLogMsg .= " (automatically excluded {$skippedCount} contacts who already received this campaign in past {$excludeHours}h).";
         } else {
-            $initLogMsg .= ".";
+            $initLogMsg .= '.';
         }
 
         // Record Broadcast Log
         $log = WhatsAppBroadcastLog::create([
             'channel' => 'bulk_csv',
             'device_id' => $deviceId,
-            'title' => 'Bulk CSV Campaign (' . count($recipients) . ' ' . __('messages.contacts') . ')',
+            'title' => 'Bulk CSV Campaign ('.count($recipients).' '.__('messages.contacts').')',
             'total_recipients' => count($recipients),
             'successful_count' => 0,
             'failed_count' => 0,
@@ -283,7 +287,7 @@ class WhatsAppSubscriberController extends Controller
 
         $flashMsg = __('messages.whatsapp_bulk_dispatched_successfully');
         if ($skippedCount > 0) {
-            $flashMsg .= " (" . __('messages.whatsapp_excluded_already_sent_notice', ['count' => $skippedCount]) . ")";
+            $flashMsg .= ' ('.__('messages.whatsapp_excluded_already_sent_notice', ['count' => $skippedCount]).')';
         }
 
         if ($request->wantsJson()) {
@@ -313,7 +317,7 @@ class WhatsAppSubscriberController extends Controller
 
         return response()->json([
             'id' => $broadcast->id,
-            'title' => $broadcast->title ?: ('Bulk Campaign #' . $broadcast->id),
+            'title' => $broadcast->title ?: ('Bulk Campaign #'.$broadcast->id),
             'status' => $broadcast->status,
             'total' => $broadcast->total_recipients,
             'successful' => $broadcast->successful_count,
@@ -354,6 +358,7 @@ class WhatsAppSubscriberController extends Controller
                     'error' => __('messages.whatsapp_broadcast_not_paused'),
                 ], 422);
             }
+
             return back()->with('error', __('messages.whatsapp_broadcast_not_paused'));
         }
 
@@ -361,7 +366,7 @@ class WhatsAppSubscriberController extends Controller
         $status = $client->getDeviceStatus($deviceId);
 
         // If the original device is disconnected, automatically fallback to any currently logged-in device
-        if (!($status['connected'] ?? false)) {
+        if (! ($status['connected'] ?? false)) {
             $devicesList = $client->listDevices();
             $connectedFallback = null;
             foreach ($devicesList['devices'] ?? [] as $dev) {
@@ -382,6 +387,7 @@ class WhatsAppSubscriberController extends Controller
                         'error' => __('messages.whatsapp_cannot_resume_device_disconnected'),
                     ], 422);
                 }
+
                 return back()->with('error', __('messages.whatsapp_cannot_resume_device_disconnected'));
             }
         }
@@ -456,8 +462,9 @@ class WhatsAppSubscriberController extends Controller
         }
 
         $header = fgetcsv($handle);
-        if (!$header) {
+        if (! $header) {
             fclose($handle);
+
             return back()->with('error', __('messages.whatsapp_csv_empty_or_invalid'));
         }
 
@@ -476,8 +483,9 @@ class WhatsAppSubscriberController extends Controller
             }
         }
 
-        if (!isset($headerMap['phone'])) {
+        if (! isset($headerMap['phone'])) {
             fclose($handle);
+
             return back()->with('error', __('messages.whatsapp_csv_missing_phone_column'));
         }
 
@@ -517,7 +525,7 @@ class WhatsAppSubscriberController extends Controller
             return back()->with('error', __('messages.whatsapp_csv_no_valid_recipients'));
         }
 
-        $title = !empty($validated['title']) ? $validated['title'] : 'كشف حضور مؤتمر مسار يجمعنا (' . count($recipients) . ' مشارك)';
+        $title = ! empty($validated['title']) ? $validated['title'] : 'كشف حضور مؤتمر مسار يجمعنا ('.count($recipients).' مشارك)';
 
         // Find existing convention_attendees log or create new one
         $log = WhatsAppBroadcastLog::where('channel', 'convention_attendees')->latest()->first();

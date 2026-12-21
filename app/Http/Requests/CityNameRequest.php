@@ -26,14 +26,12 @@ class CityNameRequest extends FormRequest
             'ar_name' => 'required|min:3|regex:/^[\p{Arabic}0-9 ]+$/u',
             'en_name' => 'required|min:3|regex:/^[A-Za-z0-9 ]+$/u',
             'latitude' => 'nullable|numeric|between:-90,90',
-            'longitude' => 'nullable|numeric|between:-180,180'
+            'longitude' => 'nullable|numeric|between:-180,180',
         ];
     }
 
     /**
      * Get the custom messages for validation errors.
-     *
-     * @return array
      */
     public function messages(): array
     {
@@ -43,7 +41,7 @@ class CityNameRequest extends FormRequest
             'ar_name.required' => __('messages.This field is required'),
             'en_name.required' => __('messages.This field is required'),
             'ar_name.min' => __('messages.You must insert 3 characters at least'),
-            'en_name.min' => __('messages.You must insert 3 characters at least')
+            'en_name.min' => __('messages.You must insert 3 characters at least'),
         ];
     }
 }

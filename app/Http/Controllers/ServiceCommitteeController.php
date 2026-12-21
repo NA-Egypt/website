@@ -4,13 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\ServiceCommittee;
 use App\Models\User;
+use App\Traits\PaginatesDataTables;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
-
-use App\Traits\PaginatesDataTables;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 
 class ServiceCommitteeController extends Controller implements HasMiddleware
 {
@@ -42,18 +41,19 @@ class ServiceCommitteeController extends Controller implements HasMiddleware
             $serviceCommittees = $this->paginateDataTable($query, $request, ['ar_name', 'en_name', 'email', 'chairman_name', 'chairman_phone']);
 
             $locale = app()->getLocale();
-            $serviceCommittees->getCollection()->transform(function($item) use ($locale) {
+            $serviceCommittees->getCollection()->transform(function ($item) use ($locale) {
                 $item->primary_name = $locale === 'ar' ? ($item->ar_name ?: $item->en_name) : ($item->en_name ?: $item->ar_name);
                 $item->secondary_name = $locale === 'ar' ? $item->en_name : $item->ar_name;
                 $item->workgroups_count = $item->workgroups_count ?? 0;
-                $item->workgroups_list = $item->workgroups ? $item->workgroups->map(function($w) use ($locale) {
+                $item->workgroups_list = $item->workgroups ? $item->workgroups->map(function ($w) use ($locale) {
                     return [
                         'id' => $w->id,
                         'name' => $locale === 'ar' ? ($w->ar_name ?: $w->en_name) : ($w->en_name ?: $w->ar_name),
                         'status' => $w->status,
-                        'type' => $w->workgroup_type
+                        'type' => $w->workgroup_type,
                     ];
                 })->values()->all() : [];
+
                 return $item;
             });
 
@@ -61,15 +61,15 @@ class ServiceCommitteeController extends Controller implements HasMiddleware
         }
 
         $kpiStats = [
-            'total_committees'  => ServiceCommittee::committeesOnly()->count(),
-            'total_workgroups'  => ServiceCommittee::workgroupsOnly()->count(),
+            'total_committees' => ServiceCommittee::committeesOnly()->count(),
+            'total_workgroups' => ServiceCommittee::workgroupsOnly()->count(),
             'active_committees' => ServiceCommittee::committeesOnly()->active()->count(),
-            'officers_count'    => ServiceCommittee::committeesOnly()->whereNotNull('user_id')->count(),
+            'officers_count' => ServiceCommittee::committeesOnly()->whereNotNull('user_id')->count(),
         ];
 
         return view('serviceCommittee.index', [
             'serviceCommittees' => collect(),
-            'kpiStats'          => $kpiStats
+            'kpiStats' => $kpiStats,
         ]);
     }
 
@@ -101,7 +101,7 @@ class ServiceCommitteeController extends Controller implements HasMiddleware
     {
         $users = User::all();
 
-        return view('serviceCommittee.create', ['users'=>$users]);
+        return view('serviceCommittee.create', ['users' => $users]);
     }
 
     /**
@@ -126,7 +126,7 @@ class ServiceCommitteeController extends Controller implements HasMiddleware
         $fields = $request->except('logo');
 
         if (isset($fields['email']) && is_numeric($fields['email'])) {
-            $user = User::find((int)$fields['email']);
+            $user = User::find((int) $fields['email']);
             if ($user) {
                 $fields['user_id'] = $user->id;
                 $fields['email'] = $user->email;
@@ -166,6 +166,7 @@ class ServiceCommitteeController extends Controller implements HasMiddleware
     {
         Gate::authorize('update', $serviceCommittee);
         $users = User::all();
+
         return view('serviceCommittee.edit', ['serviceCommittee' => $serviceCommittee, 'users' => $users]);
     }
 
@@ -175,7 +176,7 @@ class ServiceCommitteeController extends Controller implements HasMiddleware
     public function update(Request $request, ServiceCommittee $serviceCommittee)
     {
         Gate::authorize('update', $serviceCommittee);
-        
+
         $request->validate([
             'ar_name' => 'required|string|max:255',
             'en_name' => 'required|string|max:255',
@@ -192,7 +193,7 @@ class ServiceCommitteeController extends Controller implements HasMiddleware
 
         $fields = $request->except('logo');
         if (isset($fields['email']) && is_numeric($fields['email'])) {
-            $user = User::find((int)$fields['email']);
+            $user = User::find((int) $fields['email']);
             if ($user) {
                 $fields['user_id'] = $user->id;
                 $fields['email'] = $user->email;

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Prunable;
 
@@ -18,7 +19,7 @@ class Transaction extends Model
         'ip_address',
         'user_agent',
         'url',
-        'user_id'
+        'user_id',
     ];
 
     protected $casts = [
@@ -30,7 +31,7 @@ class Transaction extends Model
     /**
      * Get the prunable model query.
      */
-    public function pruning(): \Illuminate\Database\Eloquent\Builder
+    public function pruning(): Builder
     {
         return static::where('created_at', '<=', now()->subDays(90));
     }
@@ -40,7 +41,8 @@ class Transaction extends Model
         return $this->belongsTo(User::class); // Optional: Link the transaction to a user
     }
 
-    public function groups() {
+    public function groups()
+    {
         return $this->belongsTo(Group::class);
     }
 }

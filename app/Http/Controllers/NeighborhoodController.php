@@ -3,10 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\City;
+use App\Models\Group;
 use App\Models\Neighborhood;
-use Illuminate\Http\Request;
-
 use App\Traits\PaginatesDataTables;
+use Illuminate\Http\Request;
 
 class NeighborhoodController extends Controller
 {
@@ -35,13 +35,14 @@ class NeighborhoodController extends Controller
             $neighborhoods = $this->paginateDataTable($query, $request, ['ar_name', 'en_name', 'city.ar_name', 'city.en_name']);
 
             $locale = app()->getLocale();
-            $neighborhoods->getCollection()->transform(function($n) use ($locale) {
+            $neighborhoods->getCollection()->transform(function ($n) use ($locale) {
                 $n->primary_name = $locale === 'ar' ? ($n->ar_name ?: $n->en_name) : ($n->en_name ?: $n->ar_name);
                 $n->secondary_name = $locale === 'ar' ? $n->en_name : $n->ar_name;
                 $n->city_name = $n->city ? ($locale === 'ar' ? ($n->city->ar_name ?: $n->city->en_name) : ($n->city->en_name ?: $n->city->ar_name)) : 'N/A';
                 $n->city_subname = $n->city ? ($locale === 'ar' ? $n->city->en_name : $n->city->ar_name) : '';
                 $n->groups_count = $n->groups_count ?? 0;
-                $n->coordinates = ($n->latitude && $n->longitude) ? ($n->latitude . ', ' . $n->longitude) : null;
+                $n->coordinates = ($n->latitude && $n->longitude) ? ($n->latitude.', '.$n->longitude) : null;
+
                 return $n;
             });
 
@@ -50,16 +51,16 @@ class NeighborhoodController extends Controller
 
         $kpiStats = [
             'total_neighborhoods' => Neighborhood::count(),
-            'total_cities'        => City::count(),
-            'total_groups'        => \App\Models\Group::whereNotNull('neighborhood_id')->count(),
+            'total_cities' => City::count(),
+            'total_groups' => Group::whereNotNull('neighborhood_id')->count(),
         ];
 
         $cities = City::all(['id', 'ar_name', 'en_name']);
 
         return view('nieghborhood.index', [
             'neighborhoods' => collect(),
-            'kpiStats'      => $kpiStats,
-            'cities'        => $cities
+            'kpiStats' => $kpiStats,
+            'cities' => $cities,
         ]);
     }
 
@@ -69,7 +70,7 @@ class NeighborhoodController extends Controller
     public function create()
     {
         $cities = City::all();
-        
+
         return view('nieghborhood.create', ['cities' => $cities]);
     }
 
@@ -79,19 +80,19 @@ class NeighborhoodController extends Controller
     public function store(Request $request)
     {
         $fields = request()->validate([
-            'ar_name'      => 'required|min:3|regex:/^[\p{Arabic}0-9 ]+$/u',
-            'en_name'      => 'required|min:3|regex:/^[A-Za-z0-9 ]+$/u',
-            'city_id'      => 'required',
-            'latitude'     => 'nullable|numeric|between:-90,90',
-            'longitude'    => 'nullable|numeric|between:-180,180'
+            'ar_name' => 'required|min:3|regex:/^[\p{Arabic}0-9 ]+$/u',
+            'en_name' => 'required|min:3|regex:/^[A-Za-z0-9 ]+$/u',
+            'city_id' => 'required',
+            'latitude' => 'nullable|numeric|between:-90,90',
+            'longitude' => 'nullable|numeric|between:-180,180',
         ], [
-            'ar_name.regex'     => __('messages.The Arabic name must contain only Arabic letters.'),
-            'en_name.regex'     => __('messages.The English name must contain only English letters.'),
-            'ar_name.required'  => __('messages.This field is required'),
-            'en_name.required'  => __('messages.This field is required'),
-            'ar_name.min'       => __('messages.You must insert 3 characters at least'),
-            'en_name.min'       => __('messages.You must insert 3 characters at least'),
-            'city_id.required'  => __('messages.This field is required')
+            'ar_name.regex' => __('messages.The Arabic name must contain only Arabic letters.'),
+            'en_name.regex' => __('messages.The English name must contain only English letters.'),
+            'ar_name.required' => __('messages.This field is required'),
+            'en_name.required' => __('messages.This field is required'),
+            'ar_name.min' => __('messages.You must insert 3 characters at least'),
+            'en_name.min' => __('messages.You must insert 3 characters at least'),
+            'city_id.required' => __('messages.This field is required'),
         ]);
 
         Neighborhood::create($fields);
@@ -106,7 +107,7 @@ class NeighborhoodController extends Controller
     {
         $cities = City::all();
 
-        return view('nieghborhood.edit', ['neighborhood'=>$neighborhood, 'cities'=>$cities]);
+        return view('nieghborhood.edit', ['neighborhood' => $neighborhood, 'cities' => $cities]);
     }
 
     /**
@@ -115,19 +116,19 @@ class NeighborhoodController extends Controller
     public function update(Request $request, Neighborhood $neighborhood)
     {
         $fields = request()->validate([
-            'ar_name'      => 'required|min:3|regex:/^[\p{Arabic}0-9 ]+$/u',
-            'en_name'      => 'required|min:3|regex:/^[A-Za-z0-9 ]+$/u',
-            'city_id'      => 'required',
-            'latitude'     => 'nullable|numeric|between:-90,90',
-            'longitude'    => 'nullable|numeric|between:-180,180'
+            'ar_name' => 'required|min:3|regex:/^[\p{Arabic}0-9 ]+$/u',
+            'en_name' => 'required|min:3|regex:/^[A-Za-z0-9 ]+$/u',
+            'city_id' => 'required',
+            'latitude' => 'nullable|numeric|between:-90,90',
+            'longitude' => 'nullable|numeric|between:-180,180',
         ], [
-            'ar_name.regex'     => __('messages.The Arabic name must contain only Arabic letters.'),
-            'en_name.regex'     => __('messages.The English name must contain only English letters.'),
-            'ar_name.required'  => __('messages.This field is required'),
-            'en_name.required'  => __('messages.This field is required'),
-            'ar_name.min'       => __('messages.You must insert 3 characters at least'),
-            'en_name.min'       => __('messages.You must insert 3 characters at least'),
-            'city_id.required'  => __('messages.This field is required')
+            'ar_name.regex' => __('messages.The Arabic name must contain only Arabic letters.'),
+            'en_name.regex' => __('messages.The English name must contain only English letters.'),
+            'ar_name.required' => __('messages.This field is required'),
+            'en_name.required' => __('messages.This field is required'),
+            'ar_name.min' => __('messages.You must insert 3 characters at least'),
+            'en_name.min' => __('messages.You must insert 3 characters at least'),
+            'city_id.required' => __('messages.This field is required'),
         ]);
 
         $neighborhood->update($fields);

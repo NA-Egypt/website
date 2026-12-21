@@ -2,35 +2,43 @@
 
 namespace App\Livewire;
 
-use Livewire\Component;
-use App\Models\ServiceBody;
 use App\Models\City;
+use App\Models\ServiceBody;
+use Livewire\Component;
 
 class MeetingExportWizard extends Component
 {
     public $step = 1;
+
     public $exportType = 'service_bodies'; // default criteria type: 'cities' or 'service_bodies'
+
     public $serviceBodies = [];
+
     public $selectedServiceBodies = [];
+
     public $cities = [];
+
     public $selectedCities = [];
+
     public $selectedFields = ['topic', 'time', 'type', 'lang']; // default fields
+
     public $pageSize = 'A4'; // default paper size
+
     public $isModal = false;
 
     public function mount()
     {
         // Load service bodies and cities for selection
         $this->serviceBodies = ServiceBody::orderBy('ar_name')->get()->toArray();
-        $this->cities = City::whereHas('neighborhoods.groups', function($g) {
+        $this->cities = City::whereHas('neighborhoods.groups', function ($g) {
             $g->whereNotIn('group_type', ['اونلاين', 'اون لاين', 'online'])
-              ->whereHas('meetings', function($m) {
-                  $m->where('status', 'available');
-              });
+                ->whereHas('meetings', function ($m) {
+                    $m->where('status', 'available');
+                });
         })
-        ->orderBy('ar_name')
-        ->get()
-        ->toArray();
+            ->orderBy('ar_name')
+            ->get()
+            ->toArray();
     }
 
     public function updatedSelectedCities($value)
@@ -58,19 +66,23 @@ class MeetingExportWizard extends Component
         if ($this->exportType === 'cities') {
             if (empty($this->selectedCities)) {
                 $this->addError('selectedCities', 'يجب اختيار مدينة واحدة على الأقل.');
+
                 return;
             }
             if (count($this->selectedCities) > 3) {
                 $this->addError('selectedCities', 'يمكنك اختيار 3 مدن كحد أقصى.');
+
                 return;
             }
         } else {
             if (empty($this->selectedServiceBodies)) {
                 $this->addError('selectedServiceBodies', 'يجب اختيار جهة خدمة واحدة على الأقل.');
+
                 return;
             }
             if (count($this->selectedServiceBodies) > 2) {
                 $this->addError('selectedServiceBodies', 'يمكنك اختيار هيئتين خدميتين كحد أقصى.');
+
                 return;
             }
         }
@@ -87,6 +99,7 @@ class MeetingExportWizard extends Component
     {
         if (empty($this->selectedFields)) {
             $this->addError('selectedFields', 'يجب اختيار حقل واحد على الأقل للتصدير.');
+
             return;
         }
 

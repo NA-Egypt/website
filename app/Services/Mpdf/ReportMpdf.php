@@ -27,6 +27,7 @@ class ReportMpdf extends Mpdf
         $getPrivate = function (string $propName) {
             $prop = new ReflectionProperty(Mpdf::class, $propName);
             $prop->setAccessible(true);
+
             return $prop->getValue($this);
         };
 
@@ -112,7 +113,7 @@ class ReportMpdf extends Mpdf
         // before `if ($movepage) { $this->mpdf->AddPage(); }`.
         // Restore the start page's stream and table state so dry-run table backgrounds/counters
         // leave no artifacts on the previous page.
-        if ($this->closingKeepBlock && !$this->keep_block_together && $this->ktSnapshot !== null) {
+        if ($this->closingKeepBlock && ! $this->keep_block_together && $this->ktSnapshot !== null) {
             $startPage = $this->ktSnapshot['startPage'];
             if ($startPage > 0 && $this->ktSnapshot['pageContent'] !== null) {
                 $this->pages[$startPage] = $this->ktSnapshot['pageContent'];

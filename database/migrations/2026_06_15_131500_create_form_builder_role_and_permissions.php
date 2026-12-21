@@ -1,10 +1,8 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
-use Spatie\Permission\Models\Role;
 use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
 return new class extends Migration
 {
@@ -15,7 +13,7 @@ return new class extends Migration
     {
         $permission = Permission::firstOrCreate(['name' => 'manage own forms', 'guard_name' => 'web']);
         $role = Role::firstOrCreate(['name' => 'Form Builder', 'guard_name' => 'web']);
-        
+
         $role->givePermissionTo($permission);
 
         // Also assign the permission to existing roles: Committees, ServiceBody, rsc
@@ -33,7 +31,7 @@ return new class extends Migration
     public function down(): void
     {
         $permission = Permission::where('name', 'manage own forms')->where('guard_name', 'web')->first();
-        
+
         if ($permission) {
             // Revoke permission from roles before deleting
             foreach (['Committees', 'ServiceBody', 'rsc', 'Form Builder'] as $roleName) {

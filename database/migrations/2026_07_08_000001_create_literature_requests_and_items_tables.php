@@ -4,8 +4,10 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration {
-    public function up(): void {
+return new class extends Migration
+{
+    public function up(): void
+    {
         Schema::create('literature_requests', function (Blueprint $table) {
             $table->id();
             $table->foreignId('group_id')->nullable()->constrained('groups')->onDelete('cascade');
@@ -29,7 +31,8 @@ return new class extends Migration {
         });
     }
 
-    public function down(): void {
+    public function down(): void
+    {
         Schema::dropIfExists('literature_request_items');
         Schema::dropIfExists('literature_requests');
     }

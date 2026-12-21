@@ -16,7 +16,9 @@ class EventApiTest extends TestCase
     use RefreshDatabase;
 
     private Day $day;
+
     private ServiceBody $serviceBody;
+
     private User $user;
 
     protected function setUp(): void
@@ -67,8 +69,8 @@ class EventApiTest extends TestCase
                         'day',
                         'created_at',
                         'updated_at',
-                    ]
-                ]
+                    ],
+                ],
             ]);
     }
 
@@ -91,7 +93,7 @@ class EventApiTest extends TestCase
                     'name' => 'Workshop 2026',
                     'description' => 'Public relations workshop',
                     'date' => '2026-11-20',
-                ]
+                ],
             ]);
     }
 
@@ -147,7 +149,7 @@ class EventApiTest extends TestCase
                     'date' => '2026-12-15',
                     'service_body_id' => $this->serviceBody->id,
                     'day_id' => $this->day->id,
-                ]
+                ],
             ]);
 
         $this->assertDatabaseHas('events', [
@@ -188,7 +190,7 @@ class EventApiTest extends TestCase
                 'data' => [
                     'id' => $event->id,
                     'name' => 'Updated Event Name',
-                ]
+                ],
             ]);
 
         $this->assertDatabaseHas('events', [

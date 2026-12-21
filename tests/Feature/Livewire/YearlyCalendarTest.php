@@ -4,11 +4,12 @@ namespace Tests\Feature\Livewire;
 
 use App\Livewire\YearlyCalendar;
 use App\Models\CalendarEvent;
-use Spatie\Permission\Models\Permission;
-use Spatie\Permission\Models\Role;
+use App\Models\ServiceCommittee;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class YearlyCalendarTest extends TestCase
@@ -24,7 +25,7 @@ class YearlyCalendarTest extends TestCase
         Role::firstOrCreate(['name' => 'ServiceBody']);
         Role::firstOrCreate(['name' => 'rsc']);
 
-        \App\Models\ServiceCommittee::create([
+        ServiceCommittee::create([
             'ar_name' => 'لجنة العلاقات العامة',
             'en_name' => 'Public Relations Committee',
             'status' => 'active',
@@ -51,7 +52,7 @@ class YearlyCalendarTest extends TestCase
     public function test_unauthorized_user_cannot_save_event()
     {
         $user = User::factory()->create();
-        
+
         $this->actingAs($user);
 
         Livewire::test(YearlyCalendar::class)
@@ -68,16 +69,16 @@ class YearlyCalendarTest extends TestCase
         // Setup permission
         // Assuming Permission and Role models exist and work as standard Spatie or similar, but looking at User model code:
         // $this->roles()->whereHas('permissions', ...
-        
+
         // I need to create a user, role, and permission.
         $permission = Permission::firstOrCreate(['name' => 'can_manage_calendar']);
         $role = Role::firstOrCreate(['name' => 'Calendar Manager']);
-        
+
         // Manual pivot attach if relationships standard, checking User.php again...
         // User belongsToMany Role. Role belongsToMany Permission? I assume.
-        
-        if (!$role->permissions()->where('name', 'can_manage_calendar')->exists()) {
-             $role->permissions()->attach($permission);
+
+        if (! $role->permissions()->where('name', 'can_manage_calendar')->exists()) {
+            $role->permissions()->attach($permission);
         }
 
         $user = User::factory()->create();
@@ -105,8 +106,8 @@ class YearlyCalendarTest extends TestCase
     {
         $permission = Permission::firstOrCreate(['name' => 'can_manage_calendar']);
         $role = Role::firstOrCreate(['name' => 'Calendar Manager']);
-        if (!$role->permissions()->where('name', 'can_manage_calendar')->exists()) {
-             $role->permissions()->attach($permission);
+        if (! $role->permissions()->where('name', 'can_manage_calendar')->exists()) {
+            $role->permissions()->attach($permission);
         }
         $user = User::factory()->create();
         $user->roles()->attach($role);
@@ -147,7 +148,7 @@ class YearlyCalendarTest extends TestCase
         $role = Role::firstOrCreate(['name' => 'Committees']);
         $user = User::factory()->create();
         $user->roles()->attach($role);
-        
+
         $otherUser = User::factory()->create();
 
         $event = CalendarEvent::create([
@@ -194,7 +195,7 @@ class YearlyCalendarTest extends TestCase
             'id' => $event->id,
             'title' => 'My Updated Event',
         ]);
-        
+
         // Assert no duplicate event created
         $this->assertEquals(1, CalendarEvent::where('user_id', $user->id)->count());
     }
@@ -295,7 +296,7 @@ class YearlyCalendarTest extends TestCase
         $role = Role::firstOrCreate(['name' => 'super admin']);
         $user = User::factory()->create();
         $user->roles()->attach($role);
-        
+
         $otherUser = User::factory()->create();
 
         $event = CalendarEvent::create([

@@ -98,6 +98,7 @@ class ApiLog extends Model
         if ($this->status_code >= 400 && $this->status_code < 500) {
             return 'bg-warning text-dark';
         }
+
         return 'bg-danger text-white';
     }
 

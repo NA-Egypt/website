@@ -21,7 +21,7 @@ class WhatsAppReportService
         $convQuery = WhatsAppConversation::whereBetween('created_at', [$start, $end]);
         $msgQuery = WhatsAppMessage::whereBetween('created_at', [$start, $end]);
 
-        if (!$includeDev) {
+        if (! $includeDev) {
             $convQuery->where('is_dev_test', false);
             $msgQuery->whereHas('conversation', function ($q) {
                 $q->where('is_dev_test', false);
@@ -43,7 +43,7 @@ class WhatsAppReportService
 
         // Subscriber Metrics
         $subQuery = WhatsAppSubscriber::query();
-        if (!$includeDev) {
+        if (! $includeDev) {
             $subQuery->where('is_dev_subscriber', false);
         }
         $totalSubscribers = (clone $subQuery)->count();
@@ -134,9 +134,9 @@ class WhatsAppReportService
             'sender_type',
             DB::raw('COUNT(*) as total'),
         ])
-        ->whereBetween('created_at', [$start->copy()->startOfDay(), $end->copy()->endOfDay()]);
+            ->whereBetween('created_at', [$start->copy()->startOfDay(), $end->copy()->endOfDay()]);
 
-        if (!$includeDev) {
+        if (! $includeDev) {
             $query->whereHas('conversation', function ($q) {
                 $q->where('is_dev_test', false);
             });
@@ -174,7 +174,7 @@ class WhatsAppReportService
             ->whereNotNull('category')
             ->whereBetween('created_at', [$start, $end]);
 
-        if (!$includeDev) {
+        if (! $includeDev) {
             $query->whereHas('conversation', function ($q) {
                 $q->where('is_dev_test', false);
             });
@@ -233,8 +233,10 @@ class WhatsAppReportService
             $user = $users->get($item->user_id);
             if ($user) {
                 $user->whatsapp_replies_count = (int) $item->total_count;
+
                 return $user;
             }
+
             return null;
         })->filter()->sortByDesc('whatsapp_replies_count')->values();
     }
@@ -246,7 +248,7 @@ class WhatsAppReportService
     {
         $headers = [
             'Content-Type' => 'text/csv; charset=UTF-8',
-            'Content-Disposition' => 'attachment; filename="whatsapp-logs-' . now()->format('Y-m-d-His') . '.csv"',
+            'Content-Disposition' => 'attachment; filename="whatsapp-logs-'.now()->format('Y-m-d-His').'.csv"',
             'Pragma' => 'no-cache',
             'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
             'Expires' => '0',
@@ -274,7 +276,7 @@ class WhatsAppReportService
                 ->whereBetween('created_at', [$start, $end])
                 ->orderBy('id', 'desc');
 
-            if (!$includeDev) {
+            if (! $includeDev) {
                 $query->whereHas('conversation', function ($q) {
                     $q->where('is_dev_test', false);
                 });

@@ -8,10 +8,15 @@ use App\Models\DirectOnlineGroup;
 use App\Models\Group;
 use App\Models\Meeting;
 use App\Models\Neighborhood;
+use App\Models\Permission;
 use App\Models\ServiceBody;
+use App\Models\ServiceCommittee;
 use App\Models\Topic;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter;
+use Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect;
+use Mydnic\Subscribers\Subscriber;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -26,8 +31,8 @@ class TableRevampEndpointsTest extends TestCase
         parent::setUp();
 
         $this->withoutMiddleware([
-            \Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect::class,
-            \Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter::class,
+            LocaleSessionRedirect::class,
+            LaravelLocalizationRedirectFilter::class,
         ]);
 
         $role = Role::firstOrCreate(['name' => 'super admin', 'guard_name' => 'web']);
@@ -35,19 +40,19 @@ class TableRevampEndpointsTest extends TestCase
         $this->admin->assignRole($role);
     }
 
-    private function createDummyGroup(ServiceBody $sb = null): Group
+    private function createDummyGroup(?ServiceBody $sb = null): Group
     {
         $day = Day::first() ?? Day::create(['ar_name' => 'السبت', 'en_name' => 'Saturday']);
-        if (!$sb) {
+        if (! $sb) {
             $sb = ServiceBody::create([
-                'ar_name'     => 'الهيئة الأولى',
-                'en_name'     => 'First Service Body',
+                'ar_name' => 'الهيئة الأولى',
+                'en_name' => 'First Service Body',
                 'description' => 'Desc',
-                'day_id'      => $day->id,
-                'date'        => '2026-06-01',
-                'start_time'  => '10:00:00',
-                'end_time'    => '12:00:00',
-                'location'    => 'Location',
+                'day_id' => $day->id,
+                'date' => '2026-06-01',
+                'start_time' => '10:00:00',
+                'end_time' => '12:00:00',
+                'location' => 'Location',
             ]);
         }
 
@@ -55,20 +60,20 @@ class TableRevampEndpointsTest extends TestCase
         $nh = Neighborhood::first() ?? Neighborhood::create(['ar_name' => 'حي', 'en_name' => 'NH', 'city_id' => $city->id]);
 
         return Group::create([
-            'ar_name'         => 'مجموعة',
-            'en_name'         => 'Group',
-            'ar_gsr_name'     => 'ممثل',
-            'en_gsr_name'     => 'GSR',
-            'email'           => 'group@example.com',
-            'phone'           => '0100000000',
-            'user_id'         => $this->admin->id,
-            'ar_address'      => 'عنوان',
-            'en_address'      => 'Address',
-            'location'        => 'https://maps.google.com',
+            'ar_name' => 'مجموعة',
+            'en_name' => 'Group',
+            'ar_gsr_name' => 'ممثل',
+            'en_gsr_name' => 'GSR',
+            'email' => 'group@example.com',
+            'phone' => '0100000000',
+            'user_id' => $this->admin->id,
+            'ar_address' => 'عنوان',
+            'en_address' => 'Address',
+            'location' => 'https://maps.google.com',
             'service_body_id' => $sb->id,
             'neighborhood_id' => $nh->id,
-            'group_type'      => 'open',
-            'slug'            => 'group-' . uniqid(),
+            'group_type' => 'open',
+            'slug' => 'group-'.uniqid(),
         ]);
     }
 
@@ -88,20 +93,20 @@ class TableRevampEndpointsTest extends TestCase
         $group = $this->createDummyGroup();
 
         Meeting::create([
-            'group_id'   => $group->id,
-            'topic_id'   => $topic->id,
-            'day_id'     => $day->id,
+            'group_id' => $group->id,
+            'topic_id' => $topic->id,
+            'day_id' => $day->id,
             'start_time' => '18:00',
-            'end_time'   => '19:30',
-            'type'       => 'open',
-            'lang'       => 'ar',
-            'status'     => 'available'
+            'end_time' => '19:30',
+            'type' => 'open',
+            'lang' => 'ar',
+            'status' => 'available',
         ]);
 
         $response = $this->actingAs($this->admin)->getJson(route('meeting.index', [
             'day_id' => $day->id,
-            'type'   => 'in_person',
-            'status' => 'available'
+            'type' => 'in_person',
+            'status' => 'available',
         ]));
 
         $response->assertStatus(200);
@@ -116,10 +121,10 @@ class TableRevampEndpointsTest extends TestCase
                     'from_time',
                     'to_time',
                     'status_label',
-                    'group_type'
-                ]
+                    'group_type',
+                ],
             ],
-            'total'
+            'total',
         ]);
     }
 
@@ -137,7 +142,7 @@ class TableRevampEndpointsTest extends TestCase
         $group = $this->createDummyGroup();
 
         $response = $this->actingAs($this->admin)->getJson(route('group.index', [
-            'service_body_id' => $group->service_body_id
+            'service_body_id' => $group->service_body_id,
         ]));
 
         $response->assertStatus(200);
@@ -148,10 +153,10 @@ class TableRevampEndpointsTest extends TestCase
                     'id',
                     'primary_name',
                     'service_body_name',
-                    'meetings_count'
-                ]
+                    'meetings_count',
+                ],
             ],
-            'total'
+            'total',
         ]);
     }
 
@@ -166,14 +171,14 @@ class TableRevampEndpointsTest extends TestCase
     public function test_direct_online_groups_index_json_filtering()
     {
         DirectOnlineGroup::create([
-            'ar_name'  => 'مجموعة أونلاين',
-            'en_name'  => 'Online Group',
+            'ar_name' => 'مجموعة أونلاين',
+            'en_name' => 'Online Group',
             'location' => 'https://zoom.us/j/123456789',
-            'user_id'  => $this->admin->id
+            'user_id' => $this->admin->id,
         ]);
 
         $response = $this->actingAs($this->admin)->getJson(route('direct-online-group.index', [
-            'has_link' => 'yes'
+            'has_link' => 'yes',
         ]));
 
         $response->assertStatus(200);
@@ -183,10 +188,10 @@ class TableRevampEndpointsTest extends TestCase
                 '*' => [
                     'id',
                     'primary_name',
-                    'location_link'
-                ]
+                    'location_link',
+                ],
             ],
-            'total'
+            'total',
         ]);
     }
 
@@ -200,7 +205,7 @@ class TableRevampEndpointsTest extends TestCase
         $viewResponse->assertSee('CitiesDataTable');
 
         $jsonResponse = $this->actingAs($this->admin)->getJson(route('city.index', [
-            'search' => 'Alexandria'
+            'search' => 'Alexandria',
         ]));
         $jsonResponse->assertStatus(200);
         $jsonResponse->assertJsonFragment(['en_name' => 'Alexandria']);
@@ -218,7 +223,7 @@ class TableRevampEndpointsTest extends TestCase
         $viewResponse->assertSee('NeighborhoodsDataTable');
 
         $jsonResponse = $this->actingAs($this->admin)->getJson(route('neighborhood.index', [
-            'city_id' => $city->id
+            'city_id' => $city->id,
         ]));
         $jsonResponse->assertStatus(200);
         $jsonResponse->assertJsonFragment(['en_name' => 'Maadi']);
@@ -234,7 +239,7 @@ class TableRevampEndpointsTest extends TestCase
         $viewResponse->assertSee('TopicsDataTable');
 
         $jsonResponse = $this->actingAs($this->admin)->getJson(route('topic.index', [
-            'search' => 'Step 1'
+            'search' => 'Step 1',
         ]));
         $jsonResponse->assertStatus(200);
         $jsonResponse->assertJsonFragment(['en_name' => 'Step 1']);
@@ -242,21 +247,21 @@ class TableRevampEndpointsTest extends TestCase
 
     public function test_workgroups_index_renders_and_returns_json()
     {
-        $parent = \App\Models\ServiceCommittee::create([
+        $parent = ServiceCommittee::create([
             'ar_name' => 'لجنة الخدمة الإقليمية',
             'en_name' => 'Regional Committee',
-            'email'   => 'rsc@example.com',
+            'email' => 'rsc@example.com',
             'user_id' => $this->admin->id,
         ]);
 
-        $wg = \App\Models\ServiceCommittee::create([
-            'parent_id'      => $parent->id,
-            'ar_name'        => 'مجموعة عمل تكنولوجيا المعلومات',
-            'en_name'        => 'IT Workgroup',
+        $wg = ServiceCommittee::create([
+            'parent_id' => $parent->id,
+            'ar_name' => 'مجموعة عمل تكنولوجيا المعلومات',
+            'en_name' => 'IT Workgroup',
             'workgroup_type' => 'permanent',
-            'status'         => 'active',
-            'email'          => 'it@example.com',
-            'user_id'        => $this->admin->id,
+            'status' => 'active',
+            'email' => 'it@example.com',
+            'user_id' => $this->admin->id,
         ]);
 
         $viewResponse = $this->actingAs($this->admin)->get(route('workgroup.index'));
@@ -265,7 +270,7 @@ class TableRevampEndpointsTest extends TestCase
         $viewResponse->assertSee('WorkgroupsDataTable');
 
         $jsonResponse = $this->actingAs($this->admin)->getJson(route('workgroup.index', [
-            'parent_id' => $parent->id
+            'parent_id' => $parent->id,
         ]));
         $jsonResponse->assertStatus(200);
         $jsonResponse->assertJsonFragment(['en_name' => 'IT Workgroup']);
@@ -273,10 +278,10 @@ class TableRevampEndpointsTest extends TestCase
 
     public function test_service_committees_index_renders_and_returns_json()
     {
-        $committee = \App\Models\ServiceCommittee::create([
+        $committee = ServiceCommittee::create([
             'ar_name' => 'لجنة الأدب',
             'en_name' => 'Literature Committee',
-            'email'   => 'lit@example.com',
+            'email' => 'lit@example.com',
             'user_id' => $this->admin->id,
         ]);
 
@@ -286,7 +291,7 @@ class TableRevampEndpointsTest extends TestCase
         $viewResponse->assertSee('ServiceCommitteesDataTable');
 
         $jsonResponse = $this->actingAs($this->admin)->getJson(route('serviceCommittee.index', [
-            'search' => 'Literature'
+            'search' => 'Literature',
         ]));
         $jsonResponse->assertStatus(200);
         $jsonResponse->assertJsonFragment(['en_name' => 'Literature Committee']);
@@ -296,13 +301,13 @@ class TableRevampEndpointsTest extends TestCase
     {
         $day = Day::first() ?? Day::create(['ar_name' => 'الأحد', 'en_name' => 'Sunday']);
         $sb = ServiceBody::create([
-            'ar_name'     => 'هيئة القاهرة',
-            'en_name'     => 'Cairo ASC',
+            'ar_name' => 'هيئة القاهرة',
+            'en_name' => 'Cairo ASC',
             'description' => 'Desc',
-            'day_id'      => $day->id,
-            'start_time'  => '10:00',
-            'end_time'    => '12:00',
-            'location'    => 'Cairo',
+            'day_id' => $day->id,
+            'start_time' => '10:00',
+            'end_time' => '12:00',
+            'location' => 'Cairo',
         ]);
 
         $viewResponse = $this->actingAs($this->admin)->get(route('serviceBody.index'));
@@ -312,7 +317,7 @@ class TableRevampEndpointsTest extends TestCase
         $viewResponse->assertSee('ServiceBodiesDataTable');
 
         $jsonResponse = $this->actingAs($this->admin)->getJson(route('serviceBody.index', [
-            'day_id' => $day->id
+            'day_id' => $day->id,
         ]));
         $jsonResponse->assertStatus(200);
         $jsonResponse->assertJsonFragment(['en_name' => 'Cairo ASC']);
@@ -327,7 +332,7 @@ class TableRevampEndpointsTest extends TestCase
         $viewResponse->assertSee('UsersDataTable');
 
         $jsonResponse = $this->actingAs($this->admin)->getJson(route('users.index', [
-            'search' => $this->admin->email
+            'search' => $this->admin->email,
         ]));
         $jsonResponse->assertStatus(200);
         $jsonResponse->assertJsonFragment(['email' => $this->admin->email]);
@@ -335,8 +340,8 @@ class TableRevampEndpointsTest extends TestCase
 
     public function test_subscribers_index_renders_and_returns_json()
     {
-        $sub = \Mydnic\Subscribers\Subscriber::create([
-            'email' => 'subscriber@example.com'
+        $sub = Subscriber::create([
+            'email' => 'subscriber@example.com',
         ]);
 
         $viewResponse = $this->actingAs($this->admin)->get(route('subscribers.index'));
@@ -345,7 +350,7 @@ class TableRevampEndpointsTest extends TestCase
         $viewResponse->assertSee('SubscribersDataTable');
 
         $jsonResponse = $this->actingAs($this->admin)->getJson(route('subscribers.index', [
-            'search' => 'subscriber@example.com'
+            'search' => 'subscriber@example.com',
         ]));
         $jsonResponse->assertStatus(200);
         $jsonResponse->assertJsonFragment(['email' => 'subscriber@example.com']);
@@ -353,7 +358,7 @@ class TableRevampEndpointsTest extends TestCase
 
     public function test_permissions_index_renders_and_returns_json()
     {
-        $perm = \App\Models\Permission::firstOrCreate(['name' => 'view_reports', 'guard_name' => 'web']);
+        $perm = Permission::firstOrCreate(['name' => 'view_reports', 'guard_name' => 'web']);
 
         $viewResponse = $this->actingAs($this->admin)->get(route('permissions.index'));
         $viewResponse->assertStatus(200);
@@ -362,7 +367,7 @@ class TableRevampEndpointsTest extends TestCase
         $viewResponse->assertSee('PermissionsDataTable');
 
         $jsonResponse = $this->actingAs($this->admin)->getJson(route('permissions.index', [
-            'search' => 'view_reports'
+            'search' => 'view_reports',
         ]));
         $jsonResponse->assertStatus(200);
         $jsonResponse->assertJsonFragment(['name' => 'view_reports']);
@@ -446,8 +451,8 @@ class TableRevampEndpointsTest extends TestCase
         $jsonResponse->assertStatus(200);
         $jsonResponse->assertJsonStructure([
             'data' => [
-                '*' => ['id', 'primary_name', 'city_id', 'city_name', 'meetings_count']
-            ]
+                '*' => ['id', 'primary_name', 'city_id', 'city_name', 'meetings_count'],
+            ],
         ]);
     }
 
@@ -465,9 +470,8 @@ class TableRevampEndpointsTest extends TestCase
         $jsonResponse->assertStatus(200);
         $jsonResponse->assertJsonStructure([
             'data' => [
-                '*' => ['id', 'ar_name', 'en_name', 'neighborhoods_count', 'groups_count', 'meetings_count']
-            ]
+                '*' => ['id', 'ar_name', 'en_name', 'neighborhoods_count', 'groups_count', 'meetings_count'],
+            ],
         ]);
     }
 }
-

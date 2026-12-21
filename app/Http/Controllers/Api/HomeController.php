@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\CalendarEvent;
 use App\Http\Resources\CalendarEventResource;
+use App\Models\CalendarEvent;
 use App\Services\JftService;
 use App\Services\StatsService;
 use Illuminate\Http\JsonResponse;
@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Cache;
 class HomeController extends Controller
 {
     protected JftService $jftService;
+
     protected StatsService $statsService;
 
     public function __construct(JftService $jftService, StatsService $statsService)
@@ -24,19 +25,16 @@ class HomeController extends Controller
 
     /**
      * Get consolidated data for the Frontpage.
-     *
-     * @param Request $request
-     * @return JsonResponse
      */
     public function index(Request $request): JsonResponse
     {
         $date = $request->query('date');
         $locale = $request->query('locale', $request->query('lang', $request->header('X-Locale', app()->getLocale())));
-        if (!in_array($locale, ['ar', 'en'])) {
+        if (! in_array($locale, ['ar', 'en'])) {
             $locale = 'ar';
         }
 
-        $cacheKey = 'api_v1_home_data_' . $locale . '_' . ($date ?: now()->format('Y_m_d'));
+        $cacheKey = 'api_v1_home_data_'.$locale.'_'.($date ?: now()->format('Y_m_d'));
 
         $data = Cache::remember($cacheKey, 1800, function () use ($date, $locale) {
             $stats = $this->statsService->getStats();

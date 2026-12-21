@@ -2,9 +2,11 @@
 
 namespace App\Mail;
 
+use App\Models\ChangeRequest;
+use App\Models\ServiceCommittee;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
@@ -18,7 +20,7 @@ class ChangeRequestMail extends Mailable
     /**
      * Create a new message instance.
      */
-    public function __construct(\App\Models\ChangeRequest $changeRequest)
+    public function __construct(ChangeRequest $changeRequest)
     {
         $this->changeRequest = $changeRequest;
     }
@@ -31,14 +33,15 @@ class ChangeRequestMail extends Mailable
         $entityName = 'Unknown';
         if ($this->changeRequest->user && $this->changeRequest->user->serviceBody) {
             $entityName = $this->changeRequest->user->serviceBody->en_name;
-        } else if ($this->changeRequest->user) {
-            $committee = \App\Models\ServiceCommittee::where('user_id', $this->changeRequest->user->id)->first();
+        } elseif ($this->changeRequest->user) {
+            $committee = ServiceCommittee::where('user_id', $this->changeRequest->user->id)->first();
             if ($committee) {
                 $entityName = $committee->en_name;
             }
         }
+
         return new Envelope(
-            subject: 'IT Change Request from ' . $entityName . ': ' . $this->changeRequest->subject,
+            subject: 'IT Change Request from '.$entityName.': '.$this->changeRequest->subject,
         );
     }
 
@@ -58,19 +61,20 @@ class ChangeRequestMail extends Mailable
     /**
      * Get the attachments for the message.
      *
-     * @return array<int, \Illuminate\Mail\Mailables\Attachment>
+     * @return array<int, Attachment>
      */
     public function attachments(): array
     {
         if ($this->changeRequest->attachment_path) {
-            $fullPath = storage_path('app/' . $this->changeRequest->attachment_path);
+            $fullPath = storage_path('app/'.$this->changeRequest->attachment_path);
             if (file_exists($fullPath)) {
                 return [
-                    \Illuminate\Mail\Mailables\Attachment::fromPath($fullPath)
-                        ->as(basename($this->changeRequest->attachment_path))
+                    Attachment::fromPath($fullPath)
+                        ->as(basename($this->changeRequest->attachment_path)),
                 ];
             }
         }
+
         return [];
     }
 }

@@ -17,6 +17,7 @@ class DateNumberHelper
         $str = (string) $str;
         $eastern = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
         $western = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+
         return str_replace($eastern, $western, $str);
     }
 
@@ -25,14 +26,15 @@ class DateNumberHelper
      */
     public static function translatedFormat($date, $format)
     {
-        if (!$date) {
+        if (! $date) {
             return '';
         }
-        if (!$date instanceof Carbon) {
+        if (! $date instanceof Carbon) {
             $date = Carbon::parse($date);
         }
-        
+
         $formatted = $date->translatedFormat($format);
+
         return self::toEuropeanNumerals($formatted);
     }
 }

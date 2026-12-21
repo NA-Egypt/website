@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('service_committees', function (Blueprint $table) {
-            $table->text('notes')->nullable()->after('location');  
+            $table->text('notes')->nullable()->after('location');
             $table->text('notes2')->nullable()->after('notes');
         });
     }

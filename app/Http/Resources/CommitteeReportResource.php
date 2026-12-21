@@ -17,7 +17,7 @@ class CommitteeReportResource extends JsonResource
         $data = parent::toArray($request);
 
         $user = auth()->user();
-        $isRestricted = !$user || $user->hasRole('ServiceBody') || $user->hasRole('gsr');
+        $isRestricted = ! $user || $user->hasRole('ServiceBody') || $user->hasRole('gsr');
 
         if ($isRestricted) {
             unset($data['review_notes']);

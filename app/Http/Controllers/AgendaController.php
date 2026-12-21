@@ -4,10 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Agenda;
 use App\Models\Group;
+use App\Services\MpdfService;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-
-use App\Services\MpdfService;
 
 class AgendaController extends Controller
 {
@@ -66,24 +66,24 @@ class AgendaController extends Controller
             'other_topics.*.content' => 'required|string',
         ]);
 
-        if (!isset($validatedData['recovery_meetings_changes'])) {
+        if (! isset($validatedData['recovery_meetings_changes'])) {
             $validatedData['recovery_meetings_changes'] = false;
         }
 
         $otherTopics = [];
         if ($request->has('other_topics')) {
             foreach ($request->input('other_topics') as $item) {
-                if (!empty($item['title']) && !empty($item['content'])) {
+                if (! empty($item['title']) && ! empty($item['content'])) {
                     $otherTopics[] = [
                         'title' => $item['title'],
-                        'content' => $item['content']
+                        'content' => $item['content'],
                     ];
                 }
             }
         }
         $validatedData['other_topics'] = $otherTopics;
 
-        $agendaDate = \Carbon\Carbon::parse($validatedData['agenda_date']);
+        $agendaDate = Carbon::parse($validatedData['agenda_date']);
         $group->agendas()
             ->whereYear('agenda_date', $agendaDate->year)
             ->whereMonth('agenda_date', $agendaDate->month)
@@ -96,17 +96,19 @@ class AgendaController extends Controller
 
     protected function isAuthorized($user)
     {
-        if (!$user) {
+        if (! $user) {
             return false;
         }
+
         return $user->hasRole('super admin') || $user->hasRole('rsc');
     }
 
     protected function canAccessArchive($user)
     {
-        if (!$user) {
+        if (! $user) {
             return false;
         }
+
         return $this->isAuthorized($user) || $user->hasRole('ServiceBody') || $user->hasRole('gsr');
     }
 
@@ -115,19 +117,19 @@ class AgendaController extends Controller
      */
     public function show(Agenda $agenda)
     {
-        if (!$this->isAuthorized(auth()->user())) {
+        if (! $this->isAuthorized(auth()->user())) {
             Gate::authorize('view', $agenda->group);
         }
 
         return view('agenda.show', compact('agenda'));
     }
-    
+
     /**
      * Export the specified agenda to PDF.
      */
     public function exportPdf(Agenda $agenda)
     {
-        if (!$this->isAuthorized(auth()->user())) {
+        if (! $this->isAuthorized(auth()->user())) {
             Gate::authorize('view', $agenda->group);
         }
 
@@ -137,12 +139,12 @@ class AgendaController extends Controller
         $html = view('pdf.agenda', compact('agendas'))->render();
         $mpdf->WriteHTML($html);
 
-        $filename = 'agenda_' . $agenda->id . '.pdf';
-        
+        $filename = 'agenda_'.$agenda->id.'.pdf';
+
         return response($mpdf->Output($filename, 'S'), 200)
-               ->header('Content-Type', 'application/pdf')
-               ->header('Content-Disposition', 'attachment; filename="' . $filename . '"');
-     }
+            ->header('Content-Type', 'application/pdf')
+            ->header('Content-Disposition', 'attachment; filename="'.$filename.'"');
+    }
 
     /**
      * Display the archive of groups' agendas.
@@ -150,7 +152,7 @@ class AgendaController extends Controller
     public function archive(Request $request)
     {
         $user = auth()->user();
-        if (!$this->canAccessArchive($user)) {
+        if (! $this->canAccessArchive($user)) {
             abort(403, 'Unauthorized');
         }
 
@@ -170,14 +172,14 @@ class AgendaController extends Controller
 
         if ($request->has('search') && $request->search != '') {
             $search = $request->search;
-            $query->where(function($q) use ($search) {
+            $query->where(function ($q) use ($search) {
                 $q->where('submitter_name', 'like', "%$search%")
-                  ->orWhere('recovery_atmosphere', 'like', "%$search%")
-                  ->orWhere('other_topics', 'like', "%$search%")
-                  ->orWhereHas('group', function ($gQ) use ($search) {
-                      $gQ->where('ar_name', 'like', "%$search%")
-                         ->orWhere('en_name', 'like', "%$search%");
-                  });
+                    ->orWhere('recovery_atmosphere', 'like', "%$search%")
+                    ->orWhere('other_topics', 'like', "%$search%")
+                    ->orWhereHas('group', function ($gQ) use ($search) {
+                        $gQ->where('ar_name', 'like', "%$search%")
+                            ->orWhere('en_name', 'like', "%$search%");
+                    });
             });
         }
 
@@ -206,10 +208,10 @@ class AgendaController extends Controller
 
         // Group by Year, then by Month
         $archive = $agendas->groupBy(function ($agenda) {
-            return \Carbon\Carbon::parse($agenda->agenda_date)->format('Y');
+            return Carbon::parse($agenda->agenda_date)->format('Y');
         })->map(function ($yearGroup) {
             return $yearGroup->groupBy(function ($agenda) {
-                return \Carbon\Carbon::parse($agenda->agenda_date)->format('m');
+                return Carbon::parse($agenda->agenda_date)->format('m');
             });
         });
 
@@ -239,12 +241,12 @@ class AgendaController extends Controller
     public function exportMultipleAgendasPdf(Request $request)
     {
         $user = auth()->user();
-        if (!$this->canAccessArchive($user)) {
+        if (! $this->canAccessArchive($user)) {
             abort(403, 'Unauthorized');
         }
 
         $agendaIds = $request->input('agenda_ids', []);
-        
+
         if (empty($agendaIds)) {
             return back()->with('error', __('messages.no_agendas_selected') ?? 'No agendas selected for export.');
         }
@@ -273,11 +275,11 @@ class AgendaController extends Controller
         $html = view('pdf.agenda', compact('agendas'))->render();
         $mpdf->WriteHTML($html);
 
-        $filename = 'agendas_export_' . date('Y-m-d') . '.pdf';
-        
+        $filename = 'agendas_export_'.date('Y-m-d').'.pdf';
+
         return response($mpdf->Output($filename, 'S'), 200)
-               ->header('Content-Type', 'application/pdf')
-               ->header('Content-Disposition', 'attachment; filename="' . $filename . '"');
+            ->header('Content-Type', 'application/pdf')
+            ->header('Content-Disposition', 'attachment; filename="'.$filename.'"');
     }
 
     /**
@@ -285,7 +287,7 @@ class AgendaController extends Controller
      */
     public function destroy(Agenda $agenda)
     {
-        if (!auth()->user() || !auth()->user()->hasRole('super admin')) {
+        if (! auth()->user() || ! auth()->user()->hasRole('super admin')) {
             abort(403, 'Unauthorized action.');
         }
 
@@ -299,7 +301,7 @@ class AgendaController extends Controller
      */
     public function bulkDestroy(Request $request)
     {
-        if (!auth()->user() || !auth()->user()->hasRole('super admin')) {
+        if (! auth()->user() || ! auth()->user()->hasRole('super admin')) {
             abort(403, 'Unauthorized action.');
         }
 

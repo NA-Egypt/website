@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Jobs\SendCommitteeReportSubmissionNotification;
+use App\Mail\CommitteeReportSubmittedMail;
 use App\Models\CommitteeReport;
 use App\Models\ServiceCommittee;
 use App\Models\User;
@@ -11,6 +12,9 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
+use Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter;
+use Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class CommitteeReportSuperAdminAndNotificationTest extends TestCase
@@ -22,12 +26,12 @@ class CommitteeReportSuperAdminAndNotificationTest extends TestCase
         parent::setUp();
 
         $this->withoutMiddleware([
-            \Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect::class,
-            \Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter::class,
+            LocaleSessionRedirect::class,
+            LaravelLocalizationRedirectFilter::class,
         ]);
 
-        \Spatie\Permission\Models\Role::firstOrCreate(['name' => 'super admin', 'guard_name' => 'web']);
-        \Spatie\Permission\Models\Role::firstOrCreate(['name' => 'rsc', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'super admin', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'rsc', 'guard_name' => 'web']);
     }
 
     public function test_super_admin_can_view_committee_and_workgroup_drafts_across_tabs(): void
@@ -172,7 +176,7 @@ class CommitteeReportSuperAdminAndNotificationTest extends TestCase
         $job = new SendCommitteeReportSubmissionNotification($report->id);
         $job->handle();
 
-        Mail::assertSent(\App\Mail\CommitteeReportSubmittedMail::class, function ($mail) {
+        Mail::assertSent(CommitteeReportSubmittedMail::class, function ($mail) {
             return $mail->hasTo('rsc@naegypt.org')
                 && $mail->hasTo('altrsc@naegypt.org')
                 && $mail->hasTo('arsc@naegypt.org');
@@ -221,7 +225,7 @@ class CommitteeReportSuperAdminAndNotificationTest extends TestCase
         $job->handle();
 
         // Email is still sent
-        Mail::assertSent(\App\Mail\CommitteeReportSubmittedMail::class, function ($mail) {
+        Mail::assertSent(CommitteeReportSubmittedMail::class, function ($mail) {
             return $mail->hasTo('rsc@naegypt.org')
                 && $mail->hasTo('altrsc@naegypt.org');
         });

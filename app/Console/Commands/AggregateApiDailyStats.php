@@ -35,6 +35,7 @@ class AggregateApiDailyStats extends Command
             $targetDate = Carbon::parse($dateStr)->toDateString();
         } catch (\Exception $e) {
             $this->error("Invalid date format provided: {$dateStr}. Use Y-m-d.");
+
             return Command::FAILURE;
         }
 
@@ -91,7 +92,7 @@ class AggregateApiDailyStats extends Command
                 ]
             );
 
-            $this->line("  -> Platform [{$platform}]: {$total} requests (Success: {$successful}, Errors: " . ($clientErrors + $serverErrors) . ", Latency: " . round($avgLatency, 2) . "ms)");
+            $this->line("  -> Platform [{$platform}]: {$total} requests (Success: {$successful}, Errors: ".($clientErrors + $serverErrors).', Latency: '.round($avgLatency, 2).'ms)');
         }
 
         $this->info("Aggregation completed for {$targetDate}.");

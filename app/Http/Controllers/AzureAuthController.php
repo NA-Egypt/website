@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use Socialite;
-use Illuminate\Support\Facades\Auth;
 use App\Models\User;
+use App\Services\OneDriveSyncService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
+use Socialite;
 
 class AzureAuthController extends Controller
 {
@@ -28,18 +31,20 @@ class AzureAuthController extends Controller
     {
         $state = (string) $request->query('state', '');
         if (str_starts_with($state, 'onedrive_rclone_')) {
-            $userId = \Illuminate\Support\Facades\Cache::pull('onedrive_oauth_state_' . $state);
+            $userId = Cache::pull('onedrive_oauth_state_'.$state);
             if ($userId && $request->filled('code')) {
                 $user = User::find($userId);
                 if ($user) {
                     Auth::login($user);
                 }
-                $syncService = app(\App\Services\OneDriveSyncService::class);
+                $syncService = app(OneDriveSyncService::class);
                 $res = $syncService->completeMicrosoftOAuthCode((string) $request->query('code'));
-                if (!empty($res['success'])) {
-                    exec('php ' . escapeshellarg(base_path('artisan')) . ' onedrive:sync-archives --force-resync > /dev/null 2>&1 &');
+                if (! empty($res['success'])) {
+                    exec('php '.escapeshellarg(base_path('artisan')).' onedrive:sync-archives --force-resync > /dev/null 2>&1 &');
+
                     return redirect()->route('committee-reports.archive')->with('success', __('messages.sync_completed_success'));
                 }
+
                 return redirect()->route('committee-reports.archive')->with('error', $res['error'] ?? __('messages.sync_onedrive_error'));
             }
         }
@@ -52,7 +57,7 @@ class AzureAuthController extends Controller
         try {
             $azureUser = Socialite::driver('azure')->stateless()->user();
         } catch (\Throwable $e) {
-            \Illuminate\Support\Facades\Log::warning('Azure OAuth callback failed: ' . $e->getMessage());
+            Log::warning('Azure OAuth callback failed: '.$e->getMessage());
 
             if (Auth::check()) {
                 return redirect()->route('dashboard');
@@ -76,7 +81,8 @@ class AzureAuthController extends Controller
         if (session('mobile_auth_redirect')) {
             session()->forget('mobile_auth_redirect');
             $token = $user->createToken('mobile-app')->plainTextToken;
-            return redirect('naegypt://auth-callback?token=' . urlencode($token));
+
+            return redirect('naegypt://auth-callback?token='.urlencode($token));
         }
 
         return redirect()->route('dashboard');

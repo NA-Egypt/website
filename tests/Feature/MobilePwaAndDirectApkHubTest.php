@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use Illuminate\Support\Facades\Http;
+use Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect;
+use Mcamara\LaravelLocalization\Middleware\LocalizationRedirect;
 use Tests\TestCase;
 
 class MobilePwaAndDirectApkHubTest extends TestCase
@@ -12,8 +14,8 @@ class MobilePwaAndDirectApkHubTest extends TestCase
         parent::setUp();
 
         $this->withoutMiddleware([
-            \Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect::class,
-            \Mcamara\LaravelLocalization\Middleware\LocalizationRedirect::class,
+            LocaleSessionRedirect::class,
+            LocalizationRedirect::class,
         ]);
     }
 

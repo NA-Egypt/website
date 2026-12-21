@@ -2,28 +2,52 @@
 
 namespace App\Livewire;
 
-use Livewire\Component;
-use Livewire\Attributes\Url;
-use App\Models\Day;
-use App\Models\ServiceBody;
-use App\Models\Group;
 use App\Models\City;
+use App\Models\Day;
+use App\Models\Group;
+use App\Models\Meeting;
 use App\Models\Neighborhood;
+use App\Models\ServiceBody;
 use App\Services\MeetingFilterService;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Livewire\Attributes\Url;
+use Livewire\Component;
 
 class MeetingFilter extends Component
 {
-    #[Url] public $day = '';
-    #[Url] public $serviceBody = '';
-    #[Url] public $group = '';
-    #[Url] public $city = '';
-    #[Url] public $neighborhood = '';
-    #[Url] public $type = '';
-    #[Url(except: '')] public $search = '';
-    #[Url] public $virtualOnly = false;
-    #[Url] public $englishOnly = false;
-    #[Url] public $businessMeetingsOnly = false;
-    #[Url] public $recurrence = 'weekly';
+    #[Url]
+    public $day = '';
+
+    #[Url]
+    public $serviceBody = '';
+
+    #[Url]
+    public $group = '';
+
+    #[Url]
+    public $city = '';
+
+    #[Url]
+    public $neighborhood = '';
+
+    #[Url]
+    public $type = '';
+
+    #[Url(except: '')]
+    public $search = '';
+
+    #[Url]
+    public $virtualOnly = false;
+
+    #[Url]
+    public $englishOnly = false;
+
+    #[Url]
+    public $businessMeetingsOnly = false;
+
+    #[Url]
+    public $recurrence = 'weekly';
 
     public function mount()
     {
@@ -67,35 +91,35 @@ class MeetingFilter extends Component
         $locale = app()->getLocale();
         $targetField = $locale === 'ar' ? 'ar_name' : 'en_name';
 
-        if (!empty($this->day) && $this->day !== 'all') {
+        if (! empty($this->day) && $this->day !== 'all') {
             $dayObj = Day::where('ar_name', $this->day)->orWhere('en_name', $this->day)->first();
             if ($dayObj) {
                 $this->day = $dayObj->$targetField;
             }
         }
 
-        if (!empty($this->city)) {
+        if (! empty($this->city)) {
             $cityObj = City::where('ar_name', $this->city)->orWhere('en_name', $this->city)->first();
             if ($cityObj) {
                 $this->city = $cityObj->$targetField;
             }
         }
 
-        if (!empty($this->group)) {
+        if (! empty($this->group)) {
             $groupObj = Group::where('ar_name', $this->group)->orWhere('en_name', $this->group)->first();
             if ($groupObj) {
                 $this->group = $groupObj->$targetField;
             }
         }
 
-        if (!empty($this->serviceBody)) {
+        if (! empty($this->serviceBody)) {
             $sbObj = ServiceBody::where('ar_name', $this->serviceBody)->orWhere('en_name', $this->serviceBody)->first();
             if ($sbObj) {
                 $this->serviceBody = $sbObj->$targetField;
             }
         }
 
-        if (!empty($this->neighborhood)) {
+        if (! empty($this->neighborhood)) {
             $nObj = Neighborhood::where('ar_name', $this->neighborhood)->orWhere('en_name', $this->neighborhood)->first();
             if ($nObj) {
                 $this->neighborhood = $nObj->$targetField;
@@ -130,7 +154,7 @@ class MeetingFilter extends Component
 
     public function toggleVirtualOnly()
     {
-        $this->virtualOnly = !$this->virtualOnly;
+        $this->virtualOnly = ! $this->virtualOnly;
         if ($this->virtualOnly) {
             $this->englishOnly = false;
             $this->businessMeetingsOnly = false;
@@ -139,7 +163,7 @@ class MeetingFilter extends Component
 
     public function toggleEnglishOnly()
     {
-        $this->englishOnly = !$this->englishOnly;
+        $this->englishOnly = ! $this->englishOnly;
         if ($this->englishOnly) {
             $this->virtualOnly = false;
             $this->businessMeetingsOnly = false;
@@ -148,7 +172,7 @@ class MeetingFilter extends Component
 
     public function toggleBusinessMeetingsOnly()
     {
-        $this->businessMeetingsOnly = !$this->businessMeetingsOnly;
+        $this->businessMeetingsOnly = ! $this->businessMeetingsOnly;
         if ($this->businessMeetingsOnly) {
             $this->virtualOnly = false;
             $this->englishOnly = false;
@@ -229,88 +253,88 @@ class MeetingFilter extends Component
     public function render(MeetingFilterService $filterService)
     {
         $this->normalizeFilters();
-        
-        $days = \Illuminate\Support\Facades\Cache::remember('meetings_filter_days', 3600, function () {
-            return Day::withCount(['meetings' => fn($q) => $q->notMonthlyRecurrent()])->get();
+
+        $days = Cache::remember('meetings_filter_days', 3600, function () {
+            return Day::withCount(['meetings' => fn ($q) => $q->notMonthlyRecurrent()])->get();
         });
 
-        $serviceBodies = \Illuminate\Support\Facades\Cache::remember('meetings_filter_service_bodies', 3600, function () {
-            return ServiceBody::withCount(['meetings' => fn($q) => $q->notMonthlyRecurrent()])->get();
+        $serviceBodies = Cache::remember('meetings_filter_service_bodies', 3600, function () {
+            return ServiceBody::withCount(['meetings' => fn ($q) => $q->notMonthlyRecurrent()])->get();
         });
 
         $field = app()->getLocale() === 'ar' ? 'ar_name' : 'en_name';
 
         // Optimized Groups Query with Redis Caching for default load
         if (empty($this->city) && empty($this->neighborhood)) {
-            $groups = \Illuminate\Support\Facades\Cache::remember('meetings_filter_base_groups', 3600, function () {
-                return Group::withCount(['meetings' => fn($q) => $q->notMonthlyRecurrent()])->get();
+            $groups = Cache::remember('meetings_filter_base_groups', 3600, function () {
+                return Group::withCount(['meetings' => fn ($q) => $q->notMonthlyRecurrent()])->get();
             });
         } else {
-            $groupsQuery = Group::withCount(['meetings' => fn($q) => $q->notMonthlyRecurrent()]);
+            $groupsQuery = Group::withCount(['meetings' => fn ($q) => $q->notMonthlyRecurrent()]);
             if ($this->neighborhood) {
-                $groupsQuery->whereHas('neighborhood', fn($q) => $q->where($field, $this->neighborhood));
+                $groupsQuery->whereHas('neighborhood', fn ($q) => $q->where($field, $this->neighborhood));
             } elseif ($this->city) {
-                $groupsQuery->whereHas('neighborhood.city', fn($q) => $q->where($field, $this->city));
+                $groupsQuery->whereHas('neighborhood.city', fn ($q) => $q->where($field, $this->city));
             }
             $groups = $groupsQuery->get();
         }
 
         // Optimized Neighborhoods Query with Redis Caching for default load
         if (empty($this->city)) {
-            $neighborhoods = \Illuminate\Support\Facades\Cache::remember('meetings_filter_base_neighborhoods', 3600, function () {
-                return Neighborhood::withCount(['meetings' => fn($q) => $q->notMonthlyRecurrent()])->get();
+            $neighborhoods = Cache::remember('meetings_filter_base_neighborhoods', 3600, function () {
+                return Neighborhood::withCount(['meetings' => fn ($q) => $q->notMonthlyRecurrent()])->get();
             });
         } else {
-            $neighborhoodsQuery = Neighborhood::withCount(['meetings' => fn($q) => $q->notMonthlyRecurrent()]);
-            $neighborhoodsQuery->whereHas('city', fn($q) => $q->where($field, $this->city));
+            $neighborhoodsQuery = Neighborhood::withCount(['meetings' => fn ($q) => $q->notMonthlyRecurrent()]);
+            $neighborhoodsQuery->whereHas('city', fn ($q) => $q->where($field, $this->city));
             $neighborhoods = $neighborhoodsQuery->get();
         }
 
-        $cities = \Illuminate\Support\Facades\Cache::remember('meetings_filter_cities', 3600, function () {
+        $cities = Cache::remember('meetings_filter_cities', 3600, function () {
             return City::leftJoin('neighborhoods', 'cities.id', '=', 'neighborhoods.city_id')
                 ->leftJoin('groups', 'neighborhoods.id', '=', 'groups.neighborhood_id')
-                ->leftJoin('meetings', function($join) {
+                ->leftJoin('meetings', function ($join) {
                     $join->on('groups.id', '=', 'meetings.group_id')
-                         ->where(function($q) {
-                             $q->whereNull('meetings.recurrence')
-                               ->orWhere(function($sub) {
-                                   foreach (['1st', '2nd', '3rd', '4th', '5th', 'last'] as $item) {
-                                       $sub->where('meetings.recurrence', 'not like', '%"' . $item . '"%');
-                                   }
-                               });
-                         })
-                         ->whereNotExists(function($sub) {
-                             $sub->select(\Illuminate\Support\Facades\DB::raw(1))
-                                 ->from('meeting_topic')
-                                 ->join('topics', 'meeting_topic.topic_id', '=', 'topics.id')
-                                 ->whereRaw('meeting_topic.meeting_id = meetings.id')
-                                 ->where('topics.en_name', 'Group Business Meeting');
-                         });
+                        ->where(function ($q) {
+                            $q->whereNull('meetings.recurrence')
+                                ->orWhere(function ($sub) {
+                                    foreach (['1st', '2nd', '3rd', '4th', '5th', 'last'] as $item) {
+                                        $sub->where('meetings.recurrence', 'not like', '%"'.$item.'"%');
+                                    }
+                                });
+                        })
+                        ->whereNotExists(function ($sub) {
+                            $sub->select(DB::raw(1))
+                                ->from('meeting_topic')
+                                ->join('topics', 'meeting_topic.topic_id', '=', 'topics.id')
+                                ->whereRaw('meeting_topic.meeting_id = meetings.id')
+                                ->where('topics.en_name', 'Group Business Meeting');
+                        });
                 })
-                ->select('cities.id', 'cities.ar_name', 'cities.en_name', \Illuminate\Support\Facades\DB::raw('COUNT(meetings.id) as meetings_count'))
+                ->select('cities.id', 'cities.ar_name', 'cities.en_name', DB::raw('COUNT(meetings.id) as meetings_count'))
                 ->groupBy('cities.id', 'cities.ar_name', 'cities.en_name')
                 ->get();
         });
 
-        $openCount = \Illuminate\Support\Facades\Cache::remember('meetings_filter_open_count', 3600, function () {
-            return \App\Models\Meeting::where('type', 'open')->notMonthlyRecurrent()->count();
+        $openCount = Cache::remember('meetings_filter_open_count', 3600, function () {
+            return Meeting::where('type', 'open')->notMonthlyRecurrent()->count();
         });
 
-        $closedCount = \Illuminate\Support\Facades\Cache::remember('meetings_filter_closed_count', 3600, function () {
-            return \App\Models\Meeting::where('type', 'closed')->notMonthlyRecurrent()->count();
+        $closedCount = Cache::remember('meetings_filter_closed_count', 3600, function () {
+            return Meeting::where('type', 'closed')->notMonthlyRecurrent()->count();
         });
 
-        $onlineCount = \Illuminate\Support\Facades\Cache::remember('meetings_filter_online_count', 3600, function () {
-            return \App\Models\Meeting::where(function ($bigQ) {
+        $onlineCount = Cache::remember('meetings_filter_online_count', 3600, function () {
+            return Meeting::where(function ($bigQ) {
                 $bigQ->whereHas('group', function ($q) {
                     $q->whereIn('group_type', ['اونلاين', 'اون لاين', 'online'])
-                      ->where(function ($sub) {
-                          $sub->whereNull('location')
-                              ->orWhere(function ($sub2) {
-                                  $sub2->where('location', 'not like', '%map%')
-                                       ->where('location', 'not like', '%goo.gl%');
-                              });
-                      });
+                        ->where(function ($sub) {
+                            $sub->whereNull('location')
+                                ->orWhere(function ($sub2) {
+                                    $sub2->where('location', 'not like', '%map%')
+                                        ->where('location', 'not like', '%goo.gl%');
+                                });
+                        });
                 })->orWhereNotNull('direct_online_group_id');
             })->notMonthlyRecurrent()->count();
         });

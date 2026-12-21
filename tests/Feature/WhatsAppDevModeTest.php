@@ -16,7 +16,7 @@ class WhatsAppDevModeTest extends TestCase
         Config::set('whatsapp.dev_mode', true);
         Config::set('whatsapp.dev_whitelist', ['201006979198', '201060933888']);
 
-        $client = new WhatsAppClient();
+        $client = new WhatsAppClient;
 
         // Whitelisted numbers should be allowed
         $this->assertTrue($client->isRecipientAllowed('201006979198'));
@@ -35,7 +35,7 @@ class WhatsAppDevModeTest extends TestCase
     public function test_production_mode_allows_all_recipients(): void
     {
         Config::set('whatsapp.dev_mode', false);
-        $client = new WhatsAppClient();
+        $client = new WhatsAppClient;
 
         $this->assertTrue($client->isRecipientAllowed('201199999999'));
     }

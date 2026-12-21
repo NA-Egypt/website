@@ -2,32 +2,40 @@
 
 namespace App\Livewire;
 
-use Livewire\Component;
-use Illuminate\Support\Facades\Mail;
 use App\Mail\CooperationRequest;
+use Illuminate\Support\Facades\Mail;
+use Livewire\Component;
 
 class CooperationForm extends Component
 {
     public $showModal = false;
+
     public $successMessage = false;
 
     public $name = '';
+
     public $profession = '';
+
     public $organization = '';
+
     public $email = '';
+
     public $phone = '';
+
     public $city = '';
-    
+
     public $cooperationType = [];
+
     public $cooperationTypeOther = '';
-    
+
     public $questions = '';
-    
+
     public $contactMethod = '';
+
     public $contactMethodOther = '';
-    
+
     public $contactTime = '';
-    
+
     public $agreement = false;
 
     protected $rules = [
@@ -40,7 +48,7 @@ class CooperationForm extends Component
         'cooperationType' => 'array',
         'contactMethod' => 'required|string',
         'contactTime' => 'required|string',
-        'agreement' => 'accepted'
+        'agreement' => 'accepted',
     ];
 
     public function openModal()
@@ -54,7 +62,7 @@ class CooperationForm extends Component
         $this->showModal = false;
         $this->resetForm();
     }
-    
+
     public function submit()
     {
         $this->validate();
@@ -85,9 +93,9 @@ class CooperationForm extends Component
     private function resetForm()
     {
         $this->reset([
-            'name', 'profession', 'organization', 'email', 'phone', 'city', 
-            'cooperationType', 'cooperationTypeOther', 'questions', 
-            'contactMethod', 'contactMethodOther', 'contactTime', 'agreement'
+            'name', 'profession', 'organization', 'email', 'phone', 'city',
+            'cooperationType', 'cooperationTypeOther', 'questions',
+            'contactMethod', 'contactMethodOther', 'contactTime', 'agreement',
         ]);
         $this->resetValidation();
     }

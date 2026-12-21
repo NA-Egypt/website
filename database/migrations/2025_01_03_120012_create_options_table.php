@@ -14,7 +14,7 @@ return new class extends Migration
     {
         Schema::create('options', function (Blueprint $table) {
             $table->id();
-            $table->string('name'); 
+            $table->string('name');
             $table->timestamps();
         });
 
@@ -22,7 +22,7 @@ return new class extends Migration
             ['name' => 'smoking', 'created_at' => now(), 'updated_at' => now()],
             ['name' => 'parking', 'created_at' => now(), 'updated_at' => now()],
             ['name' => 'candil', 'created_at' => now(), 'updated_at' => now()],
-            ['name' => 'accessability', 'created_at' => now(), 'updated_at' => now()]
+            ['name' => 'accessability', 'created_at' => now(), 'updated_at' => now()],
         ]);
     }
 

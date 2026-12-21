@@ -45,7 +45,7 @@ class CalendarEventPolicy
         }
 
         // Creator can update their own event if they have permission to create events
-        return $this->create($user) && $calendarEvent->user_id && (int)$calendarEvent->user_id === (int)$user->id;
+        return $this->create($user) && $calendarEvent->user_id && (int) $calendarEvent->user_id === (int) $user->id;
     }
 
     /**
@@ -58,6 +58,6 @@ class CalendarEventPolicy
         }
 
         // Creator can delete their own event if they have permission to create events
-        return $this->create($user) && $calendarEvent->user_id && (int)$calendarEvent->user_id === (int)$user->id;
+        return $this->create($user) && $calendarEvent->user_id && (int) $calendarEvent->user_id === (int) $user->id;
     }
 }

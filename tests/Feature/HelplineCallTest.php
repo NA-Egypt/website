@@ -10,6 +10,8 @@ use App\Models\User;
 use App\Services\HelplineReportService;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter;
+use Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -19,7 +21,9 @@ class HelplineCallTest extends TestCase
     use RefreshDatabase;
 
     protected User $phoneUser;
+
     protected User $prUser;
+
     protected User $regularUser;
 
     protected function setUp(): void
@@ -27,8 +31,8 @@ class HelplineCallTest extends TestCase
         parent::setUp();
 
         $this->withoutMiddleware([
-            \Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect::class,
-            \Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter::class,
+            LocaleSessionRedirect::class,
+            LaravelLocalizationRedirectFilter::class,
         ]);
 
         $perm = Permission::firstOrCreate([
@@ -316,7 +320,7 @@ class HelplineCallTest extends TestCase
 
         // Add volunteer
         $storeResponse = $this->actingAs($this->prUser)->post('/helpline/volunteers', [
-            'name' => 'متطوع تجريبي جديد ' . rand(1000, 9999),
+            'name' => 'متطوع تجريبي جديد '.rand(1000, 9999),
             'phone' => '01012345678',
             'sort_order' => 10,
             'is_active' => '1',
@@ -330,7 +334,7 @@ class HelplineCallTest extends TestCase
         $workgroup = ServiceCommittee::where('email', 'phone@naegypt.org')->first()
             ?? ServiceCommittee::find(85);
 
-        if (!$workgroup) {
+        if (! $workgroup) {
             $workgroup = ServiceCommittee::create([
                 'id' => 85,
                 'parent_id' => 1,
@@ -356,7 +360,7 @@ class HelplineCallTest extends TestCase
 
     public function test_first_tuesday_monthly_cycle_calculation()
     {
-        $service = new HelplineReportService();
+        $service = new HelplineReportService;
 
         // 1st Tuesday of September 2026:
         // Sep 1, 2026 was a Tuesday!
@@ -426,7 +430,7 @@ class HelplineCallTest extends TestCase
     public function test_toggle_discuss_in_meeting_action()
     {
         $call = HelplineCall::first();
-        if (!$call) {
+        if (! $call) {
             $call = HelplineCall::create([
                 'duration' => 'less_than_5',
                 'call_date' => Carbon::now()->toDateString(),
@@ -446,10 +450,10 @@ class HelplineCallTest extends TestCase
         $response->assertStatus(200);
         $response->assertJson([
             'success' => true,
-            'discuss_in_meeting' => !$initialState,
+            'discuss_in_meeting' => ! $initialState,
         ]);
 
-        $this->assertEquals(!$initialState, $call->fresh()->discuss_in_meeting);
+        $this->assertEquals(! $initialState, $call->fresh()->discuss_in_meeting);
     }
 
     public function test_destroy_helpline_call()
@@ -476,7 +480,7 @@ class HelplineCallTest extends TestCase
 
     public function test_third_tuesday_and_meeting_cycle_calculation()
     {
-        $service = new HelplineReportService();
+        $service = new HelplineReportService;
 
         // September 2026: 1st Tuesday is Sep 1, 3rd Tuesday is Sep 15
         $sep1st = $service->getFirstTuesdayOfMonth(2026, 9);
@@ -518,7 +522,7 @@ class HelplineCallTest extends TestCase
 
     public function test_empty_past_cycles_are_filtered_and_only_current_cycle_kept()
     {
-        $service = new HelplineReportService();
+        $service = new HelplineReportService;
 
         // When only monthly cycles are requested, without calls only 1 current monthly cycle is returned
         $monthlyCycles = $service->getAvailableCycles(12, true, 'monthly');
@@ -534,8 +538,12 @@ class HelplineCallTest extends TestCase
         $hasMeeting = false;
         $hasMonthly = false;
         foreach ($allCycles as $c) {
-            if ($c['group'] === 'meeting') $hasMeeting = true;
-            if ($c['group'] === 'monthly') $hasMonthly = true;
+            if ($c['group'] === 'meeting') {
+                $hasMeeting = true;
+            }
+            if ($c['group'] === 'monthly') {
+                $hasMonthly = true;
+            }
             $this->assertTrue($c['is_current']);
         }
         $this->assertTrue($hasMeeting);
@@ -575,9 +583,9 @@ class HelplineCallTest extends TestCase
         $formResponse = $this->get('/forms/helpline');
         $formResponse->assertStatus(200);
         $formResponse->assertSee('type="date"', false);
-        $formResponse->assertSee('value="' . $today . '"', false);
-        $formResponse->assertSee('min="' . $threeDaysAgo . '"', false);
-        $formResponse->assertSee('max="' . $today . '"', false);
+        $formResponse->assertSee('value="'.$today.'"', false);
+        $formResponse->assertSee('min="'.$threeDaysAgo.'"', false);
+        $formResponse->assertSee('max="'.$today.'"', false);
         $formResponse->assertSee('منذ 3 أيام');
 
         // 2. Submitting with call_date = 3 days ago succeeds
@@ -642,7 +650,7 @@ class HelplineCallTest extends TestCase
             'entry_time' => Carbon::now(),
         ]);
 
-        $service = new HelplineReportService();
+        $service = new HelplineReportService;
         $reportData = $service->getReportData(Carbon::parse('2026-08-01'), Carbon::parse('2026-08-31'));
 
         $this->assertGreaterThanOrEqual(1, $reportData['total_calls']);
@@ -678,7 +686,7 @@ class HelplineCallTest extends TestCase
             'entry_time' => Carbon::now(),
         ]);
 
-        $service = new HelplineReportService();
+        $service = new HelplineReportService;
         $cycleKey = '2026-09-15_2026-10-05';
 
         // Available cycles should discover this meeting cycle because it has a call

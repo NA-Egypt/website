@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\ApiLog;
-use App\Models\ApiDailyStat;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -35,11 +34,11 @@ class ApiUsageAnalyticsController extends Controller
                 $isHourly = false;
                 break;
             case 'custom':
-                $startDate = $request->input('start_date') 
-                    ? Carbon::parse($request->input('start_date'))->startOfDay() 
+                $startDate = $request->input('start_date')
+                    ? Carbon::parse($request->input('start_date'))->startOfDay()
                     : $now->copy()->startOfDay();
-                $endDate = $request->input('end_date') 
-                    ? Carbon::parse($request->input('end_date'))->endOfDay() 
+                $endDate = $request->input('end_date')
+                    ? Carbon::parse($request->input('end_date'))->endOfDay()
                     : $now->copy()->endOfDay();
                 $isHourly = $startDate->diffInDays($endDate) <= 1;
                 break;
@@ -97,7 +96,7 @@ class ApiUsageAnalyticsController extends Controller
 
         if ($isHourly) {
             $isSqlite = DB::connection()->getDriverName() === 'sqlite';
-            $hourExpr = $isSqlite ? "CAST(strftime('%H', created_at) AS INTEGER)" : "HOUR(created_at)";
+            $hourExpr = $isSqlite ? "CAST(strftime('%H', created_at) AS INTEGER)" : 'HOUR(created_at)';
 
             // Group by hour (0 to 23)
             $hourlyData = ApiLog::whereBetween('created_at', [$startDate, $endDate])
@@ -145,7 +144,7 @@ class ApiUsageAnalyticsController extends Controller
 
         // 3. Top 10 API Endpoints
         $topEndpoints = ApiLog::whereBetween('created_at', [$startDate, $endDate])
-            ->when($platform !== 'all', fn($q) => $q->where('platform', $platform))
+            ->when($platform !== 'all', fn ($q) => $q->where('platform', $platform))
             ->select('endpoint', 'method', DB::raw('count(*) as count'), DB::raw('avg(response_time_ms) as avg_latency'))
             ->groupBy('endpoint', 'method')
             ->orderByDesc('count')
@@ -240,11 +239,11 @@ class ApiUsageAnalyticsController extends Controller
                 $endDate = $now->copy()->endOfDay();
                 break;
             case 'custom':
-                $startDate = $request->input('start_date') 
-                    ? Carbon::parse($request->input('start_date'))->startOfDay() 
+                $startDate = $request->input('start_date')
+                    ? Carbon::parse($request->input('start_date'))->startOfDay()
                     : $now->copy()->startOfDay();
-                $endDate = $request->input('end_date') 
-                    ? Carbon::parse($request->input('end_date'))->endOfDay() 
+                $endDate = $request->input('end_date')
+                    ? Carbon::parse($request->input('end_date'))->endOfDay()
                     : $now->copy()->endOfDay();
                 break;
             case 'today':
@@ -254,7 +253,7 @@ class ApiUsageAnalyticsController extends Controller
                 break;
         }
 
-        $filename = 'api-usage-logs-' . $startDate->format('Ymd') . '-to-' . $endDate->format('Ymd') . '.csv';
+        $filename = 'api-usage-logs-'.$startDate->format('Ymd').'-to-'.$endDate->format('Ymd').'.csv';
 
         $query = ApiLog::with('user')
             ->whereBetween('created_at', [$startDate, $endDate]);
@@ -289,7 +288,7 @@ class ApiUsageAnalyticsController extends Controller
         return response()->stream(function () use ($query) {
             $file = fopen('php://output', 'w');
             // Add UTF-8 BOM for Excel compatibility
-            fputs($file, "\xEF\xBB\xBF");
+            fwrite($file, "\xEF\xBB\xBF");
 
             fputcsv($file, [
                 'ID',

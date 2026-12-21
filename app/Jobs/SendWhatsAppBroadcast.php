@@ -85,6 +85,7 @@ class SendWhatsAppBroadcast implements ShouldQueue
 
         if ($totalCount === 0) {
             Log::info("[SendWhatsAppBroadcast] No active subscribers found for channel: {$channel}");
+
             return $log;
         }
 
@@ -99,8 +100,9 @@ class SendWhatsAppBroadcast implements ShouldQueue
     public function handle(WhatsAppClient $client): void
     {
         $log = WhatsAppBroadcastLog::find($this->broadcastLogId);
-        if (!$log) {
+        if (! $log) {
             Log::error("[SendWhatsAppBroadcast] Broadcast log #{$this->broadcastLogId} not found.");
+
             return;
         }
 
@@ -120,20 +122,22 @@ class SendWhatsAppBroadcast implements ShouldQueue
                 'completed_at' => Carbon::now(),
             ]);
             Log::info("[SendWhatsAppBroadcast] Completed broadcast '{$log->title}': {$log->successful_count} sent, {$log->failed_count} failed.");
+
             return;
         }
 
         // Pre-flight device connection check on step 0
         if ($currentIndex === 0) {
             $deviceStatus = $client->getDeviceStatus();
-            if (!($deviceStatus['connected'] ?? false)) {
-                $errorMsg = 'WhatsApp device is disconnected (' . config('whatsapp.device_id', 'default') . '). Broadcast paused.';
+            if (! ($deviceStatus['connected'] ?? false)) {
+                $errorMsg = 'WhatsApp device is disconnected ('.config('whatsapp.device_id', 'default').'). Broadcast paused.';
                 $meta['last_error'] = $errorMsg;
                 $log->update([
                     'status' => 'paused',
                     'metadata' => $meta,
                 ]);
                 Log::warning("[SendWhatsAppBroadcast] {$errorMsg}");
+
                 return;
             }
         }
@@ -188,6 +192,7 @@ class SendWhatsAppBroadcast implements ShouldQueue
                     'metadata' => $meta,
                 ]);
                 Log::error("[SendWhatsAppBroadcast] Circuit-breaker triggered for '{$log->title}': {$errorStr}");
+
                 return;
             }
         }
@@ -201,6 +206,7 @@ class SendWhatsAppBroadcast implements ShouldQueue
                 'metadata' => $meta,
             ]);
             Log::info("[SendWhatsAppBroadcast] Completed broadcast '{$log->title}': {$successCount} sent, {$failedCount} failed.");
+
             return;
         }
 

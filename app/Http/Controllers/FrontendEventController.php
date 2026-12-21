@@ -3,9 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\CalendarEvent;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
 use App\Traits\EventRecurrenceTrait;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\Cache;
 
 class FrontendEventController extends Controller
 {
@@ -14,14 +14,14 @@ class FrontendEventController extends Controller
     public function index()
     {
         $locale = app()->getLocale();
-        $cacheKey = 'frontend_events_data_' . $locale;
+        $cacheKey = 'frontend_events_data_'.$locale;
 
         $cachedData = Cache::remember($cacheKey, 1800, function () {
             $windowStart = now();
             $windowEnd = now()->addYears(1);
 
             $baseEvents = CalendarEvent::where('start', '<=', $windowEnd)->get();
-            
+
             $expandedEvents = collect();
 
             foreach ($baseEvents as $event) {
@@ -42,11 +42,12 @@ class FrontendEventController extends Controller
                 if ($aFeatured !== $bFeatured) {
                     return $bFeatured <=> $aFeatured;
                 }
+
                 return $a->start <=> $b->start;
             })->values();
 
             $events = $expandedEvents->groupBy(function ($event) {
-                return \Carbon\Carbon::parse($event->start)->translatedFormat('F Y');
+                return Carbon::parse($event->start)->translatedFormat('F Y');
             });
 
             $allEventsJSON = $expandedEvents->map(function ($event) {

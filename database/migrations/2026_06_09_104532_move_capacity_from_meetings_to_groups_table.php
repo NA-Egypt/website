@@ -1,9 +1,9 @@
 <?php
- 
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
@@ -13,7 +13,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('groups', function (Blueprint $table) {
-            if (!Schema::hasColumn('groups', 'capacity')) {
+            if (! Schema::hasColumn('groups', 'capacity')) {
                 $table->integer('capacity')->nullable()->after('group_type');
             }
         });
@@ -49,7 +49,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('meetings', function (Blueprint $table) {
-            if (!Schema::hasColumn('meetings', 'capacity')) {
+            if (! Schema::hasColumn('meetings', 'capacity')) {
                 $table->string('capacity')->nullable();
             }
         });
@@ -71,4 +71,3 @@ return new class extends Migration
         });
     }
 };
-

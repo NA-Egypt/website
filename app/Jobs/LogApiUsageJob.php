@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Log;
 
 class LogApiUsageJob implements ShouldQueue
 {
-    use Queueable, InteractsWithQueue, SerializesModels;
+    use InteractsWithQueue, Queueable, SerializesModels;
 
     /**
      * The number of times the job may be attempted.
@@ -26,9 +26,7 @@ class LogApiUsageJob implements ShouldQueue
     /**
      * Create a new job instance.
      */
-    public function __construct(public array $logData)
-    {
-    }
+    public function __construct(public array $logData) {}
 
     /**
      * Execute the job.
@@ -38,7 +36,7 @@ class LogApiUsageJob implements ShouldQueue
         try {
             ApiLog::create($this->logData);
         } catch (\Throwable $e) {
-            Log::warning('LogApiUsageJob failed to insert log: ' . $e->getMessage());
+            Log::warning('LogApiUsageJob failed to insert log: '.$e->getMessage());
         }
     }
 }

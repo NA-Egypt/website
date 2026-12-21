@@ -4,13 +4,14 @@ namespace Tests\Feature;
 
 use App\Models\InventoryItem;
 use App\Models\InventorySlip;
-use App\Models\InventoryTransaction;
 use App\Models\LiteratureRequest;
 use App\Models\ServiceCommittee;
 use App\Models\User;
 use App\Services\InventoryLedgerService;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter;
+use Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -19,10 +20,15 @@ class CommitteeLiteratureRequestTest extends TestCase
     use RefreshDatabase;
 
     protected User $committeeUser;
+
     protected User $litUser;
+
     protected User $superAdmin;
+
     protected ServiceCommittee $committee;
+
     protected InventoryItem $itemA;
+
     protected InventoryItem $itemB;
 
     protected function setUp(): void
@@ -30,8 +36,8 @@ class CommitteeLiteratureRequestTest extends TestCase
         parent::setUp();
 
         $this->withoutMiddleware([
-            \Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect::class,
-            \Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter::class,
+            LocaleSessionRedirect::class,
+            LaravelLocalizationRedirectFilter::class,
         ]);
 
         // Roles

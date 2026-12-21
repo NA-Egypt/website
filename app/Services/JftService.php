@@ -10,15 +10,14 @@ class JftService
     /**
      * Get the Just For Today reading for a specific date or today.
      *
-     * @param string|null $dateString YYYY-MM-DD or null
-     * @param string|null $locale 'ar' or 'en' (defaults to current app locale)
-     * @return array
+     * @param  string|null  $dateString  YYYY-MM-DD or null
+     * @param  string|null  $locale  'ar' or 'en' (defaults to current app locale)
      */
     public function getReading(?string $dateString = null, ?string $locale = null): array
     {
         $timezone = config('app.timezone', 'Africa/Cairo');
 
-        if (!empty($dateString)) {
+        if (! empty($dateString)) {
             try {
                 $date = Carbon::parse($dateString, $timezone);
             } catch (\Exception $e) {
@@ -29,11 +28,11 @@ class JftService
         }
 
         $locale = $locale ?: app()->getLocale() ?: 'ar';
-        if (!in_array($locale, ['ar', 'en'])) {
+        if (! in_array($locale, ['ar', 'en'])) {
             $locale = 'ar';
         }
 
-        $cacheKey = 'jft_reading_' . $locale . '_' . $date->format('Y_m_d');
+        $cacheKey = 'jft_reading_'.$locale.'_'.$date->format('Y_m_d');
 
         return Cache::remember($cacheKey, 3600, function () use ($date, $locale) {
             return $this->parseReadingFile($date, $locale);
@@ -42,10 +41,6 @@ class JftService
 
     /**
      * Parse the JFT HTML file for a given Carbon date and locale.
-     *
-     * @param Carbon $date
-     * @param string $locale
-     * @return array
      */
     protected function parseReadingFile(Carbon $date, string $locale = 'ar'): array
     {
@@ -54,40 +49,43 @@ class JftService
 
         if ($locale === 'en') {
             // Files in public/literature/jft_en are named: DD_Mmm.html (e.g. 01_Jan.html, 10_Jan.html)
-            $dayPadded = str_pad((string)$day, 2, '0', STR_PAD_LEFT);
+            $dayPadded = str_pad((string) $day, 2, '0', STR_PAD_LEFT);
             $monthTitle = ucfirst($monthShort);
             $fileName = "{$dayPadded}_{$monthTitle}.html";
             $filePath = public_path("literature/jft_en/{$fileName}");
 
-            if (!file_exists($filePath) && $monthShort === 'feb' && $day == 29) {
-                $filePath = public_path("literature/jft_en/28_Feb.html");
+            if (! file_exists($filePath) && $monthShort === 'feb' && $day == 29) {
+                $filePath = public_path('literature/jft_en/28_Feb.html');
             }
 
             // Fallback to Arabic reading if English file does not exist
-            if (!file_exists($filePath)) {
+            if (! file_exists($filePath)) {
                 $arFileName = "{$day}_{$monthShort}_.html";
                 $arFilePath = public_path("literature/jft/{$arFileName}");
-                if (!file_exists($arFilePath) && $monthShort === 'feb' && $day == 29) {
-                    $arFilePath = public_path("literature/jft/28_feb_.html");
+                if (! file_exists($arFilePath) && $monthShort === 'feb' && $day == 29) {
+                    $arFilePath = public_path('literature/jft/28_feb_.html');
                 }
                 if (file_exists($arFilePath)) {
                     $rawHtml = file_get_contents($arFilePath);
+
                     return $this->extractDataFromArabicHtml($rawHtml, $date);
                 }
             } else {
                 $rawHtml = file_get_contents($filePath);
+
                 return $this->extractDataFromEnglishHtml($rawHtml, $date);
             }
         } else {
             $fileName = "{$day}_{$monthShort}_.html";
             $filePath = public_path("literature/jft/{$fileName}");
 
-            if (!file_exists($filePath) && $monthShort === 'feb' && $day == 29) {
-                $filePath = public_path("literature/jft/28_feb_.html");
+            if (! file_exists($filePath) && $monthShort === 'feb' && $day == 29) {
+                $filePath = public_path('literature/jft/28_feb_.html');
             }
 
             if (file_exists($filePath)) {
                 $rawHtml = file_get_contents($filePath);
+
                 return $this->extractDataFromArabicHtml($rawHtml, $date);
             }
         }
@@ -106,10 +104,6 @@ class JftService
 
     /**
      * Extract structured fields from the raw English JFT HTML content.
-     *
-     * @param string $html
-     * @param Carbon $date
-     * @return array
      */
     protected function extractDataFromEnglishHtml(string $html, Carbon $date): array
     {
@@ -154,7 +148,7 @@ class JftService
         if (preg_match_all('/<p>(.*?)<\/p>/is', $contentHtmlWithoutBlockquote, $matches)) {
             foreach ($matches[1] as $p) {
                 $cleaned = trim(strip_tags(html_entity_decode($p, ENT_QUOTES | ENT_HTML5, 'UTF-8')));
-                if (!empty($cleaned)) {
+                if (! empty($cleaned)) {
                     $paragraphs[] = $cleaned;
                 }
             }
@@ -185,10 +179,6 @@ class JftService
 
     /**
      * Extract structured fields from the raw Arabic JFT HTML content.
-     *
-     * @param string $html
-     * @param Carbon $date
-     * @return array
      */
     protected function extractDataFromArabicHtml(string $html, Carbon $date): array
     {
@@ -213,7 +203,7 @@ class JftService
         if (preg_match_all('/<p>(.*?)<\/p>/is', $bodyHtml, $matches)) {
             foreach ($matches[1] as $p) {
                 $cleaned = trim(strip_tags($p));
-                if (!empty($cleaned)) {
+                if (! empty($cleaned)) {
                     $paragraphs[] = $cleaned;
                 }
             }
@@ -227,7 +217,7 @@ class JftService
         $totalP = count($paragraphs);
         if ($totalP > 0) {
             $quote = $paragraphs[0];
-            
+
             if ($totalP > 1) {
                 $quoteSource = $paragraphs[1];
             }
@@ -258,10 +248,6 @@ class JftService
 
     /**
      * Backwards-compatible alias for HTML extraction.
-     *
-     * @param string $html
-     * @param Carbon $date
-     * @return array
      */
     protected function extractDataFromHtml(string $html, Carbon $date): array
     {

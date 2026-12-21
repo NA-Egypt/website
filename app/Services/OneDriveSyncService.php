@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\CommitteeReport;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\Process\Process;
@@ -26,7 +27,7 @@ class OneDriveSyncService
         $syncMode = (string) config('services.onedrive.sync_mode', 'bisync');
 
         $rcloneInstalled = is_file($binary) && is_executable($binary);
-        if (!$rcloneInstalled) {
+        if (! $rcloneInstalled) {
             foreach (['/usr/bin/rclone', '/usr/local/bin/rclone'] as $candidate) {
                 if (is_file($candidate) && is_executable($candidate)) {
                     $binary = $candidate;
@@ -45,7 +46,7 @@ class OneDriveSyncService
 
         if ($configExists) {
             $rawConf = (string) @file_get_contents($configPath);
-            if (preg_match('/^\[' . preg_quote($remoteName, '/') . '\]/mi', $rawConf)) {
+            if (preg_match('/^\['.preg_quote($remoteName, '/').'\]/mi', $rawConf)) {
                 $remoteSectionExists = true;
             }
             if (preg_match('/^\s*token\s*=\s*\{.+?\}/mi', $rawConf)) {
@@ -82,7 +83,7 @@ class OneDriveSyncService
                     }
                 }
             } catch (\Throwable $e) {
-                Log::debug('OneDriveSyncService diagnostics process check failed: ' . $e->getMessage());
+                Log::debug('OneDriveSyncService diagnostics process check failed: '.$e->getMessage());
             }
         }
 
@@ -206,14 +207,14 @@ class OneDriveSyncService
                     $expectedFilename = $archiver->getExpectedPdfFilename($report);
                     $expectedDiskPath = "{$baseFolder}/{$expectedFilename}";
 
-                    if (!isset($existingPathsMap[$expectedDiskPath]) && !Storage::disk('storagebox')->exists($expectedDiskPath)) {
+                    if (! isset($existingPathsMap[$expectedDiskPath]) && ! Storage::disk('storagebox')->exists($expectedDiskPath)) {
                         if ($archiver->archive($report, false)) {
                             $dbArchivedCount++;
                         }
                     }
                 }
             } catch (\Throwable $e) {
-                Log::warning('OneDriveSyncService DB reports archive step warning: ' . $e->getMessage());
+                Log::warning('OneDriveSyncService DB reports archive step warning: '.$e->getMessage());
             }
         }
 
@@ -229,12 +230,12 @@ class OneDriveSyncService
         $rcloneMessage = __('messages.sync_completed_success');
         $rcloneError = null;
 
-        if (!$diagnostics['storagebox_mounted']) {
+        if (! $diagnostics['storagebox_mounted']) {
             $rcloneStatus = 'failed';
-            $rcloneError = 'StorageBox directory is not accessible: ' . $diagnostics['storagebox_root'];
+            $rcloneError = 'StorageBox directory is not accessible: '.$diagnostics['storagebox_root'];
             $rcloneMessage = __('messages.sync_storagebox_unmounted');
         } elseif ($diagnostics['enabled']) {
-            if (!$diagnostics['rclone_installed']) {
+            if (! $diagnostics['rclone_installed']) {
                 $rcloneStatus = 'warning';
                 $rcloneMessage = __('messages.sync_rclone_missing_warning');
             } elseif ($diagnostics['remote_configured']) {
@@ -260,7 +261,7 @@ class OneDriveSyncService
         try {
             Artisan::call('storagebox:cache-archives');
         } catch (\Throwable $e) {
-            Log::error('OneDriveSyncService indexing failed: ' . $e->getMessage());
+            Log::error('OneDriveSyncService indexing failed: '.$e->getMessage());
             $rcloneStatus = 'failed';
             $rcloneError = $e->getMessage();
         }
@@ -319,10 +320,10 @@ class OneDriveSyncService
                 $cleanSub = substr($cleanSub, strlen('Archives/'));
             }
             if ($cleanSub !== '' && $cleanSub !== 'Archives') {
-                $localRoot .= '/' . $cleanSub;
+                $localRoot .= '/'.$cleanSub;
                 $remoteTarget = rtrim($remoteTarget, ':') === $diagnostics['remote_name']
-                    ? $diagnostics['remote_name'] . ':' . $cleanSub
-                    : $remoteTarget . '/' . $cleanSub;
+                    ? $diagnostics['remote_name'].':'.$cleanSub
+                    : $remoteTarget.'/'.$cleanSub;
             }
         }
 
@@ -360,7 +361,7 @@ class OneDriveSyncService
             }
 
             // For routine fast sync (when not force-resyncing all historical years), skip frozen 2019-2024 trees
-            if (!$forceResync) {
+            if (! $forceResync) {
                 foreach (['2019', '2020', '2021', '2022', '2023', '2024'] as $frozenYear) {
                     $commonFlags[] = '--exclude';
                     $commonFlags[] = "*/{$frozenYear}/**";
@@ -375,9 +376,9 @@ class OneDriveSyncService
             $pullProc->setTimeout(300);
             $pullProc->run();
 
-            if (!$pullProc->isSuccessful()) {
+            if (! $pullProc->isSuccessful()) {
                 $errOut = trim($pullProc->getErrorOutput() ?: $pullProc->getOutput());
-                Log::error('OneDriveSyncService rclone pull failed: ' . $errOut);
+                Log::error('OneDriveSyncService rclone pull failed: '.$errOut);
 
                 return [
                     'status' => 'failed',
@@ -392,9 +393,9 @@ class OneDriveSyncService
             $pushProc->setTimeout(300);
             $pushProc->run();
 
-            if (!$pushProc->isSuccessful()) {
+            if (! $pushProc->isSuccessful()) {
                 $errOut = trim($pushProc->getErrorOutput() ?: $pushProc->getOutput());
-                Log::error('OneDriveSyncService rclone push failed: ' . $errOut);
+                Log::error('OneDriveSyncService rclone push failed: '.$errOut);
 
                 return [
                     'status' => 'failed',
@@ -409,7 +410,7 @@ class OneDriveSyncService
                 'error' => null,
             ];
         } catch (\Throwable $e) {
-            Log::error('OneDriveSyncService rclone process exception: ' . $e->getMessage());
+            Log::error('OneDriveSyncService rclone process exception: '.$e->getMessage());
 
             return [
                 'status' => 'failed',
@@ -425,16 +426,16 @@ class OneDriveSyncService
     public function pushPathToOneDrive(string $diskRelativePath): bool
     {
         $diagnostics = $this->getDiagnostics();
-        if (!$diagnostics['enabled'] || !$diagnostics['rclone_installed'] || !$diagnostics['remote_configured'] || !$diagnostics['storagebox_mounted']) {
+        if (! $diagnostics['enabled'] || ! $diagnostics['rclone_installed'] || ! $diagnostics['remote_configured'] || ! $diagnostics['storagebox_mounted']) {
             return false;
         }
 
         $cleanRel = ltrim(str_replace('\\', '/', $diskRelativePath), '/');
-        $localPath = rtrim($diagnostics['storagebox_root'], '/') . '/' . $cleanRel;
+        $localPath = rtrim($diagnostics['storagebox_root'], '/').'/'.$cleanRel;
         $baseRemote = rtrim($diagnostics['remote_target'], '/');
-        $remoteTarget = str_ends_with($baseRemote, ':') ? ($baseRemote . $cleanRel) : ($baseRemote . '/' . $cleanRel);
+        $remoteTarget = str_ends_with($baseRemote, ':') ? ($baseRemote.$cleanRel) : ($baseRemote.'/'.$cleanRel);
 
-        if (!file_exists($localPath)) {
+        if (! file_exists($localPath)) {
             return false;
         }
 
@@ -457,9 +458,11 @@ class OneDriveSyncService
             $proc = new Process($args);
             $proc->setTimeout(60);
             $proc->run();
+
             return $proc->isSuccessful();
         } catch (\Throwable $e) {
-            Log::warning('OneDriveSyncService pushPathToOneDrive failed: ' . $e->getMessage());
+            Log::warning('OneDriveSyncService pushPathToOneDrive failed: '.$e->getMessage());
+
             return false;
         }
     }
@@ -470,13 +473,13 @@ class OneDriveSyncService
     public function deletePathFromOneDrive(string $diskRelativePath, bool $isDir = false): bool
     {
         $diagnostics = $this->getDiagnostics();
-        if (!$diagnostics['enabled'] || !$diagnostics['rclone_installed'] || !$diagnostics['remote_configured']) {
+        if (! $diagnostics['enabled'] || ! $diagnostics['rclone_installed'] || ! $diagnostics['remote_configured']) {
             return false;
         }
 
         $cleanRel = ltrim(str_replace('\\', '/', $diskRelativePath), '/');
         $baseRemote = rtrim($diagnostics['remote_target'], '/');
-        $remoteTarget = str_ends_with($baseRemote, ':') ? ($baseRemote . $cleanRel) : ($baseRemote . '/' . $cleanRel);
+        $remoteTarget = str_ends_with($baseRemote, ':') ? ($baseRemote.$cleanRel) : ($baseRemote.'/'.$cleanRel);
 
         $args = [$diagnostics['rclone_binary']];
         if ($diagnostics['config_exists']) {
@@ -491,9 +494,11 @@ class OneDriveSyncService
             $proc = new Process($args);
             $proc->setTimeout(60);
             $proc->run();
+
             return $proc->isSuccessful();
         } catch (\Throwable $e) {
-            Log::warning('OneDriveSyncService deletePathFromOneDrive failed: ' . $e->getMessage());
+            Log::warning('OneDriveSyncService deletePathFromOneDrive failed: '.$e->getMessage());
+
             return false;
         }
     }
@@ -530,7 +535,7 @@ class OneDriveSyncService
         $clientSecret = (string) config('services.azure.client_secret');
         $redirectUri = (string) config('services.azure.redirect');
 
-        $res = \Illuminate\Support\Facades\Http::asForm()->post(
+        $res = Http::asForm()->post(
             "https://login.microsoftonline.com/{$tenant}/oauth2/v2.0/token",
             [
                 'client_id' => $clientId,
@@ -542,10 +547,10 @@ class OneDriveSyncService
             ]
         );
 
-        if (!$res->successful()) {
+        if (! $res->successful()) {
             return [
                 'success' => false,
-                'error' => 'OAuth token exchange failed: ' . mb_substr($res->body(), 0, 300),
+                'error' => 'OAuth token exchange failed: '.mb_substr($res->body(), 0, 300),
             ];
         }
 
@@ -554,7 +559,7 @@ class OneDriveSyncService
         $refreshToken = $data['refresh_token'] ?? null;
         $expiresIn = (int) ($data['expires_in'] ?? 3600);
 
-        if (!$accessToken) {
+        if (! $accessToken) {
             return [
                 'success' => false,
                 'error' => 'No access_token returned from Microsoft OAuth.',
@@ -587,7 +592,7 @@ class OneDriveSyncService
         }
 
         $decoded = json_decode($raw, true);
-        if (!is_array($decoded) || empty($decoded['access_token'])) {
+        if (! is_array($decoded) || empty($decoded['access_token'])) {
             return [
                 'success' => false,
                 'error' => 'Invalid Rclone token JSON. Must contain "access_token".',
@@ -598,7 +603,7 @@ class OneDriveSyncService
 
         if (empty($driveId) || empty($driveType)) {
             try {
-                $driveRes = \Illuminate\Support\Facades\Http::withToken($accessToken)
+                $driveRes = Http::withToken($accessToken)
                     ->timeout(10)
                     ->get('https://graph.microsoft.com/v1.0/me/drive');
                 if ($driveRes->successful()) {
@@ -607,7 +612,7 @@ class OneDriveSyncService
                     $driveType = $driveType ?: ($driveData['driveType'] ?? 'business');
                 }
             } catch (\Throwable $e) {
-                Log::warning('OneDriveSyncService Graph /me/drive lookup warning: ' . $e->getMessage());
+                Log::warning('OneDriveSyncService Graph /me/drive lookup warning: '.$e->getMessage());
             }
         }
 
@@ -616,28 +621,28 @@ class OneDriveSyncService
 
         $lines = [
             "[{$remoteName}]",
-            "type = onedrive",
+            'type = onedrive',
         ];
-        if (!empty($clientId)) {
+        if (! empty($clientId)) {
             $lines[] = "client_id = {$clientId}";
         }
-        if (!empty($clientSecret)) {
+        if (! empty($clientSecret)) {
             $lines[] = "client_secret = {$clientSecret}";
         }
-        $lines[] = 'token = ' . json_encode($decoded, JSON_UNESCAPED_SLASHES);
-        if (!empty($driveId)) {
+        $lines[] = 'token = '.json_encode($decoded, JSON_UNESCAPED_SLASHES);
+        if (! empty($driveId)) {
             $lines[] = "drive_id = {$driveId}";
         }
-        if (!empty($driveType)) {
+        if (! empty($driveType)) {
             $lines[] = "drive_type = {$driveType}";
         }
 
         $dir = dirname($configPath);
-        if (!is_dir($dir)) {
+        if (! is_dir($dir)) {
             @mkdir($dir, 0775, true);
         }
 
-        @file_put_contents($configPath, implode("\n", $lines) . "\n");
+        @file_put_contents($configPath, implode("\n", $lines)."\n");
         @chmod($configPath, 0660);
 
         return [

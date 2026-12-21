@@ -30,9 +30,6 @@ class ArabicNormalizer
      * 6. Normalizes Alif Maqsura: ى -> ي.
      * 7. Normalizes Eastern Arabic-Indic and Persian digits -> 0-9.
      * 8. Normalizes mixed English queries: lowercase and trimmed whitespace.
-     *
-     * @param string|null $text
-     * @return string
      */
     public static function normalize(?string $text): string
     {
@@ -79,7 +76,6 @@ class ArabicNormalizer
      * Splits on punctuation and whitespace, expands words with/without the 'ال' prefix,
      * filters out empty entries, and returns deduplicated tokens.
      *
-     * @param string $text
      * @return array<int, string>
      */
     public static function tokenize(string $text): array
@@ -116,7 +112,6 @@ class ArabicNormalizer
     /**
      * Generate search variants for a single term (e.g., both with and without "ال").
      *
-     * @param string $term
      * @return array<int, string>
      */
     public static function generateSearchVariants(string $term): array
@@ -134,7 +129,7 @@ class ArabicNormalizer
                 $variants[] = $stripped;
             }
         } elseif (mb_strlen($normalized) >= 2 && mb_substr($normalized, 0, 2) !== 'ال') {
-            $variants[] = 'ال' . $normalized;
+            $variants[] = 'ال'.$normalized;
         }
 
         return array_values(array_unique($variants));
@@ -143,10 +138,6 @@ class ArabicNormalizer
     /**
      * Determine whether a search query matches the target text under Arabic normalization rules.
      * Supports prefix variation (e.g. 'معادي' matches 'المعادي', 'احمد' matches 'أحمد').
-     *
-     * @param string $query
-     * @param string $target
-     * @return bool
      */
     public static function matches(string $query, string $target): bool
     {
@@ -189,4 +180,3 @@ class ArabicNormalizer
         return false;
     }
 }
-

@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class WhatsAppConversation extends Model
 {
@@ -47,7 +48,7 @@ class WhatsAppConversation extends Model
     /**
      * Get the latest message for this conversation.
      */
-    public function latestMessage(): \Illuminate\Database\Eloquent\Relations\HasOne
+    public function latestMessage(): HasOne
     {
         return $this->hasOne(WhatsAppMessage::class, 'conversation_id')->latestOfMany();
     }
@@ -55,7 +56,7 @@ class WhatsAppConversation extends Model
     /**
      * Get the subscriber profile if this contact is subscribed.
      */
-    public function subscriber(): \Illuminate\Database\Eloquent\Relations\HasOne
+    public function subscriber(): HasOne
     {
         return $this->hasOne(WhatsAppSubscriber::class, 'jid', 'jid');
     }
@@ -73,7 +74,7 @@ class WhatsAppConversation extends Model
      */
     public function isLiveAgentActive(): bool
     {
-        if (!$this->is_live_agent_mode) {
+        if (! $this->is_live_agent_mode) {
             return false;
         }
 
@@ -82,6 +83,7 @@ class WhatsAppConversation extends Model
                 'is_live_agent_mode' => false,
                 'live_agent_until' => null,
             ]);
+
             return false;
         }
 

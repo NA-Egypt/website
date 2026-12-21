@@ -42,12 +42,12 @@ class BroadcastDailyJftCommand extends Command
         $cleanContent = trim(preg_replace("/\n{3,}/", "\n\n", $cleanContent));
 
         if (mb_strlen($cleanContent) > 1400) {
-            $cleanContent = mb_substr($cleanContent, 0, 1400) . "...\n\n(لقراءة الموضوع كاملاً يرجى زيارة موقعنا)";
+            $cleanContent = mb_substr($cleanContent, 0, 1400)."...\n\n(لقراءة الموضوع كاملاً يرجى زيارة موقعنا)";
         }
 
         $message = "🌅 *رسالة لليوم فقط - {$pageDate}*\n"
-            . "زمالة المدمنين المجهولين - مصر 🇪🇬\n\n"
-            . "📌 *{$title}*\n\n";
+            ."زمالة المدمنين المجهولين - مصر 🇪🇬\n\n"
+            ."📌 *{$title}*\n\n";
 
         if ($quote) {
             $cleanQuote = strip_tags($quote);
@@ -62,11 +62,11 @@ class BroadcastDailyJftCommand extends Command
         }
 
         $message .= "🔗 للقراءة كاملة عبر الموقع: https://naegypt.org/jft\n"
-            . "🕊️ لإلغاء الاشتراك أرسل: *الغاء الاشتراك*";
+            .'🕊️ لإلغاء الاشتراك أرسل: *الغاء الاشتراك*';
 
         $broadcastTitle = "Just For Today - {$pageDate}";
 
-        if (!$this->option('force')) {
+        if (! $this->option('force')) {
             $alreadyDispatched = WhatsAppBroadcastLog::where('channel', 'jft')
                 ->where('title', $broadcastTitle)
                 ->whereNotIn('status', ['failed', 'cancelled'])
@@ -74,6 +74,7 @@ class BroadcastDailyJftCommand extends Command
 
             if ($alreadyDispatched) {
                 $this->warn("Broadcast '{$broadcastTitle}' has already been dispatched today. Skipping (use --force to override).");
+
                 return Command::SUCCESS;
             }
         }
@@ -82,6 +83,7 @@ class BroadcastDailyJftCommand extends Command
         SendWhatsAppBroadcast::startBroadcast('jft', $broadcastTitle, $message);
 
         $this->info('Broadcast job dispatched successfully.');
+
         return Command::SUCCESS;
     }
 }

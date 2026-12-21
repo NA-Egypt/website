@@ -26,7 +26,7 @@ class ApkRequestController extends Controller
         $uniqueEmails = ApkDownloadRequest::distinct('email')->count('email');
         $totalDownloads = (int) ApkDownloadRequest::sum('download_count');
         $activeLinks = ApkDownloadRequest::where('expires_at', '>', now())->count();
-        $downloadRate = $totalRequests > 0 ? round(($totalDownloads / $totalRequests) * 100, 1) . '%' : '0%';
+        $downloadRate = $totalRequests > 0 ? round(($totalDownloads / $totalRequests) * 100, 1).'%' : '0%';
 
         $kpiStats = [
             'total_requests' => $totalRequests,
@@ -41,7 +41,7 @@ class ApkRequestController extends Controller
         if ($search !== '') {
             $query->where(function ($q) use ($search) {
                 $q->where('email', 'like', "%{$search}%")
-                  ->orWhere('ip_address', 'like', "%{$search}%");
+                    ->orWhere('ip_address', 'like', "%{$search}%");
             });
         }
 
@@ -74,7 +74,7 @@ class ApkRequestController extends Controller
         try {
             Mail::to($apkRequest->email)->queue(new ApkDownloadLinkMail($apkRequest));
         } catch (\Throwable $e) {
-            Log::error('Failed to resend APK download email from admin: ' . $e->getMessage(), [
+            Log::error('Failed to resend APK download email from admin: '.$e->getMessage(), [
                 'request_id' => $apkRequest->id,
                 'email' => $apkRequest->email,
             ]);
@@ -107,7 +107,7 @@ class ApkRequestController extends Controller
 
         $count = ApkDownloadRequest::whereIn('id', $validated['ids'])->delete();
 
-        return back()->with('success', __('messages.apk_requests_deleted_success') . " ({$count})");
+        return back()->with('success', __('messages.apk_requests_deleted_success')." ({$count})");
     }
 
     /**
@@ -123,7 +123,7 @@ class ApkRequestController extends Controller
         if ($search !== '') {
             $query->where(function ($q) use ($search) {
                 $q->where('email', 'like', "%{$search}%")
-                  ->orWhere('ip_address', 'like', "%{$search}%");
+                    ->orWhere('ip_address', 'like', "%{$search}%");
             });
         }
 
@@ -135,7 +135,7 @@ class ApkRequestController extends Controller
             $query->where('expires_at', '<=', now());
         }
 
-        $filename = 'apk_download_requests_' . now()->format('Y-m-d_His') . '.csv';
+        $filename = 'apk_download_requests_'.now()->format('Y-m-d_His').'.csv';
 
         $headers = [
             'Content-Type' => 'text/csv; charset=UTF-8',
@@ -149,7 +149,7 @@ class ApkRequestController extends Controller
             $handle = fopen('php://output', 'w');
 
             // Insert UTF-8 BOM for Microsoft Excel compatibility
-            fprintf($handle, chr(0xEF) . chr(0xBB) . chr(0xBF));
+            fprintf($handle, chr(0xEF).chr(0xBB).chr(0xBF));
 
             fputcsv($handle, [
                 'ID',
@@ -165,8 +165,9 @@ class ApkRequestController extends Controller
 
             $sanitizeCell = static function ($val) {
                 if (is_string($val) && isset($val[0]) && in_array($val[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
-                    return "'" . $val;
+                    return "'".$val;
                 }
+
                 return $val;
             };
 

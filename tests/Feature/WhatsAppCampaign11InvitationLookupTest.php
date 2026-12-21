@@ -7,16 +7,21 @@ use App\Models\Day;
 use App\Models\Group;
 use App\Models\Meeting;
 use App\Models\Neighborhood;
+use App\Models\ServiceBody;
+use App\Models\Topic;
 use App\Models\User;
 use App\Models\WhatsAppBroadcastLog;
 use App\Models\WhatsAppConversation;
 use App\Models\WhatsAppMessage;
 use App\Services\WhatsApp\WhatsAppBotService;
 use App\Services\WhatsApp\WhatsAppClient;
-use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect;
+use Mcamara\LaravelLocalization\Middleware\LocaleViewPath;
+use Mcamara\LaravelLocalization\Middleware\LocalizationRedirect;
 use Mockery;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class WhatsAppCampaign11InvitationLookupTest extends TestCase
@@ -32,10 +37,11 @@ class WhatsAppCampaign11InvitationLookupTest extends TestCase
         $this->mockClient = Mockery::mock(WhatsAppClient::class);
         $this->mockClient->shouldReceive('normalizePhone')->andReturnUsing(function ($val) {
             $c = preg_replace('/@.*$/', '', $val);
+
             return preg_replace('/[^0-9]/', '', $c);
         });
         $this->mockClient->shouldReceive('formatJid')->andReturnUsing(function ($val) {
-            return str_contains($val, '@') ? $val : $val . '@s.whatsapp.net';
+            return str_contains($val, '@') ? $val : $val.'@s.whatsapp.net';
         });
         $this->mockClient->shouldReceive('sendTextMessage')->andReturn([
             'success' => true,
@@ -120,7 +126,7 @@ class WhatsAppCampaign11InvitationLookupTest extends TestCase
     {
         $city = City::create(['ar_name' => 'القاهرة', 'en_name' => 'Cairo']);
         $neigh = Neighborhood::create(['city_id' => $city->id, 'ar_name' => 'المعادي', 'en_name' => 'Maadi']);
-        $serviceBody = new \App\Models\ServiceBody();
+        $serviceBody = new ServiceBody;
         $serviceBody->id = 1;
         $serviceBody->ar_name = 'لجنة الخدمة';
         $serviceBody->en_name = 'Service Body';
@@ -133,7 +139,7 @@ class WhatsAppCampaign11InvitationLookupTest extends TestCase
 
         $user = User::factory()->create();
 
-        $group = new Group();
+        $group = new Group;
         $group->user_id = $user->id;
         $group->neighborhood_id = $neigh->id;
         $group->service_body_id = $serviceBody->id;
@@ -147,7 +153,7 @@ class WhatsAppCampaign11InvitationLookupTest extends TestCase
         $group->en_address = 'El Nasr St';
         $group->save();
 
-        $topic = \App\Models\Topic::create([
+        $topic = Topic::create([
             'id' => 1,
             'ar_name' => 'موضوع',
             'en_name' => 'Topic',
@@ -230,12 +236,12 @@ class WhatsAppCampaign11InvitationLookupTest extends TestCase
     public function test_admin_upload_convention_attendees_csv_updates_dataset(): void
     {
         $this->withoutMiddleware([
-            \Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect::class,
-            \Mcamara\LaravelLocalization\Middleware\LocalizationRedirect::class,
-            \Mcamara\LaravelLocalization\Middleware\LocaleViewPath::class,
+            LocaleSessionRedirect::class,
+            LocalizationRedirect::class,
+            LocaleViewPath::class,
         ]);
 
-        $roleSuper = \Spatie\Permission\Models\Role::firstOrCreate(['name' => 'super admin', 'guard_name' => 'web']);
+        $roleSuper = Role::firstOrCreate(['name' => 'super admin', 'guard_name' => 'web']);
         $admin = User::factory()->create();
         $admin->assignRole($roleSuper);
 

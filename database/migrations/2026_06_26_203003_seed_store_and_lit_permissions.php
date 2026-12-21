@@ -1,12 +1,14 @@
 <?php
 
-use Illuminate\Database\Migrations\Migration;
-use Spatie\Permission\Models\Role;
-use Spatie\Permission\Models\Permission;
 use App\Models\User;
+use Illuminate\Database\Migrations\Migration;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
-return new class extends Migration {
-    public function up(): void {
+return new class extends Migration
+{
+    public function up(): void
+    {
         $manageStore = Permission::firstOrCreate(['name' => 'manage store', 'guard_name' => 'web']);
         $viewLit = Permission::firstOrCreate(['name' => 'view lit inventory', 'guard_name' => 'web']);
 
@@ -15,7 +17,7 @@ return new class extends Migration {
 
         $litUser = Role::firstOrCreate(['name' => 'Lit User', 'guard_name' => 'web']);
         $litUser->givePermissionTo($viewLit);
-        
+
         // Assign to Super Admin
         $superAdmin = Role::where('name', 'super admin')->first();
         if ($superAdmin) {
@@ -55,7 +57,8 @@ return new class extends Migration {
         }
     }
 
-    public function down(): void {
+    public function down(): void
+    {
         // Safe to leave empty
     }
 };

@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -16,7 +17,7 @@ return new class extends Migration
         });
 
         // Set all existing reports to submitted status
-        \Illuminate\Support\Facades\DB::table('committee_reports')->update(['status' => 'submitted']);
+        DB::table('committee_reports')->update(['status' => 'submitted']);
 
         Schema::create('committee_report_attachments', function (Blueprint $table) {
             $table->id();

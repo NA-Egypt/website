@@ -35,16 +35,16 @@ class ContactUsController extends Controller
         ContactUs::create($validated);
 
         // Send email to a specific address
-        $emailSubject = !empty($validated['subject']) ? "Contact Us: {$validated['subject']}" : 'New Contact Us Message';
-        $phoneLine = !empty($validated['phone']) ? "Phone: {$validated['phone']}\n" : '';
-        $subjectLine = !empty($validated['subject']) ? "Subject: {$validated['subject']}\n" : '';
+        $emailSubject = ! empty($validated['subject']) ? "Contact Us: {$validated['subject']}" : 'New Contact Us Message';
+        $phoneLine = ! empty($validated['phone']) ? "Phone: {$validated['phone']}\n" : '';
+        $subjectLine = ! empty($validated['subject']) ? "Subject: {$validated['subject']}\n" : '';
 
         Mail::raw(
             "Name: {$validated['name']}\nEmail: {$validated['email']}\n{$phoneLine}{$subjectLine}Message: {$validated['message']}",
             function ($message) use ($emailSubject) {
                 $message->to('info@naegypt.org')
-                        ->cc('web@naegypt.org')
-                        ->subject($emailSubject);
+                    ->cc('web@naegypt.org')
+                    ->subject($emailSubject);
             }
         );
 

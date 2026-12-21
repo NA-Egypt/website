@@ -6,7 +6,6 @@ use Closure;
 use Illuminate\Http\Request;
 use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
 
-
 class SetLanguageDirection
 {
     public function handle(Request $request, Closure $next)
@@ -16,7 +15,7 @@ class SetLanguageDirection
 
         // Get the direction for the current locale (either 'ltr' or 'rtl')
         $direction = config("laravellocalization.supportedLocales.$locale.direction", 'ltr');
-        
+
         // Share the direction with all views
         view()->share('direction', $direction);
 

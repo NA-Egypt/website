@@ -3,24 +3,23 @@
 namespace App\Services;
 
 use App\Services\Mpdf\ReportMpdf;
-use Mpdf\Mpdf;
 use Mpdf\Config\ConfigVariables;
 use Mpdf\Config\FontVariables;
+use Mpdf\Mpdf;
 
 class MpdfService
 {
     /**
      * Create and return a pre-configured Mpdf instance.
      *
-     * @param array $customOptions Options to merge or override default ones.
-     * @return Mpdf
+     * @param  array  $customOptions  Options to merge or override default ones.
      */
     public static function create(array $customOptions = []): Mpdf
     {
-        $defaultConfig = (new ConfigVariables())->getDefaults();
+        $defaultConfig = (new ConfigVariables)->getDefaults();
         $fontDirs = $defaultConfig['fontDir'];
 
-        $defaultFontConfig = (new FontVariables())->getDefaults();
+        $defaultFontConfig = (new FontVariables)->getDefaults();
         $fontData = $defaultFontConfig['fontdata'];
 
         $locale = app()->getLocale();
@@ -52,7 +51,7 @@ class MpdfService
 
         // Merge custom options
         $mergedOptions = array_merge($options, $customOptions);
-        
+
         // Merge fontdata specifically if overridden
         if (isset($customOptions['fontdata'])) {
             $mergedOptions['fontdata'] = $options['fontdata'] + $customOptions['fontdata'];

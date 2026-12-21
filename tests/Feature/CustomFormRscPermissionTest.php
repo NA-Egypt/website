@@ -2,10 +2,13 @@
 
 namespace Tests\Feature;
 
-use App\Models\User;
 use App\Models\CustomForm;
-use Spatie\Permission\Models\Role;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter;
+use Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class CustomFormRscPermissionTest extends TestCase
@@ -17,20 +20,20 @@ class CustomFormRscPermissionTest extends TestCase
         parent::setUp();
 
         $this->withoutMiddleware([
-            \Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect::class,
-            \Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter::class,
+            LocaleSessionRedirect::class,
+            LaravelLocalizationRedirectFilter::class,
         ]);
 
         Role::firstOrCreate(['name' => 'super admin', 'guard_name' => 'web']);
         $rsc = Role::firstOrCreate(['name' => 'rsc', 'guard_name' => 'web']);
-        $permission = \Spatie\Permission\Models\Permission::firstOrCreate(['name' => 'manage own forms', 'guard_name' => 'web']);
+        $permission = Permission::firstOrCreate(['name' => 'manage own forms', 'guard_name' => 'web']);
         $rsc->givePermissionTo($permission);
     }
 
     public function test_rsc_role_can_view_all_forms_on_index()
     {
         $creator = User::factory()->create();
-        
+
         $form1 = CustomForm::create([
             'title' => 'Form 1 By Other',
             'type' => 'survey',
@@ -52,7 +55,7 @@ class CustomFormRscPermissionTest extends TestCase
     public function test_rsc_role_can_edit_others_forms()
     {
         $creator = User::factory()->create();
-        
+
         $form = CustomForm::create([
             'title' => 'Form By Other',
             'type' => 'survey',

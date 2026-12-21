@@ -8,6 +8,8 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter;
+use Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect;
 use Tests\TestCase;
 
 class ApkDownloadTest extends TestCase
@@ -19,8 +21,8 @@ class ApkDownloadTest extends TestCase
         parent::setUp();
 
         $this->withoutMiddleware([
-            \Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect::class,
-            \Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter::class,
+            LocaleSessionRedirect::class,
+            LaravelLocalizationRedirectFilter::class,
         ]);
     }
 
@@ -93,7 +95,7 @@ class ApkDownloadTest extends TestCase
         ]);
 
         Mail::assertQueued(ApkDownloadLinkMail::class, function ($mail) use ($email) {
-            return $mail->hasTo($email) && !empty($mail->downloadUrl);
+            return $mail->hasTo($email) && ! empty($mail->downloadUrl);
         });
     }
 
@@ -165,7 +167,7 @@ class ApkDownloadTest extends TestCase
         ]);
 
         Mail::assertQueued(ApkDownloadLinkMail::class, function ($mail) use ($email) {
-            return $mail->hasTo($email) && !empty($mail->downloadUrl);
+            return $mail->hasTo($email) && ! empty($mail->downloadUrl);
         });
     }
 
@@ -223,7 +225,7 @@ class ApkDownloadTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertHeader('Content-Type', 'application/vnd.android.package-archive');
-        $response->assertHeader('Content-Disposition', 'attachment; filename="' . config('services.apk.filename', 'na-egypt-1.2.10.apk') . '"');
+        $response->assertHeader('Content-Disposition', 'attachment; filename="'.config('services.apk.filename', 'na-egypt-1.2.10.apk').'"');
 
         $apkRequest->refresh();
         $this->assertEquals(1, $apkRequest->download_count);

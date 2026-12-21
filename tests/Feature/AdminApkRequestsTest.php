@@ -8,6 +8,8 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter;
+use Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -16,6 +18,7 @@ class AdminApkRequestsTest extends TestCase
     use RefreshDatabase;
 
     protected User $superAdmin;
+
     protected User $regularUser;
 
     protected function setUp(): void
@@ -23,8 +26,8 @@ class AdminApkRequestsTest extends TestCase
         parent::setUp();
 
         $this->withoutMiddleware([
-            \Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect::class,
-            \Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter::class,
+            LocaleSessionRedirect::class,
+            LaravelLocalizationRedirectFilter::class,
         ]);
 
         Role::firstOrCreate(['name' => 'super admin', 'guard_name' => 'web']);
@@ -170,7 +173,7 @@ class AdminApkRequestsTest extends TestCase
     {
         Mail::fake();
 
-        $originalToken = 'old_token_' . Str::random(54);
+        $originalToken = 'old_token_'.Str::random(54);
         $request = ApkDownloadRequest::create([
             'email' => 'requester@test.com',
             'token' => $originalToken,

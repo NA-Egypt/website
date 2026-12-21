@@ -23,7 +23,7 @@ class ServiceCommittee extends Model
         'notes',
         'user_id',
         'logo',
-        'default_footer'
+        'default_footer',
     ];
 
     protected $casts = [
@@ -73,7 +73,7 @@ class ServiceCommittee extends Model
 
     public function isWorkgroup(): bool
     {
-        return !is_null($this->parent_id);
+        return ! is_null($this->parent_id);
     }
 
     public function isCommittee(): bool

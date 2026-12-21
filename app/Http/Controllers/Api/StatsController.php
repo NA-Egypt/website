@@ -18,9 +18,6 @@ class StatsController extends Controller
 
     /**
      * Get platform statistics.
-     *
-     * @param Request $request
-     * @return JsonResponse
      */
     public function index(Request $request): JsonResponse
     {

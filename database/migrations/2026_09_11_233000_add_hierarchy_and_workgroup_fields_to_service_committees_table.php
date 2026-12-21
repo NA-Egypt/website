@@ -1,11 +1,11 @@
 <?php
 
+use App\Models\User;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Spatie\Permission\Models\Role;
-use App\Models\User;
 
 return new class extends Migration
 {
@@ -15,7 +15,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('service_committees', function (Blueprint $table) {
-            if (!Schema::hasColumn('service_committees', 'parent_id')) {
+            if (! Schema::hasColumn('service_committees', 'parent_id')) {
                 $table->foreignId('parent_id')
                     ->nullable()
                     ->after('id')
@@ -23,25 +23,25 @@ return new class extends Migration
                     ->nullOnDelete();
             }
 
-            if (!Schema::hasColumn('service_committees', 'workgroup_type')) {
+            if (! Schema::hasColumn('service_committees', 'workgroup_type')) {
                 $table->enum('workgroup_type', ['permanent', 'temporary'])
                     ->nullable()
                     ->after('parent_id');
             }
 
-            if (!Schema::hasColumn('service_committees', 'status')) {
+            if (! Schema::hasColumn('service_committees', 'status')) {
                 $table->enum('status', ['active', 'completed', 'archived'])
                     ->default('active')
                     ->after('workgroup_type');
             }
 
-            if (!Schema::hasColumn('service_committees', 'start_date')) {
+            if (! Schema::hasColumn('service_committees', 'start_date')) {
                 $table->date('start_date')
                     ->nullable()
                     ->after('status');
             }
 
-            if (!Schema::hasColumn('service_committees', 'end_date')) {
+            if (! Schema::hasColumn('service_committees', 'end_date')) {
                 $table->date('end_date')
                     ->nullable()
                     ->after('start_date');
@@ -87,7 +87,7 @@ return new class extends Migration
                 }
             }
 
-            if (!empty($columnsToDrop)) {
+            if (! empty($columnsToDrop)) {
                 $table->dropColumn($columnsToDrop);
             }
         });

@@ -3,9 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Permission;
-use Illuminate\Http\Request;
-
 use App\Traits\PaginatesDataTables;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Spatie\Permission\Models\Role;
 
 class PermissionController extends Controller
 {
@@ -31,7 +32,7 @@ class PermissionController extends Controller
                 $query->whereIn('name', $catNames);
             }
 
-            if (!empty($search)) {
+            if (! empty($search)) {
                 $matchedNames = [];
                 $locale = app()->getLocale();
                 $items = trans('permissions.items', [], $locale);
@@ -49,7 +50,7 @@ class PermissionController extends Controller
 
                 $query->where(function ($q) use ($search, $matchedNames) {
                     $q->where('name', 'like', "%{$search}%");
-                    if (!empty($matchedNames)) {
+                    if (! empty($matchedNames)) {
                         $q->orWhereIn('name', $matchedNames);
                     }
                 });
@@ -65,8 +66,8 @@ class PermissionController extends Controller
         }
 
         $totalPermissions = Permission::count();
-        $totalRoles = \Spatie\Permission\Models\Role::count();
-        $assignedPermissions = \Illuminate\Support\Facades\DB::table('role_has_permissions')->distinct()->count('permission_id');
+        $totalRoles = Role::count();
+        $assignedPermissions = DB::table('role_has_permissions')->distinct()->count('permission_id');
         $locale = app()->getLocale();
         $categoriesCatalog = trans('permissions.categories', [], $locale);
         $totalCategories = is_array($categoriesCatalog) ? count($categoriesCatalog) : 0;
@@ -89,6 +90,7 @@ class PermissionController extends Controller
         }
 
         $permissions = collect();
+
         return view('permissions.index', compact('permissions', 'kpiStats', 'categories'));
     }
 
@@ -101,10 +103,11 @@ class PermissionController extends Controller
     {
         $iputs = $request->validate([
             'name' => 'required|unique:permissions',
-            'description'=>'nullable'
+            'description' => 'nullable',
 
         ]);
-        Permission::create($iputs );
+        Permission::create($iputs);
+
         return redirect()->route('permissions.index')
             ->with('success', __('messages.permission_created'));
     }
@@ -121,7 +124,7 @@ class PermissionController extends Controller
     {
         $field = request()->validate([
             'name' => 'required',
-            'description'=>'nullable'
+            'description' => 'nullable',
         ]);
 
         $permission->update($field);
@@ -140,7 +143,7 @@ class PermissionController extends Controller
         if ($request->wantsJson() || $request->ajax()) {
             return response()->json([
                 'success' => true,
-                'message' => __('messages.permission_deleted')
+                'message' => __('messages.permission_deleted'),
             ]);
         }
 

@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect;
+use Mcamara\LaravelLocalization\Middleware\LocalizationRedirect;
 use Tests\TestCase;
 
 class CleanTimeCalculatorTest extends TestCase
@@ -12,8 +14,8 @@ class CleanTimeCalculatorTest extends TestCase
     public function test_cleantime_page_arabic_renders_successfully(): void
     {
         $this->withoutMiddleware([
-            \Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect::class,
-            \Mcamara\LaravelLocalization\Middleware\LocalizationRedirect::class,
+            LocaleSessionRedirect::class,
+            LocalizationRedirect::class,
         ]);
 
         app()->setLocale('ar');
@@ -53,8 +55,8 @@ class CleanTimeCalculatorTest extends TestCase
     public function test_cleantime_page_english_renders_successfully(): void
     {
         $this->withoutMiddleware([
-            \Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect::class,
-            \Mcamara\LaravelLocalization\Middleware\LocalizationRedirect::class,
+            LocaleSessionRedirect::class,
+            LocalizationRedirect::class,
         ]);
 
         app()->setLocale('en');
@@ -72,8 +74,8 @@ class CleanTimeCalculatorTest extends TestCase
     public function test_navbar_contains_cleantime_calculator_link(): void
     {
         $this->withoutMiddleware([
-            \Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect::class,
-            \Mcamara\LaravelLocalization\Middleware\LocalizationRedirect::class,
+            LocaleSessionRedirect::class,
+            LocalizationRedirect::class,
         ]);
 
         app()->setLocale('ar');

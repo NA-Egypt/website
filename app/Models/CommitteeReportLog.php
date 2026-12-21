@@ -4,9 +4,9 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Request;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\Log;
 
 class CommitteeReportLog extends Model
 {
@@ -52,23 +52,20 @@ class CommitteeReportLog extends Model
     /**
      * Record a concise, non-bloated audit log entry for committee reports.
      *
-     * @param string $action (created, updated, submitted, approved, returned_to_draft, deleted)
-     * @param CommitteeReport|array|object $report
-     * @param string $summary
-     * @param array $details
-     * @return self|null
+     * @param  string  $action  (created, updated, submitted, approved, returned_to_draft, deleted)
+     * @param  CommitteeReport|array|object  $report
      */
     public static function record(string $action, $report, string $summary, array $details = []): ?self
     {
         try {
-            if (!Schema::hasTable('committee_report_logs')) {
+            if (! Schema::hasTable('committee_report_logs')) {
                 return null;
             }
 
             $user = Auth::user();
             $reportId = is_object($report) ? ($report->id ?? null) : ($report['id'] ?? null);
             $committeeId = is_object($report) ? ($report->service_committee_id ?? null) : ($report['service_committee_id'] ?? null);
-            
+
             $committeeName = null;
             if (is_object($report) && isset($report->serviceCommittee)) {
                 $committeeName = $report->serviceCommittee->ar_name ?: $report->serviceCommittee->en_name;
@@ -93,13 +90,13 @@ class CommitteeReportLog extends Model
                 'summary' => $summary,
                 'details' => empty($details) ? null : $details,
                 'ip_address' => Request::ip(),
-                'user_agent' => substr((string)Request::userAgent(), 0, 255),
+                'user_agent' => substr((string) Request::userAgent(), 0, 255),
                 'created_at' => now(),
             ]);
         } catch (\Throwable $e) {
-            Log::warning("CommitteeReportLog recording failed: " . $e->getMessage());
+            Log::warning('CommitteeReportLog recording failed: '.$e->getMessage());
+
             return null;
         }
     }
 }
-

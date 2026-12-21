@@ -35,8 +35,9 @@ class TestMobileViewport extends Command
 
         $scriptPath = base_path('.agents/skills/mobile-viewport-test/scripts/audit.mjs');
 
-        if (!file_exists($scriptPath)) {
+        if (! file_exists($scriptPath)) {
             $this->error("Audit runner script not found at: {$scriptPath}");
+
             return Command::FAILURE;
         }
 

@@ -2,8 +2,10 @@
 
 namespace Tests\Feature;
 
-use Tests\TestCase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect;
+use Mcamara\LaravelLocalization\Middleware\LocalizationRedirect;
+use Tests\TestCase;
 
 class FrontendHomeRevampTest extends TestCase
 {
@@ -15,8 +17,8 @@ class FrontendHomeRevampTest extends TestCase
     public function test_homepage_arabic_loads_successfully_with_all_sections(): void
     {
         $this->withoutMiddleware([
-            \Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect::class,
-            \Mcamara\LaravelLocalization\Middleware\LocalizationRedirect::class,
+            LocaleSessionRedirect::class,
+            LocalizationRedirect::class,
         ]);
 
         app()->setLocale('ar');
@@ -71,8 +73,8 @@ class FrontendHomeRevampTest extends TestCase
     public function test_homepage_english_loads_successfully_with_localization(): void
     {
         $this->withoutMiddleware([
-            \Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect::class,
-            \Mcamara\LaravelLocalization\Middleware\LocalizationRedirect::class,
+            LocaleSessionRedirect::class,
+            LocalizationRedirect::class,
         ]);
 
         app()->setLocale('en');
@@ -110,8 +112,8 @@ class FrontendHomeRevampTest extends TestCase
     public function test_homepage_meeting_finder_interactive_components_and_dataset(): void
     {
         $this->withoutMiddleware([
-            \Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect::class,
-            \Mcamara\LaravelLocalization\Middleware\LocalizationRedirect::class,
+            LocaleSessionRedirect::class,
+            LocalizationRedirect::class,
         ]);
 
         app()->setLocale('ar');

@@ -14,16 +14,16 @@ class DirectOnlineGroupsRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'ar_name'      => 'required|min:3|regex:/^[\p{Arabic}0-9 ]+$/u',
-            'en_name'      => 'required|min:3|regex:/^[A-Za-z0-9 ]+$/u',
-            'ar_gsr_name'  => 'nullable|min:3|regex:/^[\p{Arabic}0-9 ]+$/u',
-            'en_gsr_name'  => 'nullable|min:3|regex:/^[A-Za-z0-9 ]+$/u',
-            'phone'        => 'nullable|numeric',
-            'location'     => [
+            'ar_name' => 'required|min:3|regex:/^[\p{Arabic}0-9 ]+$/u',
+            'en_name' => 'required|min:3|regex:/^[A-Za-z0-9 ]+$/u',
+            'ar_gsr_name' => 'nullable|min:3|regex:/^[\p{Arabic}0-9 ]+$/u',
+            'en_gsr_name' => 'nullable|min:3|regex:/^[A-Za-z0-9 ]+$/u',
+            'phone' => 'nullable|numeric',
+            'location' => [
                 'required',
                 'url',
-                'regex:/^(https?:\/\/)?([a-zA-Z0-9-]+\.)?zoom\.us\/[^\s]+$/i'
-            ]
+                'regex:/^(https?:\/\/)?([a-zA-Z0-9-]+\.)?zoom\.us\/[^\s]+$/i',
+            ],
         ];
     }
 

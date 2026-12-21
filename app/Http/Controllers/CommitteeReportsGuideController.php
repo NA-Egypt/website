@@ -13,6 +13,7 @@ class CommitteeReportsGuideController extends Controller
     public static function getPublicUrl(): string
     {
         $token = (string) config('services.reports_guide.token', 'naegypt-reports-guide-secret-key-2025');
+
         return route('reports.guide.public', ['token' => $token]);
     }
 
@@ -22,7 +23,7 @@ class CommitteeReportsGuideController extends Controller
     public function index(Request $request)
     {
         // If not logged in, delegate to public token validation
-        if (!auth()->check()) {
+        if (! auth()->check()) {
             return $this->publicIndex($request);
         }
 
@@ -43,7 +44,7 @@ class CommitteeReportsGuideController extends Controller
         $token = $request->query('token');
         $expectedToken = (string) config('services.reports_guide.token', 'naegypt-reports-guide-secret-key-2025');
 
-        if (empty($token) || !hash_equals($expectedToken, (string) $token)) {
+        if (empty($token) || ! hash_equals($expectedToken, (string) $token)) {
             return redirect()->route('login.azure')->with('error', __('messages.reports_guide_invalid_token'));
         }
 

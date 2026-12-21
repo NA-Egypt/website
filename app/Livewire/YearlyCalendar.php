@@ -2,24 +2,36 @@
 
 namespace App\Livewire;
 
-use Livewire\Component;
 use App\Models\CalendarEvent;
 use App\Traits\EventRecurrenceTrait;
+use Carbon\Carbon;
 use Illuminate\Validation\Rule;
+use Livewire\Component;
 
 class YearlyCalendar extends Component
 {
     use EventRecurrenceTrait;
+
     public $eventId;
+
     public $title;
+
     public $start;
+
     public $end;
+
     public $description;
+
     public $color = '#3788d8'; // Default FullCalendar blue
+
     public $organizer;
+
     public $location;
+
     public $recurrence = ['once'];
+
     public $is_featured = false;
+
     public $is_hero = false;
 
     protected function rules()
@@ -43,7 +55,7 @@ class YearlyCalendar extends Component
         $baseEvents = CalendarEvent::query()
             ->where('start', '<=', $end) // Allow recurring events that started in the past
             ->get();
-            
+
         $expandedEvents = collect();
 
         foreach ($baseEvents as $event) {
@@ -68,13 +80,13 @@ class YearlyCalendar extends Component
                 ]);
             }
         }
-        
+
         return $expandedEvents;
     }
 
     public function saveEvent()
     {
-        if (!$this->checkAuth()) {
+        if (! $this->checkAuth()) {
             abort(403, 'Unauthorized action.');
         }
 
@@ -83,8 +95,8 @@ class YearlyCalendar extends Component
 
         if ($this->eventId) {
             $event = CalendarEvent::findOrFail($this->eventId);
-            if (!$this->isRsc() && $event->user_id !== auth()->id()) {
-                 abort(403, 'Unauthorized action.');
+            if (! $this->isRsc() && $event->user_id !== auth()->id()) {
+                abort(403, 'Unauthorized action.');
             }
             $updateData = [
                 'title' => $validatedData['title'],
@@ -123,13 +135,13 @@ class YearlyCalendar extends Component
 
     public function editEvent($id)
     {
-        if (!$this->checkAuth()) {
+        if (! $this->checkAuth()) {
             abort(403, 'Unauthorized action.');
         }
 
         $event = CalendarEvent::findOrFail($id);
-        
-        if (!$this->isRsc() && $event->user_id !== auth()->id()) {
+
+        if (! $this->isRsc() && $event->user_id !== auth()->id()) {
             abort(403, 'Unauthorized action.');
         }
 
@@ -150,14 +162,14 @@ class YearlyCalendar extends Component
 
     public function deleteEvent()
     {
-        if (!$this->checkAuth()) {
+        if (! $this->checkAuth()) {
             abort(403, 'Unauthorized action.');
         }
 
         if ($this->eventId) {
             $event = CalendarEvent::findOrFail($this->eventId);
-            if (!$this->isRsc() && $event->user_id !== auth()->id()) {
-                 abort(403, 'Unauthorized action.');
+            if (! $this->isRsc() && $event->user_id !== auth()->id()) {
+                abort(403, 'Unauthorized action.');
             }
             $event->delete();
         }
@@ -173,49 +185,51 @@ class YearlyCalendar extends Component
 
     public function selectDateRange($start, $end)
     {
-        if (!$this->checkAuth()) {
+        if (! $this->checkAuth()) {
             abort(403, 'Unauthorized action.');
         }
 
         $this->resetModal();
 
         $startStr = $start;
-        if (!str_contains($startStr, 'T')) {
+        if (! str_contains($startStr, 'T')) {
             $startStr .= 'T09:00';
         }
 
         $endStr = $end;
-        if (!str_contains($endStr, 'T')) {
-            $startDate = \Carbon\Carbon::parse($start);
-            $endDate = \Carbon\Carbon::parse($end);
+        if (! str_contains($endStr, 'T')) {
+            $startDate = Carbon::parse($start);
+            $endDate = Carbon::parse($end);
             if ((int) $endDate->diffInDays($startDate, true) === 1) {
-                $endStr = $startDate->format('Y-m-d') . 'T10:00';
+                $endStr = $startDate->format('Y-m-d').'T10:00';
             } else {
                 $endStr .= 'T10:00';
             }
         }
 
-        $this->start = \Carbon\Carbon::parse($startStr)->format('Y-m-d\TH:i');
-        $this->end = \Carbon\Carbon::parse($endStr)->format('Y-m-d\TH:i');
+        $this->start = Carbon::parse($startStr)->format('Y-m-d\TH:i');
+        $this->end = Carbon::parse($endStr)->format('Y-m-d\TH:i');
 
         $this->dispatch('open-modal');
     }
 
     public function isRsc()
     {
-        if (!auth()->check()) {
+        if (! auth()->check()) {
             return false;
         }
         $user = auth()->user();
+
         return $user->hasRole('super admin') || $user->hasRole('rsc');
     }
 
     public function checkAuth()
     {
-        if (!auth()->check()) {
+        if (! auth()->check()) {
             return false;
         }
         $user = auth()->user();
+
         return $user->can('create calendar events') ||
                $user->can('can_manage_calendar') ||
                $user->hasRole('super admin') ||
@@ -226,9 +240,9 @@ class YearlyCalendar extends Component
 
     public function render()
     {
-        $start = \Carbon\Carbon::now()->startOfYear()->toIso8601String();
-        $end = \Carbon\Carbon::now()->endOfYear()->toIso8601String();
-        
+        $start = Carbon::now()->startOfYear()->toIso8601String();
+        $end = Carbon::now()->endOfYear()->toIso8601String();
+
         $events = $this->fetchEvents($start, $end);
         $organizerCatalog = CalendarEvent::getOrganizerCatalog(auth()->user(), app()->getLocale());
 

@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -17,8 +18,8 @@ return new class extends Migration
         });
 
         // Populate existing reports' report_date with their created_at date
-        \Illuminate\Support\Facades\DB::table('committee_reports')->update([
-            'report_date' => \Illuminate\Support\Facades\DB::raw('DATE(created_at)')
+        DB::table('committee_reports')->update([
+            'report_date' => DB::raw('DATE(created_at)'),
         ]);
     }
 

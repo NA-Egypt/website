@@ -2,12 +2,14 @@
 
 namespace Tests\Feature;
 
-use App\Models\User;
 use App\Models\InventoryItem;
 use App\Models\InventoryTransaction;
-use Spatie\Permission\Models\Role;
-use Spatie\Permission\Models\Permission;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter;
+use Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class StoreTest extends TestCase
@@ -19,8 +21,8 @@ class StoreTest extends TestCase
         parent::setUp();
 
         $this->withoutMiddleware([
-            \Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect::class,
-            \Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter::class,
+            LocaleSessionRedirect::class,
+            LaravelLocalizationRedirectFilter::class,
         ]);
 
         // Seed Roles & Permissions
@@ -323,8 +325,8 @@ class StoreTest extends TestCase
                     'id' => $item2->id,
                     'receive_qty' => 10,
                     'transfer_qty' => 8,
-                ]
-            ]
+                ],
+            ],
         ]);
 
         $response->assertStatus(200)->assertJson(['success' => true]);

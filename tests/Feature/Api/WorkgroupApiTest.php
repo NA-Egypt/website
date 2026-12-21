@@ -14,7 +14,9 @@ class WorkgroupApiTest extends TestCase
     use RefreshDatabase;
 
     private User $adminUser;
+
     private User $committeeUser;
+
     private ServiceCommittee $parentCommittee;
 
     protected function setUp(): void
@@ -35,18 +37,18 @@ class WorkgroupApiTest extends TestCase
             'ar_name' => 'لجنة العلاقات العامة',
             'en_name' => 'PR Committee',
             'user_id' => $this->committeeUser->id,
-            'email'   => $this->committeeUser->email,
+            'email' => $this->committeeUser->email,
         ]);
     }
 
     public function test_public_can_list_workgroups(): void
     {
         ServiceCommittee::create([
-            'parent_id'      => $this->parentCommittee->id,
+            'parent_id' => $this->parentCommittee->id,
             'workgroup_type' => 'standing',
-            'status'         => 'active',
-            'ar_name'        => 'مجموعة عمل السوشيال ميديا',
-            'en_name'        => 'Social Media Workgroup',
+            'status' => 'active',
+            'ar_name' => 'مجموعة عمل السوشيال ميديا',
+            'en_name' => 'Social Media Workgroup',
         ]);
 
         $response = $this->getJson('/api/v1/workgroups');
@@ -59,11 +61,11 @@ class WorkgroupApiTest extends TestCase
     public function test_public_can_get_single_workgroup(): void
     {
         $workgroup = ServiceCommittee::create([
-            'parent_id'      => $this->parentCommittee->id,
+            'parent_id' => $this->parentCommittee->id,
             'workgroup_type' => 'standing',
-            'status'         => 'active',
-            'ar_name'        => 'مجموعة عمل المعارض',
-            'en_name'        => 'Exhibitions Workgroup',
+            'status' => 'active',
+            'ar_name' => 'مجموعة عمل المعارض',
+            'en_name' => 'Exhibitions Workgroup',
         ]);
 
         $response = $this->getJson("/api/v1/workgroups/{$workgroup->id}");
@@ -76,11 +78,11 @@ class WorkgroupApiTest extends TestCase
     public function test_unauthenticated_user_cannot_create_workgroup(): void
     {
         $response = $this->postJson('/api/v1/workgroups', [
-            'parent_id'      => $this->parentCommittee->id,
+            'parent_id' => $this->parentCommittee->id,
             'workgroup_type' => 'standing',
-            'status'         => 'active',
-            'ar_name'        => 'مجموعة جديدة',
-            'en_name'        => 'New Workgroup',
+            'status' => 'active',
+            'ar_name' => 'مجموعة جديدة',
+            'en_name' => 'New Workgroup',
         ]);
 
         $response->assertStatus(401);
@@ -91,12 +93,12 @@ class WorkgroupApiTest extends TestCase
         Sanctum::actingAs($this->committeeUser);
 
         $payload = [
-            'parent_id'      => $this->parentCommittee->id,
+            'parent_id' => $this->parentCommittee->id,
             'workgroup_type' => 'standing',
-            'status'         => 'active',
-            'ar_name'        => 'مجموعة الرد الهاتفي',
-            'en_name'        => 'Helpline Workgroup',
-            'chairman_name'  => 'محمد',
+            'status' => 'active',
+            'ar_name' => 'مجموعة الرد الهاتفي',
+            'en_name' => 'Helpline Workgroup',
+            'chairman_name' => 'محمد',
             'chairman_phone' => '+201009988776',
         ];
 
@@ -109,7 +111,7 @@ class WorkgroupApiTest extends TestCase
 
         $this->assertDatabaseHas('service_committees', [
             'parent_id' => $this->parentCommittee->id,
-            'ar_name'   => 'مجموعة الرد الهاتفي',
+            'ar_name' => 'مجموعة الرد الهاتفي',
         ]);
     }
 
@@ -121,11 +123,11 @@ class WorkgroupApiTest extends TestCase
         Sanctum::actingAs($otherUser);
 
         $payload = [
-            'parent_id'      => $this->parentCommittee->id,
+            'parent_id' => $this->parentCommittee->id,
             'workgroup_type' => 'standing',
-            'status'         => 'active',
-            'ar_name'        => 'محاولة غير مصرحة',
-            'en_name'        => 'Unauthorized Attempt',
+            'status' => 'active',
+            'ar_name' => 'محاولة غير مصرحة',
+            'en_name' => 'Unauthorized Attempt',
         ];
 
         $response = $this->postJson('/api/v1/workgroups', $payload);
@@ -147,11 +149,11 @@ class WorkgroupApiTest extends TestCase
         Sanctum::actingAs($this->committeeUser);
 
         $workgroup = ServiceCommittee::create([
-            'parent_id'      => $this->parentCommittee->id,
+            'parent_id' => $this->parentCommittee->id,
             'workgroup_type' => 'ad_hoc',
-            'status'         => 'active',
-            'ar_name'        => 'مجموعة قديمة',
-            'en_name'        => 'Old Workgroup',
+            'status' => 'active',
+            'ar_name' => 'مجموعة قديمة',
+            'en_name' => 'Old Workgroup',
         ]);
 
         $response = $this->putJson("/api/v1/workgroups/{$workgroup->id}", [
@@ -164,7 +166,7 @@ class WorkgroupApiTest extends TestCase
             ->assertJsonPath('data.en_name', 'Updated Workgroup');
 
         $this->assertDatabaseHas('service_committees', [
-            'id'      => $workgroup->id,
+            'id' => $workgroup->id,
             'ar_name' => 'مجموعة محدثة',
         ]);
     }
@@ -174,11 +176,11 @@ class WorkgroupApiTest extends TestCase
         Sanctum::actingAs($this->committeeUser);
 
         $workgroup = ServiceCommittee::create([
-            'parent_id'      => $this->parentCommittee->id,
+            'parent_id' => $this->parentCommittee->id,
             'workgroup_type' => 'ad_hoc',
-            'status'         => 'active',
-            'ar_name'        => 'مجموعة مؤقتة للحذف',
-            'en_name'        => 'To Delete Workgroup',
+            'status' => 'active',
+            'ar_name' => 'مجموعة مؤقتة للحذف',
+            'en_name' => 'To Delete Workgroup',
         ]);
 
         $response = $this->deleteJson("/api/v1/workgroups/{$workgroup->id}");

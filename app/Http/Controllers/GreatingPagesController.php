@@ -2,27 +2,27 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\City;
-use App\Models\Neighborhood;
-use App\Models\Group;
-use App\Models\Meeting;
-use App\Models\ServiceBody;
-use App\Models\Transaction;
-use App\Models\User;
-use App\Models\CommitteeReport;
-use App\Models\CustomForm;
-use App\Models\ServiceCommittee;
 use App\Models\CalendarEvent;
 use App\Models\ChangeRequest;
+use App\Models\CommitteeReport;
+use App\Models\CustomForm;
+use App\Models\Group;
+use App\Models\Meeting;
+use App\Models\Neighborhood;
+use App\Models\ServiceCommittee;
+use App\Models\Transaction;
+use App\Models\User;
 use App\Traits\EventRecurrenceTrait;
-use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Mydnic\Subscribers\Subscriber;
 
 class GreatingPagesController extends Controller
 {
     use EventRecurrenceTrait;
 
-    public function dashboard() {
-        
+    public function dashboard()
+    {
+
         $user = auth()->user();
 
         $showNewAdditionsCard = false;
@@ -33,31 +33,31 @@ class GreatingPagesController extends Controller
             $isSuperAdmin = $user->hasRole('super admin');
             $isRsc = $user->hasRole('rsc');
             $isServiceBody = $user->hasRole('ServiceBody');
-            
+
             $committee = ServiceCommittee::where('user_id', $user->id)
                 ->orWhere('email', $user->email)
                 ->first();
-            $isCommittee = !empty($committee);
+            $isCommittee = ! empty($committee);
 
             if ($isSuperAdmin || $isRsc || $isCommittee || $isServiceBody) {
                 $showNewAdditionsCard = true;
-                
+
                 $groupsQuery = Group::where('created_at', '>=', now()->startOfMonth());
                 $meetingsQuery = Meeting::where('created_at', '>=', now()->startOfMonth());
-                
+
                 if ($isServiceBody && $user->service_body_id) {
                     $sbId = $user->service_body_id;
                     $groupsQuery->where('service_body_id', $sbId);
-                    $meetingsQuery->whereHas('group', function($q) use ($sbId) {
+                    $meetingsQuery->whereHas('group', function ($q) use ($sbId) {
                         $q->where('service_body_id', $sbId);
                     });
                 }
-                
+
                 $newGroupsCount = $groupsQuery->count();
                 $newMeetingsCount = $meetingsQuery->count();
             }
         }
-        
+
         // Calculate reportsCount based on permissions
         $reportsQuery = CommitteeReport::query();
         if ($user) {
@@ -108,16 +108,16 @@ class GreatingPagesController extends Controller
 
         if ($user && $user->hasRole('ServiceBody') && $user->service_body_id) {
             $sbId = $user->service_body_id;
-            
+
             $groupsCount = Group::inPersonOnly()->where('service_body_id', $sbId)->count();
-            
+
             $meetingsCount = Meeting::countDistinctSlots(
-                Meeting::inPersonOnly()->whereHas('group', function($q) use ($sbId) {
+                Meeting::inPersonOnly()->whereHas('group', function ($q) use ($sbId) {
                     $q->where('service_body_id', $sbId);
                 })
             );
 
-            $neighborhoodsCount = Neighborhood::whereHas('groups', function($q) use ($sbId) {
+            $neighborhoodsCount = Neighborhood::whereHas('groups', function ($q) use ($sbId) {
                 $q->where('service_body_id', $sbId);
             })->count();
 
@@ -131,7 +131,7 @@ class GreatingPagesController extends Controller
         }
 
         // transactions:
-        /** @var \Illuminate\Pagination\LengthAwarePaginator $transactions */
+        /** @var LengthAwarePaginator $transactions */
         $transactions = Transaction::with('user')->latest()->paginate(4);
 
         // Augment the paginated collection with `group_name`
@@ -140,6 +140,7 @@ class GreatingPagesController extends Controller
                 $group = Group::find($transaction->details['group_id']);
                 $transaction->group_name = $group ? $group->name : 'N/A';
             }
+
             return $transaction;
         });
 
@@ -163,26 +164,26 @@ class GreatingPagesController extends Controller
 
         $subscribersCount = 0;
         if ($user && $user->hasRole('super admin')) {
-            $subscribersCount = \Mydnic\Subscribers\Subscriber::count();
+            $subscribersCount = Subscriber::count();
         }
 
         return view('dashborad', [
-            'meetingsCount'     => $meetingsCount,
-            'groupsCount'       => $groupsCount,
-            'neighborhoodsCount'=> $neighborhoodsCount,
-            'subscribersCount'  => $subscribersCount,
-            'usersCount'        => $usersCount,
-            'transactions'      => $transactions,
-            'agendas'           => $agendas,
-            'reportsCount'      => $reportsCount,
-            'customFormsCount'  => $customFormsCount,
-            'eventsCount'       => $eventsCount,
+            'meetingsCount' => $meetingsCount,
+            'groupsCount' => $groupsCount,
+            'neighborhoodsCount' => $neighborhoodsCount,
+            'subscribersCount' => $subscribersCount,
+            'usersCount' => $usersCount,
+            'transactions' => $transactions,
+            'agendas' => $agendas,
+            'reportsCount' => $reportsCount,
+            'customFormsCount' => $customFormsCount,
+            'eventsCount' => $eventsCount,
             'pdfDownloadsCount' => $pdfDownloadsCount,
             'showNewAdditionsCard' => $showNewAdditionsCard,
-            'newGroupsCount'    => $newGroupsCount,
-            'newMeetingsCount'  => $newMeetingsCount,
+            'newGroupsCount' => $newGroupsCount,
+            'newMeetingsCount' => $newMeetingsCount,
             'changeRequestsCount' => $changeRequestsCount,
-            'showUsersCard'     => $showUsersCard,
+            'showUsersCard' => $showUsersCard,
         ]);
     }
 }

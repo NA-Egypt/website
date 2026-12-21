@@ -5,9 +5,10 @@ namespace App\Http\Controllers;
 use App\Mail\ApkDownloadLinkMail;
 use App\Models\ApkDownloadRequest;
 use App\Rules\Turnstile;
-use GuzzleHttp\Client;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
@@ -33,7 +34,7 @@ class ApkDownloadController extends Controller
             ],
         ];
 
-        if (!empty($turnstileSecret) && (!app()->environment('testing') || !empty($request->header('X-Test-Turnstile-Verification')))) {
+        if (! empty($turnstileSecret) && (! app()->environment('testing') || ! empty($request->header('X-Test-Turnstile-Verification')))) {
             $rules['cf-turnstile-response'] = ['required', new Turnstile];
         }
 
@@ -57,7 +58,7 @@ class ApkDownloadController extends Controller
         $email = strtolower(trim($validated['email']));
 
         // Rate limit per email: max 3 requests per hour
-        $emailThrottleKey = 'apk-request-email:' . sha1($email);
+        $emailThrottleKey = 'apk-request-email:'.sha1($email);
         if (RateLimiter::tooManyAttempts($emailThrottleKey, 3)) {
             return response()->json([
                 'success' => false,
@@ -76,7 +77,7 @@ class ApkDownloadController extends Controller
             try {
                 Mail::to($recentActive->email)->queue(new ApkDownloadLinkMail($recentActive));
             } catch (\Throwable $e) {
-                Log::error('Failed to resend recent APK download email: ' . $e->getMessage(), [
+                Log::error('Failed to resend recent APK download email: '.$e->getMessage(), [
                     'email' => $email,
                     'token' => $recentActive->token,
                 ]);
@@ -109,7 +110,7 @@ class ApkDownloadController extends Controller
         try {
             Mail::to($apkRequest->email)->queue(new ApkDownloadLinkMail($apkRequest));
         } catch (\Throwable $e) {
-            Log::error('Failed to send APK download email: ' . $e->getMessage(), [
+            Log::error('Failed to send APK download email: '.$e->getMessage(), [
                 'email' => $email,
                 'token' => $token,
             ]);
@@ -129,11 +130,11 @@ class ApkDownloadController extends Controller
     /**
      * Securely stream the APK binary directly from the hidden upstream release without exposing the URL.
      */
-    public function download(Request $request, string $token): StreamedResponse|\Illuminate\Http\Response
+    public function download(Request $request, string $token): StreamedResponse|Response
     {
         $apkRequest = ApkDownloadRequest::where('token', $token)->first();
 
-        if (!$apkRequest || $apkRequest->isExpired()) {
+        if (! $apkRequest || $apkRequest->isExpired()) {
             abort(403, __('messages.apk_expired_link'));
         }
 
@@ -146,7 +147,7 @@ class ApkDownloadController extends Controller
         }
 
         try {
-            $upstreamResponse = \Illuminate\Support\Facades\Http::withHeaders([
+            $upstreamResponse = Http::withHeaders([
                 'User-Agent' => 'NA-Egypt-Portal-Proxy/1.0',
                 'Accept' => 'application/octet-stream',
             ])->withOptions([
@@ -155,8 +156,8 @@ class ApkDownloadController extends Controller
                 'allow_redirects' => true,
             ])->get($releaseUrl);
 
-            if (!$upstreamResponse->successful()) {
-                throw new \Exception('Upstream HTTP error: ' . $upstreamResponse->status());
+            if (! $upstreamResponse->successful()) {
+                throw new \Exception('Upstream HTTP error: '.$upstreamResponse->status());
             }
 
             // Record download metric only once upstream connection is established successfully
@@ -168,18 +169,18 @@ class ApkDownloadController extends Controller
 
             $headers = [
                 'Content-Type' => 'application/vnd.android.package-archive',
-                'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+                'Content-Disposition' => 'attachment; filename="'.$filename.'"',
                 'Cache-Control' => 'no-cache, no-store, must-revalidate',
                 'Pragma' => 'no-cache',
                 'Expires' => '0',
             ];
 
-            if (!empty($contentLength)) {
+            if (! empty($contentLength)) {
                 $headers['Content-Length'] = $contentLength;
             }
 
             return response()->stream(function () use ($body) {
-                while (!$body->eof()) {
+                while (! $body->eof()) {
                     echo $body->read(1024 * 64);
                     if (ob_get_level() > 0) {
                         ob_flush();
@@ -188,7 +189,7 @@ class ApkDownloadController extends Controller
                 }
             }, 200, $headers);
         } catch (\Throwable $e) {
-            Log::error('Error proxying APK binary stream: ' . $e->getMessage(), [
+            Log::error('Error proxying APK binary stream: '.$e->getMessage(), [
                 'token' => $token,
                 'release_url' => $releaseUrl,
             ]);
@@ -211,14 +212,14 @@ class ApkDownloadController extends Controller
         }
 
         try {
-            $localApkPath = storage_path('app/apk/' . $filename);
-            if (!app()->environment('testing') && file_exists($localApkPath)) {
+            $localApkPath = storage_path('app/apk/'.$filename);
+            if (! app()->environment('testing') && file_exists($localApkPath)) {
                 return response()->download($localApkPath, $filename, [
                     'Content-Type' => 'application/vnd.android.package-archive',
                 ]);
             }
 
-            $upstreamResponse = \Illuminate\Support\Facades\Http::withHeaders([
+            $upstreamResponse = Http::withHeaders([
                 'User-Agent' => 'NA-Egypt-Portal-DirectProxy/1.0',
                 'Accept' => 'application/octet-stream',
             ])->withOptions([
@@ -234,18 +235,18 @@ class ApkDownloadController extends Controller
 
                 $headers = [
                     'Content-Type' => 'application/vnd.android.package-archive',
-                    'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+                    'Content-Disposition' => 'attachment; filename="'.$filename.'"',
                     'Cache-Control' => 'no-cache, no-store, must-revalidate',
                     'Pragma' => 'no-cache',
                     'Expires' => '0',
                 ];
 
-                if (!empty($contentLength)) {
+                if (! empty($contentLength)) {
                     $headers['Content-Length'] = $contentLength;
                 }
 
                 return response()->stream(function () use ($body) {
-                    while (!$body->eof()) {
+                    while (! $body->eof()) {
                         echo $body->read(1024 * 64);
                         if (ob_get_level() > 0) {
                             ob_flush();
@@ -257,7 +258,8 @@ class ApkDownloadController extends Controller
 
             return redirect()->away($releaseUrl);
         } catch (\Throwable $e) {
-            Log::warning('Direct APK stream fallback to release URL: ' . $e->getMessage());
+            Log::warning('Direct APK stream fallback to release URL: '.$e->getMessage());
+
             return redirect()->away($releaseUrl);
         }
     }

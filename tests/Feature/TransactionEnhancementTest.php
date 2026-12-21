@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Models\User;
 use App\Models\Transaction;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -33,7 +33,7 @@ class TransactionEnhancementTest extends TestCase
         $this->assertNotNull($transaction->new_values);
         $this->assertEquals('John Doe', $transaction->new_values['name']);
         $this->assertEquals('john@example.com', $transaction->new_values['email']);
-        
+
         // Assert password and other sensitive fields are sanitized
         $this->assertArrayNotHasKey('password', $transaction->new_values);
 

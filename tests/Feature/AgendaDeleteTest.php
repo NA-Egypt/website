@@ -18,7 +18,9 @@ class AgendaDeleteTest extends TestCase
     use RefreshDatabase;
 
     protected $superAdmin;
+
     protected $gsrUser;
+
     protected $agenda;
 
     protected function setUp(): void
@@ -36,7 +38,7 @@ class AgendaDeleteTest extends TestCase
 
         $city = City::create(['ar_name' => 'القاهرة', 'en_name' => 'Cairo']);
         $neighborhood = Neighborhood::create(['ar_name' => 'المعادي', 'en_name' => 'Maadi', 'city_id' => $city->id]);
-        $day = new Day();
+        $day = new Day;
         $day->name = 'Sunday';
         $day->save();
         $serviceBody = ServiceBody::create([
