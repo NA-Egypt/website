@@ -20,7 +20,7 @@
         "mcamara/laravel-localization": "^2.4.0",
         "mpdf/mpdf": "^8.2",
         "mydnic/laravel-subscribers": "^1.9",
-        "owenvoke/blade-fontawesome": "^2.9",
+        "owenvoke/blade-fontawesome": "^3.3",
         "phpseclib/phpseclib": "^3.0.54",
         "predis/predis": "^3.6",
         "psy/psysh": "^0.12.19",
