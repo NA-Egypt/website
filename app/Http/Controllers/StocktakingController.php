@@ -260,9 +260,14 @@ class StocktakingController extends Controller implements HasMiddleware
 
         $html = view('store.stocktaking.pdf', compact('session', 'items', 'totalSystemQty', 'totalCountedQty', 'totalVarianceQty', 'totalVarianceValue'))->render();
 
-        $pdfService = new MpdfService;
+        $mpdf = MpdfService::create();
+        $mpdf->WriteHTML($html);
 
-        return $pdfService->generatePdfResponse($html, "Stocktaking_Report_Session_{$session->id}.pdf");
+        $filename = "Stocktaking_Report_Session_{$session->id}.pdf";
+
+        return response($mpdf->Output($filename, 'S'), 200)
+            ->header('Content-Type', 'application/pdf')
+            ->header('Content-Disposition', 'attachment; filename="'.$filename.'"');
     }
 
     public function exportCsv(StocktakingSession $session)

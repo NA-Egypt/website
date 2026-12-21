@@ -1,0 +1,15 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+    - phpstan-baseline.neon
+
+parameters:
+    level: 5
+    paths:
+        - app
+        - config
+        - database
+        - routes
+    tmpDir: storage/framework/phpstan
+    # Existing findings are recorded in phpstan-baseline.neon. New code must pass
+    # cleanly; shrink the baseline as old issues get fixed.
+    reportUnmatchedIgnoredErrors: false

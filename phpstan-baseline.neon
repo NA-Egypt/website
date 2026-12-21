@@ -1,0 +1,2497 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Relation ''attachments'' is not found in App\\Models\\CommitteeReport model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Console/Commands/ArchiveReports.php
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 1
+			path: app/Http/Controllers/Admin/ApkRequestController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Agenda\:\:\$group\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/AgendaController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:getNextOccurrence\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/AgendaController.php
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 5
+			path: app/Http/Controllers/AgendaController.php
+
+		-
+			message: '#^Left side of && is always true\.$#'
+			identifier: booleanAnd.leftAlwaysTrue
+			count: 1
+			path: app/Http/Controllers/AgendaController.php
+
+		-
+			message: '#^Relation ''group'' is not found in App\\Models\\Agenda model\.$#'
+			identifier: larastan.relationExistence
+			count: 7
+			path: app/Http/Controllers/AgendaController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Agenda\:\:\$group\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/AgendaController.php
+
+		-
+			message: '#^Array has 2 duplicate keys with value ''alt_gsr_position'' \(''alt_gsr_position'', ''alt_gsr_position''\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: app/Http/Controllers/Api/AgendaController.php
+
+		-
+			message: '#^Call to an undefined method Laravel\\Socialite\\Contracts\\Provider\:\:userFromToken\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Api/AzureAuthController.php
+
+		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 1
+			path: app/Http/Controllers/Api/AzureAuthController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\ChangeRequest\:\:\$user\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/ChangeRequestController.php
+
+		-
+			message: '#^Relation ''user'' is not found in App\\Models\\ChangeRequest model\.$#'
+			identifier: larastan.relationExistence
+			count: 4
+			path: app/Http/Controllers/Api/ChangeRequestController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CommitteeReport\:\:\$attachments\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/CommitteeReportController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CommitteeReport\:\:\$serviceCommittee\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Api/CommitteeReportController.php
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 3
+			path: app/Http/Controllers/Api/CommitteeReportController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CustomForm\:\:\$fields\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/CustomFormController.php
+
+		-
+			message: '#^Relation ''fields'' is not found in App\\Models\\CustomForm model\.$#'
+			identifier: larastan.relationExistence
+			count: 6
+			path: app/Http/Controllers/Api/CustomFormController.php
+
+		-
+			message: '#^Relation ''submissions'' is not found in App\\Models\\CustomForm model\.$#'
+			identifier: larastan.relationExistence
+			count: 3
+			path: app/Http/Controllers/Api/CustomFormController.php
+
+		-
+			message: '#^Relation ''day'' is not found in App\\Models\\Event model\.$#'
+			identifier: larastan.relationExistence
+			count: 4
+			path: app/Http/Controllers/Api/EventController.php
+
+		-
+			message: '#^Relation ''servicebody'' is not found in App\\Models\\Event model\.$#'
+			identifier: larastan.relationExistence
+			count: 4
+			path: app/Http/Controllers/Api/EventController.php
+
+		-
+			message: '#^Relation ''user'' is not found in App\\Models\\Group model\.$#'
+			identifier: larastan.relationExistence
+			count: 3
+			path: app/Http/Controllers/Api/GroupController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$serviceBody\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/MeController.php
+
+		-
+			message: '#^Relation ''day'' is not found in App\\Models\\Meeting model\.$#'
+			identifier: larastan.relationExistence
+			count: 4
+			path: app/Http/Controllers/Api/MeetingController.php
+
+		-
+			message: '#^Relation ''directOnlineGroup'' is not found in App\\Models\\Meeting model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/MeetingController.php
+
+		-
+			message: '#^Relation ''group'' is not found in App\\Models\\Meeting model\.$#'
+			identifier: larastan.relationExistence
+			count: 4
+			path: app/Http/Controllers/Api/MeetingController.php
+
+		-
+			message: '#^Relation ''options'' is not found in App\\Models\\Meeting model\.$#'
+			identifier: larastan.relationExistence
+			count: 4
+			path: app/Http/Controllers/Api/MeetingController.php
+
+		-
+			message: '#^Relation ''topics'' is not found in App\\Models\\Meeting model\.$#'
+			identifier: larastan.relationExistence
+			count: 4
+			path: app/Http/Controllers/Api/MeetingController.php
+
+		-
+			message: '#^Relation ''day'' is not found in App\\Models\\ScMeeting model\.$#'
+			identifier: larastan.relationExistence
+			count: 4
+			path: app/Http/Controllers/Api/ScMeetingController.php
+
+		-
+			message: '#^Relation ''serviceCommittee'' is not found in App\\Models\\ScMeeting model\.$#'
+			identifier: larastan.relationExistence
+			count: 4
+			path: app/Http/Controllers/Api/ScMeetingController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Contracts\\Auth\\Authenticatable\:\:\$service_body_id\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Http/Controllers/Api/ServiceBodyAgendaController.php
+
+		-
+			message: '#^Relation ''serviceBody'' is not found in App\\Models\\ServiceBodyAgenda model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/ServiceBodyAgendaController.php
+
+		-
+			message: '#^Relation ''day'' is not found in App\\Models\\ServiceBody model\.$#'
+			identifier: larastan.relationExistence
+			count: 4
+			path: app/Http/Controllers/Api/ServiceBodyController.php
+
+		-
+			message: '#^Relation ''meetings'' is not found in App\\Models\\ServiceCommittee model\.$#'
+			identifier: larastan.relationExistence
+			count: 4
+			path: app/Http/Controllers/Api/WorkgroupController.php
+
+		-
+			message: '#^Relation ''parent'' is not found in App\\Models\\ServiceCommittee model\.$#'
+			identifier: larastan.relationExistence
+			count: 4
+			path: app/Http/Controllers/Api/WorkgroupController.php
+
+		-
+			message: '#^Relation ''user'' is not found in App\\Models\\ServiceCommittee model\.$#'
+			identifier: larastan.relationExistence
+			count: 4
+			path: app/Http/Controllers/Api/WorkgroupController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/ApiUsageAnalyticsController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>email" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/ApiUsageAnalyticsController.php
+
+		-
+			message: '#^Call to an undefined method Laravel\\Socialite\\Contracts\\Provider\:\:stateless\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Http/Controllers/Auth/AzureAuthController.php
+
+		-
+			message: '#^Call to function method_exists\(\) with App\\Models\\User and ''getRoleNames'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Http/Controllers/Auth/AzureAuthController.php
+
+		-
+			message: '#^Call to an undefined method Laravel\\Socialite\\Contracts\\Provider\:\:stateless\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Http/Controllers/AzureAuthController.php
+
+		-
+			message: '#^If condition is always false\.$#'
+			identifier: if.alwaysFalse
+			count: 1
+			path: app/Http/Controllers/AzureAuthController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\ChangeRequest\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\ChangeRequest\>\:\:\$user\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/ChangeRequestController.php
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 2
+			path: app/Http/Controllers/ChangeRequestController.php
+
+		-
+			message: '#^Relation ''user'' is not found in App\\Models\\ChangeRequest model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/ChangeRequestController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\InventorySlip\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\InventorySlip\>\:\:\$literatureRequest\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/CommitteeLiteratureController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$service_committee_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/CommitteeLiteratureController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$inventory_item_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/CommitteeLiteratureController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$item\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/CommitteeLiteratureController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$items\.$#'
+			identifier: property.notFound
+			count: 6
+			path: app/Http/Controllers/CommitteeLiteratureController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$quantity\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/CommitteeLiteratureController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/CommitteeLiteratureController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$user\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/CommitteeLiteratureController.php
+
+		-
+			message: '#^Access to protected property App\\Models\\LiteratureRequest\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\LiteratureRequest\>\:\:\$items\.$#'
+			identifier: property.protected
+			count: 1
+			path: app/Http/Controllers/CommitteeLiteratureController.php
+
+		-
+			message: '#^Relation ''issuer'' is not found in App\\Models\\InventorySlip model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/CommitteeLiteratureController.php
+
+		-
+			message: '#^Relation ''items'' is not found in App\\Models\\InventorySlip model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/CommitteeLiteratureController.php
+
+		-
+			message: '#^Relation ''literatureRequest'' is not found in App\\Models\\InventorySlip model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/CommitteeLiteratureController.php
+
+		-
+			message: '#^Relation ''receiver'' is not found in App\\Models\\InventorySlip model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/CommitteeLiteratureController.php
+
+		-
+			message: '#^Relation ''serviceCommittee'' is not found in App\\Models\\InventorySlip model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/CommitteeLiteratureController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CommitteeReport\:\:\$attachments\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/CommitteeReportArchiveController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CommitteeReport\:\:\$serviceCommittee\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/CommitteeReportArchiveController.php
+
+		-
+			message: '#^Anonymous function has an unused use \$addDiskDirectoryToZip\.$#'
+			identifier: closure.unusedUse
+			count: 1
+			path: app/Http/Controllers/CommitteeReportArchiveController.php
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 2
+			path: app/Http/Controllers/CommitteeReportArchiveController.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: app/Http/Controllers/CommitteeReportArchiveController.php
+
+		-
+			message: '#^Offset ''size'' on array\{is_dir\: false, name\: mixed, path\: string, encrypted_path\: string, size\: int, mtime\: mixed, source\: ''storagebox''\}\|array\{is_dir\: false, name\: mixed, path\: string, encrypted_path\: string, size\: int, mtime\: mixed, source\: ''synced'', db_attachment_id\: mixed, \.\.\.\}\|array\{is_dir\: false, name\: mixed, path\: string, encrypted_path\: string, size\: int, mtime\: mixed, source\: ''synced'', db_report_id\: int\<0, max\>, \.\.\.\}\|array\{is_dir\: false, name\: non\-falsy\-string, path\: non\-falsy\-string, db_report_id\: int\<0, max\>, report_status\: string, meeting_date\: non\-falsy\-string, meeting_day_description\: string\|null, report_title\: non\-falsy\-string, \.\.\.\}\|array\{is_dir\: false, name\: string, path\: non\-falsy\-string, db_attachment_id\: mixed, db_report_id\: int\<0, max\>, source\: literal\-string&non\-falsy\-string, size\: int, mtime\: mixed\}\|array\{is_dir\: false, name\: string, path\: non\-falsy\-string, db_report_id\: int\<0, max\>, report_status\: string, meeting_date\: non\-falsy\-string, meeting_day_description\: string\|null, report_title\: non\-falsy\-string, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Http/Controllers/CommitteeReportArchiveController.php
+
+		-
+			message: '#^Offset ''source'' on array\{is_dir\: false, name\: mixed, path\: string, encrypted_path\: string, size\: int, mtime\: mixed, source\: ''storagebox''\}\|array\{is_dir\: false, name\: mixed, path\: string, encrypted_path\: string, size\: int, mtime\: mixed, source\: ''synced'', db_attachment_id\: mixed, \.\.\.\}\|array\{is_dir\: false, name\: mixed, path\: string, encrypted_path\: string, size\: int, mtime\: mixed, source\: ''synced'', db_report_id\: int\<0, max\>, \.\.\.\}\|array\{is_dir\: false, name\: non\-falsy\-string, path\: non\-falsy\-string, db_report_id\: int\<0, max\>, report_status\: string, meeting_date\: non\-falsy\-string, meeting_day_description\: string\|null, report_title\: non\-falsy\-string, \.\.\.\}\|array\{is_dir\: false, name\: string, path\: non\-falsy\-string, db_attachment_id\: mixed, db_report_id\: int\<0, max\>, source\: literal\-string&non\-falsy\-string, size\: int, mtime\: mixed\}\|array\{is_dir\: false, name\: string, path\: non\-falsy\-string, db_report_id\: int\<0, max\>, report_status\: string, meeting_date\: non\-falsy\-string, meeting_day_description\: string\|null, report_title\: non\-falsy\-string, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Http/Controllers/CommitteeReportArchiveController.php
+
+		-
+			message: '#^Offset 0 on non\-empty\-list\<string\> in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.offset
+			count: 2
+			path: app/Http/Controllers/CommitteeReportArchiveController.php
+
+		-
+			message: '#^Offset non\-empty\-string on array\{\} in isset\(\) does not exist\.$#'
+			identifier: isset.offset
+			count: 1
+			path: app/Http/Controllers/CommitteeReportArchiveController.php
+
+		-
+			message: '#^Relation ''attachments'' is not found in App\\Models\\CommitteeReport model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/CommitteeReportArchiveController.php
+
+		-
+			message: '#^Relation ''serviceCommittee'' is not found in App\\Models\\CommitteeReport model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/CommitteeReportArchiveController.php
+
+		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 2
+			path: app/Http/Controllers/CommitteeReportArchiveController.php
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 2
+			path: app/Http/Controllers/CommitteeReportArchiveController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CommitteeReport\:\:\$serviceCommittee\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/CommitteeReportController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CommitteeReportAttachment\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\CommitteeReportAttachment\>\:\:\$committeeReport\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/CommitteeReportController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CommitteeReport\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\CommitteeReport\>\:\:\$attachments\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/CommitteeReportController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CommitteeReport\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\CommitteeReport\>\:\:\$serviceCommittee\.$#'
+			identifier: property.notFound
+			count: 6
+			path: app/Http/Controllers/CommitteeReportController.php
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 3
+			path: app/Http/Controllers/CommitteeReportController.php
+
+		-
+			message: '#^Left side of && is always true\.$#'
+			identifier: booleanAnd.leftAlwaysTrue
+			count: 2
+			path: app/Http/Controllers/CommitteeReportController.php
+
+		-
+			message: '#^Relation ''attachments'' is not found in App\\Models\\CommitteeReport model\.$#'
+			identifier: larastan.relationExistence
+			count: 5
+			path: app/Http/Controllers/CommitteeReportController.php
+
+		-
+			message: '#^Relation ''embeddedWorkgroupReports'' is not found in App\\Models\\CommitteeReport model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/CommitteeReportController.php
+
+		-
+			message: '#^Relation ''parentReport'' is not found in App\\Models\\CommitteeReport model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/CommitteeReportController.php
+
+		-
+			message: '#^Relation ''serviceCommittee'' is not found in App\\Models\\CommitteeReport model\.$#'
+			identifier: larastan.relationExistence
+			count: 13
+			path: app/Http/Controllers/CommitteeReportController.php
+
+		-
+			message: '#^Relation ''user'' is not found in App\\Models\\CommitteeReportLog model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/CommitteeReportController.php
+
+		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 1
+			path: app/Http/Controllers/CommitteeReportController.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between ''draft'' and ''submitted'' will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Http/Controllers/CommitteeReportController.php
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 7
+			path: app/Http/Controllers/CommitteeReportController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CustomForm\:\:\$fields\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Http/Controllers/CustomFormController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CustomForm\:\:\$submissions\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/CustomFormController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CustomFormSubmission\:\:\$user\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/CustomFormController.php
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 18
+			path: app/Http/Controllers/CustomFormController.php
+
+		-
+			message: '#^Relation ''fields'' is not found in App\\Models\\CustomForm model\.$#'
+			identifier: larastan.relationExistence
+			count: 6
+			path: app/Http/Controllers/CustomFormController.php
+
+		-
+			message: '#^Relation ''submissions'' is not found in App\\Models\\CustomForm model\.$#'
+			identifier: larastan.relationExistence
+			count: 4
+			path: app/Http/Controllers/CustomFormController.php
+
+		-
+			message: '#^Variable \$val on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: app/Http/Controllers/CustomFormController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$ar_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/FacebookTargetingController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$city\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Http/Controllers/FacebookTargetingController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$en_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/FacebookTargetingController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$latitude\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/FacebookTargetingController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$longitude\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/FacebookTargetingController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Group\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Group\>\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/GreatingPagesController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$serviceBody\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/GreatingPagesController.php
+
+		-
+			message: '#^Relation ''group'' is not found in App\\Models\\Meeting model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/GreatingPagesController.php
+
+		-
+			message: '#^Relation ''groups'' is not found in App\\Models\\Neighborhood model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/GreatingPagesController.php
+
+		-
+			message: '#^Relation ''user'' is not found in App\\Models\\Transaction model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/GreatingPagesController.php
+
+		-
+			message: '#^Relation ''user'' is not found in App\\Models\\Group model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/GroupController.php
+
+		-
+			message: '#^Parameter \#1 \$meeting of method App\\Services\\MeetingWriter\:\:save\(\) expects App\\Models\\Meeting, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/GroupMeetingsController.php
+
+		-
+			message: '#^Relation ''calls'' is not found in App\\Models\\HelplineVolunteer model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/HelplineDashboardController.php
+
+		-
+			message: '#^Relation ''volunteer'' is not found in App\\Models\\HelplineCall model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/HelplineDashboardController.php
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 2
+			path: app/Http/Controllers/HelplineDashboardController.php
+
+		-
+			message: '#^Relation ''issuer'' is not found in App\\Models\\InventorySlip model\.$#'
+			identifier: larastan.relationExistence
+			count: 4
+			path: app/Http/Controllers/InventorySlipController.php
+
+		-
+			message: '#^Relation ''items'' is not found in App\\Models\\InventorySlip model\.$#'
+			identifier: larastan.relationExistence
+			count: 3
+			path: app/Http/Controllers/InventorySlipController.php
+
+		-
+			message: '#^Relation ''literatureRequest'' is not found in App\\Models\\InventorySlip model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/InventorySlipController.php
+
+		-
+			message: '#^Relation ''receiver'' is not found in App\\Models\\InventorySlip model\.$#'
+			identifier: larastan.relationExistence
+			count: 3
+			path: app/Http/Controllers/InventorySlipController.php
+
+		-
+			message: '#^Relation ''serviceCommittee'' is not found in App\\Models\\InventorySlip model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/InventorySlipController.php
+
+		-
+			message: '#^Relation ''damagedTransactions'' is not found in App\\Models\\InventoryItem model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/LitController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$ar_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/LiteratureRequestController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$en_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/LiteratureRequestController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$inventory_item_id\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Http/Controllers/LiteratureRequestController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$price\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/LiteratureRequestController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$quantity\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Http/Controllers/LiteratureRequestController.php
+
+		-
+			message: '#^Access to protected property App\\Models\\LiteratureRequest\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\LiteratureRequest\>\:\:\$items\.$#'
+			identifier: property.protected
+			count: 1
+			path: app/Http/Controllers/LiteratureRequestController.php
+
+		-
+			message: '#^Parameter \#1 \$group of method App\\Http\\Controllers\\LiteratureRequestController\:\:isRequestLocked\(\) expects App\\Models\\Group, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/LiteratureRequestController.php
+
+		-
+			message: '#^Relation ''day'' is not found in App\\Models\\Meeting model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/MeetingController.php
+
+		-
+			message: '#^Relation ''directOnlineGroup'' is not found in App\\Models\\Meeting model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/MeetingController.php
+
+		-
+			message: '#^Relation ''group'' is not found in App\\Models\\Meeting model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/MeetingController.php
+
+		-
+			message: '#^Relation ''options'' is not found in App\\Models\\Meeting model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/MeetingController.php
+
+		-
+			message: '#^Relation ''topic'' is not found in App\\Models\\Meeting model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/MeetingController.php
+
+		-
+			message: '#^Relation ''user'' is not found in App\\Models\\Group model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/MeetingController.php
+
+		-
+			message: '#^Relation ''day'' is not found in App\\Models\\Meeting model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/MeetingExportController.php
+
+		-
+			message: '#^Relation ''group'' is not found in App\\Models\\Meeting model\.$#'
+			identifier: larastan.relationExistence
+			count: 5
+			path: app/Http/Controllers/MeetingExportController.php
+
+		-
+			message: '#^Relation ''topic'' is not found in App\\Models\\Meeting model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/MeetingExportController.php
+
+		-
+			message: '#^Relation ''topics'' is not found in App\\Models\\Meeting model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/MeetingExportController.php
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 2
+			path: app/Http/Controllers/MeetingFilterController.php
+
+		-
+			message: '#^Relation ''city'' is not found in App\\Models\\Neighborhood model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/NeighborhoodController.php
+
+		-
+			message: '#^Relation ''groups'' is not found in App\\Models\\Neighborhood model\.$#'
+			identifier: larastan.relationExistence
+			count: 3
+			path: app/Http/Controllers/NeighborhoodController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CustomForm\:\:\$fields\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/PublicFormController.php
+
+		-
+			message: '#^Relation ''fields'' is not found in App\\Models\\CustomForm model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/PublicFormController.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\Permission\\Models\\Role\:\:\$is_system_role\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/RoleController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$groups\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/SearchController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\ServiceBodyAgenda\:\:\$serviceBody\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/ServiceBodyAgendaController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\ServiceBodyAgendaAttachment\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\ServiceBodyAgendaAttachment\>\:\:\$serviceBodyAgenda\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/ServiceBodyAgendaController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\ServiceBodyAgenda\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\ServiceBodyAgenda\>\:\:\$serviceBody\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/ServiceBodyAgendaController.php
+
+		-
+			message: '#^Offset 0 on non\-empty\-list\<string\> in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.offset
+			count: 1
+			path: app/Http/Controllers/ServiceBodyAgendaController.php
+
+		-
+			message: '#^Relation ''attachments'' is not found in App\\Models\\ServiceBodyAgenda model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/ServiceBodyAgendaController.php
+
+		-
+			message: '#^Relation ''groups'' is not found in App\\Models\\ServiceBody model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/ServiceBodyAgendaController.php
+
+		-
+			message: '#^Relation ''serviceBody'' is not found in App\\Models\\ServiceBodyAgenda model\.$#'
+			identifier: larastan.relationExistence
+			count: 6
+			path: app/Http/Controllers/ServiceBodyAgendaController.php
+
+		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 1
+			path: app/Http/Controllers/ServiceBodyAgendaController.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between ''draft'' and ''submitted'' will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Http/Controllers/ServiceBodyAgendaController.php
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 2
+			path: app/Http/Controllers/ServiceBodyController.php
+
+		-
+			message: '#^Relation ''agendas'' is not found in App\\Models\\ServiceBody model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/ServiceBodyController.php
+
+		-
+			message: '#^Relation ''day'' is not found in App\\Models\\ServiceBody model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/ServiceBodyController.php
+
+		-
+			message: '#^Relation ''group'' is not found in App\\Models\\Agenda model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/ServiceBodyController.php
+
+		-
+			message: '#^Relation ''groups'' is not found in App\\Models\\ServiceBody model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/ServiceBodyController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$ar_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/ServiceBodyMapController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$city\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Http/Controllers/ServiceBodyMapController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$day\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/ServiceBodyMapController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$en_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/ServiceBodyMapController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$end_time\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/ServiceBodyMapController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/ServiceBodyMapController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$latitude\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/ServiceBodyMapController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$longitude\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/ServiceBodyMapController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$start_time\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/ServiceBodyMapController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$topic\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/ServiceBodyMapController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/ServiceBodyMapController.php
+
+		-
+			message: '#^Comparison operation "\>" between int\<1, max\> and 0 is always true\.$#'
+			identifier: greater.alwaysTrue
+			count: 2
+			path: app/Http/Controllers/ServiceBodyMapController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/ServiceBodyMapController.php
+
+		-
+			message: '#^Result of && is always true\.$#'
+			identifier: booleanAnd.alwaysTrue
+			count: 1
+			path: app/Http/Controllers/ServiceBodyMapController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\Relation\<\*, \*, \*\>\:\:active\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/ServiceCommitteeController.php
+
+		-
+			message: '#^Relation ''parent'' is not found in App\\Models\\ServiceCommittee model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/ServiceCommitteeController.php
+
+		-
+			message: '#^Relation ''user'' is not found in App\\Models\\ServiceCommittee model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/ServiceCommitteeController.php
+
+		-
+			message: '#^Relation ''workgroups'' is not found in App\\Models\\ServiceCommittee model\.$#'
+			identifier: larastan.relationExistence
+			count: 5
+			path: app/Http/Controllers/ServiceCommitteeController.php
+
+		-
+			message: '#^Relation ''adjustedByUser'' is not found in App\\Models\\StocktakingSession model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/StocktakingController.php
+
+		-
+			message: '#^Relation ''inventoryItem'' is not found in App\\Models\\StocktakingItem model\.$#'
+			identifier: larastan.relationExistence
+			count: 4
+			path: app/Http/Controllers/StocktakingController.php
+
+		-
+			message: '#^Relation ''items'' is not found in App\\Models\\StocktakingSession model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/StocktakingController.php
+
+		-
+			message: '#^Relation ''user'' is not found in App\\Models\\StocktakingSession model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/StocktakingController.php
+
+		-
+			message: '#^Relation ''damagedTransactions'' is not found in App\\Models\\InventoryItem model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/StoreController.php
+
+		-
+			message: '#^Relation ''item'' is not found in App\\Models\\InventoryTransaction model\.$#'
+			identifier: larastan.relationExistence
+			count: 6
+			path: app/Http/Controllers/StoreController.php
+
+		-
+			message: '#^Relation ''lastActiveReceiveTransaction'' is not found in App\\Models\\InventoryItem model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/StoreController.php
+
+		-
+			message: '#^Relation ''user'' is not found in App\\Models\\InventoryTransaction model\.$#'
+			identifier: larastan.relationExistence
+			count: 3
+			path: app/Http/Controllers/StoreController.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between mixed and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Http/Controllers/StoreController.php
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 1
+			path: app/Http/Controllers/SubscriberController.php
+
+		-
+			message: '#^Relation ''meetings'' is not found in App\\Models\\Topic model\.$#'
+			identifier: larastan.relationExistence
+			count: 3
+			path: app/Http/Controllers/TopicController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Group\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Group\>\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/TransactionController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Transaction\:\:\$group_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/TransactionController.php
+
+		-
+			message: '#^Relation ''user'' is not found in App\\Models\\Transaction model\.$#'
+			identifier: larastan.relationExistence
+			count: 3
+			path: app/Http/Controllers/TransactionController.php
+
+		-
+			message: '#^Relation ''serviceBody'' is not found in App\\Models\\User model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/UserController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\ServiceCommittee\:\:\$parent\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/WorkgroupController.php
+
+		-
+			message: '#^Relation ''meetings'' is not found in App\\Models\\ServiceCommittee model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/WorkgroupController.php
+
+		-
+			message: '#^Relation ''parent'' is not found in App\\Models\\ServiceCommittee model\.$#'
+			identifier: larastan.relationExistence
+			count: 3
+			path: app/Http/Controllers/WorkgroupController.php
+
+		-
+			message: '#^Relation ''user'' is not found in App\\Models\\ServiceCommittee model\.$#'
+			identifier: larastan.relationExistence
+			count: 3
+			path: app/Http/Controllers/WorkgroupController.php
+
+		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 2
+			path: app/Http/Controllers/WorkgroupController.php
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 1
+			path: app/Http/Middleware/SetLanguageDirection.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AgendaResource\:\:\$agenda_date\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AgendaResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AgendaResource\:\:\$next_business_meeting\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AgendaResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CalendarEventResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CalendarEventResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CalendarEventResource\:\:\$description\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CalendarEventResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CalendarEventResource\:\:\$end\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CalendarEventResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CalendarEventResource\:\:\$formatted_recurrence\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CalendarEventResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CalendarEventResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CalendarEventResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CalendarEventResource\:\:\$is_featured\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CalendarEventResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CalendarEventResource\:\:\$is_hero\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CalendarEventResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CalendarEventResource\:\:\$location\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CalendarEventResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CalendarEventResource\:\:\$location_link_info\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CalendarEventResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CalendarEventResource\:\:\$organizer\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CalendarEventResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CalendarEventResource\:\:\$start\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CalendarEventResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CalendarEventResource\:\:\$title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CalendarEventResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CalendarEventResource\:\:\$updated_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CalendarEventResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CalendarEventResource\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CalendarEventResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChangeRequestResource\:\:\$attachment_path\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChangeRequestResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChangeRequestResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChangeRequestResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChangeRequestResource\:\:\$description\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChangeRequestResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChangeRequestResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChangeRequestResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChangeRequestResource\:\:\$request_type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChangeRequestResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChangeRequestResource\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChangeRequestResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChangeRequestResource\:\:\$subject\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChangeRequestResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChangeRequestResource\:\:\$updated_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChangeRequestResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChangeRequestResource\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChangeRequestResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CustomFormResource\:\:\$conversion_rate\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CustomFormResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CustomFormResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CustomFormResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CustomFormResource\:\:\$fields\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CustomFormResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CustomFormResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CustomFormResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CustomFormResource\:\:\$settings\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CustomFormResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CustomFormResource\:\:\$slug\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CustomFormResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CustomFormResource\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CustomFormResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CustomFormResource\:\:\$submissions_count\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CustomFormResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CustomFormResource\:\:\$title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CustomFormResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CustomFormResource\:\:\$type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CustomFormResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CustomFormResource\:\:\$updated_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CustomFormResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CustomFormResource\:\:\$views\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CustomFormResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CustomFormSubmissionResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CustomFormSubmissionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CustomFormSubmissionResource\:\:\$custom_form_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CustomFormSubmissionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CustomFormSubmissionResource\:\:\$data\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CustomFormSubmissionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CustomFormSubmissionResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CustomFormSubmissionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CustomFormSubmissionResource\:\:\$updated_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CustomFormSubmissionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CustomFormSubmissionResource\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CustomFormSubmissionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\DirectOnlineGroupResource\:\:\$ar_gsr_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/DirectOnlineGroupResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\DirectOnlineGroupResource\:\:\$ar_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/DirectOnlineGroupResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\DirectOnlineGroupResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/DirectOnlineGroupResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\DirectOnlineGroupResource\:\:\$en_gsr_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/DirectOnlineGroupResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\DirectOnlineGroupResource\:\:\$en_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/DirectOnlineGroupResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\DirectOnlineGroupResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/DirectOnlineGroupResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\DirectOnlineGroupResource\:\:\$location\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/DirectOnlineGroupResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\DirectOnlineGroupResource\:\:\$phone\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/DirectOnlineGroupResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\DirectOnlineGroupResource\:\:\$updated_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/DirectOnlineGroupResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\DirectOnlineGroupResource\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/DirectOnlineGroupResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\EventResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/EventResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\EventResource\:\:\$date\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/EventResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\EventResource\:\:\$day_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/EventResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\EventResource\:\:\$description\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/EventResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\EventResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/EventResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\EventResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/EventResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\EventResource\:\:\$service_body_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/EventResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\EventResource\:\:\$updated_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/EventResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HelplineCallResource\:\:\$additional_info\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HelplineCallResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HelplineCallResource\:\:\$call_brief\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HelplineCallResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HelplineCallResource\:\:\$call_date\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HelplineCallResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HelplineCallResource\:\:\$call_time_shift\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HelplineCallResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HelplineCallResource\:\:\$caller_type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HelplineCallResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HelplineCallResource\:\:\$caller_type_other\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HelplineCallResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HelplineCallResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HelplineCallResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HelplineCallResource\:\:\$discuss_in_meeting\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HelplineCallResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HelplineCallResource\:\:\$duration\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HelplineCallResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HelplineCallResource\:\:\$duration_label\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HelplineCallResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HelplineCallResource\:\:\$effective_caller_type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HelplineCallResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HelplineCallResource\:\:\$effective_referral_source\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HelplineCallResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HelplineCallResource\:\:\$effective_volunteer_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HelplineCallResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HelplineCallResource\:\:\$entry_time\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HelplineCallResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HelplineCallResource\:\:\$hospital_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HelplineCallResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HelplineCallResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HelplineCallResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HelplineCallResource\:\:\$is_step_12\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HelplineCallResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HelplineCallResource\:\:\$poster_location\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HelplineCallResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HelplineCallResource\:\:\$referral_source\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HelplineCallResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HelplineCallResource\:\:\$referral_source_other\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HelplineCallResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HelplineCallResource\:\:\$volunteer_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HelplineCallResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HelplineCallResource\:\:\$volunteer_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HelplineCallResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HelplineCallResource\:\:\$volunteer_name_other\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HelplineCallResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\MeetingResource\:\:\$day_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/MeetingResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\MeetingResource\:\:\$directOnlineGroup\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/MeetingResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\MeetingResource\:\:\$direct_online_group_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/MeetingResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\MeetingResource\:\:\$duration\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/MeetingResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\MeetingResource\:\:\$end_time\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/MeetingResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\MeetingResource\:\:\$formatted_end_time\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/MeetingResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\MeetingResource\:\:\$formatted_start_time\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/MeetingResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\MeetingResource\:\:\$group\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/MeetingResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\MeetingResource\:\:\$group_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/MeetingResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\MeetingResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/MeetingResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\MeetingResource\:\:\$lang\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/MeetingResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\MeetingResource\:\:\$notes\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/MeetingResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\MeetingResource\:\:\$start_time\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/MeetingResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\MeetingResource\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/MeetingResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\MeetingResource\:\:\$type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/MeetingResource.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>group_type" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Resources/MeetingResource.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>location" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Http/Resources/MeetingResource.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>meeting_url" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Resources/MeetingResource.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>url" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Resources/MeetingResource.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>zoom_url" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Resources/MeetingResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PermissionResource\:\:\$category\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PermissionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PermissionResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PermissionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PermissionResource\:\:\$description\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PermissionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PermissionResource\:\:\$display_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PermissionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PermissionResource\:\:\$guard_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PermissionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PermissionResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PermissionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PermissionResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PermissionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PermissionResource\:\:\$updated_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PermissionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ServiceBodyAgendaResource\:\:\$agenda_date\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ServiceBodyAgendaResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ServiceBodyAgendaResource\:\:\$meeting_date\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ServiceBodyAgendaResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\WorkgroupResource\:\:\$ar_address\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/WorkgroupResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\WorkgroupResource\:\:\$ar_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/WorkgroupResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\WorkgroupResource\:\:\$chairman_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/WorkgroupResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\WorkgroupResource\:\:\$chairman_phone\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/WorkgroupResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\WorkgroupResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/WorkgroupResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\WorkgroupResource\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/WorkgroupResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\WorkgroupResource\:\:\$en_address\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/WorkgroupResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\WorkgroupResource\:\:\$en_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/WorkgroupResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\WorkgroupResource\:\:\$end_date\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/WorkgroupResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\WorkgroupResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/WorkgroupResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\WorkgroupResource\:\:\$location\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/WorkgroupResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\WorkgroupResource\:\:\$notes\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/WorkgroupResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\WorkgroupResource\:\:\$parent_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/WorkgroupResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\WorkgroupResource\:\:\$start_date\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/WorkgroupResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\WorkgroupResource\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/WorkgroupResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\WorkgroupResource\:\:\$updated_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/WorkgroupResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\WorkgroupResource\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/WorkgroupResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\WorkgroupResource\:\:\$workgroup_type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/WorkgroupResource.php
+
+		-
+			message: '#^Relation ''serviceCommittee'' is not found in App\\Models\\CommitteeReport model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Jobs/SendCommitteeReportSubmissionNotification.php
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 1
+			path: app/Jobs/SendCommitteeReportSubmissionNotification.php
+
+		-
+			message: '#^Relation ''city'' is not found in App\\Models\\Neighborhood model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Livewire/MeetingFilter.php
+
+		-
+			message: '#^Relation ''group'' is not found in App\\Models\\Meeting model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Livewire/MeetingFilter.php
+
+		-
+			message: '#^Relation ''meetings'' is not found in App\\Models\\Day model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Livewire/MeetingFilter.php
+
+		-
+			message: '#^Relation ''meetings'' is not found in App\\Models\\Neighborhood model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Livewire/MeetingFilter.php
+
+		-
+			message: '#^Relation ''meetings'' is not found in App\\Models\\ServiceBody model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Livewire/MeetingFilter.php
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 1
+			path: app/Mail/CommitteeReportSubmittedMail.php
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 5
+			path: app/Models/Agenda.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$serviceBody\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/CalendarEvent.php
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 1
+			path: app/Models/CalendarEvent.php
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 1
+			path: app/Models/CalendarEvent.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\HelplineCall\:\:\$volunteer\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/HelplineCall.php
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 1
+			path: app/Models/HelplineCall.php
+
+		-
+			message: '#^Method App\\Models\\LiteratureRequest\:\:deliverySlip\(\) should return App\\Models\\InventorySlip\|null but returns Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/LiteratureRequest.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Meeting\:\:\$date\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Meeting.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Meeting\:\:\$day\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Meeting.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Meeting\:\:\$directOnlineGroup\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Meeting.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Meeting\:\:\$group\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Meeting.php
+
+		-
+			message: '#^Parameter \#1 \$hour of method Carbon\\Traits\\Date\:\:setTime\(\) expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Models/Meeting.php
+
+		-
+			message: '#^Parameter \#1 \$string of function str_pad expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Models/Meeting.php
+
+		-
+			message: '#^Call to function is_object\(\) with \*NEVER\* will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Models/Permission.php
+
+		-
+			message: '#^Instanceof between App\\Models\\Permission and App\\Models\\Permission will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: app/Models/Permission.php
+
+		-
+			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\Permission\:\:\$appends is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$appends\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/Permission.php
+
+		-
+			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\User\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\User\:\:\$hidden is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$hidden\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CommitteeReport\:\:\$serviceCommittee\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Notifications/CommitteeReportStatusNotification.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$ar_name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Notifications/LiteratureRequestStageNotification.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$en_name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Notifications/LiteratureRequestStageNotification.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Meeting\:\:\$group\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Policies/MeetingPolicy.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\ServiceCommittee\:\:\$parent\.$#'
+			identifier: property.notFound
+			count: 6
+			path: app/Policies/ServiceCommitteePolicy.php
+
+		-
+			message: '#^Class SocialiteProviders\\Manager\\SocialiteWasCalled constructor invoked with 3 parameters, 2 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: app/Providers/SocialiteAzureServiceProvider.php
+
+		-
+			message: '#^Property App\\Models\\CommitteeReport\:\:\$meeting_date \(Carbon\\Carbon\) does not accept string\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Services/HelplineReportService.php
+
+		-
+			message: '#^Property App\\Models\\CommitteeReport\:\:\$report_date \(Carbon\\Carbon\|null\) does not accept string\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Services/HelplineReportService.php
+
+		-
+			message: '#^Relation ''volunteer'' is not found in App\\Models\\HelplineCall model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Services/HelplineReportService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\InventoryItem\:\:\$damagedTransactions\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/InventoryLedgerService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\InventoryItem\:\:\$lastActiveReceiveTransaction\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/InventoryLedgerService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$ar_name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/InventoryLedgerService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$en_name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/InventoryLedgerService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$inventory_item_id\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Services/InventoryLedgerService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$quantity\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/InventoryLedgerService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$user\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/InventoryLedgerService.php
+
+		-
+			message: '#^Relation ''damagedTransactions'' is not found in App\\Models\\InventoryItem model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Services/InventoryLedgerService.php
+
+		-
+			message: '#^Relation ''lastActiveReceiveTransaction'' is not found in App\\Models\\InventoryItem model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Services/InventoryLedgerService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Meeting\:\:\$recurring_variations\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/MeetingFilterService.php
+
+		-
+			message: '#^Method App\\Services\\MeetingFilterService\:\:convertDayToArabic\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: app/Services/MeetingFilterService.php
+
+		-
+			message: '#^Relation ''city'' is not found in App\\Models\\Meeting model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Services/MeetingFilterService.php
+
+		-
+			message: '#^Relation ''day'' is not found in App\\Models\\Meeting model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Services/MeetingFilterService.php
+
+		-
+			message: '#^Relation ''directOnlineGroup'' is not found in App\\Models\\Meeting model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Services/MeetingFilterService.php
+
+		-
+			message: '#^Relation ''group'' is not found in App\\Models\\Meeting model\.$#'
+			identifier: larastan.relationExistence
+			count: 9
+			path: app/Services/MeetingFilterService.php
+
+		-
+			message: '#^Relation ''neighborhood'' is not found in App\\Models\\Meeting model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Services/MeetingFilterService.php
+
+		-
+			message: '#^Relation ''options'' is not found in App\\Models\\Meeting model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Services/MeetingFilterService.php
+
+		-
+			message: '#^Relation ''topics'' is not found in App\\Models\\Meeting model\.$#'
+			identifier: larastan.relationExistence
+			count: 3
+			path: app/Services/MeetingFilterService.php
+
+		-
+			message: '#^Right side of && is always false\.$#'
+			identifier: booleanAnd.rightAlwaysFalse
+			count: 1
+			path: app/Services/Mpdf/PageBreakAwareTag.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CommitteeReport\:\:\$serviceCommittee\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/OneDriveSyncService.php
+
+		-
+			message: '#^Offset 0 on non\-empty\-list\<string\> on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/OneDriveSyncService.php
+
+		-
+			message: '#^Relation ''attachments'' is not found in App\\Models\\CommitteeReport model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Services/OneDriveSyncService.php
+
+		-
+			message: '#^Relation ''serviceCommittee'' is not found in App\\Models\\CommitteeReport model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Services/OneDriveSyncService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CommitteeReport\:\:\$attachments\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/ReportArchiver.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CommitteeReport\:\:\$serviceCommittee\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/ReportArchiver.php
+
+		-
+			message: '#^Comparison operation "\>\=" between 11\|12\|13\|14\|15\|16\|17\|18\|19\|20\|21\|22\|23\|24\|25\|26\|27\|28\|29\|30\|31 and 11 is always true\.$#'
+			identifier: greaterOrEqual.alwaysTrue
+			count: 4
+			path: app/Services/ReportArchiver.php
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 2
+			path: app/Services/ReportArchiver.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\ServiceBodyAgenda\:\:\$serviceBody\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/ServiceBodyAgendaArchiver.php
+
+		-
+			message: '#^Comparison operation "\>\=" between 11\|12\|13\|14\|15\|16\|17\|18\|19\|20\|21\|22\|23\|24\|25\|26\|27\|28\|29\|30\|31 and 11 is always true\.$#'
+			identifier: greaterOrEqual.alwaysTrue
+			count: 4
+			path: app/Services/ServiceBodyAgendaArchiver.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Meeting\:\:\$directOnlineGroup\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/WhatsApp/WhatsAppBotService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Meeting\:\:\$group\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/WhatsApp/WhatsAppBotService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Meeting\:\:\$relative_day_label\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/WhatsApp/WhatsAppBotService.php
+
+		-
+			message: '#^Relation ''day'' is not found in App\\Models\\Meeting model\.$#'
+			identifier: larastan.relationExistence
+			count: 4
+			path: app/Services/WhatsApp/WhatsAppBotService.php
+
+		-
+			message: '#^Relation ''directOnlineGroup'' is not found in App\\Models\\Meeting model\.$#'
+			identifier: larastan.relationExistence
+			count: 3
+			path: app/Services/WhatsApp/WhatsAppBotService.php
+
+		-
+			message: '#^Relation ''group'' is not found in App\\Models\\Meeting model\.$#'
+			identifier: larastan.relationExistence
+			count: 4
+			path: app/Services/WhatsApp/WhatsAppBotService.php
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 1
+			path: app/Services/WhatsApp/WhatsAppBotService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$whatsapp_replies_count\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/WhatsApp/WhatsAppReportService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\WhatsAppMessage\:\:\$msg_date\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/WhatsApp/WhatsAppReportService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\WhatsAppMessage\:\:\$total\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Services/WhatsApp/WhatsAppReportService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\WhatsAppMessage\:\:\$total_count\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/WhatsApp/WhatsAppReportService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/WhatsApp/WhatsAppReportService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$phone\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/WhatsApp/WhatsAppReportService.php
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 8
+			path: app/Services/WhatsApp/WhatsAppReportService.php
+
+		-
+			message: '#^Method Illuminate\\Database\\Schema\\Blueprint\:\:float\(\) invoked with 3 parameters, 1\-2 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: database/migrations/2026_09_17_140000_create_api_logs_and_stats_tables.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Meeting\:\:\$directOnlineGroup\.$#'
+			identifier: property.notFound
+			count: 1
+			path: routes/web.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Meeting\:\:\$group\.$#'
+			identifier: property.notFound
+			count: 1
+			path: routes/web.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Meeting\:\:\$options\.$#'
+			identifier: property.notFound
+			count: 1
+			path: routes/web.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Meeting\:\:\$topics\.$#'
+			identifier: property.notFound
+			count: 1
+			path: routes/web.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Neighborhood\:\:\$city\.$#'
+			identifier: property.notFound
+			count: 2
+			path: routes/web.php
+
+		-
+			message: '#^Relation ''city'' is not found in App\\Models\\Neighborhood model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: routes/web.php
+
+		-
+			message: '#^Relation ''day'' is not found in App\\Models\\Meeting model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: routes/web.php
+
+		-
+			message: '#^Relation ''directOnlineGroup'' is not found in App\\Models\\Meeting model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: routes/web.php
+
+		-
+			message: '#^Relation ''group'' is not found in App\\Models\\Meeting model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: routes/web.php
+
+		-
+			message: '#^Relation ''options'' is not found in App\\Models\\Meeting model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: routes/web.php
+
+		-
+			message: '#^Relation ''topics'' is not found in App\\Models\\Meeting model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: routes/web.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>ar_name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 6
+			path: routes/web.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>en_name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 3
+			path: routes/web.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>location" in empty\(\) is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: routes/web.php
