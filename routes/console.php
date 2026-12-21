@@ -13,3 +13,7 @@ Schedule::command('api-logs:aggregate')->dailyAt('00:05');
 Schedule::command('onedrive:sync-archives')->everyThirtyMinutes()->withoutOverlapping();
 Schedule::command('storagebox:cache-archives')->everyThirtyMinutes();
 Schedule::command('whatsapp:broadcast-jft')->dailyAt('07:00')->timezone('Africa/Cairo')->withoutOverlapping();
+
+// Operational emails to OPS_ALERT_EMAIL (nothing is sent when there is nothing to report).
+Schedule::command('ops:error-digest')->hourly();
+Schedule::command('ops:failed-jobs')->dailyAt('08:00')->timezone('Africa/Cairo');

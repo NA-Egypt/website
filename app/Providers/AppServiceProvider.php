@@ -19,11 +19,14 @@ use App\Models\ServiceCommittee;
 use App\Models\Topic;
 use App\Models\User;
 use App\Observers\GenericObserver;
+use App\Support\ErrorDigest;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Support\Providers\RouteServiceProvider;
 use Illuminate\Http\Request;
+use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\Event as EventBus;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
@@ -48,6 +51,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->detectLazyLoading();
+        EventBus::listen(MessageLogged::class, fn (MessageLogged $event) => app(ErrorDigest::class)->record($event));
         $this->configureRateLimiting();
 
         Group::observe(GenericObserver::class);
