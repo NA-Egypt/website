@@ -1,6 +1,6 @@
 services:
   whatsapp:
-    image: ghcr.io/aldinokemal/go-whatsapp-web-multidevice:latest
+    image: ghcr.io/aldinokemal/go-whatsapp-web-multidevice:v9.12.4
     container_name: naegypt_whatsapp
     restart: unless-stopped
     network_mode: "host"
