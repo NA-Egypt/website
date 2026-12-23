@@ -94,7 +94,7 @@ class CustomFormReport
 
         if ($field->type === 'date' && ! empty($value) && $value !== '-' && strtotime($value)) {
             $date = new DateTime($value);
-            $now = new DateTime;
+            $now = now()->toDateTime();
 
             $elapsed = $date > $now
                 ? (app()->getLocale() === 'ar' ? 'في المستقبل' : 'in the future')
@@ -162,7 +162,7 @@ class CustomFormReport
      */
     private function dateChart(Collection $answers): ?array
     {
-        $now = new DateTime;
+        $now = now()->toDateTime();
         $brackets = array_fill_keys(array_keys(self::AGE_BRACKETS), 0);
         $totalDays = 0;
         $entries = 0;
