@@ -16,4 +16,5 @@ Schedule::command('whatsapp:broadcast-jft')->dailyAt('07:00')->timezone('Africa/
 
 // Operational emails to OPS_ALERT_EMAIL (nothing is sent when there is nothing to report).
 Schedule::command('ops:error-digest')->hourly();
+Schedule::command('ops:whatsapp-lines')->everyFiveMinutes()->withoutOverlapping(10);
 Schedule::command('ops:failed-jobs')->dailyAt('08:00')->timezone('Africa/Cairo');
