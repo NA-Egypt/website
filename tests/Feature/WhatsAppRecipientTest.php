@@ -56,6 +56,15 @@ class WhatsAppRecipientTest extends TestCase
         ], $phones);
     }
 
+    public function test_requests_carry_the_gateway_password(): void
+    {
+        config(['whatsapp.api_key' => 'test-key']);
+
+        (new WhatsAppClient)->listDevices();
+
+        Http::assertSent(fn (Request $request) => $request->hasHeader('Authorization', 'Basic '.base64_encode('naegypt:test-key')));
+    }
+
     private function phoneOf(Request $request): ?string
     {
         return $request->data()['phone'] ?? null;

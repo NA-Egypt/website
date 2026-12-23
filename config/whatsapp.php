@@ -19,7 +19,7 @@ return [
     | Password/token configured in the Go WhatsApp service.
     |
     */
-    'api_key' => env('WHATSAPP_API_KEY', 'secret_whatsapp_token_change_me'),
+    'api_key' => env('WHATSAPP_API_KEY', ''),
 
     /*
     |--------------------------------------------------------------------------

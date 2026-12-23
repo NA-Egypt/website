@@ -8,8 +8,9 @@ services:
     environment:
       - PORT=3000
       - WHATSAPP_AUTO_DOWNLOAD_MEDIA=false
-      - WHATSAPP_BASIC_AUTH_USERNAME=naegypt
-      - WHATSAPP_BASIC_AUTH_PASSWORD=${WHATSAPP_API_KEY:-secret_whatsapp_token_change_me}
+      # The gateway only reads APP_BASIC_AUTH; without it, any password is accepted.
+      # The password must not contain a comma or colon.
+      - APP_BASIC_AUTH=naegypt:${WHATSAPP_API_KEY:?set WHATSAPP_API_KEY in .env}
       - WHATSAPP_WEBHOOK_SECRET=${WHATSAPP_WEBHOOK_SECRET:?set WHATSAPP_WEBHOOK_SECRET in .env}
       - WHATSAPP_WEBHOOK_URL=${WHATSAPP_WEBHOOK_URL:-https://naegypt.org/api/v1/whatsapp/webhook}
     volumes:
