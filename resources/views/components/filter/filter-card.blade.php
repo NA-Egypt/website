@@ -144,6 +144,47 @@ $isFirstCardAcrossSections = true;
         font-size: 0.85rem !important;
     }
 
+    .meeting-type-help-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 40px;
+        padding: 6px 12px;
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: 0.9rem;
+        cursor: pointer;
+    }
+
+    .meeting-type-help-btn.type-open {
+        background: #fff1f2;
+        color: #be123c;
+        border: 1px solid #fda4af;
+    }
+
+    .meeting-type-help-btn.type-closed {
+        background: #eff6ff;
+        color: #1d4ed8;
+        border: 1px solid #93c5fd;
+    }
+
+    .meeting-type-help-btn:focus-visible {
+        outline: 3px solid currentColor;
+        outline-offset: 2px;
+    }
+
+    .meeting-type-help {
+        flex-basis: 100%;
+        margin: 0;
+        padding: 10px 12px;
+        border-radius: 10px;
+        background: #f8fafc;
+        color: #1e293b;
+        font-size: 0.92rem;
+        line-height: 1.6;
+        text-align: center;
+    }
+
     .meeting-item-suspended {
         border: 4px dashed #cbd5e1 !important;
         background-color: #f8fafc !important;
@@ -360,9 +401,9 @@ $isFirstCardAcrossSections = true;
                                         @if($variation->type)
                                             <span class="recurring-mini-badge {{ $variation->type === 'open' ? 'type-open' : 'type-closed' }}">
                                                 @if($variation->type === 'open')
-                                                    <x-fas-circle-notch style="width:11px; height:11px;"/>
+                                                    <x-fas-door-open style="width:11px; height:11px;"/>
                                                 @else
-                                                    <x-fas-user-alt-slash style="width:11px; height:11px;"/>
+                                                    <x-fas-door-closed style="width:11px; height:11px;"/>
                                                 @endif
                                                 <span>{{ __("messages." . $variation->type) }}</span>
                                             </span>
@@ -386,7 +427,7 @@ $isFirstCardAcrossSections = true;
                         </div>
 
                         <!-- Type and Topic in a single row -->
-                        <div class="meeting-type-topic" @if($isTargetCard) id="tour-card-badges" @endif>
+                        <div class="meeting-type-topic" x-data="{ showTypeHelp: false }" @if($isTargetCard) id="tour-card-badges" @endif>
                             @if($meeting->topics && $meeting->topics->count() > 0)
                                 @foreach($meeting->topics as $topic)
                                     <div class="meeting-type-badge">
@@ -401,22 +442,38 @@ $isFirstCardAcrossSections = true;
                                 {{ __("messages." . $meeting->lang) }}
                             </div>
                             @endif
-                            @if($meeting->type)
-                                @if($meeting->type=="open")
-                                    <div class="meeting-open-badge" style="border: 2px solid pink;">
-                                        <x-fas-circle-notch style="width:16px; height:16px;"/>
-                                @else
-                                    <div class="meeting-type-badge">
-                                        <x-fas-user-alt-slash style="width:16px; height:16px;"/>
-                                @endif
+                            {{-- Business meetings are for group members, so the recovery-meeting explanation doesn't apply. --}}
+                            @if($meeting->type && $isBusiness)
+                                <div class="meeting-type-badge">
+                                    <x-fas-door-closed style="width:16px; height:16px;" aria-hidden="true"/>
                                     {{ __("messages." . $meeting->type) }}
                                 </div>
+                            @elseif($meeting->type)
+                                <button type="button"
+                                        class="meeting-type-help-btn {{ $meeting->type === 'open' ? 'type-open' : 'type-closed' }}"
+                                        @click="showTypeHelp = !showTypeHelp"
+                                        :aria-expanded="showTypeHelp.toString()"
+                                        aria-expanded="false"
+                                        aria-controls="meeting-type-help-{{ $meeting->id }}">
+                                    @if($meeting->type === 'open')
+                                        <x-fas-door-open style="width:16px; height:16px;" aria-hidden="true"/>
+                                    @else
+                                        <x-fas-door-closed style="width:16px; height:16px;" aria-hidden="true"/>
+                                    @endif
+                                    <span>{{ __("messages." . $meeting->type) }}</span>
+                                    <i class="bi bi-info-circle" aria-hidden="true"></i>
+                                </button>
                             @endif
                             @if($group && isset($group->capacity) && $group->capacity)
                                 <div class="meeting-topic-badge">
                                     <x-fas-users style="width:16px; height:16px;"/>
                                     {{$group->capacity }}
                                 </div>
+                            @endif
+                            @if($meeting->type && ! $isBusiness)
+                                <p id="meeting-type-help-{{ $meeting->id }}" class="meeting-type-help" x-show="showTypeHelp" x-cloak>
+                                    {{ __('messages.' . ($meeting->type === 'open' ? 'open' : 'closed') . '_meeting_explanation') }}
+                                </p>
                             @endif
                         </div>
                         <!-- GSR DATA -->

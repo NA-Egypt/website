@@ -163,7 +163,7 @@
                                     <input class="form-check-input ms-0 me-2" type="checkbox" value="type" id="field-type" wire:model="selectedFields">
                                     <label class="form-check-label w-100 text-start" for="field-type" style="cursor: pointer; color: var(--text-primary);">
                                         <strong>{{ app()->getLocale() === 'ar' ? 'نوع الاجتماع' : 'Meeting Type' }}</strong>
-                                        <span class="d-block text-secondary small">{{ app()->getLocale() === 'ar' ? 'مفتوح للزوار أو مغلق للمدمنين فقط' : 'Open or closed format' }}</span>
+                                        <span class="d-block text-secondary small">{{ app()->getLocale() === 'ar' ? 'مفتوح أو مغلق' : 'Open or closed format' }}</span>
                                     </label>
                                 </div>
                             </div>
