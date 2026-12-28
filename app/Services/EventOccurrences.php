@@ -39,18 +39,31 @@ class EventOccurrences
     }
 
     /**
+     * Each event once, on its current or next date within a year, soonest first.
+     *
+     * @return Collection<int, CalendarEvent>
+     */
+    public function nextOfEach(): Collection
+    {
+        $to = now()->addYear();
+
+        // From the start of today, so a meeting that is on right now is not skipped
+        return $this->expand(CalendarEvent::where('start', '<=', $to)->get(), today(), $to)
+            ->filter(fn (CalendarEvent $event) => $event->end->isFuture())
+            ->unique('id')
+            ->values();
+    }
+
+    /**
      * The next activities (not routine service meetings), soonest first.
      *
      * @return Collection<int, CalendarEvent>
      */
     public function upcomingActivities(int $limit): Collection
     {
-        $from = now();
-        $to = now()->addYear();
-
-        $activities = CalendarEvent::where('start', '<=', $to)->get()
-            ->filter(fn (CalendarEvent $event) => $event->isActivity());
-
-        return $this->expand($activities, $from, $to)->unique('id')->take($limit)->values();
+        return $this->nextOfEach()
+            ->filter(fn (CalendarEvent $event) => $event->isActivity())
+            ->take($limit)
+            ->values();
     }
 }

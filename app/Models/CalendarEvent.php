@@ -58,8 +58,6 @@ class CalendarEvent extends Model
 
     public static function flushEventCaches(): void
     {
-        Cache::forget('frontend_events_data_ar');
-        Cache::forget('frontend_events_data_en');
         Cache::forget('frontend_home_announcements');
         Cache::forget('frontend_home_hero_event');
     }
@@ -118,6 +116,37 @@ class CalendarEvent extends Model
         }, $this->recurrence);
 
         return implode(', ', $formatted);
+    }
+
+    /**
+     * The repeat pattern as people say it: "1st Saturday of every month". Empty for one-time events.
+     */
+    public function getRepeatLabelAttribute(): string
+    {
+        if (! $this->isRecurring() || ! $this->start) {
+            return '';
+        }
+
+        $weekday = $this->start->locale(app()->getLocale())->dayName;
+        if (app()->getLocale() === 'ar') {
+            // "أول سبت", "كل سبت": the day goes without its article
+            $weekday = preg_replace('/^ال/u', '', $weekday);
+        }
+
+        foreach (['weekly', 'monthly', 'every_two_months'] as $pattern) {
+            if (in_array($pattern, $this->recurrence)) {
+                return __("messages.events_repeat_{$pattern}", ['weekday' => $weekday, 'day' => $this->start->day]);
+            }
+        }
+
+        $weeks = collect(['1st', '2nd', '3rd', '4th', '5th', 'last'])
+            ->intersect($this->recurrence)
+            ->map(fn (string $week) => __("messages.events_week_{$week}"));
+
+        return $weeks->isEmpty() ? '' : __('messages.events_repeat_weeks', [
+            'weeks' => $weeks->join(__('messages.events_and')),
+            'weekday' => $weekday,
+        ]);
     }
 
     /**

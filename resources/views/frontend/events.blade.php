@@ -1,4 +1,4 @@
-<x-frontend.layout title="الأحداث والمؤتمرات" description="جدول الأحداث والمؤتمرات والأنشطة العامة لزمالة المدمنين المجهولين في مصر.">
+<x-frontend.layout :title="__('messages.events_page_title')" :description="__('messages.events_page_description')">
     @php
         $canCreateEvent = auth()->check() && (
             auth()->user()->can('create calendar events') ||
@@ -14,9 +14,9 @@
         );
     @endphp
 
-    <x-section-head>{{ __('messages.Events') ?? 'Events' }}</x-section-head>
+    <x-section-head>{{ __('messages.Events') }}</x-section-head>
 
-    <div class="container my-5">
+    <div class="container my-3 my-md-4 ev-page" id="eventsPage">
         {{-- Flash Messages --}}
         @if(session('success'))
             <div class="alert alert-success alert-dismissible fade show rounded-4 border-0 shadow-sm mb-4 d-flex align-items-center gap-2" role="alert">
@@ -34,220 +34,101 @@
             </div>
         @endif
 
-        {{-- Top Bar with View Toggle & Permission-Aware Add Event Button --}}
-        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3 mb-5">
-            <div class="w-100" style="max-width: 600px;">
-                <ul class="nav nav-pills bg-light p-2 rounded-pill shadow-sm border border-light w-100" id="eventsViewTab" role="tablist" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
-                    <li class="nav-item flex-fill" role="presentation">
-                        <button class="nav-link active w-100 rounded-pill py-2.5 font-semibold transition-all d-flex align-items-center justify-content-center gap-2" id="slider-tab" data-bs-toggle="pill" data-bs-target="#slider-view" type="button" role="tab" aria-controls="slider-view" aria-selected="true">
-                            <i class="bi bi-view-list fs-5"></i>
-                            <span>{{ __('messages.List') }}</span>
-                        </button>
-                    </li>
-                    <li class="nav-item flex-fill" role="presentation">
-                        <button class="nav-link w-100 rounded-pill py-2.5 font-semibold transition-all d-flex align-items-center justify-content-center gap-2" id="calendar-tab" data-bs-toggle="pill" data-bs-target="#calendar-view" type="button" role="tab" aria-controls="calendar-view" aria-selected="false">
-                            <i class="bi bi-calendar3 fs-5"></i>
-                            <span>{{ __('messages.Calendar') }}</span>
-                        </button>
-                    </li>
-                </ul>
-            </div>
+        <div class="ev-top">
+            <nav class="ev-views" aria-label="{{ __('messages.events_views') }}">
+                @foreach(['activities' => $activities->count(), 'meetings' => $meetings->count(), 'calendar' => null] as $key => $count)
+                    <a href="{{ request()->fullUrlWithQuery(['view' => $key]) }}" data-view="{{ $key }}" @if($view === $key) aria-current="page" @endif>
+                        {{ __("messages.events_{$key}") }}
+                        @if($count !== null)<span class="ev-count" data-count="{{ $key }}">{{ $count }}</span>@endif
+                    </a>
+                @endforeach
+            </nav>
 
             @if($canCreateEvent)
-                <button type="button" class="btn btn-primary rounded-pill px-4 py-2.5 shadow-sm fw-semibold d-inline-flex align-items-center gap-2 shrink-0 transition-all" data-bs-toggle="modal" data-bs-target="#createEventModal">
-                    <i class="bi bi-plus-circle-fill fs-5"></i>
-                    <span>{{ __('messages.add_event') ?? 'Add Event' }}</span>
+                <button type="button" class="btn btn-primary rounded-pill px-4 fw-semibold ev-add" data-bs-toggle="modal" data-bs-target="#createEventModal">
+                    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>{{ __('messages.add_event') }}
                 </button>
             @endif
         </div>
 
-        @if($events->isEmpty())
-            <div class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white">
-                <i class="bi bi-calendar-x fs-1 text-muted d-block mb-3"></i>
-                <h4 class="fw-bold text-dark mb-1">{{ __('messages.No upcoming events.') ?? 'No upcoming events.' }}</h4>
-                <p class="text-secondary small mb-3">{{ __('messages.check_back_later') ?? 'Please check back later for scheduled events.' }}</p>
-                @if($canCreateEvent)
-                    <div>
-                        <button type="button" class="btn btn-outline-primary rounded-pill px-4 py-2" data-bs-toggle="modal" data-bs-target="#createEventModal">
-                            <i class="bi bi-plus-circle me-1"></i>{{ __('messages.add_first_event') ?? 'Add First Event' }}
-                        </button>
-                    </div>
-                @endif
+        <div class="ev-tools" id="eventTools" role="search" @if($view === 'calendar') hidden @endif>
+            <div class="ev-search">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input type="search" id="eventSearch" autocomplete="off" enterkeyhint="search"
+                       placeholder="{{ __('messages.events_search') }}" aria-label="{{ __('messages.events_search') }}">
+                <button type="button" id="eventSearchClear" aria-label="{{ __('messages.events_clear_search') }}" hidden><i class="bi bi-x-lg" aria-hidden="true"></i></button>
             </div>
-        @else
-            <div class="tab-content w-100" id="eventsViewTabContent">
-                <!-- List View (Interactive Timeline) -->
-                <div class="tab-pane fade show active w-100" id="slider-view" role="tabpanel" aria-labelledby="slider-tab">
-                    
-                    <!-- Search & Filter Header Bar -->
-                    <div class="card border-0 shadow-sm rounded-4 mb-4 p-3 bg-white">
-                        <div class="row g-3 align-items-center">
-                            <!-- Search Box -->
-                            <div class="col-12 col-md-5">
-                                <div class="input-group search-input-group" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
-                                    <span class="input-group-text bg-light border-0 text-muted px-3" style="border-radius: {{ app()->getLocale() === 'ar' ? '0 12px 12px 0' : '12px 0 0 12px' }};">
-                                        <i class="bi bi-search" style="color: #00698f;"></i>
-                                    </span>
-                                    <input type="text" id="eventSearchInput" class="form-control bg-light border-0 shadow-none text-start" style="border-radius: {{ app()->getLocale() === 'ar' ? '12px 0 0 12px' : '0 12px 12px 0' }};" placeholder="{{ __('messages.Search events...') }}">
-                                </div>
-                            </div>
-                            
-                            <!-- Month Filter Dropdown -->
-                            <div class="col-12 col-md-7">
-                                <div class="input-group month-select-group" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
-                                    <span class="input-group-text bg-light border-0 text-muted px-3" style="border-radius: {{ app()->getLocale() === 'ar' ? '0 12px 12px 0' : '12px 0 0 12px' }};">
-                                        <i class="bi bi-calendar3" style="color: #00698f;"></i>
-                                    </span>
-                                    <select id="eventMonthSelect" class="form-select bg-light border-0 shadow-none text-start cursor-pointer" style="border-radius: {{ app()->getLocale() === 'ar' ? '12px 0 0 12px' : '0 12px 12px 0' }}; font-weight: 500;">
-                                        <option value="all">{{ __('messages.All Months') }}</option>
-                                        @foreach($events as $month => $monthEvents)
-                                            <option value="{{ Str::slug($month) }}">{{ $month }} ({{ $monthEvents->count() }})</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+            <div class="ev-filters" role="group" aria-label="{{ __('messages.events_filters') }}">
+                <button type="button" data-days="7" aria-pressed="false">{{ __('messages.events_next_7') }}</button>
+                <button type="button" data-days="30" aria-pressed="false">{{ __('messages.events_next_30') }}</button>
+                <button type="button" data-online aria-pressed="false"><i class="bi bi-camera-video" aria-hidden="true"></i> {{ __('messages.events_online') }}</button>
+            </div>
+            <p class="visually-hidden" id="eventStatus" role="status"></p>
+        </div>
 
-                    <!-- Timeline Feed -->
-                    <div id="eventsListContainer" class="space-y-4">
-                        @foreach($events as $month => $monthEvents)
-                            <div class="month-section mb-5" data-month-slug="{{ Str::slug($month) }}">
-                                <div class="d-flex align-items-center gap-3 mb-3 border-bottom pb-2">
-                                    <h4 class="fw-bold mb-0 text-primary-dark" style="color: #00698f;">
-                                        <i class="bi bi-calendar-event me-2"></i>{{ $month }}
-                                    </h4>
-                                    <span class="badge bg-secondary-subtle text-secondary rounded-pill px-3 py-1">
-                                        {{ $monthEvents->count() }} {{ __('messages.Events') ?? 'Events' }}
-                                    </span>
-                                </div>
+        {{-- Activities: the next one on its own, the rest by month --}}
+        <section id="view-activities" data-panel="activities" aria-label="{{ __('messages.events_activities') }}" @if($view !== 'activities') hidden @endif>
+            @if($activities->isEmpty())
+                <div class="ev-empty">
+                    <i class="bi bi-calendar-heart" aria-hidden="true"></i>
+                    <h2>{{ __('messages.events_no_activities') }}</h2>
+                    <p>{{ __('messages.events_no_activities_hint') }}</p>
+                    @if($meetings->isNotEmpty())
+                        <a class="ev-btn" href="{{ request()->fullUrlWithQuery(['view' => 'meetings']) }}" data-view-link="meetings">{{ __('messages.events_see_meetings') }}</a>
+                    @endif
+                </div>
+            @else
+                <x-frontend.event-card :event="$activities->first()" :can-edit="$canManageAllEvents || ($canCreateEvent && (int) $activities->first()->user_id === (int) auth()->id())" next-up />
 
-                                <div class="row g-3">
-                                    @foreach($monthEvents as $event)
-                                        @php
-                                            $canEditThisEvent = $canManageAllEvents || ($canCreateEvent && auth()->id() && (int)$event->user_id === (int)auth()->id());
-                                        @endphp
-                                        <div class="col-12 event-card-item" data-search-text="{{ strtolower($event->title . ' ' . $event->description . ' ' . $event->location . ' ' . $event->organizer) }}">
-                                            <div class="card border-0 shadow-sm rounded-4 overflow-hidden hov-translate transition-all bg-white" style="border-left: 5px solid {{ $event->color ?? '#00698f' }} !important;">
-                                                <div class="card-body p-3 p-md-4">
-                                                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-2">
-                                                        <div class="d-flex align-items-center gap-2 flex-wrap">
-                                                            <h5 class="card-title fw-bold mb-0" style="color: {{ $event->color ?? '#00698f' }};">
-                                                                {{ $event->title }}
-                                                            </h5>
-                                                            @if($event->is_hero)
-                                                                <span class="badge rounded-pill px-2.5 py-1 shadow-xs font-semibold" style="background-color: #e0e7ff; color: #3730a3; font-size: 0.75rem;">
-                                                                    🏛️ {{ __('messages.hero_banner_badge') }}
-                                                                </span>
-                                                            @endif
-                                                            @if($event->is_featured)
-                                                                <span class="badge bg-warning text-dark rounded-pill px-2.5 py-1 shadow-xs font-semibold" style="font-size: 0.75rem;">
-                                                                    ⭐ {{ __('messages.Featured') }}
-                                                                </span>
-                                                            @endif
-                                                        </div>
-
-                                                        <div class="d-flex align-items-center gap-2 flex-wrap">
-                                                            <div class="text-muted small fw-semibold bg-light px-3 py-1.5 rounded-pill d-inline-flex align-items-center gap-1 shrink-0">
-                                                                <i class="bi bi-clock text-primary"></i>
-                                                                {{ \Carbon\Carbon::parse($event->start)->translatedFormat('M d, Y h:i A') }}
-                                                            </div>
-
-                                                            @if($canEditThisEvent)
-                                                                <div class="dropdown">
-                                                                    <button class="btn btn-sm btn-light rounded-circle p-1.5" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="{{ __('messages.Actions') }}">
-                                                                        <i class="bi bi-three-dots-vertical"></i>
-                                                                    </button>
-                                                                    <ul class="dropdown-menu dropdown-menu-end shadow-sm rounded-3 border-0">
-                                                                        <li>
-                                                                            <button type="button" class="dropdown-item text-primary small d-flex align-items-center gap-2" onclick="editEventInBlade({{ json_encode(array_merge($event->toArray(), [
-                                                                                    'series_start' => $event->getOriginal('start')->toIso8601String(),
-                                                                                    'series_end' => $event->getOriginal('end')->toIso8601String(),
-                                                                                ])) }})">
-                                                                                <i class="bi bi-pencil"></i>
-                                                                                <span>{{ __('messages.Edit') ?? 'Edit' }}</span>
-                                                                            </button>
-                                                                        </li>
-                                                                        <li>
-                                                                            <button type="button" class="dropdown-item text-danger small d-flex align-items-center gap-2" onclick="deleteEventInBlade({{ $event->id }})">
-                                                                                <i class="bi bi-trash"></i>
-                                                                                <span>{{ __('messages.Delete') ?? 'Delete' }}</span>
-                                                                            </button>
-                                                                        </li>
-                                                                    </ul>
-                                                                </div>
-                                                            @endif
-                                                        </div>
-                                                    </div>
-
-                                                    <div class="row g-2 my-2 text-muted small align-items-center">
-                                                        @if($event->location)
-                                                            @php
-                                                                $locInfo = $event->location_link_info;
-                                                            @endphp
-                                                            <div class="col-12 col-sm-auto me-3">
-                                                                @if($locInfo['is_link'])
-                                                                    <a href="{{ $locInfo['url'] }}" target="_blank" rel="noopener noreferrer" class="badge rounded-pill text-decoration-none px-3 py-1.5 d-inline-flex align-items-center gap-1 shadow-xs" style="background-color: {{ $locInfo['type'] === 'map' ? '#ecfdf5' : '#eff6ff' }}; color: {{ $locInfo['type'] === 'map' ? '#047857' : '#1d4ed8' }}; border: 1px solid {{ $locInfo['type'] === 'map' ? '#a7f3d0' : '#bfdbfe' }}; font-size: 0.8rem;">
-                                                                        <i class="bi {{ $locInfo['type'] === 'zoom' ? 'bi-camera-video-fill' : ($locInfo['type'] === 'map' ? 'bi-geo-alt-fill' : 'bi-box-arrow-up-right') }}"></i>
-                                                                        <span>{{ $locInfo['label'] }}</span>
-                                                                    </a>
-                                                                @else
-                                                                    <i class="bi bi-geo-alt-fill text-danger me-1"></i> {{ $event->location }}
-                                                                @endif
-                                                            </div>
-                                                        @endif
-
-                                                        @if($event->organizer)
-                                                            <div class="col-12 col-sm-auto me-3">
-                                                                <i class="bi bi-person-fill text-info me-1"></i> {{ $event->organizer }}
-                                                            </div>
-                                                        @endif
-
-                                                        @if($event->formatted_recurrence && $event->formatted_recurrence !== 'Once' && $event->formatted_recurrence !== __('messages.Once'))
-                                                            <div class="col-12 col-sm-auto me-3">
-                                                                <i class="bi bi-arrow-repeat text-success me-1"></i> {{ $event->formatted_recurrence }}
-                                                            </div>
-                                                        @endif
-                                                    </div>
-
-                                                    @if($event->description)
-                                                        <p class="card-text text-secondary mt-2 mb-0 text-break line-clamp-3">
-                                                            {{ $event->description }}
-                                                        </p>
-                                                    @endif
-                                                </div>
-                                            </div>
-                                        </div>
-                                    @endforeach
-                                </div>
-                            </div>
+                @foreach($activities->skip(1)->groupBy(fn ($event) => $event->start->format('Y-m')) as $monthEvents)
+                    <div class="ev-month">
+                        <h2>{{ $monthEvents->first()->start->translatedFormat('F Y') }}</h2>
+                        @foreach($monthEvents as $event)
+                            <x-frontend.event-card :event="$event" :can-edit="$canManageAllEvents || ($canCreateEvent && (int) $event->user_id === (int) auth()->id())" />
                         @endforeach
                     </div>
+                @endforeach
+            @endif
+        </section>
 
-                    <div id="noSearchResults" class="alert alert-warning text-center d-none rounded-4 my-4">
-                        {{ __('messages.No matching events found.') ?? 'No matching events found.' }}
-                    </div>
-
+        {{-- Service meetings: one card per series, on its next date --}}
+        <section id="view-meetings" data-panel="meetings" aria-label="{{ __('messages.events_meetings') }}" @if($view !== 'meetings') hidden @endif>
+            @if($meetings->isEmpty())
+                <div class="ev-empty">
+                    <i class="bi bi-calendar-x" aria-hidden="true"></i>
+                    <h2>{{ __('messages.events_no_meetings') }}</h2>
                 </div>
+            @else
+                <p class="ev-intro">{{ __('messages.events_meetings_intro') }}</p>
+                @foreach($meetings as $event)
+                    <x-frontend.event-card :event="$event" :can-edit="$canManageAllEvents || ($canCreateEvent && (int) $event->user_id === (int) auth()->id())" />
+                @endforeach
+            @endif
+        </section>
 
-                <!-- Calendar View -->
-                <div class="tab-pane fade w-100" id="calendar-view" role="tabpanel" aria-labelledby="calendar-tab">
-                    <div
-                        data-vue-app="EventsCalendar"
-                        data-fetch-url="{{ route('web-calendar-events.index') }}"
-                        data-store-url="{{ route('web-calendar-events.store') }}"
-                        data-locale="{{ app()->getLocale() }}"
-                        data-initial-events="{{ $allEventsJSON ?? '[]' }}"
-                        data-organizer-groups='@json($organizerGroups ?? [])'
-                        data-default-organizer="{{ $defaultOrganizer ?? '' }}"
-                        @if($canCreateEvent) data-can-create data-csrf-token="{{ csrf_token() }}" @endif
-                        @if($canManageAllEvents) data-can-manage @endif
-                        @if(auth()->check()) data-user-id="{{ auth()->id() }}" @endif
-                        class="w-100"
-                    ></div>
-                </div>
+        <div class="ev-empty" id="eventNoMatch" hidden>
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <h2>{{ __('messages.events_no_match') }}</h2>
+            <div class="d-flex flex-wrap justify-content-center gap-2">
+                <button type="button" class="ev-btn" id="eventOther" hidden></button>
+                <button type="button" class="ev-btn ev-btn-quiet" id="eventReset">{{ __('messages.events_clear_filters') }}</button>
             </div>
-        @endif
+        </div>
+
+        <section id="view-calendar" data-panel="calendar" aria-label="{{ __('messages.events_calendar') }}" @if($view !== 'calendar') hidden @endif>
+            <div
+                data-vue-app="EventsCalendar"
+                data-fetch-url="{{ route('web-calendar-events.index') }}"
+                data-store-url="{{ route('web-calendar-events.store') }}"
+                data-locale="{{ app()->getLocale() }}"
+                data-organizer-groups='@json($organizerGroups)'
+                data-default-organizer="{{ $defaultOrganizer }}"
+                @if($canCreateEvent) data-can-create data-csrf-token="{{ csrf_token() }}" @endif
+                @if($canManageAllEvents) data-can-manage @endif
+                @if(auth()->check()) data-user-id="{{ auth()->id() }}" @endif
+                class="w-100"
+            ></div>
+        </section>
     </div>
 
     {{-- Create Event Modal --}}
@@ -534,93 +415,193 @@
     @endif
 
     <style>
-        .hov-translate {
-            transition: transform 0.25s ease, box-shadow 0.25s ease;
-        }
-        .hov-translate:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 8px 24px rgba(0,0,0,0.08) !important;
-        }
-        #eventsViewTab .nav-link {
-            color: #4b5563;
-            background-color: transparent;
-            border: none;
-            font-size: 1rem;
-            transition: all 0.25s ease;
-        }
-        #eventsViewTab .nav-link:hover:not(.active) {
-            color: #00698f;
-            background-color: #ffffff;
-        }
-        #eventsViewTab .nav-link.active {
-            color: #ffffff;
-            background-color: #00698f;
-            box-shadow: 0 4px 12px rgba(0, 105, 143, 0.35);
+        .ev-page { width: 100%; max-width: 860px; text-align: start; }
+        .ev-page > * { width: 100%; }
+        .ev-page [hidden] { display: none !important; }
+        .ev-page h2 { text-align: start; font-size: 1.05rem; font-weight: 700; color: #1f2937; margin: 0; }
+        .ev-page :is(a, button, input, summary):focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+
+        .ev-top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 12px; }
+        .ev-views { display: flex; flex: 1 1 320px; gap: 4px; padding: 4px; border-radius: 14px; background: #e8eef2; }
+        .ev-views a { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 4px 8px; border-radius: 11px; color: #334155; font-weight: 600; font-size: .95rem; text-decoration: none; text-align: center; line-height: 1.2; }
+        .ev-views a:hover { background: #f8fafc; }
+        .ev-views a[aria-current] { background: #00698f; color: #fff; }
+        .ev-count { font-size: .8rem; padding: 0 7px; border-radius: 999px; background: rgba(15, 23, 42, .1); }
+        .ev-views a[aria-current] .ev-count { background: rgba(255, 255, 255, .22); }
+        .ev-add { min-height: 44px; }
+
+        .ev-tools { margin-bottom: 14px; }
+        .ev-search { display: flex; align-items: center; gap: 10px; min-height: 46px; padding-inline: 14px 4px; border: 1px solid #cbd5e1; border-radius: 14px; background: #fff; color: #00698f; }
+        .ev-search:focus-within { border-color: #00698f; box-shadow: 0 0 0 3px rgba(0, 105, 143, .15); }
+        .ev-search input { flex: 1; min-width: 0; height: 44px; border: 0; outline: 0 !important; background: none; color: #1f2937; font-size: 1rem; }
+        .ev-search input::placeholder { color: #64748b; opacity: 1; }
+        .ev-search input::-webkit-search-cancel-button { display: none; }
+        .ev-search button { width: 44px; height: 44px; border: 0; border-radius: 11px; background: none; color: #475569; }
+        .ev-filters { display: flex; flex-wrap: wrap; gap: 0 8px; margin-top: 4px; }
+        .ev-filters button { position: relative; min-height: 44px; padding: 0 14px; border: 0; background: none; color: #334155; font-size: .9rem; font-weight: 600; isolation: isolate; }
+        .ev-filters button::before { content: ""; position: absolute; inset: 5px 0; z-index: -1; border: 1px solid #cbd5e1; border-radius: 999px; background: #fff; }
+        .ev-filters button[aria-pressed="true"] { color: #fff; }
+        .ev-filters button[aria-pressed="true"]::before { background: #00698f; border-color: #00698f; }
+
+        .ev-intro { color: #475569; font-size: .95rem; margin-bottom: 12px; }
+        .ev-month h2 { margin: 22px 0 10px; color: #00698f; }
+
+        .ev-card { position: relative; display: flex; gap: 14px; margin-bottom: 10px; padding: 14px; border: 1px solid #e2e8f0; border-radius: 16px; background: #fff; text-align: start; }
+        .ev-date { flex: 0 0 62px; align-self: flex-start; padding: 6px 2px 8px; border-radius: 12px; background: #e6f2f6; color: #00526f; text-align: center; font-size: .8rem; font-weight: 600; line-height: 1.3; }
+        .ev-date b { display: block; font-size: 1.5rem; line-height: 1.15; }
+        .ev-main { flex: 1; min-width: 0; }
+        .ev-card h3 { margin: 0 0 4px; font-size: 1.05rem; font-weight: 700; line-height: 1.45; color: #1f2937; overflow-wrap: anywhere; }
+        .ev-card.can-edit h3 { padding-inline-end: 36px; }
+        .ev-when { margin: 0 0 6px; font-weight: 700; color: #00698f; font-size: .92rem; }
+        .ev-line { display: flex; gap: 8px; margin: 0 0 3px; color: #475569; font-size: .92rem; line-height: 1.5; overflow-wrap: anywhere; }
+        .ev-line > span { min-width: 0; }
+        .ev-line i { color: #00698f; }
+        .ev-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+        .ev-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 6px 18px; border: 1px solid #00698f; border-radius: 12px; background: #00698f; color: #fff; font-weight: 700; font-size: .92rem; text-decoration: none; }
+        .ev-btn:hover { background: #005473; color: #fff; }
+        .ev-btn-quiet { background: #fff; color: #00698f; border-color: #b6d3de; }
+        .ev-btn-quiet:hover { background: #f0f9ff; color: #005473; }
+        .ev-more summary { display: inline-flex; align-items: center; min-height: 44px; color: #00698f; font-weight: 600; font-size: .92rem; cursor: pointer; }
+        .ev-more p { margin: 0; color: #334155; white-space: pre-line; overflow-wrap: anywhere; }
+        .ev-menu { position: absolute; top: 6px; inset-inline-end: 6px; }
+        .ev-menu > button { width: 44px; height: 44px; border: 0; border-radius: 12px; background: none; color: #475569; }
+
+        .ev-next { border: 0; background: linear-gradient(135deg, #00698f, #004b66); }
+        .ev-next .ev-date { background: #fff; }
+        .ev-next :is(h3, .ev-when, .ev-line, .ev-line i, .ev-more summary, .ev-more p, .ev-menu > button) { color: #fff; }
+        .ev-next h3 { font-size: 1.2rem; }
+        .ev-next .ev-btn { background: #fff; border-color: #fff; color: #004b66; }
+        .ev-next .ev-btn-quiet { background: transparent; border-color: rgba(255, 255, 255, .6); color: #fff; }
+        .ev-flag { display: inline-block; margin-bottom: 6px; padding: 2px 12px; border-radius: 999px; background: #fde68a; color: #5b3a00; font-weight: 700; font-size: .85rem; }
+
+        .ev-empty { padding: 36px 20px; border: 1px dashed #cbd5e1; border-radius: 16px; text-align: center; color: #475569; }
+        .ev-empty > i { font-size: 2rem; color: #00698f; }
+        .ev-empty h2 { margin: 8px 0 12px; text-align: center; }
+
+        @media (max-width: 400px) {
+            .ev-views a { font-size: .85rem; padding-inline: 5px; gap: 4px; }
+            .ev-count { padding: 0 5px; }
         }
     </style>
 
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            var calendarTab = document.getElementById('calendar-tab');
-            if (calendarTab) {
-                calendarTab.addEventListener('shown.bs.tab', function () {
-                    window.dispatchEvent(new Event('resize'));
-                });
+        document.addEventListener('DOMContentLoaded', function () {
+            const page = document.getElementById('eventsPage');
+            const $ = (id) => document.getElementById(id);
+            const input = $('eventSearch');
+            const links = [...page.querySelectorAll('[data-view]')];
+            const panels = [...page.querySelectorAll('[data-panel]')];
+            const dayButtons = [...page.querySelectorAll('[data-days]')];
+            const onlineButton = page.querySelector('[data-online]');
+            const text = {{ Js::from(['results' => __('messages.events_results'), 'other' => __('messages.events_found_other'), 'activities' => __('messages.events_activities'), 'meetings' => __('messages.events_meetings')]) }};
+
+            // Spelling variants people type for the same word: أ/ا, ة/ه, ى/ي, accents, Arabic digits
+            const plain = (value) => value.toLowerCase()
+                .normalize('NFKD').replace(/[\u0300-\u036f\u0610-\u061a\u064b-\u065f\u0670\u0640]/g, '')
+                .replace(/[\u0671]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
+                .replace(/[٠-٩]/g, (digit) => '٠١٢٣٤٥٦٧٨٩'.indexOf(digit));
+
+            const cards = [...page.querySelectorAll('.ev-card')].map((el) => ({
+                el,
+                panel: el.closest('[data-panel]').dataset.panel,
+                text: plain(el.dataset.search),
+                days: Number(el.dataset.daysAway),
+                online: 'isOnline' in el.dataset,
+            }));
+
+            const state = {};
+
+            function readUrl() {
+                const params = new URLSearchParams(location.search);
+                state.view = panels.some((panel) => panel.dataset.panel === params.get('view')) ? params.get('view') : 'activities';
+                state.q = params.get('q') || '';
+                state.days = dayButtons.some((button) => button.dataset.days === params.get('days')) ? params.get('days') : '';
+                state.online = params.get('online') === '1';
             }
 
-            // Real-time Search & Month Filter Logic
-            var searchInput = document.getElementById('eventSearchInput');
-            var monthSelect = document.getElementById('eventMonthSelect');
-            var monthSections = document.querySelectorAll('.month-section');
-            var noResults = document.getElementById('noSearchResults');
+            function urlFor(view) {
+                const url = new URL(location.href);
+                const set = (key, value) => value ? url.searchParams.set(key, value) : url.searchParams.delete(key);
+                set('view', view === 'activities' ? '' : view);
+                set('q', state.q.trim());
+                set('days', state.days);
+                set('online', state.online ? '1' : '');
+                return url;
+            }
 
-            function filterEvents() {
-                var query = searchInput ? searchInput.value.toLowerCase().trim() : '';
-                var activeMonth = monthSelect ? monthSelect.value : 'all';
-                var totalVisible = 0;
+            function render() {
+                const words = plain(state.q).split(/\s+/).filter(Boolean);
+                const found = { activities: 0, meetings: 0 };
 
-                monthSections.forEach(function(section) {
-                    var sectionMonth = section.getAttribute('data-month-slug');
-                    var isMonthMatch = (activeMonth === 'all' || activeMonth === sectionMonth);
-                    var cardItems = section.querySelectorAll('.event-card-item');
-                    var visibleInMonth = 0;
-
-                    cardItems.forEach(function(item) {
-                        var searchText = item.getAttribute('data-search-text') || '';
-                        var isSearchMatch = (!query || searchText.indexOf(query) !== -1);
-
-                        if (isMonthMatch && isSearchMatch) {
-                            item.classList.remove('d-none');
-                            visibleInMonth++;
-                            totalVisible++;
-                        } else {
-                            item.classList.add('d-none');
-                        }
-                    });
-
-                    if (visibleInMonth > 0) {
-                        section.classList.remove('d-none');
-                    } else {
-                        section.classList.add('d-none');
-                    }
+                cards.forEach((card) => {
+                    const match = words.every((word) => card.text.includes(word))
+                        && (!state.days || card.days <= Number(state.days))
+                        && (!state.online || card.online);
+                    card.el.hidden = !match;
+                    if (match) found[card.panel]++;
+                });
+                page.querySelectorAll('.ev-month').forEach((month) => {
+                    month.hidden = !month.querySelector('.ev-card:not([hidden])');
                 });
 
-                if (noResults) {
-                    if (totalVisible === 0) {
-                        noResults.classList.remove('d-none');
-                    } else {
-                        noResults.classList.add('d-none');
-                    }
+                const filtering = Boolean(words.length || state.days || state.online);
+                const noMatch = filtering && found[state.view] === 0;
+                panels.forEach((panel) => {
+                    panel.hidden = panel.dataset.panel !== state.view || noMatch;
+                });
+                links.forEach((link) => {
+                    link.href = urlFor(link.dataset.view);
+                    if (link.dataset.view === state.view) link.setAttribute('aria-current', 'page');
+                    else link.removeAttribute('aria-current');
+                });
+                page.querySelectorAll('[data-count]').forEach((count) => { count.textContent = found[count.dataset.count]; });
+
+                $('eventTools').hidden = state.view === 'calendar';
+                $('eventNoMatch').hidden = !noMatch;
+                const other = state.view === 'activities' ? 'meetings' : 'activities';
+                $('eventOther').hidden = !found[other];
+                $('eventOther').textContent = text.other.replace(':section', text[other]).replace(':count', found[other]);
+                $('eventOther').dataset.go = other;
+
+                if (input.value !== state.q) input.value = state.q;
+                $('eventSearchClear').hidden = !state.q;
+                dayButtons.forEach((button) => button.setAttribute('aria-pressed', button.dataset.days === state.days));
+                onlineButton.setAttribute('aria-pressed', state.online);
+                $('eventStatus').textContent = filtering && state.view !== 'calendar' ? text.results.replace(':count', found[state.view]) : '';
+            }
+
+            // Changing section adds a step for the Back button; filtering does not
+            function go(view) {
+                if (view !== state.view) history.pushState(null, '', urlFor(view));
+                state.view = view;
+                render();
+            }
+            function filter(changes) {
+                Object.assign(state, changes);
+                history.replaceState(history.state, '', urlFor(state.view));
+                render();
+            }
+
+            page.addEventListener('click', function (e) {
+                const link = e.target.closest('[data-view], [data-view-link]');
+                if (link && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+                    e.preventDefault();
+                    go(link.dataset.view || link.dataset.viewLink);
                 }
-            }
+            });
+            window.addEventListener('popstate', function () { readUrl(); render(); });
+            input.addEventListener('input', () => filter({ q: input.value }));
+            $('eventSearchClear').addEventListener('click', function () { filter({ q: '' }); input.focus(); });
+            dayButtons.forEach((button) => button.addEventListener('click', () => filter({ days: state.days === button.dataset.days ? '' : button.dataset.days })));
+            onlineButton.addEventListener('click', () => filter({ online: !state.online }));
+            $('eventOther').addEventListener('click', function () {
+                go(this.dataset.go);
+                links.find((link) => link.dataset.view === state.view).focus();
+            });
+            $('eventReset').addEventListener('click', function () { filter({ q: '', days: '', online: false }); input.focus(); });
 
-            if (searchInput) {
-                searchInput.addEventListener('input', filterEvents);
-            }
-
-            if (monthSelect) {
-                monthSelect.addEventListener('change', filterEvents);
-            }
+            readUrl();
+            render();
 
             document.addEventListener('click', function(e) {
                 ['create', 'edit'].forEach(function(prefix) {

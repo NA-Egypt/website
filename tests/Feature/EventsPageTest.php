@@ -47,16 +47,13 @@ class EventsPageTest extends TestCase
         $this->get('/events')->assertOk()->assertSeeInOrder(['Plain tomorrow', 'Featured July']);
     }
 
-    public function test_event_text_cannot_break_out_of_the_calendar_data(): void
+    public function test_event_text_cannot_run_as_markup(): void
     {
-        $title = "Men's day '><script>alert(1)</script>";
-        $this->event(['title' => $title, 'start' => '2027-01-08 14:00']);
+        $this->event(['title' => "Men's day '\"><script>alert(1)</script>", 'start' => '2027-01-08 14:00', 'location' => '"><script>alert(1)</script>']);
 
-        $html = $this->get('/events')->assertOk()->getContent();
-
-        $this->assertStringNotContainsString('<script>alert(1)', $html);
-        $this->assertSame(1, preg_match('/data-initial-events="([^"]*)"/', $html, $match));
-        $this->assertSame($title, json_decode(html_entity_decode($match[1], ENT_QUOTES), true)[0]['title']);
+        $this->get('/events')->assertOk()
+            ->assertSee("Men's day")
+            ->assertDontSee('<script>alert(1)', false);
     }
 
     public function test_later_dates_carry_the_series_start_and_saving_it_back_keeps_the_series(): void
@@ -138,5 +135,82 @@ class EventsPageTest extends TestCase
         $this->actingAs($user)->get('/events')->assertOk()
             ->assertSee('data-csrf-token="'.csrf_token().'"', false)
             ->assertSee('var token = "'.csrf_token().'"', false);
+    }
+
+    public function test_each_event_is_listed_once_under_its_own_section(): void
+    {
+        $this->event(['title' => 'Learning day', 'start' => '2027-01-08 14:00']);
+        $this->event(['title' => 'Translation', 'start' => '2026-10-03 20:00', 'recurrence' => ['1st']]);
+        $this->event(['title' => 'Featured series', 'start' => '2026-10-03 20:00', 'recurrence' => ['weekly'], 'is_featured' => true]);
+        $this->event(['title' => 'Over', 'start' => '2026-12-27 20:00']);
+
+        $response = $this->get('/events')->assertOk();
+
+        $this->assertSame(['Featured series', 'Learning day'], $response->viewData('activities')->pluck('title')->all());
+        $this->assertSame(['Translation'], $response->viewData('meetings')->pluck('title')->all());
+        $this->assertSame('2027-01-02', $response->viewData('meetings')->first()->start->toDateString());
+        $this->assertSame(3, substr_count($response->getContent(), '<article'));
+    }
+
+    public function test_a_meeting_that_is_on_now_stays_until_it_ends(): void
+    {
+        $this->event(['title' => 'Weekly', 'start' => '2026-12-07 11:00', 'end' => '2026-12-07 13:00', 'recurrence' => ['weekly']]);
+
+        $response = $this->get('/events?view=meetings')->assertOk()->assertSee(__('messages.events_now'));
+        $this->assertSame('2026-12-28', $response->viewData('meetings')->first()->start->toDateString());
+
+        $this->travelTo(Carbon::parse('2026-12-28 13:01', 'Africa/Cairo'));
+        $this->assertSame('2027-01-04', $this->get('/events')->viewData('meetings')->first()->start->toDateString());
+    }
+
+    public function test_the_section_comes_from_the_address(): void
+    {
+        $this->assertSame('activities', $this->get('/events')->viewData('view'));
+        $this->assertSame('meetings', $this->get('/events?view=meetings')->viewData('view'));
+        $this->assertSame('calendar', $this->get('/events?view=calendar')->viewData('view'));
+        $this->assertSame('activities', $this->get('/events?view=nonsense')->viewData('view'));
+        $this->get('/events?view[]=x')->assertOk();
+    }
+
+    public function test_empty_sections_say_so(): void
+    {
+        $this->get('/events')->assertOk()
+            ->assertSee(__('messages.events_no_activities'))
+            ->assertSee(__('messages.events_no_meetings'))
+            ->assertSee('data-vue-app="EventsCalendar"', false);
+    }
+
+    public function test_repeat_patterns_read_naturally_in_both_languages(): void
+    {
+        // 2 January 2027 is a Saturday
+        $label = fn (array $recurrence) => $this->event(['start' => '2027-01-02 20:00', 'recurrence' => $recurrence])->repeat_label;
+
+        app()->setLocale('en');
+        $this->assertSame('', $label(['once']));
+        $this->assertSame('Every Saturday', $label(['weekly']));
+        $this->assertSame('Day 2 of every month', $label(['monthly']));
+        $this->assertSame('1st and 3rd Saturday of every month', $label(['3rd', '1st']));
+
+        app()->setLocale('ar');
+        $this->assertSame('كل سبت', $label(['weekly']));
+        $this->assertSame('أول سبت من كل شهر', $label(['1st']));
+        $this->assertSame('أول وثالث سبت من كل شهر', $label(['1st', '3rd']));
+        $this->assertSame('آخر سبت من كل شهر', $label(['last']));
+        $this->assertSame('كل شهرين', $label(['every_two_months']));
+    }
+
+    public function test_only_real_places_offer_a_map(): void
+    {
+        $offersMap = function (?string $location): bool {
+            $event = $this->event(['start' => '2027-01-08 14:00', 'location' => $location]);
+
+            return str_contains($this->blade('<x-frontend.event-card :event="$event" />', ['event' => $event]), 'google.com/maps/search');
+        };
+
+        $this->assertTrue($offersMap('شارع 9 - المقطم'));
+        $this->assertFalse($offersMap('أونلاين عبر زووم'));
+        $this->assertFalse($offersMap('Online (Zoom)'));
+        $this->assertFalse($offersMap('https://us06web.zoom.us/j/1'));
+        $this->assertFalse($offersMap(null));
     }
 }
