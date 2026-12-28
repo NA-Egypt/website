@@ -497,6 +497,7 @@ Route::group(
 
             // Calendar
             Route::get('/calendar', YearlyCalendar::class)->name('calendar.index');
+            Route::get('/web-calendar-events/preview', [CalendarEventController::class, 'preview'])->name('web-calendar-events.preview');
             Route::post('/web-calendar-events', [CalendarEventController::class, 'store'])->name('web-calendar-events.store');
             Route::put('/web-calendar-events/{calendarEvent}', [CalendarEventController::class, 'update'])->name('web-calendar-events.update');
             Route::delete('/web-calendar-events/{calendarEvent}', [CalendarEventController::class, 'destroy'])->name('web-calendar-events.destroy');

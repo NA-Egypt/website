@@ -76,6 +76,21 @@ class EventOccurrences
     }
 
     /**
+     * The next dates a repeat pattern gives, for an event that is still being written.
+     *
+     * @return Collection<int, CalendarEvent>
+     */
+    public function preview(CalendarEvent $draft, int $limit): Collection
+    {
+        $from = $draft->start->isFuture() ? $draft->start->copy()->startOfDay() : today();
+
+        return $this->expand([$draft], $from, $from->copy()->addYear())
+            ->filter(fn (CalendarEvent $occurrence) => $occurrence->end->isFuture())
+            ->take($limit)
+            ->values();
+    }
+
+    /**
      * The next activities (not routine service meetings), soonest first.
      *
      * @return Collection<int, CalendarEvent>

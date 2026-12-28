@@ -7,7 +7,7 @@
     $searchText = implode(' ', array_filter([$event->title, $event->description, $event->organizer, $show->placeText(), $repeat, $show->date()]));
 @endphp
 <article {{ $attributes->class(['ev-card', 'ev-next' => $nextUp, 'can-edit' => $canEdit]) }}
-    data-search="{{ $searchText }}" data-days-away="{{ $show->daysAway() }}" @if($show->isOnline) data-is-online @endif>
+    data-search="{{ $searchText }}" data-id="{{ $event->id }}" data-days-away="{{ $show->daysAway() }}" @if($show->isOnline) data-is-online @endif>
     <div class="ev-date" aria-hidden="true">
         {{ $event->start->translatedFormat('l') }}
         <b>{{ $event->start->day }}</b>
@@ -46,18 +46,13 @@
     </div>
 
     @if($canEdit)
-        <div class="dropdown ev-menu">
+        <div class="dropdown ev-menu" data-event="{{ json_encode(App\Http\Resources\CalendarEventResource::make($event)->resolve()) }}">
             <button type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{{ __('messages.events_actions_for', ['title' => $event->title]) }}"><i class="bi bi-three-dots-vertical" aria-hidden="true"></i></button>
             <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-                <li>
-                    <button type="button" class="dropdown-item" onclick="editEventInBlade({{ json_encode(array_merge($event->toArray(), [
-                        'series_start' => $event->getOriginal('start')->toIso8601String(),
-                        'series_end' => $event->getOriginal('end')->toIso8601String(),
-                    ])) }})"><i class="bi bi-pencil me-2" aria-hidden="true"></i>{{ __('messages.Edit') }}</button>
-                </li>
-                <li>
-                    <button type="button" class="dropdown-item text-danger" onclick="deleteEventInBlade({{ $event->id }})"><i class="bi bi-trash me-2" aria-hidden="true"></i>{{ __('messages.Delete') }}</button>
-                </li>
+                <li><button type="button" class="dropdown-item" data-event-action="edit"><i class="bi bi-pencil me-2" aria-hidden="true"></i>{{ __('messages.Edit') }}</button></li>
+                <li><button type="button" class="dropdown-item" data-event-action="copy"><i class="bi bi-copy me-2" aria-hidden="true"></i>{{ __('messages.events_duplicate') }}</button></li>
+                <li><button type="button" class="dropdown-item" data-event-action="announce"><i class="bi bi-whatsapp me-2" aria-hidden="true"></i>{{ __('messages.events_copy_announcement') }}</button></li>
+                <li><button type="button" class="dropdown-item text-danger" data-event-action="delete"><i class="bi bi-trash me-2" aria-hidden="true"></i>{{ __('messages.Delete') }}</button></li>
             </ul>
         </div>
     @endif

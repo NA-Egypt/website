@@ -3573,7 +3573,6 @@ return [
     'schedule_tour_place_desc' => 'Pick a city, then an area. Other choices are under More.',
     'schedule_tour_share' => 'Download and share',
     'schedule_tour_share_desc' => 'Download the schedule, or show a QR code for this page.',
-    'event_series_edit_note' => 'This event repeats: changes apply to every date in the series.',
     'events_page_title' => 'Events & Conventions',
     'events_page_description' => 'Dates and places of Narcotics Anonymous activities and conventions in Egypt, and service committee meetings.',
     'events_views' => 'Event sections',
@@ -3657,4 +3656,6 @@ return [
     'events_follow_link' => 'Calendar link',
     'events_follow_copy_failed' => 'Could not copy. Use the link in the box.',
     'events_follow_privacy' => 'No sign-up and no name needed. NA activities will show in your calendar, so keep that in mind if you share it with family or work.',
+    'events_duplicate' => 'Duplicate',
+    'events_copy_announcement' => 'Copy WhatsApp announcement',
 ];

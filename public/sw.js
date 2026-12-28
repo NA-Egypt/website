@@ -107,6 +107,25 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // The calendar must show an event the moment it is added, moved or deleted:
+  // ask the network first, and use the saved copy only when offline
+  if (url.pathname.endsWith('/web-calendar-events')) {
+    event.respondWith(
+      fetch(req)
+        .then((networkResponse) => {
+          if (networkResponse.status === 200) {
+            const clone = networkResponse.clone();
+            caches.open(RUNTIME_CACHE).then((cache) => cache.put(req, clone));
+          }
+          return networkResponse;
+        })
+        .catch(async () => (await caches.match(req)) || Response.error())
+    );
+    return;
+  }
+  // Date previews are answered fresh and never saved
+  if (url.pathname.endsWith('/web-calendar-events/preview')) return;
+
   // 3. Dynamic meeting data / APIs -> Stale-While-Revalidate
   event.respondWith(
     caches.match(req).then((cachedResponse) => {

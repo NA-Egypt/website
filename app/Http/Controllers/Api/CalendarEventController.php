@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\CalendarEventResource;
 use App\Models\CalendarEvent;
 use App\Models\User;
+use App\Services\EventOccurrences;
 use App\Traits\EventRecurrenceTrait;
 use App\Traits\PaginatesApi;
 use Carbon\Carbon;
@@ -83,6 +84,26 @@ class CalendarEventController extends Controller
         $item = CalendarEvent::create($validated);
 
         return (new CalendarEventResource($item))->response()->setStatusCode(201);
+    }
+
+    /**
+     * The next dates of a repeat pattern, shown while someone writes an event. Saves nothing.
+     */
+    public function preview(Request $request, EventOccurrences $occurrences)
+    {
+        $validated = $request->validate([
+            'start' => 'required|date',
+            'end' => 'required|date|after_or_equal:start',
+            'recurrence' => 'required|array',
+            'recurrence.*' => ['string', Rule::in(['once', 'weekly', 'monthly', 'every_two_months', '1st', '2nd', '3rd', '4th', '5th', 'last'])],
+        ]);
+
+        return response()->json([
+            'dates' => $occurrences->preview(new CalendarEvent($validated), 3)->map(fn (CalendarEvent $event) => [
+                'start' => $event->start->toIso8601String(),
+                'end' => $event->end->toIso8601String(),
+            ]),
+        ]);
     }
 
     /**

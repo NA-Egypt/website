@@ -221,180 +221,43 @@
         <div class="modal-footer-actions">
           <a v-if="getLocationInfo(activeEvent).is_link" :href="getLocationInfo(activeEvent).url" target="_blank" rel="noopener noreferrer" class="btn-submit">{{ getLocationInfo(activeEvent).label }}</a>
           <a :href="eventPageUrl(activeEvent)" class="btn-edit">{{ isRtl ? 'صفحة الحدث والمشاركة' : 'Event page and sharing' }}</a>
-          <button v-if="canEditActiveEvent" type="button" class="btn-edit" @click="openEditModal(activeEvent)">{{ isRtl ? 'تعديل' : 'Edit' }}</button>
-          <button v-if="canEditActiveEvent" type="button" class="btn-delete" @click="deleteActiveEvent()">{{ isRtl ? 'حذف' : 'Delete' }}</button>
+          <template v-if="canEditActiveEvent">
+            <button type="button" class="btn-edit" @click="announce(activeEvent)">{{ isRtl ? 'انسخ إعلان واتساب' : 'Copy WhatsApp announcement' }}</button>
+            <button type="button" class="btn-edit" @click="act('edit', activeEvent)">{{ isRtl ? 'تعديل' : 'Edit' }}</button>
+            <button type="button" class="btn-edit" @click="act('copy', activeEvent)">{{ isRtl ? 'تكرار الحدث' : 'Duplicate' }}</button>
+            <button type="button" class="btn-delete" @click="act('delete', activeEvent)">{{ isRtl ? 'حذف' : 'Delete' }}</button>
+          </template>
         </div>
       </div>
     </dialog>
 
-    <!-- CREATE / EDIT FORM MODAL -->
-    <!-- A click outside does not close it, so nobody loses what they typed -->
-    <dialog ref="formDialog" class="cal-dialog cal-dialog-lg" aria-labelledby="calFormTitle" @close="activeFormModal = false">
-      <div v-if="activeFormModal" class="modal-card">
-        <button type="button" class="modal-close-btn" :aria-label="isRtl ? 'إغلاق' : 'Close'" @click="activeFormModal = false">✕</button>
+    <event-form
+      v-if="canAdd"
+      ref="form"
+      :locale="locale"
+      :store-url="storeUrl"
+      :csrf-token="csrfToken"
+      :can-manage="canManage"
+      :organizer-groups="organizerGroups"
+      :default-organizer="defaultOrganizer"
+      @saved="loadEvents(true)"
+      @done="tellPage({ type: 'saved' })"
+    />
 
-        <h3 id="calFormTitle" class="form-title">
-          {{ form.id ? (isRtl ? 'تعديل الحدث' : 'Edit Event') : (isRtl ? 'إضافة حدث جديد' : 'Add New Event') }}
-        </h3>
-
-        <form @submit.prevent="saveForm" class="calendar-form">
-          <p v-if="form.id && originalRecurrence !== 'once'" class="series-note">
-            🔄 {{ isRtl ? 'هذا حدث متكرر: تنطبق التعديلات على جميع مواعيده.' : 'This event repeats: changes apply to every date in the series.' }}
-          </p>
-
-          <div class="form-group">
-            <label class="form-label">{{ isRtl ? 'العنوان' : 'Title' }} *</label>
-            <input v-model="form.title" type="text" required autofocus class="form-control" :aria-label="isRtl ? 'العنوان' : 'Title'" />
-          </div>
-
-          <div class="form-grid-2">
-            <div class="form-group">
-              <label class="form-label">{{ isRtl ? 'تاريخ ووقت البدء' : 'Start Date & Time' }} *</label>
-              <input v-model="form.start" type="datetime-local" required class="form-control" />
-            </div>
-
-            <div class="form-group">
-              <label class="form-label">{{ isRtl ? 'تاريخ ووقت الانتهاء' : 'End Date & Time' }} *</label>
-              <input v-model="form.end" type="datetime-local" required class="form-control" />
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label">{{ isRtl ? 'الوصف' : 'Description' }}</label>
-            <textarea v-model="form.description" rows="3" class="form-control"></textarea>
-          </div>
-
-          <div class="form-grid-2">
-            <div class="form-group combobox-group" ref="organizerCombobox">
-              <label class="form-label">{{ isRtl ? 'المنظم' : 'Organizer' }} *</label>
-              <div class="combobox-wrapper">
-                <button
-                  type="button"
-                  class="form-control combobox-trigger"
-                  :class="{ 'is-placeholder': !form.organizer }"
-                  @click="toggleOrganizerDropdown"
-                >
-                  <span class="combobox-selected-text">
-                    {{ form.organizer || (isRtl ? 'اختر الجهة المنظمة...' : 'Select Organizer...') }}
-                  </span>
-                  <span class="combobox-chevron">▾</span>
-                </button>
-                <input
-                  type="text"
-                  :value="form.organizer"
-                  required
-                  tabindex="-1"
-                  class="combobox-hidden-required"
-                  @invalid="organizerDropdownOpen = true"
-                />
-
-                <div v-if="organizerDropdownOpen" class="combobox-dropdown">
-                  <div class="combobox-search-box">
-                    <input
-                      ref="organizerSearchInput"
-                      v-model="organizerSearchQuery"
-                      type="text"
-                      class="combobox-search-input"
-                      :placeholder="isRtl ? 'ابحث عن لجنة أو مجموعة عمل أو منطقة...' : 'Search committee, workgroup, or service body...'"
-                      @keydown.esc.stop.prevent="organizerDropdownOpen = false"
-                    />
-                  </div>
-                  <div class="combobox-options-list">
-                    <template v-for="group in filteredOrganizerGroups" :key="group.key">
-                      <div v-if="group.options.length > 0" class="combobox-optgroup">
-                        <div class="combobox-optgroup-label">{{ group.label }}</div>
-                        <button
-                          v-for="opt in group.options"
-                          :key="opt.value"
-                          type="button"
-                          class="combobox-option"
-                          :class="{ active: form.organizer === opt.value || form.organizer === opt.ar_name || form.organizer === opt.en_name }"
-                          @click="selectOrganizer(opt.value)"
-                        >
-                          <span class="opt-primary">{{ opt.label }}</span>
-                          <span v-if="opt.secondary" class="opt-secondary">{{ opt.secondary }}</span>
-                        </button>
-                      </div>
-                    </template>
-                    <div v-if="filteredOrganizerGroups.every(g => g.options.length === 0)" class="combobox-empty">
-                      {{ isRtl ? 'لا توجد نتائج مطابقة' : 'No matching organizers found' }}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label">{{ isRtl ? 'الموقع' : 'Location' }}</label>
-              <input
-                v-model="form.location"
-                type="text"
-                class="form-control"
-                :placeholder="isRtl ? 'عنوان أو رابط زووم / خرائط جوجل' : 'Address, Zoom link, or Google Maps URL'"
-              />
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label">{{ isRtl ? 'لون الحدث' : 'Event Color' }}</label>
-            <div class="color-picker-row">
-              <button
-                v-for="c in colorPresets"
-                :key="c"
-                @click.prevent="form.color = c"
-                type="button"
-                class="color-swatch"
-                :class="{ active: form.color === c }"
-                :style="{ backgroundColor: c }"
-              ></button>
-              <input v-model="form.color" type="color" class="color-native-input" />
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label">{{ isRtl ? 'نمط التكرار' : 'Recurrence' }}</label>
-            <select v-model="formRecurrenceSelect" class="form-control">
-              <option value="once">{{ isRtl ? 'مرة واحدة' : 'Once' }}</option>
-              <option value="weekly">{{ isRtl ? 'أسبوعياً' : 'Weekly' }}</option>
-              <option value="monthly">{{ isRtl ? 'شهرياً' : 'Monthly' }}</option>
-              <option value="every_two_months">{{ isRtl ? 'كل شهرين' : 'Every Two Months' }}</option>
-              <option value="1st">{{ isRtl ? 'الأسبوع الأول' : '1st Week' }}</option>
-              <option value="2nd">{{ isRtl ? 'الأسبوع الثاني' : '2nd Week' }}</option>
-              <option value="3rd">{{ isRtl ? 'الأسبوع الثالث' : '3rd Week' }}</option>
-              <option value="4th">{{ isRtl ? 'الأسبوع الرابع' : '4th Week' }}</option>
-              <option value="last">{{ isRtl ? 'الأسبوع الأخير' : 'Last Week' }}</option>
-            </select>
-          </div>
-
-          <div class="form-checkbox-row">
-            <input v-model="form.is_featured" type="checkbox" id="is_featured_cb" class="form-checkbox" />
-            <label for="is_featured_cb" class="checkbox-label">{{ isRtl ? 'حدث مميز (يظهر في المقدمة)' : 'Featured Event' }}</label>
-          </div>
-
-          <div v-if="canManage" class="form-checkbox-row hero-checkbox-row">
-            <input v-model="form.is_hero" type="checkbox" id="is_hero_cb" class="form-checkbox" />
-            <label for="is_hero_cb" class="checkbox-label hero-checkbox-label">
-              🏛️ {{ isRtl ? 'عرض كحدث رئيسي في الصفحة الرئيسية (Hero Banner - يستبدل الحدث الحالي)' : 'Display as Homepage Hero Banner (replaces current hero event)' }}
-            </label>
-          </div>
-
-          <div class="modal-footer-actions">
-            <button @click="activeFormModal = false" type="button" class="btn-edit">
-              {{ isRtl ? 'إلغاء' : 'Cancel' }}
-            </button>
-
-            <button type="submit" :disabled="saving" class="btn-submit">
-              {{ saving ? (isRtl ? 'جارٍ الحفظ...' : 'Saving...') : (isRtl ? 'حفظ الحدث' : 'Save Event') }}
-            </button>
-          </div>
-        </form>
+    <Teleport to="body">
+      <div v-if="notice" ref="notice" class="cal-notice" :dir="isRtl ? 'rtl' : 'ltr'" role="status" tabindex="-1">
+        <span>{{ notice.text }}</span>
+        <button v-if="notice.undo" type="button" :disabled="undoing" @click="undoDelete">{{ isRtl ? 'تراجع' : 'Undo' }}</button>
+        <button type="button" :aria-label="isRtl ? 'إغلاق' : 'Close'" @click="notice = null">✕</button>
       </div>
-    </dialog>
+    </Teleport>
   </div>
 </template>
 
 <script>
 import CalendarEventRow from './CalendarEventRow.vue';
+import EventForm from './EventForm.vue';
+import { announcement, eventPath, formatDate, isSeries, longDate, placeText, timeRange } from '../eventText';
 
 const PHONE = '(max-width: 767px)';
 const VIEWS = [
@@ -406,7 +269,7 @@ const VIEWS = [
 
 export default {
   name: 'EventsCalendar',
-  components: { CalendarEventRow },
+  components: { CalendarEventRow, EventForm },
   props: {
     initialEvents: {
       type: Array,
@@ -464,27 +327,9 @@ export default {
       isPhone: window.matchMedia(PHONE).matches,
       touchFrom: null,
       activeViewModal: false,
-      activeFormModal: false,
       activeEvent: null,
-      saving: false,
-      organizerDropdownOpen: false,
-      organizerSearchQuery: '',
-      colorPresets: ['#00698f', '#28a745', '#dc3545', '#fd7e14', '#6f42c1', '#17a2b8'],
-      formRecurrenceSelect: 'once',
-      originalRecurrence: 'once',
-      form: {
-        id: null,
-        title: '',
-        start: '',
-        end: '',
-        description: '',
-        color: '#00698f',
-        organizer: '',
-        location: '',
-        recurrence: ['once'],
-        is_featured: false,
-        is_hero: false
-      }
+      notice: null,
+      undoing: false
     };
   },
   computed: {
@@ -635,31 +480,14 @@ export default {
     dayViewEvents() {
       const dateStr = this.formatDateISO(this.currentDate);
       return this.getEventsForDate(dateStr);
-    },
-    filteredOrganizerGroups() {
-      const q = (this.organizerSearchQuery || '').trim().toLowerCase();
-      if (!q) return this.organizerGroups;
-      return this.organizerGroups.map(group => ({
-        ...group,
-        options: (group.options || []).filter(opt => {
-          const haystack = `${opt.label || ''} ${opt.ar_name || ''} ${opt.en_name || ''} ${opt.search_text || ''}`.toLowerCase();
-          return haystack.includes(q);
-        })
-      }));
     }
   },
   watch: {
-    formRecurrenceSelect(val) {
-      this.form.recurrence = [val];
-    },
     currentDate() {
       this.loadEvents();
     },
     activeViewModal(open) {
       this.toggleDialog('viewDialog', open);
-    },
-    activeFormModal(open) {
-      this.toggleDialog('formDialog', open);
     }
   },
   mounted() {
@@ -667,12 +495,14 @@ export default {
       this.events = this.initialEvents;
     }
     this.loadEvents();
-    document.addEventListener('click', this.handleOutsideComboboxClick);
+    // The events page's own cards use this form too; one may have been clicked before we loaded
+    window.addEventListener('event-action', this.onPageAction);
+    if (window.pendingEventAction) this.onPageAction({ detail: window.pendingEventAction });
     this.phoneQuery = window.matchMedia(PHONE);
     this.phoneQuery.addEventListener('change', this.onPhoneChange);
   },
   beforeUnmount() {
-    document.removeEventListener('click', this.handleOutsideComboboxClick);
+    window.removeEventListener('event-action', this.onPageAction);
     this.phoneQuery.removeEventListener('change', this.onPhoneChange);
   },
   methods: {
@@ -685,27 +515,6 @@ export default {
       const dialog = this.$refs[name];
       if (open && !dialog.open) dialog.showModal();
       if (!open && dialog.open) dialog.close();
-    },
-    handleOutsideComboboxClick(e) {
-      if (this.organizerDropdownOpen && this.$refs.organizerCombobox && !this.$refs.organizerCombobox.contains(e.target)) {
-        this.organizerDropdownOpen = false;
-      }
-    },
-    toggleOrganizerDropdown() {
-      this.organizerDropdownOpen = !this.organizerDropdownOpen;
-      if (this.organizerDropdownOpen) {
-        this.organizerSearchQuery = '';
-        this.$nextTick(() => {
-          if (this.$refs.organizerSearchInput) {
-            this.$refs.organizerSearchInput.focus();
-          }
-        });
-      }
-    },
-    selectOrganizer(val) {
-      this.form.organizer = val;
-      this.organizerDropdownOpen = false;
-      this.organizerSearchQuery = '';
     },
     getLocationInfo(ev) {
       if (!ev) return { type: 'empty', is_link: false, url: null, label: '' };
@@ -806,8 +615,7 @@ export default {
       return dates;
     },
     eventPageUrl(ev) {
-      const repeats = Array.isArray(ev.recurrence) && ev.recurrence.length > 0 && !ev.recurrence.includes('once');
-      return `/${this.locale}/events/${ev.id}${repeats ? '/' + ev.start.slice(0, 10) : ''}`;
+      return eventPath(ev, this.locale);
     },
     formatDateISO(date) {
       const y = date.getFullYear();
@@ -815,29 +623,17 @@ export default {
       const d = String(date.getDate()).padStart(2, '0');
       return `${y}-${m}-${d}`;
     },
-    // The text is already Cairo time: read it as it is, whatever zone the browser is in
     format(dateStr, options) {
-      const text = dateStr.length === 10 ? `${dateStr}T12:00:00` : dateStr.slice(0, 19);
-      return new Date(text).toLocaleString(this.isRtl ? 'ar-EG-u-nu-latn' : (options.hour ? 'en-US' : 'en-GB'), options);
+      return formatDate(dateStr, this.locale, options);
     },
     longDate(dateStr) {
-      return this.format(dateStr, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      return longDate(dateStr, this.locale);
     },
     timeRange(ev) {
-      const time = { hour: 'numeric', minute: '2-digit', hour12: true };
-      const range = `${this.format(ev.start, time)} – ${this.format(ev.end, time)}`;
-      if (this.datesOf(ev).length === 1) return range;
-      return `${range} (${this.isRtl ? 'حتى' : 'until'} ${this.format(ev.end, { day: 'numeric', month: 'long' })})`;
+      return timeRange(ev, this.locale);
     },
     placeLabel(ev) {
-      const info = this.getLocationInfo(ev);
-      const labels = {
-        zoom: ['أونلاين عبر زووم', 'Online on Zoom'],
-        map: ['المكان على الخريطة', 'See the map for the place'],
-        link: ['المكان في الرابط', 'See the link for the place'],
-        empty: ['يُعلن المكان لاحقًا', 'Place to be announced']
-      }[info.type];
-      return labels ? labels[this.isRtl ? 0 : 1] : ev.location;
+      return placeText(this.getLocationInfo(ev).type, ev.location, this.locale);
     },
     dayLabel(cell) {
       const count = cell.events.length;
@@ -889,111 +685,65 @@ export default {
       this.activeViewModal = true;
     },
     openCreateModal(dateStr = null) {
-      const dStr = dateStr || this.formatDateISO(new Date());
-      this.organizerDropdownOpen = false;
-      this.organizerSearchQuery = '';
-      this.form = {
-        id: null,
-        title: '',
-        start: `${dStr}T09:00`,
-        end: `${dStr}T10:00`,
-        description: '',
-        color: '#00698f',
-        organizer: this.defaultOrganizer || '',
-        location: '',
-        recurrence: ['once'],
-        is_featured: false,
-        is_hero: false
-      };
-      this.formRecurrenceSelect = 'once';
-      this.activeFormModal = true;
+      this.$refs.form.openNew(dateStr);
     },
-    openEditModal(ev) {
+    onPageAction({ detail }) {
+      window.pendingEventAction = null;
+      this.act(detail.action, detail.event);
+    },
+    act(action, ev) {
       this.activeViewModal = false;
-      this.organizerDropdownOpen = false;
-      this.organizerSearchQuery = '';
-      // The series' own dates, not this occurrence's: saving those would move the
-      // whole series. The text is already Cairo time, so cut it, don't convert it.
-      const formatDTLocal = (str) => (str || '').slice(0, 16);
-
-      this.form = {
-        id: ev.id,
-        title: ev.title,
-        start: formatDTLocal(ev.series_start || ev.start),
-        end: formatDTLocal(ev.series_end || ev.end),
-        description: ev.description || '',
-        color: ev.color || '#00698f',
-        organizer: ev.organizer || this.defaultOrganizer || '',
-        location: ev.location || '',
-        recurrence: ev.recurrence || ['once'],
-        is_featured: Boolean(ev.is_featured),
-        is_hero: Boolean(ev.is_hero)
-      };
-      this.formRecurrenceSelect = (ev.recurrence && ev.recurrence[0]) ? ev.recurrence[0] : 'once';
-      this.originalRecurrence = this.formRecurrenceSelect;
-      this.activeFormModal = true;
+      this.notice = null;
+      if (action === 'create') this.openCreateModal();
+      if (action === 'edit') this.$refs.form.openEdit(ev);
+      if (action === 'copy') this.$refs.form.openCopy(ev);
+      if (action === 'announce') this.announce(ev);
+      if (action === 'delete') this.deleteEvent(ev);
     },
-    async saveForm() {
-      if (!this.form.organizer) {
-        this.organizerDropdownOpen = true;
+    // The events page shows the same events outside this component
+    tellPage(detail) {
+      window.dispatchEvent(new CustomEvent('events-changed', { detail }));
+    },
+    async showNotice(notice) {
+      this.activeViewModal = false;
+      this.notice = notice;
+      // After a window has closed and given focus back
+      setTimeout(() => this.$refs.notice?.focus(), 50);
+    },
+    async announce(ev) {
+      try {
+        await navigator.clipboard.writeText(announcement(ev));
+        this.showNotice({ text: this.isRtl ? 'تم نسخ الإعلان. الصقه في واتساب.' : 'Announcement copied. Paste it into WhatsApp.' });
+      } catch {
+        this.showNotice({ text: this.isRtl ? 'تعذر نسخ الإعلان.' : 'The announcement could not be copied.' });
+      }
+    },
+    send(method, path) {
+      return fetch(`${this.storeUrl}/${path}`, { method, headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': this.csrfToken } });
+    },
+    async deleteEvent(ev) {
+      const series = isSeries(ev.recurrence);
+      if (series && !confirm(this.isRtl ? 'هذا حدث متكرر. هل تريد حذف جميع مواعيده؟' : 'This event repeats. Delete every date?')) return;
+      const res = await this.send('DELETE', ev.id).catch(() => null);
+      if (!res?.ok) {
+        this.showNotice({ text: this.isRtl ? 'لم يتم الحذف. حدّث الصفحة وحاول مرة أخرى.' : 'It was not deleted. Reload the page and try again.' });
         return;
       }
-      this.saving = true;
-      try {
-        const token = this.csrfToken || document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
-        const isEdit = Boolean(this.form.id);
-        const url = isEdit ? `${this.storeUrl}/${this.form.id}` : this.storeUrl;
-        const method = isEdit ? 'PUT' : 'POST';
-        const payload = { ...this.form };
-        // Leave the repeat pattern alone unless it was changed here
-        if (isEdit && this.formRecurrenceSelect === this.originalRecurrence) {
-          delete payload.recurrence;
-        }
-
-        const res = await fetch(url, {
-          method,
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json',
-            'X-CSRF-TOKEN': token || ''
-          },
-          body: JSON.stringify(payload)
-        });
-
-        if (res.ok) {
-          this.activeFormModal = false;
-          await this.loadEvents(true);
-        } else {
-          const err = await res.json();
-          alert(err.message || 'Error saving event');
-        }
-      } catch (err) {
-        console.error('Save failed', err);
-      } finally {
-        this.saving = false;
-      }
+      this.showNotice({ text: this.isRtl ? `تم حذف «${ev.title}»` : `“${ev.title}” was deleted`, undo: ev.id });
+      this.tellPage({ type: 'deleted', id: ev.id });
+      this.loadEvents(true);
     },
-    async deleteActiveEvent() {
-      if (!this.activeEvent || !confirm(this.isRtl ? 'هل أنت متأكد من حذف هذا الحدث؟' : 'Are you sure you want to delete this event?')) return;
-      
-      try {
-        const token = this.csrfToken || document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
-        const res = await fetch(`${this.storeUrl}/${this.activeEvent.id}`, {
-          method: 'DELETE',
-          headers: {
-            'Accept': 'application/json',
-            'X-CSRF-TOKEN': token || ''
-          }
-        });
-
-        if (res.ok) {
-          this.activeViewModal = false;
-          await this.loadEvents(true);
-          this.$refs.periodTitle.focus();
-        }
-      } catch (err) {
-        console.error('Delete failed', err);
+    async undoDelete() {
+      this.undoing = true;
+      const res = await this.send('POST', `${this.notice.undo}/restore`).catch(() => null);
+      this.undoing = false;
+      if (!res?.ok) {
+        this.showNotice({ ...this.notice, text: this.isRtl ? 'تعذر التراجع. حاول مرة أخرى.' : 'It could not be restored. Try again.' });
+        return;
       }
+      this.showNotice({ text: this.isRtl ? 'تمت استعادة الحدث' : 'The event is back' });
+      this.loadEvents(true);
+      this.tellPage({ type: 'restored' });
     }
   }
 };
@@ -1145,15 +895,6 @@ export default {
 .add-icon {
   width: 16px;
   height: 16px;
-}
-
-.series-note {
-  margin: 0 0 1rem;
-  padding: 0.625rem 0.875rem;
-  border-radius: 0.75rem;
-  background: #f0f9ff;
-  color: #075985;
-  font-size: 0.875rem;
 }
 
 /* Month Grid */
@@ -1309,7 +1050,6 @@ export default {
   text-align: start;
 }
 
-.cal-dialog-lg { max-width: 600px; }
 .cal-dialog::backdrop { background: rgba(15, 23, 42, 0.5); }
 
 .modal-card { padding: 1.5rem; position: relative; }
@@ -1391,91 +1131,6 @@ export default {
   cursor: pointer;
 }
 
-.form-title {
-  font-size: 1.25rem;
-  font-weight: 700;
-  margin-bottom: 1rem;
-}
-
-.calendar-form {
-  display: flex;
-  flex-direction: column;
-  gap: 0.875rem;
-}
-
-.form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.form-label {
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: #374151;
-}
-
-.form-control {
-  width: 100%;
-  padding: 0.5rem 0.75rem;
-  border-radius: 0.75rem;
-  border: 1px solid #d1d5db;
-  font-size: 0.875rem;
-  box-sizing: border-box;
-}
-
-.form-grid-2 {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 0.75rem;
-}
-
-.color-picker-row {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.color-swatch {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 2px solid transparent;
-  cursor: pointer;
-  transition: transform 0.15s ease;
-}
-
-.color-swatch.active {
-  transform: scale(1.15);
-  border-color: #111827;
-}
-
-.color-native-input {
-  width: 32px;
-  height: 32px;
-  border-radius: 6px;
-  border: 1px solid #d1d5db;
-  cursor: pointer;
-}
-
-.form-checkbox-row {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding-top: 0.25rem;
-}
-
-.form-checkbox {
-  width: 16px;
-  height: 16px;
-}
-
-.checkbox-label {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: #374151;
-}
-
 .btn-submit {
   padding: 0.5rem 1.25rem;
   border-radius: 0.75rem;
@@ -1501,147 +1156,26 @@ export default {
   font-weight: 700;
 }
 
-.hero-checkbox-row {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  padding: 0.5rem 0.75rem;
-  border-radius: 0.75rem;
-}
-
-.hero-checkbox-label {
-  color: #1e293b;
-}
-
-/* Searchable Organizer Combobox */
-.combobox-group {
-  position: relative;
-}
-
-.combobox-wrapper {
-  position: relative;
-  width: 100%;
-}
-
-.combobox-trigger {
+.cal-notice {
+  position: fixed;
+  z-index: 1100;
+  bottom: 84px;
+  inset-inline: 12px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 8px;
+  max-width: 520px;
+  margin-inline: auto;
+  padding: 6px 16px;
+  border-radius: 14px;
+  background: #1f2937;
+  color: #ffffff;
   text-align: start;
-  background: #ffffff;
-  cursor: pointer;
-  min-height: 38px;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.35);
 }
-
-.combobox-trigger.is-placeholder {
-  color: #9ca3af;
-}
-
-.combobox-selected-text {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.combobox-chevron {
-  font-size: 0.75rem;
-  color: #6b7280;
-  margin-inline-start: 0.5rem;
-}
-
-.combobox-hidden-required {
-  position: absolute;
-  opacity: 0;
-  width: 1px;
-  height: 1px;
-  pointer-events: none;
-  bottom: 0;
-  inset-inline-start: 50%;
-}
-
-.combobox-dropdown {
-  position: absolute;
-  top: calc(100% + 4px);
-  inset-inline: 0;
-  z-index: 1050;
-  background: #ffffff;
-  border: 1px solid #d1d5db;
-  border-radius: 0.75rem;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.15);
-  overflow: hidden;
-}
-
-.combobox-search-box {
-  padding: 0.5rem;
-  border-bottom: 1px solid #f3f4f6;
-  background: #f9fafb;
-}
-
-.combobox-search-input {
-  width: 100%;
-  padding: 0.4rem 0.65rem;
-  border: 1px solid #d1d5db;
-  border-radius: 0.5rem;
-  font-size: 0.8125rem;
-  outline: none;
-  box-sizing: border-box;
-}
-
-.combobox-search-input:focus {
-  border-color: #00698f;
-  box-shadow: 0 0 0 2px rgba(0, 105, 143, 0.15);
-}
-
-.combobox-options-list {
-  max-height: 220px;
-  overflow-y: auto;
-  padding: 0.25rem 0;
-}
-
-.combobox-optgroup-label {
-  padding: 0.35rem 0.75rem;
-  font-size: 0.7rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  color: #00698f;
-  background: #f0f9ff;
-}
-
-.combobox-option {
-  width: 100%;
-  border: none;
-  background: transparent;
-  padding: 0.45rem 0.75rem;
-  text-align: start;
-  display: flex;
-  flex-direction: column;
-  gap: 0.1rem;
-  cursor: pointer;
-  font-size: 0.8125rem;
-  color: #1f2937;
-  transition: background 0.15s ease;
-}
-
-.combobox-option:hover,
-.combobox-option.active {
-  background: #e0f2fe;
-  color: #0369a1;
-}
-
-.opt-primary {
-  font-weight: 600;
-}
-
-.opt-secondary {
-  font-size: 0.7rem;
-  color: #6b7280;
-}
-
-.combobox-empty {
-  padding: 0.75rem;
-  text-align: center;
-  font-size: 0.8125rem;
-  color: #9ca3af;
-}
+.cal-notice span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.cal-notice button { min-width: 44px; min-height: 44px; border: 0; background: none; color: #fde68a; font-weight: 700; }
+.cal-notice:focus { outline: none; }
 
 .cal-dialog :is(.btn-submit, .btn-edit, .btn-delete) {
   display: inline-flex;
@@ -1662,8 +1196,6 @@ export default {
   .btn-nav { width: 44px; height: 44px; }
   .btn-today, .btn-add-event, .view-btn { min-height: 44px; }
   .header-actions { flex-wrap: wrap; width: 100%; }
-  .form-grid-2 { grid-template-columns: minmax(0, 1fr); }
-  .cal-dialog .form-control { min-height: 44px; font-size: 1rem; }
   .modal-card { padding: 1.1rem; }
 }
 </style>

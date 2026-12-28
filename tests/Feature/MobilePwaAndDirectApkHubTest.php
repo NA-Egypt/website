@@ -105,6 +105,8 @@ class MobilePwaAndDirectApkHubTest extends TestCase
         $swContent = file_get_contents($swPath);
         $this->assertStringContainsString('naegypt-v1.2', $swContent);
         $this->assertStringContainsString('/offline.html', $swContent);
+        // Kept out of the "saved copy first" rule, or a new event would not show until the next visit
+        $this->assertStringContainsString("endsWith('/web-calendar-events')", $swContent);
 
         $offlinePath = public_path('offline.html');
         $this->assertFileExists($offlinePath);

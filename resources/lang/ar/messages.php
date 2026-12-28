@@ -3579,7 +3579,6 @@ return [
     'schedule_tour_place_desc' => 'اختر المدينة ثم الحي. ستجد باقي الاختيارات في «المزيد».',
     'schedule_tour_share' => 'تحميل ومشاركة',
     'schedule_tour_share_desc' => 'حمّل الجدول أو اعرض رمز QR لهذه الصفحة.',
-    'event_series_edit_note' => 'هذا حدث متكرر: تنطبق التعديلات على جميع مواعيده.',
     'events_page_title' => 'الفعاليات والمؤتمرات',
     'events_page_description' => 'مواعيد وأماكن أنشطة ومؤتمرات زمالة المدمنين المجهولين في مصر، واجتماعات لجان الخدمة.',
     'events_views' => 'أقسام الفعاليات',
@@ -3663,4 +3662,6 @@ return [
     'events_follow_link' => 'رابط التقويم',
     'events_follow_copy_failed' => 'تعذر النسخ. انسخ الرابط من المربع.',
     'events_follow_privacy' => 'لا يلزم تسجيل ولا اسم. ستظهر فعاليات الزمالة في تقويمك، فانتبه لذلك إن كنت تشاركه مع العائلة أو العمل.',
+    'events_duplicate' => 'تكرار الحدث',
+    'events_copy_announcement' => 'انسخ إعلان واتساب',
 ];

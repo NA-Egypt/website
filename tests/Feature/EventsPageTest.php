@@ -134,8 +134,7 @@ class EventsPageTest extends TestCase
 
         $this->get('/events')->assertOk()->assertDontSee('data-csrf-token', false);
         $this->actingAs($user)->get('/events')->assertOk()
-            ->assertSee('data-csrf-token="'.csrf_token().'"', false)
-            ->assertSee('var token = "'.csrf_token().'"', false);
+            ->assertSee('data-csrf-token="'.csrf_token().'"', false);
     }
 
     public function test_each_event_is_listed_once_under_its_own_section(): void
