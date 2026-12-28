@@ -1,7 +1,7 @@
-// NA Egypt Progressive Web App Service Worker v1.3.0
+// NA Egypt Progressive Web App Service Worker v1.4.0
 const CACHE_NAME = 'naegypt-v1.2-core';
-// Renaming this one deletes the copies saved by earlier versions, which included private pages
-const RUNTIME_CACHE = 'naegypt-v1.3-runtime';
+// Renaming this one deletes the copies saved by earlier versions, which included signed-in pages
+const RUNTIME_CACHE = 'naegypt-v1.4-runtime';
 const OFFLINE_URL = '/offline.html';
 
 const PRECACHE_ASSETS = [
@@ -31,13 +31,30 @@ function isPublicData(url) {
          url.pathname === '/api/v1/jft';
 }
 
+// A signed-in person's page shows their name and group contacts, and a login can end
+// without a logout. So only pages the server marks as made for a visitor are kept.
+// The daily reading comes from the API, which marks nothing and is the same for everyone.
+function isVisitorCopy(response) {
+  return response.status === 200 && !response.redirected &&
+         (response.headers.get('X-Guest-Page') === '1' || new URL(response.url).pathname === '/api/v1/jft');
+}
+
+async function saveVisitorCopy(request, response) {
+  if (!isVisitorCopy(response)) {
+    // Signed in: fetch the same page as a visitor, without cookies, and keep that one
+    response = await fetch(request.url, { credentials: 'omit' });
+    if (!isVisitorCopy(response)) return;
+  }
+  const cache = await caches.open(RUNTIME_CACHE);
+  await cache.put(request, response);
+}
+
 // Ask the server first and keep a copy; use the copy only when offline
 function networkFirst(event) {
   return fetch(event.request)
     .then((networkResponse) => {
       if (networkResponse && networkResponse.status === 200) {
-        const clone = networkResponse.clone();
-        event.waitUntil(caches.open(RUNTIME_CACHE).then((cache) => cache.put(event.request, clone)));
+        event.waitUntil(saveVisitorCopy(event.request, networkResponse.clone()).catch(() => {}));
       }
       return networkResponse;
     });
@@ -75,8 +92,7 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   const url = new URL(req.url);
 
-  // Public pages opened while signed in show the user's name and group contacts,
-  // so logging out clears every saved page. The logout request itself is untouched.
+  // Logging out clears every saved page too. The logout request itself is untouched.
   if (req.method === 'POST' && url.origin === self.location.origin && /^(?:\/(?:ar|en))?\/logout$/.test(url.pathname)) {
     event.waitUntil(caches.delete(RUNTIME_CACHE));
     return;

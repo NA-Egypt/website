@@ -2,6 +2,7 @@
 
 use App\Exceptions\UserFacingException;
 use App\Http\Middleware\Authenticate;
+use App\Http\Middleware\MarkGuestPages;
 use App\Http\Middleware\RoleRedirect;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLanguageDirection;
@@ -37,6 +38,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->web(append: [
             SecurityHeaders::class,
+            MarkGuestPages::class,
         ]);
 
         $middleware->api(append: [

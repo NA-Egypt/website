@@ -8,7 +8,7 @@ import vm from 'node:vm';
 const ORIGIN = 'https://site.test';
 const source = readFileSync(new URL('../../public/sw.js', import.meta.url), 'utf8');
 
-let listeners, stores, network, online;
+let listeners, stores, network, online, signedIn;
 
 const key = (req) => (typeof req === 'string' ? new URL(req, ORIGIN).href : req.url);
 
@@ -26,6 +26,7 @@ beforeEach(() => {
     stores = new Map();
     network = () => new Response('fresh');
     online = true;
+    signedIn = false;
 
     const caches = {
         open: async (name) => openStore(name),
@@ -43,9 +44,17 @@ beforeEach(() => {
         skipWaiting() {},
         clients: { claim: async () => {} },
     };
-    const fetch = async (req) => {
+    const fetch = async (req, options = {}) => {
         if (!online) throw new TypeError('offline');
-        return network(req);
+        const url = typeof req === 'string' ? req : req.url;
+        const asVisitor = !signedIn || options.credentials === 'omit';
+        const response = network(req, asVisitor);
+        Object.defineProperty(response, 'url', { value: url });
+        // As MarkGuestPages does; the API marks nothing
+        if (asVisitor && !new URL(url).pathname.startsWith('/api/v1/')) response.headers.set('X-Guest-Page', '1');
+        const clone = response.clone.bind(response);
+        response.clone = () => Object.defineProperty(clone(), 'url', { value: url });
+        return response;
     };
     vm.runInNewContext(source, { self, caches, fetch, URL, Response, console });
 });
@@ -118,6 +127,27 @@ test('public pages open offline', async () => {
     }
 });
 
+test('a signed-in person sees their own page, but only the visitor version is kept', async () => {
+    signedIn = true;
+    network = (req, asVisitor) => new Response(asVisitor ? 'visitor page' : 'page with my email');
+    for (const path of ['/en/meetings', '/ar/events/12']) {
+        assert.equal(await (await page(path)).text(), 'page with my email', path);
+        online = false;
+        assert.equal(await (await page(path)).text(), 'visitor page', path);
+        online = true;
+    }
+    assert.equal(await (await request(PUBLIC_DATA[0])).text(), 'page with my email');
+    online = false;
+    assert.equal(await (await request(PUBLIC_DATA[0])).text(), 'visitor page');
+});
+
+test('nothing is kept when the server does not mark the page', async () => {
+    signedIn = true;
+    network = (req, asVisitor) => (asVisitor ? new Response('no', { status: 500 }) : new Response('page with my email'));
+    assert.equal(await (await page('/en/meetings')).text(), 'page with my email');
+    assert.deepEqual(saved(), []);
+});
+
 test('failed answers are passed on but not saved', async () => {
     network = () => new Response('no', { status: 500 });
     assert.equal((await page('/en/meetings')).status, 500);
@@ -135,6 +165,7 @@ test('logging out clears saved pages; logging out a WhatsApp device does not', a
 
 test('updating deletes what earlier versions saved and keeps the static files', async () => {
     openStore('naegypt-v1.2-runtime').put('/en/helpline', new Response('private'));
+    openStore('naegypt-v1.3-runtime').put('/en/meetings', new Response('page with my email'));
     openStore('naegypt-v1.2-core').put('/offline.html', new Response('offline page'));
     let done;
     listeners.activate({ waitUntil: (p) => (done = p) });

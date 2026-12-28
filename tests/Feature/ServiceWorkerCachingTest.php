@@ -2,13 +2,36 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Route;
+use Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter;
+use Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect;
 use Tests\TestCase;
 
 class ServiceWorkerCachingTest extends TestCase
 {
+    use RefreshDatabase;
+
+    /**
+     * The worker keeps only answers with this mark, so a signed-in page must never carry it.
+     */
+    public function test_only_visitors_pages_are_marked_as_safe_to_keep(): void
+    {
+        $this->withoutMiddleware([LocaleSessionRedirect::class, LaravelLocalizationRedirectFilter::class]);
+
+        foreach (['/', '/meetings', '/events', '/web-calendar-events?start=2027-01-01&end=2027-01-31'] as $uri) {
+            $this->get($uri)->assertOk()->assertHeader('X-Guest-Page', '1');
+        }
+
+        $this->actingAs(User::factory()->create());
+        foreach (['/', '/meetings', '/events', '/web-calendar-events?start=2027-01-01&end=2027-01-31'] as $uri) {
+            $this->get($uri)->assertOk()->assertHeaderMissing('X-Guest-Page');
+        }
+    }
+
     /**
      * Runs tests/js/sw.test.mjs, which loads public/sw.js with fake caches and network.
      */
