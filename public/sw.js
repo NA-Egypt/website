@@ -1,6 +1,7 @@
-// NA Egypt Progressive Web App Service Worker v1.2.0
+// NA Egypt Progressive Web App Service Worker v1.3.0
 const CACHE_NAME = 'naegypt-v1.2-core';
-const RUNTIME_CACHE = 'naegypt-v1.2-runtime';
+// Renaming this one deletes the copies saved by earlier versions, which included private pages
+const RUNTIME_CACHE = 'naegypt-v1.3-runtime';
 const OFFLINE_URL = '/offline.html';
 
 const PRECACHE_ASSETS = [
@@ -13,6 +14,34 @@ const PRECACHE_ASSETS = [
   '/assets/css/frontend.css',
   '/assets/css/rtl.css'
 ];
+
+// Only what is listed here is ever saved for offline use. Everything else, above
+// all signed-in pages and their data, must come from the server every time.
+const PUBLIC_PAGES = new RegExp(
+  '^(?:/(?:ar|en))?(?:/|' +
+  '/(?:meetings|events|service-bodies/map|committees|contactus|app|literature|forpublic|questions|clean-time|speakers|privacy-policy|whatsapp-bot)|' +
+  '/group/\\d+/meetings|/searches/city/\\d+/groups|' +
+  '/events/\\d+(?:/\\d{4}-\\d{2}-\\d{2})?' +
+  ')?$'
+);
+
+function isPublicData(url) {
+  return url.pathname.endsWith('/web-calendar-events') ||
+         url.pathname.endsWith('/api/service-bodies/map-data') ||
+         url.pathname === '/api/v1/jft';
+}
+
+// Ask the server first and keep a copy; use the copy only when offline
+function networkFirst(event) {
+  return fetch(event.request)
+    .then((networkResponse) => {
+      if (networkResponse && networkResponse.status === 200) {
+        const clone = networkResponse.clone();
+        event.waitUntil(caches.open(RUNTIME_CACHE).then((cache) => cache.put(event.request, clone)));
+      }
+      return networkResponse;
+    });
+}
 
 // Install: Pre-cache static shell & offline page
 self.addEventListener('install', (event) => {
@@ -46,21 +75,21 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   const url = new URL(req.url);
 
+  // Public pages opened while signed in show the user's name and group contacts,
+  // so logging out clears every saved page. The logout request itself is untouched.
+  if (req.method === 'POST' && url.origin === self.location.origin && /^(?:\/(?:ar|en))?\/logout$/.test(url.pathname)) {
+    event.waitUntil(caches.delete(RUNTIME_CACHE));
+    return;
+  }
+
   // Skip non-GET and cross-origin analytics/turnstile requests
   if (req.method !== 'GET') return;
   if (url.origin !== self.location.origin) return;
 
-  // 1. Navigation requests (HTML pages) -> Network-First with Offline Fallback
+  // 1. Navigation requests (HTML pages) -> Network; only public pages are saved for offline
   if (req.mode === 'navigate') {
     event.respondWith(
-      fetch(req)
-        .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            const responseClone = networkResponse.clone();
-            caches.open(RUNTIME_CACHE).then((cache) => cache.put(req, responseClone));
-          }
-          return networkResponse;
-        })
+      (PUBLIC_PAGES.test(url.pathname) ? networkFirst(event) : fetch(req))
         .catch(async () => {
           const cachedPage = await caches.match(req);
           if (cachedPage) return cachedPage;
@@ -107,37 +136,11 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // The calendar must show an event the moment it is added, moved or deleted:
-  // ask the network first, and use the saved copy only when offline
-  if (url.pathname.endsWith('/web-calendar-events')) {
+  // 3. Public data -> Network-First, so a list is never older than the last save.
+  // Any other request is left to the browser and never saved.
+  if (isPublicData(url)) {
     event.respondWith(
-      fetch(req)
-        .then((networkResponse) => {
-          if (networkResponse.status === 200) {
-            const clone = networkResponse.clone();
-            caches.open(RUNTIME_CACHE).then((cache) => cache.put(req, clone));
-          }
-          return networkResponse;
-        })
-        .catch(async () => (await caches.match(req)) || Response.error())
+      networkFirst(event).catch(async () => (await caches.match(req)) || Response.error())
     );
-    return;
   }
-  // Date previews are answered fresh and never saved
-  if (url.pathname.endsWith('/web-calendar-events/preview')) return;
-
-  // 3. Dynamic meeting data / APIs -> Stale-While-Revalidate
-  event.respondWith(
-    caches.match(req).then((cachedResponse) => {
-      const fetchPromise = fetch(req).then((networkResponse) => {
-        if (networkResponse && networkResponse.status === 200) {
-          const clone = networkResponse.clone();
-          caches.open(RUNTIME_CACHE).then((cache) => cache.put(req, clone));
-        }
-        return networkResponse;
-      }).catch(() => cachedResponse);
-
-      return cachedResponse || fetchPromise;
-    })
-  );
 });
