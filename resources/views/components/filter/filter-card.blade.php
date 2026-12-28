@@ -68,37 +68,43 @@ $sortedSections = $sections->sort(function($a, $b) {
 <style>
     [x-cloak] { display: none !important; }
     .mcity { margin-bottom: 28px; }
-    .mcity-title { display: flex; align-items: baseline; gap: 8px; margin: 0 0 10px; font-size: 1.15rem; font-weight: 800; color: #0f172a; }
+    .mcity-title { display: flex; align-items: baseline; gap: 8px; margin: 0 0 10px; font-size: 1.15rem; font-weight: 800; color: #004b66; }
     .mcity-title i { color: #00698f; }
     .mcity-title small { font-size: .9rem; font-weight: 600; color: #475569; }
     .mcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px; }
-    .mcard { --mcard-color: #1d4ed8; display: flex; flex-direction: column; gap: 8px; height: 100%; padding: 14px 16px; background: #fff; border: 1px solid #cbd5e1; border-inline-start: 5px solid var(--mcard-color); border-radius: 12px; color: #1e293b; overflow-wrap: anywhere; }
-    .mcard.is-open { --mcard-color: #be123c; }
-    .mcard.is-online { --mcard-color: #047857; }
-    .mcard.is-business { --mcard-color: #a16207; }
+    .mcard { --mcard-color: #1d4ed8; --mcard-tint: #eff6ff; display: flex; flex-direction: column; gap: 8px; height: 100%; padding: 14px 16px; background: linear-gradient(var(--mcard-tint), #fff 88px); border: 1px solid #cbd5e1; border-inline-start: 5px solid var(--mcard-color); border-radius: 12px; color: #1e293b; overflow-wrap: anywhere; }
+    .mcard.is-open { --mcard-color: #be123c; --mcard-tint: #fff1f2; }
+    .mcard.is-online { --mcard-color: #047857; --mcard-tint: #ecfdf5; }
+    .mcard.is-business { --mcard-color: #854d0e; --mcard-tint: #fefce8; }
     .mcard.is-suspended { border-style: dashed; border-color: #64748b; background: #f8fafc; }
     .mcard:has(.mcard-status.is-ended) { background: #f8fafc; }
     .mcard-when { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; }
-    .mcard-time { font-size: 1.1rem; font-weight: 800; color: #0f172a; }
-    .mcard-day { font-size: .9rem; font-weight: 600; color: #475569; }
+    .mcard-time { font-size: 1.1rem; font-weight: 800; color: var(--mcard-color); }
+    .mcard-day { font-size: .9rem; font-weight: 700; color: #6d28d9; }
     .mcard-status { padding: 3px 10px; border-radius: 999px; font-size: .85rem; font-weight: 700; }
     .mcard-status.is-now { background: #047857; color: #fff; }
     .mcard-status.is-soon { background: #fef3c7; color: #78350f; }
     .mcard-status.is-ended { background: #e2e8f0; color: #334155; }
     .mcard-notice { margin: 0; padding: 8px 12px; border-radius: 8px; background: #fee2e2; color: #991b1b; font-weight: 700; }
-    .mcard-name { margin: 0; font-size: 1.2rem; font-weight: 800; line-height: 1.35; color: #0f172a; user-select: none; -webkit-user-select: none; }
-    .mcard-address { margin: 0; font-size: .95rem; line-height: 1.55; color: #334155; }
+    .mcard-name { margin: 0; font-size: 1.2rem; font-weight: 800; line-height: 1.35; color: #00587a; user-select: none; -webkit-user-select: none; }
+    .mcard-address { display: flex; gap: 8px; margin: 0; font-size: .95rem; line-height: 1.55; color: #334155; }
+    .mcard-address i { color: #be123c; }
     .mcard-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: .9rem; }
     .mcard-tag { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 8px; background: #f1f5f9; color: #334155; font-weight: 600; }
+    .mcard-tag.is-topic { background: #f3e8ff; color: #6b21a8; }
+    .mcard-tag.is-lang { background: #e0f2fe; color: #075985; }
+    .mcard-tag.is-option { background: #fef3c7; color: #78350f; }
+    .mcard-tag.is-place { background: #d1fae5; color: #065f46; }
+    .mcard-tag.is-capacity { background: #e0e7ff; color: #3730a3; }
     .mcard-tag svg { width: 13px; height: 13px; }
     .meeting-type-help-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 10px; border-radius: 8px; border: 1px solid currentColor; background: #fff; font-weight: 700; }
-    .meeting-type-help-btn.type-open { color: #be123c; }
-    .meeting-type-help-btn.type-closed { color: #1d4ed8; }
+    .meeting-type-help-btn.type-open { background: #fff1f2; color: #be123c; }
+    .meeting-type-help-btn.type-closed { background: #eff6ff; color: #1d4ed8; }
     .meeting-type-help-btn svg { width: 15px; height: 15px; }
     .meeting-type-help { flex-basis: 100%; margin: 4px 0; padding: 10px 12px; border-radius: 8px; background: #f1f5f9; line-height: 1.6; }
-    .meeting-recurring-subrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 7px 10px; border-radius: 8px; background: #f8fafc; border: 1px solid #e2e8f0; font-size: .88rem; }
+    .meeting-recurring-subrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 7px 10px; border-radius: 8px; background: #faf5ff; border: 1px solid #e9d5ff; font-size: .88rem; }
     .meeting-recurring-subrow.filter-matched { background: #eef7fa; border: 2px solid #00698f; }
-    .meeting-recurring-subrow strong { color: #0f172a; }
+    .meeting-recurring-subrow strong { color: #6d28d9; }
     .mcard-notes { margin: 0; font-size: .9rem; line-height: 1.55; color: #475569; }
     .mcard-actions { display: flex; flex-wrap: wrap; gap: 0 14px; margin-top: auto; padding-top: 4px; }
     .mcard-main { flex: 1 1 55%; min-height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 10px; background: #00698f; color: #fff; font-weight: 700; text-decoration: none; }
@@ -273,7 +279,7 @@ $sortedSections = $sections->sort(function($a, $b) {
                         <{{ $groupTag }} class="mcard-name" @click="handleNameClick()">{{ $nameOf($group) }}</{{ $groupTag }}>
 
                         @if($place !== '')
-                            <p class="mcard-address">{{ $place }}</p>
+                            <p class="mcard-address"><i class="bi {{ $isOnline ? 'bi-info-circle' : 'bi-geo-alt-fill' }}" aria-hidden="true"></i><span>{{ $place }}</span></p>
                         @endif
 
                         <div class="mcard-tags" x-data="{ showTypeHelp: false }">
@@ -297,19 +303,19 @@ $sortedSections = $sections->sort(function($a, $b) {
                                 </button>
                             @endif
                             @if($isOnline)
-                                <span class="mcard-tag"><i class="bi bi-camera-video" aria-hidden="true"></i>{{ __('messages.schedule_online') }}</span>
+                                <span class="mcard-tag is-place"><i class="bi bi-camera-video" aria-hidden="true"></i>{{ __('messages.schedule_online') }}</span>
                             @endif
                             @foreach($meeting->topics as $topic)
-                                <span class="mcard-tag"><x-fas-book-open aria-hidden="true"/>{{ $nameOf($topic) }}</span>
+                                <span class="mcard-tag is-topic"><x-fas-book-open aria-hidden="true"/>{{ $nameOf($topic) }}</span>
                             @endforeach
                             @if($meeting->lang)
-                                <span class="mcard-tag"><x-fas-language aria-hidden="true"/>{{ __('messages.'.$meeting->lang) }}</span>
+                                <span class="mcard-tag is-lang"><x-fas-language aria-hidden="true"/>{{ __('messages.'.$meeting->lang) }}</span>
                             @endif
                             @if($group?->capacity)
-                                <span class="mcard-tag"><x-fas-users aria-hidden="true"/><span class="visually-hidden">{{ __('messages.schedule_capacity') }}</span>{{ $group->capacity }}</span>
+                                <span class="mcard-tag is-capacity"><x-fas-users aria-hidden="true"/><span class="visually-hidden">{{ __('messages.schedule_capacity') }}</span>{{ $group->capacity }}</span>
                             @endif
                             @foreach($meeting->options as $option)
-                                <span class="mcard-tag">@isset($optionIcons[$option->id])@svg($optionIcons[$option->id], ['aria-hidden' => 'true'])@endisset{{ $nameOf($option) }}</span>
+                                <span class="mcard-tag is-option">@isset($optionIcons[$option->id])@svg($optionIcons[$option->id], ['aria-hidden' => 'true'])@endisset{{ $nameOf($option) }}</span>
                             @endforeach
                             @if($meeting->type && ! $isBusiness)
                                 <p id="meeting-type-help-{{ $meeting->id }}" class="meeting-type-help" x-show="showTypeHelp" x-cloak>
