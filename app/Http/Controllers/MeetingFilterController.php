@@ -22,6 +22,12 @@ class MeetingFilterController extends Controller
 
     public function filterMeetings(Request $request)
     {
+        // Links on the site and in WhatsApp messages use ?type=online. Send them to the
+        // page's own online address, so the view survives a refresh or being shared.
+        if ($request->query('type') === 'online') {
+            return redirect()->to($request->fullUrlWithQuery(['type' => null, 'virtualOnly' => 'true']));
+        }
+
         return view('frontend.meetings');
     }
 
@@ -162,7 +168,7 @@ class MeetingFilterController extends Controller
                 foreach ($meetings as $meeting) {
                     $row = [
                         $meeting->day->en_name ?? '',
-                        $meeting->group->en_name ?? '',
+                        $meeting->groupOrDirect->en_name ?? '',
                         $meeting->formatted_start_time.' - '.$meeting->formatted_end_time ?? '',
                         $meeting->topic->en_name ?? '',
                         $meeting->lang ?? '',
@@ -204,7 +210,7 @@ class MeetingFilterController extends Controller
                 foreach ($meetings as $meeting) {
                     $row = [
                         $meeting->day->ar_name ?? '',
-                        $meeting->group->ar_name ?? '',
+                        $meeting->groupOrDirect->ar_name ?? '',
                         $meeting->formatted_start_time.' - '.$meeting->formatted_end_time ?? '',
                         $meeting->topic->ar_name ?? '',
                         $meeting->lang ?? '',

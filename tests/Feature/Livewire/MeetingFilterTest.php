@@ -91,7 +91,7 @@ class MeetingFilterTest extends TestCase
             ->set('businessMeetingsOnly', false)
             ->call('toggleBusinessMeetingsOnly')
             ->assertSet('businessMeetingsOnly', true)
-            ->assertSet('day', '')
+            ->assertSet('day', 'all')
             ->assertSet('virtualOnly', false)
             ->assertSet('englishOnly', false);
     }

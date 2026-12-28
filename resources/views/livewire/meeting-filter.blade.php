@@ -50,7 +50,7 @@
                             <!-- Days Segmented Bar Selector -->
                             <div class="bg-light p-2 rounded-4 border mb-4 w-100 overflow-hidden" wire:key="filter-day" id="tour-day">
                                 <div class="d-flex flex-wrap gap-2 justify-content-start align-items-center">
-                                    <input type="radio" class="btn-check" name="day" id="day-all" value="" wire:model.live="day">
+                                    <input type="radio" class="btn-check" name="day" id="day-all" value="all" wire:model.live="day">
                                     <label class="btn btn-sm btn-outline-primary border-0 rounded-pill px-2 py-1 fw-bold text-nowrap d-flex align-items-center" for="day-all" style="font-size: 0.75rem; cursor: pointer; transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);">
                                         <x-fas-calendar style="width:14px; height:14px;" class="me-1"/> {{ __('messages.All Days') }}
                                     </label>
@@ -131,7 +131,7 @@
                             </div>
 
                             @php
-                                $hasActiveFilters = !empty($day) || !empty($group) || !empty($serviceBody) || !empty($type) || !empty($city) || !empty($neighborhood) || !empty($search) || $virtualOnly || $englishOnly || $businessMeetingsOnly || ($recurrence !== 'weekly' && !empty($recurrence));
+                                $hasActiveFilters = $day !== 'all' || !empty($group) || !empty($serviceBody) || !empty($type) || !empty($city) || !empty($neighborhood) || !empty($search) || $virtualOnly || $englishOnly || $businessMeetingsOnly || ($recurrence !== 'weekly' && !empty($recurrence));
                             @endphp
 
                             @if($hasActiveFilters)
@@ -149,10 +149,10 @@
                                             </span>
                                         @endif
 
-                                        @if(!empty($day))
+                                        @if($day !== 'all')
                                             <span class="badge bg-primary text-white d-inline-flex align-items-center gap-2 px-3 py-2 rounded-pill shadow-sm" style="font-size: 0.85rem; font-weight: 600;">
                                                 <span>{{ $day }}</span>
-                                                <button type="button" wire:click="$set('day', '')" class="btn-close btn-close-white p-0 m-0" style="font-size: 0.65rem; width: 0.5rem; height: 0.5rem;" aria-label="Clear Day"></button>
+                                                <button type="button" wire:click="$set('day', 'all')" class="btn-close btn-close-white p-0 m-0" style="font-size: 0.65rem; width: 0.5rem; height: 0.5rem;" aria-label="Clear Day"></button>
                                             </span>
                                         @endif
 
@@ -296,13 +296,53 @@
                     @endif
                 </div>
             </div>
+            {{-- Always shown, so a search that finds nothing can be corrected. --}}
+            <div class="row justify-content-center">
+                <div class="d-flex justify-content-center mb-3">
+                    <div class="position-relative" style="max-width: 340px; width: 100%;" id="tour-search">
+                        <input type="text" 
+                               wire:model.live.debounce.300ms="search" 
+                               id="search-input-box"
+                               class="form-control rounded-pill ps-5 pe-5 shadow-sm transition-all" 
+                               placeholder="{{ __('messages.Search meetings') }}..."
+                               style="border: 1px solid rgba(0,0,0,0.12); background: rgba(255, 255, 255, 0.6); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); transition: all 0.3s ease;">
+                        
+                        <span class="position-absolute top-50 start-0 translate-middle-y ps-3 text-muted">
+                            <x-fas-search style="width:14px; height:14px;" />
+                        </span>
+
+                        @if(!empty($search))
+                            <button type="button" 
+                                    wire:click="$set('search', '')" 
+                                    class="position-absolute top-50 end-0 translate-middle-y pe-3 border-0 bg-transparent text-muted hover-text-primary p-0 d-flex align-items-center" 
+                                    style="cursor: pointer; z-index: 5;"
+                                    title="{{ __('messages.Clear Filters') }}">
+                                <x-fas-times style="width: 14px; height: 14px;" />
+                            </button>
+                        @endif
+                    </div>
+                    
+                    <style>
+                        #search-input-box:focus {
+                            background: rgba(255, 255, 255, 0.95) !important;
+                            border-color: var(--bs-primary) !important;
+                            box-shadow: 0 4px 15px rgba(13, 110, 253, 0.18) !important;
+                            outline: 0;
+                        }
+                        .hover-text-primary:hover {
+                            color: var(--bs-primary) !important;
+                        }
+                    </style>
+                </div>
+            </div>
+
         @if($meetings->isEmpty())
             @php
                 $activeFilters = [];
                 if (!empty($group)) {
                     $activeFilters[] = $group;
                 }
-                if (!empty($day)) {
+                if ($day !== 'all') {
                     $activeFilters[] = $day;
                 }
                 if (!empty($city)) {
@@ -352,7 +392,10 @@
                         'serviceBody' => $serviceBody, 
                         'type' => $type, 
                         'search' => $search,
-                        'businessMeetingsOnly' => $businessMeetingsOnly
+                        'businessMeetingsOnly' => $businessMeetingsOnly,
+                        'virtualOnly' => $virtualOnly,
+                        'englishOnly' => $englishOnly,
+                        'recurrence' => $recurrence !== 'weekly' ? $recurrence : null,
                     ]);
                 @endphp
                 <div id="tour-pdf" class="flex-fill" style="max-width: 280px; min-width: 200px;">
@@ -368,45 +411,7 @@
                     </a>
                 </div>
             </div>
-            <div class="row justify-content-center">
-                <div class="d-flex justify-content-center mb-3">
-                    <div class="position-relative" style="max-width: 340px; width: 100%;" id="tour-search">
-                        <input type="text" 
-                               wire:model.live.debounce.300ms="search" 
-                               id="search-input-box"
-                               class="form-control rounded-pill ps-5 pe-5 shadow-sm transition-all" 
-                               placeholder="{{ __('messages.Search meetings') }}..."
-                               style="border: 1px solid rgba(0,0,0,0.12); background: rgba(255, 255, 255, 0.6); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); transition: all 0.3s ease;">
-                        
-                        <span class="position-absolute top-50 start-0 translate-middle-y ps-3 text-muted">
-                            <x-fas-search style="width:14px; height:14px;" />
-                        </span>
 
-                        @if(!empty($search))
-                            <button type="button" 
-                                    wire:click="$set('search', '')" 
-                                    class="position-absolute top-50 end-0 translate-middle-y pe-3 border-0 bg-transparent text-muted hover-text-primary p-0 d-flex align-items-center" 
-                                    style="cursor: pointer; z-index: 5;"
-                                    title="{{ __('messages.Clear Filters') }}">
-                                <x-fas-times style="width: 14px; height: 14px;" />
-                            </button>
-                        @endif
-                    </div>
-                    
-                    <style>
-                        #search-input-box:focus {
-                            background: rgba(255, 255, 255, 0.95) !important;
-                            border-color: var(--bs-primary) !important;
-                            box-shadow: 0 4px 15px rgba(13, 110, 253, 0.18) !important;
-                            outline: 0;
-                        }
-                        .hover-text-primary:hover {
-                            color: var(--bs-primary) !important;
-                        }
-                    </style>
-                </div>
-            </div>
-            
             <div class="position-relative mt-4">
                 <div wire:loading.delay.longest class="position-absolute w-100 h-100 top-0 start-0 mt-5" style="z-index: 10; background: rgba(255,255,255,0.7);">
                     <div class="d-flex justify-content-center align-items-center h-100 flex-column pb-5">

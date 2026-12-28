@@ -16,6 +16,9 @@ use Livewire\Component;
 
 class MeetingFilter extends Component
 {
+    /** Kept in the address as day=all, so a refresh or shared link still shows every day. */
+    private const ALL_DAYS = 'all';
+
     #[Url]
     public $day = '';
 
@@ -53,28 +56,55 @@ class MeetingFilter extends Component
     {
         $this->sanitizeInput();
 
-        if (empty($this->day)) {
-            $englishDay = now()->format('l');
-            $today = Day::where('en_name', $englishDay)->first();
-            if ($today) {
-                $this->day = app()->getLocale() === 'ar' ? $today->ar_name : $today->en_name;
-            } else {
-                $this->day = $englishDay;
-            }
-        } else {
-            $this->normalizeFilters();
+        if ($this->day === '') {
+            // A link to a place or a search should show its whole week; a plain visit starts on today.
+            $this->day = $this->isNarrowed() || $this->businessMeetingsOnly ? self::ALL_DAYS : $this->todayName();
         }
+
+        $this->normalizeFilters();
+    }
+
+    /**
+     * Livewire leaves a value out of the address when it equals the one the page
+     * opened with, so "Cairo, today" would reopen as "Cairo, all days". Keep the
+     * day in the address whenever a place or search is chosen.
+     */
+    public function updated()
+    {
+        if ($this->isNarrowed()) {
+            $this->js(<<<'JS'
+                setTimeout(() => {
+                    const url = new URL(window.location.href);
+                    if (url.searchParams.get('day') !== $wire.day) {
+                        url.searchParams.set('day', $wire.day);
+                        window.history.replaceState(window.history.state, '', url);
+                    }
+                })
+            JS);
+        }
+    }
+
+    private function isNarrowed(): bool
+    {
+        return $this->city !== '' || $this->neighborhood !== '' || $this->group !== ''
+            || $this->serviceBody !== '' || $this->search !== '';
+    }
+
+    private function todayName(): string
+    {
+        $englishDay = now()->format('l');
+        $today = Day::where('en_name', $englishDay)->first();
+
+        if (! $today) {
+            return $englishDay;
+        }
+
+        return app()->getLocale() === 'ar' ? $today->ar_name : $today->en_name;
     }
 
     public function clearFilters()
     {
-        $englishDay = now()->format('l');
-        $today = Day::where('en_name', $englishDay)->first();
-        if ($today) {
-            $this->day = app()->getLocale() === 'ar' ? $today->ar_name : $today->en_name;
-        } else {
-            $this->day = $englishDay;
-        }
+        $this->day = $this->todayName();
 
         $this->serviceBody = '';
         $this->group = '';
@@ -106,6 +136,12 @@ class MeetingFilter extends Component
         foreach (['virtualOnly', 'englishOnly', 'businessMeetingsOnly'] as $flag) {
             $this->{$flag} = is_scalar($this->{$flag}) && filter_var($this->{$flag}, FILTER_VALIDATE_BOOLEAN);
         }
+
+        // The helpline bar, the footer and WhatsApp messages already sent link to ?type=online.
+        if ($this->type === 'online') {
+            $this->type = '';
+            $this->virtualOnly = true;
+        }
     }
 
     private function normalizeFilters()
@@ -115,7 +151,11 @@ class MeetingFilter extends Component
         $locale = app()->getLocale();
         $targetField = $locale === 'ar' ? 'ar_name' : 'en_name';
 
-        if (! empty($this->day) && $this->day !== 'all') {
+        if ($this->day === '') {
+            $this->day = self::ALL_DAYS;
+        }
+
+        if ($this->day !== self::ALL_DAYS) {
             $dayObj = Day::where('ar_name', $this->day)->orWhere('en_name', $this->day)->first();
             if ($dayObj) {
                 $this->day = $dayObj->$targetField;
@@ -172,7 +212,7 @@ class MeetingFilter extends Component
         if ($value) {
             $this->virtualOnly = false;
             $this->englishOnly = false;
-            $this->day = '';
+            $this->day = self::ALL_DAYS;
         }
     }
 
@@ -200,14 +240,14 @@ class MeetingFilter extends Component
         if ($this->businessMeetingsOnly) {
             $this->virtualOnly = false;
             $this->englishOnly = false;
-            $this->day = '';
+            $this->day = self::ALL_DAYS;
         }
     }
 
     public function updatedCity($value)
     {
         if ($value !== '') {
-            $this->day = '';
+            $this->day = self::ALL_DAYS;
             $this->serviceBody = '';
             $this->neighborhood = '';
             $this->group = '';
@@ -227,7 +267,7 @@ class MeetingFilter extends Component
     public function updatedNeighborhood($value)
     {
         if ($value !== '') {
-            $this->day = '';
+            $this->day = self::ALL_DAYS;
             $this->serviceBody = '';
             $this->city = '';
             $this->group = '';
@@ -245,7 +285,7 @@ class MeetingFilter extends Component
     public function updatedGroup($value)
     {
         if ($value !== '') {
-            $this->day = '';
+            $this->day = self::ALL_DAYS;
             $this->serviceBody = '';
             $this->city = '';
             $this->neighborhood = '';
@@ -261,7 +301,7 @@ class MeetingFilter extends Component
     public function updatedServiceBody($value)
     {
         if ($value !== '') {
-            $this->day = '';
+            $this->day = self::ALL_DAYS;
             $this->group = '';
             $this->city = '';
             $this->neighborhood = '';
@@ -377,7 +417,10 @@ class MeetingFilter extends Component
             'recurrence' => $this->recurrence,
         ];
 
-        $meetings = $filterService->filterMeetings($filters);
+        // Sorted here, not in the shared service: the mobile app's API uses that service too.
+        $meetings = $filterService->filterMeetings($filters)
+            ->sortBy([['day_id', 'asc'], ['start_time', 'asc']])
+            ->values();
 
         $recurrences = collect([
             (object) ['id' => 'weekly', 'en_name' => 'Weekly Meetings', 'ar_name' => 'اجتماعات أسبوعية'],
