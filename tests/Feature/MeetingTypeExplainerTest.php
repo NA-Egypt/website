@@ -54,25 +54,30 @@ class MeetingTypeExplainerTest extends TestCase
     {
         $this->createMeeting('closed');
 
-        Livewire::test(MeetingFilter::class)
-            ->assertSee(self::CLOSED)
-            ->assertDontSee(self::OPEN);
+        $this->assertSame([self::CLOSED], $this->cardExplanations(Livewire::test(MeetingFilter::class)->html()));
 
         Meeting::query()->update(['type' => 'open']);
 
-        Livewire::test(MeetingFilter::class)
-            ->assertSee(self::OPEN)
-            ->assertDontSee(self::CLOSED);
+        $this->assertSame([self::OPEN], $this->cardExplanations(Livewire::test(MeetingFilter::class)->html()));
+    }
+
+    /** The guide above the results explains both types, so look only inside the cards. */
+    private function cardExplanations(string $html): array
+    {
+        preg_match_all('/<p id="meeting-type-help-[^>]*>(.*?)<\/p>/s', $html, $matches);
+
+        return array_map(fn ($text) => trim(html_entity_decode($text)), $matches[1]);
     }
 
     public function test_business_meeting_card_has_no_newcomer_explanation(): void
     {
         $this->createMeeting('closed', 'Group Business Meeting');
 
-        Livewire::test(MeetingFilter::class)
+        $page = Livewire::test(MeetingFilter::class)
             ->set('businessMeetingsOnly', true)
-            ->assertSee('مجموعة الأمل')
-            ->assertDontSee(self::CLOSED);
+            ->assertSee('مجموعة الأمل');
+
+        $this->assertSame([], $this->cardExplanations($page->html()));
     }
 
     private function createMeeting(string $type, string $topicName = 'Steps'): void

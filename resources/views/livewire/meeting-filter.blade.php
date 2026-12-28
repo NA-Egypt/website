@@ -1,429 +1,253 @@
-<div>
-    <div class="w-100 min-vh-100 d-flex flex-column justify-content-start align-items-center py-3">
-        <div class="container-fluid px-2 px-sm-3" style="max-width: 1140px; width: 100%;">
-            <div class="row">
-                <div class="col-12 col-md-12 col-lg-12" x-data="{ open: true }">
-                    <!-- Toggle Filters Button -->
-                    <div class="d-flex justify-content-center mb-3">
-                        <button @click="open = !open" type="button" class="btn btn-primary rounded-pill px-4 py-2 fw-bold d-flex align-items-center gap-2 shadow-sm transition-all hover-scale">
-                            <x-fas-filter style="width:16px; height:16px;"/>
-                            <span>{{ __('messages.Toggle Filters') }}</span>
-                            <i class="fas ms-1" :class="open ? 'fa-chevron-up' : 'fa-chevron-down'" style="font-size: 0.8rem;"></i>
-                        </button>
-                    </div>
+@php
+    $field = app()->getLocale() === 'ar' ? 'ar_name' : 'en_name';
+    $nameOf = fn ($item) => $item->$field;
+    $online = $virtualOnly;
+    $recurrenceName = $recurrence !== 'weekly' ? ($recurrences->firstWhere('id', $recurrence)?->$field ?? $recurrence) : null;
 
-                    <!-- Glassmorphic Filters Card -->
-                    <div x-show="open" x-transition.duration.300ms class="card mb-4 border-0 shadow-lg rounded-4 overflow-visible position-relative" style="background: rgba(255, 255, 255, 0.8) !important; backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.4) !important;">
-                        <div class="card-header bg-transparent border-bottom-0 pt-4 pb-2 text-center">
-                            <h5 class="mb-2 fw-bold text-primary d-flex align-items-center justify-content-center flex-wrap gap-2" id="tour-filter-options">
-                                <i class="fas fa-filter mx-1"></i>{{ __('messages.Filter Options') }}
-                                <button type="button" class="btn btn-sm btn-outline-info rounded-pill px-3 py-1 mx-2 fw-semibold d-inline-flex align-items-center gap-1 shadow-sm transition-all hover-scale position-relative" id="start-tour-btn" onclick="startMeetingTour()" title="{{ __('messages.tour_start') }}" style="border-width: 1.5px; background: rgba(13, 202, 240, 0.08); backdrop-filter: blur(4px);">
-                                    <i class="bi bi-compass-fill text-info fs-6"></i>
-                                    <span>{{ __('messages.tour_start') }}</span>
-                                </button>
-                            </h5>
-                            <!-- Legend -->
-                            <div class="d-flex flex-wrap justify-content-center gap-3 mt-2" style="font-size: 0.85rem; font-weight: 500;" id="tour-legend">
-                                <div class="d-flex align-items-center gap-1">
-                                    <span style="width: 12px; height: 12px; border-radius: 50%; background-color: #f43f5e; display: inline-block;"></span>
-                                    <span class="text-muted">{{ __('messages.legend_open') }}</span>
-                                </div>
-                                <div class="d-flex align-items-center gap-1">
-                                    <span style="width: 12px; height: 12px; border-radius: 50%; background-color: #3b82f6; display: inline-block;"></span>
-                                    <span class="text-muted">{{ __('messages.legend_closed') }}</span>
-                                </div>
-                                <div class="d-flex align-items-center gap-1">
-                                    <span style="width: 12px; height: 12px; border-radius: 50%; background-color: #10b981; display: inline-block;"></span>
-                                    <span class="text-muted">{{ __('messages.legend_online') }}</span>
-                                </div>
-                                <div class="d-flex align-items-center gap-1">
-                                    <span style="width: 12px; height: 12px; border-radius: 50%; border: 2px dashed #cbd5e1; display: inline-block;"></span>
-                                    <span class="text-muted">{{ __('messages.legend_suspended') }}</span>
-                                </div>
-                                <div class="d-flex align-items-center gap-1">
-                                    <span style="width: 12px; height: 12px; border-radius: 50%; background-color: #ffc107; display: inline-block;"></span>
-                                    <span class="text-muted">{{ __('messages.legend_business') }}</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="card-body p-3 p-sm-4">
-                            <!-- Days Segmented Bar Selector -->
-                            <div class="bg-light p-2 rounded-4 border mb-4 w-100 overflow-hidden" wire:key="filter-day" id="tour-day">
-                                <div class="d-flex flex-wrap gap-2 justify-content-start align-items-center">
-                                    <input type="radio" class="btn-check" name="day" id="day-all" value="all" wire:model.live="day">
-                                    <label class="btn btn-sm btn-outline-primary border-0 rounded-pill px-2 py-1 fw-bold text-nowrap d-flex align-items-center" for="day-all" style="font-size: 0.75rem; cursor: pointer; transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);">
-                                        <x-fas-calendar style="width:14px; height:14px;" class="me-1"/> {{ __('messages.All Days') }}
-                                    </label>
+    // Filters chosen in the lists. Search, format and day already show their own state.
+    $chips = collect([
+        ['label' => $city, 'clear' => "\$set('city', '')"],
+        ['label' => $neighborhood, 'clear' => "\$set('neighborhood', '')"],
+        ['label' => $group, 'clear' => "\$set('group', '')"],
+        ['label' => $serviceBody, 'clear' => "\$set('serviceBody', '')"],
+        ['label' => $type ? __('messages.'.$type) : '', 'clear' => "\$set('type', '')"],
+        ['label' => $englishOnly ? __('messages.schedule_english') : '', 'clear' => 'toggleEnglishOnly'],
+        ['label' => $businessMeetingsOnly ? __('messages.schedule_business') : '', 'clear' => 'toggleBusinessMeetingsOnly'],
+        ['label' => $recurrenceName, 'clear' => "\$set('recurrence', 'weekly')"],
+    ])->filter(fn ($chip) => filled($chip['label']));
 
-                                    @foreach($days as $d)
-                                        @php
-                                            $dayName = app()->getLocale() === 'ar' ? $d->ar_name : $d->en_name;
-                                        @endphp
-                                        <input type="radio" class="btn-check" name="day" id="day-{{ $d->id }}" value="{{ $dayName }}" wire:model.live="day">
-                                        <label class="btn btn-sm btn-outline-primary border-0 rounded-pill px-2 py-1 fw-bold text-nowrap" for="day-{{ $d->id }}" style="font-size: 0.75rem; cursor: pointer; transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);">
-                                            {{ $dayName }} ({{ $d->meetings_count }})
-                                        </label>
-                                    @endforeach
-                                </div>
-                            </div>
+    $moreCount = collect([$group, $serviceBody, $type, $englishOnly, $businessMeetingsOnly, $recurrenceName])->filter()->count();
+    $dayLabel = match ($day) {
+        'all' => __('messages.schedule_all_days'),
+        $todayName => __('messages.Today'),
+        default => $day,
+    };
+@endphp
+<div class="meeting-schedule container-fluid px-2 px-sm-3 pb-3">
+    <style>
+        [x-cloak] { display: none !important; }
+        .meeting-schedule { max-width: 1140px; color: #1e293b; }
+        .meeting-schedule .ms-panel { display: grid; gap: 10px; }
+        .meeting-schedule .ms-control { width: 100%; min-height: 44px; font-size: 16px; color: #1e293b; background-color: #fff; border: 1px solid #94a3b8; border-radius: 10px; padding: 8px 12px; }
+        .meeting-schedule select.ms-control { text-overflow: ellipsis; }
+        .meeting-schedule .ms-control.is-set { border-color: #00698f; background-color: #eef7fa; font-weight: 700; }
+        .meeting-schedule :is(button, a, select, input, summary):focus-visible { outline: 3px solid #00698f; outline-offset: 2px; }
+        .meeting-schedule .ms-search { position: relative; }
+        .meeting-schedule .ms-search input { padding-inline: 42px 48px; }
+        .meeting-schedule .ms-search input::-webkit-search-cancel-button { display: none; }
+        .meeting-schedule .ms-search > svg { position: absolute; inset-inline-start: 14px; top: 14px; width: 16px; height: 16px; color: #64748b; pointer-events: none; }
+        .meeting-schedule .ms-search button { position: absolute; inset-inline-end: 0; top: 0; width: 44px; height: 44px; border: 0; background: none; color: #475569; font-size: 1.4rem; line-height: 1; }
+        .meeting-schedule .ms-format { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid #94a3b8; border-radius: 10px; overflow: hidden; background: #fff; }
+        .meeting-schedule .ms-format button { min-height: 44px; border: 0; background: none; font-weight: 700; color: #334155; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+        .meeting-schedule .ms-format button:focus-visible { outline-offset: -4px; }
+        .meeting-schedule .ms-format button[aria-pressed="true"] { background: #00698f; color: #fff; }
+        .meeting-schedule .ms-format button[aria-pressed="true"]:focus-visible { outline-color: #fff; }
+        .meeting-schedule .ms-days { display: flex; gap: 8px; overflow-x: auto; padding: 4px; margin: -4px; scrollbar-width: none; }
+        .meeting-schedule .ms-days::-webkit-scrollbar { display: none; }
+        .meeting-schedule .ms-days label { flex: 1 0 auto; min-height: 44px; padding: 8px 16px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; font-weight: 700; color: #334155; white-space: nowrap; cursor: pointer; margin: 0; }
+        .meeting-schedule .ms-days input:checked + label { background: #00698f; border-color: #00698f; color: #fff; }
+        .meeting-schedule .ms-days input:focus-visible + label { outline: 3px solid #00698f; outline-offset: 1px; }
+        .meeting-schedule .ms-place { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; }
+        .meeting-schedule .ms-place.is-online { grid-template-columns: auto; justify-content: start; }
+        .meeting-schedule .ms-more-btn { width: auto; font-weight: 700; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+        .meeting-schedule .ms-more { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; padding: 14px; background: #f1f5f9; border-radius: 12px; }
+        .meeting-schedule .ms-more label > span { display: block; font-size: .9rem; font-weight: 700; margin-bottom: 4px; }
+        .meeting-schedule .ms-more .ms-check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; cursor: pointer; }
+        .meeting-schedule .ms-check input { width: 22px; height: 22px; accent-color: #00698f; flex-shrink: 0; }
+        .meeting-schedule .ms-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 10px; min-height: 44px; }
+        .meeting-schedule .ms-count { font-weight: 800; margin: 0; }
+        .meeting-schedule .ms-chip { min-height: 44px; border: 0; background: none; padding: 0; }
+        .meeting-schedule .ms-chip > span { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 999px; background: #e0f0f5; color: #004b66; font-weight: 700; font-size: .9rem; text-align: start; }
+        .meeting-schedule .ms-link { min-height: 44px; border: 0; background: none; padding: 0 6px; color: #00587a; font-weight: 700; text-decoration: underline; }
+        .meeting-schedule .ms-share { position: relative; margin-inline-start: auto; }
+        .meeting-schedule .ms-share-menu { position: absolute; z-index: 30; inset-inline-end: 0; top: 100%; min-width: 250px; background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; box-shadow: 0 10px 25px rgb(15 23 42 / .15); padding: 6px; }
+        .meeting-schedule .ms-share-menu :is(a, button) { width: 100%; min-height: 44px; display: flex; align-items: center; gap: 12px; padding: 8px 12px; border: 0; border-radius: 8px; background: none; color: #1e293b; font-weight: 600; text-decoration: none; text-align: start; }
+        .meeting-schedule .ms-share-menu :is(a, button):hover { background: #f1f5f9; }
+        .meeting-schedule .ms-hint { background: #eef7fa; border-inline-start: 4px solid #00698f; border-radius: 10px; padding: 10px 14px; font-size: .9rem; line-height: 1.6; margin-bottom: 14px; }
+        .meeting-schedule .ms-empty { text-align: center; padding: 32px 16px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; }
+        .meeting-schedule .ms-empty h2 { font-size: 1.15rem; font-weight: 800; margin-bottom: 16px; }
+        .meeting-schedule .ms-empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+        .meeting-schedule .ms-empty-actions button { min-height: 44px; padding: 8px 18px; border-radius: 10px; border: 1px solid #00698f; background: #00698f; color: #fff; font-weight: 700; }
+        .meeting-schedule .ms-empty-actions button.is-quiet { background: #fff; color: #00587a; }
+        .meeting-schedule .ms-results { transition: opacity .15s; }
+        .meeting-schedule .ms-results.is-loading { opacity: .45; }
+        @media (min-width: 768px) {
+            .meeting-schedule .ms-panel { grid-template-columns: minmax(0, 1fr) 320px; }
+            .meeting-schedule .ms-panel > :is(.ms-days, .ms-place, .ms-more) { grid-column: 1 / -1; }
+        }
+        @media (prefers-reduced-motion: reduce) { .meeting-schedule .ms-results { transition: none; } }
+    </style>
 
-                            <style>
-                                .no-scrollbar::-webkit-scrollbar {
-                                    display: none;
-                                }
-                                .btn-check + .btn-outline-primary {
-                                    border: 1px solid rgba(0,0,0,0.05) !important;
-                                }
-                                .btn-check:not(:checked) + .btn-outline-primary {
-                                    background-color: #f8fafc !important;
-                                    color: #475569 !important;
-                                }
-                                .btn-check:checked + .btn-outline-primary {
-                                    background-color: var(--bs-primary) !important;
-                                    color: #ffffff !important;
-                                    box-shadow: 0 4px 12px rgba(13, 110, 253, 0.25) !important;
-                                    transform: translateY(-1px);
-                                }
-                                .btn-check + .btn-outline-primary:hover {
-                                    background-color: #f1f5f9 !important;
-                                    color: var(--bs-primary) !important;
-                                    transform: translateY(-1px);
-                                }
-                            </style>
-
-                            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
-                                <div wire:ignore.self class="col" wire:key="filter-group" id="tour-group">
-                                    <x-filter.select :options="$groups" name="group" wire:model.live="group" label="{{__('messages.Group')}}" />
-                                </div>
-                                <div wire:ignore.self class="col" wire:key="filter-serviceBody" id="tour-service-body">
-                                    <x-filter.select :options="$serviceBodies" name="serviceBody" wire:model.live="serviceBody" label="{{__('messages.Service Body')}}" />
-                                </div>
-                                <div wire:ignore.self class="col" wire:key="filter-city" id="tour-city">
-                                    <x-filter.select :options="$cities" name="city" wire:model.live="city" label="{{__('messages.City')}}" />
-                                </div>
-                                <div wire:ignore.self class="col" wire:key="filter-neighborhood" id="tour-neighborhood">
-                                    <x-filter.select :options="$neighborhoods" name="neighborhood" wire:model.live="neighborhood" label="{{__('messages.Neighborhood')}}" />
-                                </div>
-                                <div class="col" wire:key="filter-type" id="tour-type">
-                                    <div class="d-none d-md-flex align-items-center justify-content-start mb-2 gap-2" style="visibility: hidden; height: 19px;">
-                                        <label class="m-0 p-0">&nbsp;</label>
-                                    </div>
-                                    <div class="d-flex flex-wrap sm:flex-nowrap bg-light p-1 rounded-4 border align-items-center w-100 gap-1">
-                                        <input type="radio" class="btn-check" name="type" id="type-all" value="" wire:model.live="type" {{ $group ? 'disabled' : '' }}>
-                                        <label class="btn btn-sm btn-outline-primary border-0 rounded-pill px-2 py-1 fw-bold text-nowrap flex-fill text-center" for="type-all" style="font-size: 0.75rem; cursor: pointer; transition: all 0.2s ease;">
-                                            {{ __('messages.all') }}
-                                        </label>
-
-                                        <input type="radio" class="btn-check" name="type" id="type-open" value="open" wire:model.live="type" {{ $group ? 'disabled' : '' }}>
-                                        <label class="btn btn-sm btn-outline-primary border-0 rounded-pill px-2 py-1 fw-bold text-nowrap flex-fill text-center" for="type-open" style="font-size: 0.75rem; cursor: pointer; transition: all 0.2s ease;">
-                                            {{ __('messages.open') }} ({{ $openCount }})
-                                        </label>
-
-                                        <input type="radio" class="btn-check" name="type" id="type-closed" value="closed" wire:model.live="type" {{ $group ? 'disabled' : '' }}>
-                                        <label class="btn btn-sm btn-outline-primary border-0 rounded-pill px-2 py-1 fw-bold text-nowrap flex-fill text-center" for="type-closed" style="font-size: 0.75rem; cursor: pointer; transition: all 0.2s ease;">
-                                            {{ __('messages.closed') }} ({{ $closedCount }})
-                                        </label>
-                                    </div>
-                                </div>
-                                <div class="col" wire:key="filter-recurrence" id="tour-recurrence">
-                                    <x-filter.select :options="$recurrences" name="recurrence" wire:model.live="recurrence" label="{{__('messages.Recurrence')}}" />
-                                </div>
-                            </div>
-
-                            @php
-                                $hasActiveFilters = $day !== 'all' || !empty($group) || !empty($serviceBody) || !empty($type) || !empty($city) || !empty($neighborhood) || !empty($search) || $virtualOnly || $englishOnly || $businessMeetingsOnly || ($recurrence !== 'weekly' && !empty($recurrence));
-                            @endphp
-
-                            @if($hasActiveFilters)
-                                <div class="mt-4 w-100" id="active-filters-container">
-                                    <div class="d-flex flex-wrap align-items-center gap-2 bg-light p-3 rounded-4 border">
-                                        @if($recurrence !== 'weekly' && !empty($recurrence))
-                                            <span class="badge bg-primary text-white d-inline-flex align-items-center gap-2 px-3 py-2 rounded-pill shadow-sm" style="font-size: 0.85rem; font-weight: 600;">
-                                                @php
-                                                    $selectedOpt = $recurrences->firstWhere('id', $recurrence);
-                                                    $field = app()->getLocale() === 'ar' ? 'ar_name' : 'en_name';
-                                                    $displayName = $selectedOpt ? $selectedOpt->$field : $recurrence;
-                                                @endphp
-                                                <span>{{ $displayName }}</span>
-                                                <button type="button" wire:click="$set('recurrence', 'weekly')" class="btn-close btn-close-white p-0 m-0" style="font-size: 0.65rem; width: 0.5rem; height: 0.5rem;" aria-label="Reset Recurrence"></button>
-                                            </span>
-                                        @endif
-
-                                        @if($day !== 'all')
-                                            <span class="badge bg-primary text-white d-inline-flex align-items-center gap-2 px-3 py-2 rounded-pill shadow-sm" style="font-size: 0.85rem; font-weight: 600;">
-                                                <span>{{ $day }}</span>
-                                                <button type="button" wire:click="$set('day', 'all')" class="btn-close btn-close-white p-0 m-0" style="font-size: 0.65rem; width: 0.5rem; height: 0.5rem;" aria-label="Clear Day"></button>
-                                            </span>
-                                        @endif
-
-                                        @if(!empty($group))
-                                            <span class="badge bg-primary text-white d-inline-flex align-items-center gap-2 px-3 py-2 rounded-pill shadow-sm" style="font-size: 0.85rem; font-weight: 600;">
-                                                <span>{{ $group }}</span>
-                                                <button type="button" wire:click="$set('group', '')" class="btn-close btn-close-white p-0 m-0" style="font-size: 0.65rem; width: 0.5rem; height: 0.5rem;" aria-label="Clear Group"></button>
-                                            </span>
-                                        @endif
-
-                                        @if(!empty($serviceBody))
-                                            <span class="badge bg-primary text-white d-inline-flex align-items-center gap-2 px-3 py-2 rounded-pill shadow-sm" style="font-size: 0.85rem; font-weight: 600;">
-                                                <span>{{ $serviceBody }}</span>
-                                                <button type="button" wire:click="$set('serviceBody', '')" class="btn-close btn-close-white p-0 m-0" style="font-size: 0.65rem; width: 0.5rem; height: 0.5rem;" aria-label="Clear Service Body"></button>
-                                            </span>
-                                        @endif
-
-                                        @if(!empty($type))
-                                            <span class="badge bg-primary text-white d-inline-flex align-items-center gap-2 px-3 py-2 rounded-pill shadow-sm" style="font-size: 0.85rem; font-weight: 600;">
-                                                <span>{{ __('messages.' . $type) }}</span>
-                                                <button type="button" wire:click="$set('type', '')" class="btn-close btn-close-white p-0 m-0" style="font-size: 0.65rem; width: 0.5rem; height: 0.5rem;" aria-label="Clear Type"></button>
-                                            </span>
-                                        @endif
-
-                                        @if(!empty($city))
-                                            <span class="badge bg-primary text-white d-inline-flex align-items-center gap-2 px-3 py-2 rounded-pill shadow-sm" style="font-size: 0.85rem; font-weight: 600;">
-                                                <span>{{ $city }}</span>
-                                                <button type="button" wire:click="$set('city', '')" class="btn-close btn-close-white p-0 m-0" style="font-size: 0.65rem; width: 0.5rem; height: 0.5rem;" aria-label="Clear City"></button>
-                                            </span>
-                                        @endif
-
-                                        @if(!empty($neighborhood))
-                                            <span class="badge bg-primary text-white d-inline-flex align-items-center gap-2 px-3 py-2 rounded-pill shadow-sm" style="font-size: 0.85rem; font-weight: 600;">
-                                                <span>{{ $neighborhood }}</span>
-                                                <button type="button" wire:click="$set('neighborhood', '')" class="btn-close btn-close-white p-0 m-0" style="font-size: 0.65rem; width: 0.5rem; height: 0.5rem;" aria-label="Clear Neighborhood"></button>
-                                            </span>
-                                        @endif
-
-                                        @if($virtualOnly)
-                                            <span class="badge bg-success text-white d-inline-flex align-items-center gap-2 px-3 py-2 rounded-pill shadow-sm" style="font-size: 0.85rem; font-weight: 600;">
-                                                <span>{{ __('messages.Virtual Meetings Only') ?? 'Virtual' }}</span>
-                                                <button type="button" wire:click="toggleVirtualOnly" class="btn-close btn-close-white p-0 m-0" style="font-size: 0.65rem; width: 0.5rem; height: 0.5rem;" aria-label="Clear Virtual"></button>
-                                            </span>
-                                        @endif
-
-                                        @if($englishOnly)
-                                            <span class="badge bg-primary text-white d-inline-flex align-items-center gap-2 px-3 py-2 rounded-pill shadow-sm" style="font-size: 0.85rem; font-weight: 600;">
-                                                <span>{{ __('messages.English Meetings Only') ?? 'English' }}</span>
-                                                <button type="button" wire:click="toggleEnglishOnly" class="btn-close btn-close-white p-0 m-0" style="font-size: 0.65rem; width: 0.5rem; height: 0.5rem;" aria-label="Clear English"></button>
-                                            </span>
-                                        @endif
-
-                                        @if($businessMeetingsOnly)
-                                            <span class="badge bg-warning text-dark d-inline-flex align-items-center gap-2 px-3 py-2 rounded-pill shadow-sm" style="font-size: 0.85rem; font-weight: 600;">
-                                                <span>{{ __('messages.Group Business Meetings Only') ?? 'Business' }}</span>
-                                                <button type="button" wire:click="toggleBusinessMeetingsOnly" class="btn-close p-0 m-0" style="font-size: 0.65rem; width: 0.5rem; height: 0.5rem;" aria-label="Clear Business"></button>
-                                            </span>
-                                        @endif
-
-                                        @if(!empty($search))
-                                            <span class="badge bg-secondary text-white d-inline-flex align-items-center gap-2 px-3 py-2 rounded-pill shadow-sm" style="font-size: 0.85rem; font-weight: 600;">
-                                                <span>"{{ $search }}"</span>
-                                                <button type="button" wire:click="$set('search', '')" class="btn-close btn-close-white p-0 m-0" style="font-size: 0.65rem; width: 0.5rem; height: 0.5rem;" aria-label="Clear Search"></button>
-                                            </span>
-                                        @endif
-                                    </div>
-                                </div>
-                            @endif
-
-                            <div class="d-flex flex-wrap justify-content-center gap-3 mt-4 w-100">
-                                <button type="button" 
-                                        wire:click="toggleVirtualOnly" 
-                                        class="btn rounded-3 py-2 fw-bold d-flex align-items-center justify-content-center gap-2 {{ $virtualOnly ? 'btn-success text-white' : 'btn-outline-success' }}"
-                                        style="height: 38px; min-width: 200px; max-width: 280px; flex: 1 1 200px;"
-                                        id="tour-virtual-only">
-                                    <x-fas-video style="width:16px; height:16px;"/>
-                                    {{ __('messages.Virtual Meetings Only') ?? 'Virtual Meetings Only' }} ({{ $onlineCount }})
-                                </button>
-
-                                <button type="button" 
-                                        wire:click="toggleEnglishOnly" 
-                                        class="btn rounded-3 py-2 fw-bold d-flex align-items-center justify-content-center gap-2 {{ $englishOnly ? 'btn-primary text-white' : 'btn-outline-primary' }}"
-                                        style="height: 38px; min-width: 200px; max-width: 280px; flex: 1 1 200px;"
-                                        id="tour-english-only">
-                                    <x-fas-language style="width:16px; height:16px;"/>
-                                    {{ __('messages.English Meetings Only') ?? 'English Meetings Only' }}
-                                </button>
-
-                                <button type="button" 
-                                        wire:click="toggleBusinessMeetingsOnly" 
-                                        class="btn rounded-3 py-2 fw-bold d-flex align-items-center justify-content-center gap-2 {{ $businessMeetingsOnly ? 'btn-warning text-dark' : 'btn-outline-warning' }}"
-                                        style="height: 38px; min-width: 200px; max-width: 280px; flex: 1 1 200px;"
-                                        id="tour-business-meetings-only">
-                                    <x-fas-briefcase style="width:16px; height:16px;"/>
-                                    {{ __('messages.Group Business Meetings Only') ?? 'Group Business Meetings Only' }}
-                                </button>
-                            </div>
-
-                            @if($virtualOnly)
-                                <div class="mt-4 w-100 animate__animated animate__fadeIn" id="virtual-meetings-hint">
-                                    <div class="alert alert-info border-0 shadow-sm rounded-4 mb-0 p-3 p-sm-4 d-flex align-items-start gap-3 text-start" style="background: linear-gradient(135deg, rgba(240, 249, 255, 0.95) 0%, rgba(224, 242, 254, 0.9) 100%); border-inline-start: 4px solid #0284c7 !important; border: 1px solid rgba(186, 230, 253, 0.7);">
-                                        <div class="flex-shrink-0 mt-0.5">
-                                            <span class="d-inline-flex align-items-center justify-content-center rounded-circle text-white shadow-xs" style="width: 32px; height: 32px; background-color: #0284c7;">
-                                                <i class="bi bi-info-circle-fill fs-6"></i>
-                                            </span>
-                                        </div>
-                                        <div class="flex-grow-1" style="font-size: 0.9rem; line-height: 1.6; color: #0c4a6e;">
-                                            <strong class="d-block mb-1 text-primary" style="font-size: 0.95rem;">{{ __('messages.virtual_meetings_hint_title') }}</strong>
-                                            <div class="text-secondary" style="font-size: 0.88rem; line-height: 1.65;">
-                                                {{ __('messages.virtual_meetings_hint') }}
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            @endif
-                            
-                            <div class="d-flex justify-content-center align-items-center mt-4 pt-3 border-top" id="tour-clear">
-                                <button type="button" wire:click="clearFilters" class="btn btn-danger text-white px-5 rounded-pill fw-bold transition-all hover-scale shadow-sm">
-                                    <i class="fas fa-times me-1"></i> {{__('messages.Clear Filters')}}
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    @if($virtualOnly)
-                        <div x-show="!open" class="mt-3 w-100 animate__animated animate__fadeIn" id="virtual-meetings-hint-collapsed">
-                            <div class="alert alert-info border-0 shadow-sm rounded-4 mb-3 p-3 p-sm-4 d-flex align-items-start gap-3 text-start" style="background: linear-gradient(135deg, rgba(240, 249, 255, 0.95) 0%, rgba(224, 242, 254, 0.9) 100%); border-inline-start: 4px solid #0284c7 !important; border: 1px solid rgba(186, 230, 253, 0.7);">
-                                <div class="flex-shrink-0 mt-0.5">
-                                    <span class="d-inline-flex align-items-center justify-content-center rounded-circle text-white shadow-xs" style="width: 32px; height: 32px; background-color: #0284c7;">
-                                        <i class="bi bi-info-circle-fill fs-6"></i>
-                                    </span>
-                                </div>
-                                <div class="flex-grow-1" style="font-size: 0.9rem; line-height: 1.6; color: #0c4a6e;">
-                                    <strong class="d-block mb-1 text-primary" style="font-size: 0.95rem;">{{ __('messages.virtual_meetings_hint_title') }}</strong>
-                                    <div class="text-secondary" style="font-size: 0.88rem; line-height: 1.65;">
-                                        {{ __('messages.virtual_meetings_hint') }}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    @endif
-                </div>
-            </div>
-            {{-- Always shown, so a search that finds nothing can be corrected. --}}
-            <div class="row justify-content-center">
-                <div class="d-flex justify-content-center mb-3">
-                    <div class="position-relative" style="max-width: 340px; width: 100%;" id="tour-search">
-                        <input type="text" 
-                               wire:model.live.debounce.300ms="search" 
-                               id="search-input-box"
-                               class="form-control rounded-pill ps-5 pe-5 shadow-sm transition-all" 
-                               placeholder="{{ __('messages.Search meetings') }}..."
-                               style="border: 1px solid rgba(0,0,0,0.12); background: rgba(255, 255, 255, 0.6); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); transition: all 0.3s ease;">
-                        
-                        <span class="position-absolute top-50 start-0 translate-middle-y ps-3 text-muted">
-                            <x-fas-search style="width:14px; height:14px;" />
-                        </span>
-
-                        @if(!empty($search))
-                            <button type="button" 
-                                    wire:click="$set('search', '')" 
-                                    class="position-absolute top-50 end-0 translate-middle-y pe-3 border-0 bg-transparent text-muted hover-text-primary p-0 d-flex align-items-center" 
-                                    style="cursor: pointer; z-index: 5;"
-                                    title="{{ __('messages.Clear Filters') }}">
-                                <x-fas-times style="width: 14px; height: 14px;" />
-                            </button>
-                        @endif
-                    </div>
-                    
-                    <style>
-                        #search-input-box:focus {
-                            background: rgba(255, 255, 255, 0.95) !important;
-                            border-color: var(--bs-primary) !important;
-                            box-shadow: 0 4px 15px rgba(13, 110, 253, 0.18) !important;
-                            outline: 0;
-                        }
-                        .hover-text-primary:hover {
-                            color: var(--bs-primary) !important;
-                        }
-                    </style>
-                </div>
-            </div>
-
-        @if($meetings->isEmpty())
-            @php
-                $activeFilters = [];
-                if (!empty($group)) {
-                    $activeFilters[] = $group;
-                }
-                if ($day !== 'all') {
-                    $activeFilters[] = $day;
-                }
-                if (!empty($city)) {
-                    $activeFilters[] = $city;
-                }
-                if (!empty($neighborhood)) {
-                    $activeFilters[] = $neighborhood;
-                }
-                if (!empty($serviceBody)) {
-                    $activeFilters[] = $serviceBody;
-                }
-                if (!empty($type)) {
-                    $activeFilters[] = __('messages.' . $type);
-                }
-                if ($virtualOnly) {
-                    $activeFilters[] = __('messages.Virtual Meetings Only') ?? 'Virtual Meetings Only';
-                }
-                if ($englishOnly) {
-                    $activeFilters[] = __('messages.English Meetings Only') ?? 'English Meetings Only';
-                }
-                if ($businessMeetingsOnly) {
-                    $activeFilters[] = __('messages.Group Business Meetings Only') ?? 'Group Business Meetings Only';
-                }
-                if (!empty($search)) {
-                    $activeFilters[] = '"' . $search . '"';
-                }
-            @endphp
-            <div class="row justify-content-center mt-4">
-                <div class="col-auto">
-                    <p class="text-center text-muted fw-semibold">
-                        @if(!empty($activeFilters))
-                            {{ __('messages.No meetings found in') }} {{ implode(' ', $activeFilters) }}
-                        @else
-                            {{ __('messages.No meetings found') }}
-                        @endif
-                    </p>
-                </div>
-            </div>
-            @else
-            <div class="d-flex flex-wrap justify-content-center align-items-center gap-3 mb-4 w-100">
-                @php
-                    $exportParams = array_filter([
-                        'day' => $day, 
-                        'city' => $city, 
-                        'neighborhood' => $neighborhood, 
-                        'group' => $group, 
-                        'serviceBody' => $serviceBody, 
-                        'type' => $type, 
-                        'search' => $search,
-                        'businessMeetingsOnly' => $businessMeetingsOnly,
-                        'virtualOnly' => $virtualOnly,
-                        'englishOnly' => $englishOnly,
-                        'recurrence' => $recurrence !== 'weekly' ? $recurrence : null,
-                    ]);
-                @endphp
-                <div id="tour-pdf" class="flex-fill" style="max-width: 280px; min-width: 200px;">
-                    <button type="button" class="btn btn-danger w-100 rounded-pill py-2 fw-bold d-flex align-items-center justify-content-center gap-2 shadow-sm transition-all hover-scale" data-bs-toggle="modal" data-bs-target="#exportWizardModal">
-                        <x-fas-file-pdf style="width:16px; height:16px;"/>
-                        <span>{{__('messages.downloadmeetingspdf')}}</span>
-                    </button>
-                </div>
-                <div id="tour-csv" class="flex-fill" style="max-width: 280px; min-width: 200px;">
-                    <a href="{{ route('exportMeetingsToCSV', $exportParams) }}" target="_blank" class="btn btn-success w-100 rounded-pill py-2 fw-bold d-flex align-items-center justify-content-center gap-2 shadow-sm text-decoration-none transition-all hover-scale">
-                        <x-fas-file-csv style="width:16px; height:16px;"/>
-                        <span>{{__('messages.downloadmeetingscsv')}}</span>
-                    </a>
-                </div>
-            </div>
-
-            <div class="position-relative mt-4">
-                <div wire:loading.delay.longest class="position-absolute w-100 h-100 top-0 start-0 mt-5" style="z-index: 10; background: rgba(255,255,255,0.7);">
-                    <div class="d-flex justify-content-center align-items-center h-100 flex-column pb-5">
-                       <span class="spinner-border text-primary" role="status"></span>
-                       <span class="mt-2 text-primary fw-bold">Loading...</span>
-                    </div>
-                </div>
-                
-                <x-filter.filter-card :$meetings />
-            </div>
+    <div class="ms-panel" x-data="{ more: false }" role="search" aria-label="{{ __('messages.Filter Options') }}">
+        <div class="ms-search" id="tour-search">
+            <x-fas-search aria-hidden="true" />
+            <input type="search" id="search-input-box" class="ms-control" autocomplete="off" enterkeyhint="search"
+                   wire:model.live.debounce.300ms="search"
+                   placeholder="{{ __('messages.schedule_search') }}" aria-label="{{ __('messages.schedule_search') }}">
+            @if($search !== '')
+                <button type="button" wire:click="$set('search', '')" aria-label="{{ __('messages.schedule_clear_search') }}">&times;</button>
             @endif
         </div>
+
+        <div class="ms-format" id="tour-format" role="group" aria-label="{{ __('messages.schedule_format') }}">
+            <button type="button" wire:click="setFormat('in-person')" aria-pressed="{{ $online ? 'false' : 'true' }}">
+                <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>{{ __('messages.schedule_in_person') }}
+            </button>
+            <button type="button" wire:click="setFormat('online')" aria-pressed="{{ $online ? 'true' : 'false' }}">
+                <i class="bi bi-camera-video-fill" aria-hidden="true"></i>{{ __('messages.schedule_online') }}
+            </button>
+        </div>
+
+        <div class="ms-days" id="tour-day" role="radiogroup" aria-label="{{ __('messages.schedule_day') }}"
+             x-init="$nextTick(() => {
+                 const chosen = $el.querySelector('input:checked + label');
+                 if (! chosen) return;
+                 const row = $el.getBoundingClientRect(), item = chosen.getBoundingClientRect();
+                 $el.scrollLeft += item.left + item.width / 2 - row.left - row.width / 2;
+             })">
+            @foreach($days as $d)
+                <input type="radio" class="btn-check" name="day" id="day-{{ $d->id }}" value="{{ $nameOf($d) }}" wire:model.live="day" wire:key="day-{{ $d->id }}">
+                <label for="day-{{ $d->id }}" wire:key="day-label-{{ $d->id }}">{{ $nameOf($d) === $todayName ? __('messages.Today') : $nameOf($d) }}</label>
+            @endforeach
+            <input type="radio" class="btn-check" name="day" id="day-all" value="all" wire:model.live="day" wire:key="day-all">
+            <label for="day-all" wire:key="day-label-all">{{ __('messages.schedule_all_days') }}</label>
+        </div>
+
+        @php $showPlace = ! $online || $city !== '' || $neighborhood !== ''; @endphp
+        <div class="ms-place {{ $showPlace ? '' : 'is-online' }}" id="tour-place">
+            @if($showPlace)
+                <select class="ms-control {{ $city !== '' ? 'is-set' : '' }}" wire:model.live="city" wire:key="city-select" aria-label="{{ __('messages.City') }}">
+                    <option value="">{{ __('messages.City') }}</option>
+                    @foreach($cities->filter(fn ($c) => $c->meetings_count > 0 || $nameOf($c) === $city) as $c)
+                        <option value="{{ $nameOf($c) }}">{{ $nameOf($c) }}</option>
+                    @endforeach
+                </select>
+                <select class="ms-control {{ $neighborhood !== '' ? 'is-set' : '' }}" wire:model.live="neighborhood" wire:key="area-select-{{ $city }}" aria-label="{{ __('messages.schedule_area') }}">
+                    <option value="">{{ __('messages.schedule_area') }}</option>
+                    @foreach($neighborhoods->filter(fn ($n) => $n->meetings_count > 0 || $nameOf($n) === $neighborhood)->sortBy($field)->groupBy('city_id') as $cityId => $areas)
+                        <optgroup label="{{ $cities->firstWhere('id', $cityId)?->$field }}">
+                            @foreach($areas as $area)
+                                <option value="{{ $nameOf($area) }}">{{ $nameOf($area) }}</option>
+                            @endforeach
+                        </optgroup>
+                    @endforeach
+                </select>
+            @endif
+            <button type="button" class="ms-control ms-more-btn {{ $moreCount ? 'is-set' : '' }}" id="tour-more"
+                    @click="more = ! more" :aria-expanded="more.toString()" aria-expanded="false" aria-controls="more-filters">
+                <i class="bi bi-sliders" aria-hidden="true"></i>
+                <span>{{ __('messages.schedule_more') }}@if($moreCount) ({{ $moreCount }})@endif</span>
+            </button>
+        </div>
+
+        <div class="ms-more" id="more-filters" x-show="more" x-cloak wire:key="more-filters">
+            <label>
+                <span>{{ __('messages.schedule_open_or_closed') }}</span>
+                <select class="ms-control" wire:model.live="type">
+                    <option value="">{{ __('messages.all') }}</option>
+                    <option value="open">{{ __('messages.open') }}</option>
+                    <option value="closed">{{ __('messages.closed') }}</option>
+                </select>
+            </label>
+            <label>
+                <span>{{ __('messages.Group') }}</span>
+                <select class="ms-control" wire:model.live="group" wire:key="group-select-{{ $city }}-{{ $neighborhood }}">
+                    <option value="">{{ __('messages.all') }}</option>
+                    @foreach($groups->sortBy($field) as $g)
+                        <option value="{{ $nameOf($g) }}">{{ $nameOf($g) }}</option>
+                    @endforeach
+                </select>
+            </label>
+            <label>
+                <span>{{ __('messages.Service Body') }}</span>
+                <select class="ms-control" wire:model.live="serviceBody">
+                    <option value="">{{ __('messages.all') }}</option>
+                    @foreach($serviceBodies as $body)
+                        <option value="{{ $nameOf($body) }}">{{ $nameOf($body) }}</option>
+                    @endforeach
+                </select>
+            </label>
+            <label>
+                <span>{{ __('messages.Recurrence') }}</span>
+                <select class="ms-control" wire:model.live="recurrence">
+                    @foreach($recurrences as $option)
+                        <option value="{{ $option->id }}">{{ $option->id === 'weekly' ? __('messages.all') : $nameOf($option) }}</option>
+                    @endforeach
+                </select>
+            </label>
+            <label class="ms-check"><input type="checkbox" wire:model.live="englishOnly">{{ __('messages.schedule_english') }}</label>
+            <label class="ms-check"><input type="checkbox" wire:model.live="businessMeetingsOnly">{{ __('messages.schedule_business') }}</label>
+        </div>
+    </div>
+
+    <div class="ms-summary">
+        <p class="ms-count" role="status" aria-live="polite">{{ trans_choice('messages.schedule_count', $meetings->count()) }} · {{ $dayLabel }}</p>
+        @foreach($chips as $chip)
+            <button type="button" class="ms-chip" wire:click="{{ $chip['clear'] }}" wire:key="chip-{{ $chip['clear'] }}"
+                    aria-label="{{ __('messages.schedule_remove_filter', ['filter' => $chip['label']]) }}">
+                <span>{{ $chip['label'] }} <span aria-hidden="true">&times;</span></span>
+            </button>
+        @endforeach
+        @if($chips->isNotEmpty() || $search !== '')
+            <button type="button" class="ms-link" wire:click="clearFilters" wire:key="clear-all">{{ __('messages.schedule_clear_all') }}</button>
+        @endif
+
+        @php
+            $exportParams = array_filter([
+                'day' => $day,
+                'city' => $city,
+                'neighborhood' => $neighborhood,
+                'group' => $group,
+                'serviceBody' => $serviceBody,
+                'type' => $type,
+                'search' => $search,
+                'businessMeetingsOnly' => $businessMeetingsOnly,
+                'virtualOnly' => $virtualOnly,
+                'englishOnly' => $englishOnly,
+                'recurrence' => $recurrence !== 'weekly' ? $recurrence : null,
+            ]);
+        @endphp
+        <div class="ms-share" id="tour-share" wire:key="share" x-data="{ menu: false }" @click.outside="menu = false" @keydown.escape="menu = false; $refs.toggle.focus()">
+            <button type="button" class="ms-link" x-ref="toggle" @click="menu = ! menu" :aria-expanded="menu.toString()" aria-expanded="false" aria-controls="share-menu">
+                {{ __('messages.schedule_download_share') }}
+            </button>
+            <div class="ms-share-menu" id="share-menu" x-show="menu" x-cloak @click="menu = false">
+                <button type="button" data-bs-toggle="modal" data-bs-target="#exportWizardModal"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>{{ __('messages.downloadmeetingspdf') }}</button>
+                @if($meetings->isNotEmpty())
+                    <a href="{{ route('exportMeetingsToCSV', $exportParams) }}" target="_blank" rel="nofollow"><i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i>{{ __('messages.downloadmeetingscsv') }}</a>
+                @endif
+                <button type="button" onclick="window.openPageQrModal && window.openPageQrModal()"><i class="bi bi-qr-code" aria-hidden="true"></i>{{ __('messages.meetings_qr') }}</button>
+                <button type="button" onclick="window.startMeetingTour()"><i class="bi bi-compass" aria-hidden="true"></i>{{ __('messages.tour_start') }}</button>
+            </div>
+        </div>
+    </div>
+
+    <div wire:ignore wire:key="type-explainer"><x-frontend.meeting-type-explainer /></div>
+
+    @if($online)
+        <div class="ms-hint" id="virtual-meetings-hint" wire:key="virtual-hint">
+            <strong>{{ __('messages.virtual_meetings_hint_title') }}</strong>
+            <div>{{ __('messages.virtual_meetings_hint') }}</div>
+        </div>
+    @endif
+
+    <div class="ms-results" wire:loading.class.delay="is-loading" wire:key="results">
+        @if($meetings->isEmpty())
+            <div class="ms-empty">
+                <h2>{{ trans_choice('messages.schedule_count', 0) }}: {{ collect([$dayLabel, $online ? __('messages.schedule_online') : __('messages.schedule_in_person'), $search !== '' ? '"'.$search.'"' : ''])->merge($chips->pluck('label'))->filter()->implode(' · ') }}</h2>
+                <div class="ms-empty-actions">
+                    @if($allDaysCount)
+                        <button type="button" wire:click="$set('day', 'all')">{{ __('messages.schedule_show_all_days') }} ({{ $allDaysCount }})</button>
+                    @endif
+                    @if($onlineCount)
+                        <button type="button" class="{{ $allDaysCount ? 'is-quiet' : '' }}" wire:click="setFormat('online')">{{ __('messages.schedule_show_online') }} ({{ $onlineCount }})</button>
+                    @endif
+                    <button type="button" class="is-quiet" wire:click="clearFilters">{{ __('messages.schedule_clear_all') }}</button>
+                </div>
+            </div>
+        @else
+            <x-filter.filter-card :$meetings />
+        @endif
     </div>
 
     <!-- Export Wizard Modal -->
@@ -447,68 +271,14 @@
 
             const isRtl = document.documentElement.dir === 'rtl' || document.body.dir === 'rtl';
 
-            const stepIcons = {
-                '#tour-filter-options': 'bi-funnel-fill',
-                '#tour-legend': 'bi-palette',
-                '#tour-recurrence': 'bi-arrow-repeat',
-                '#tour-day': 'bi-calendar-week',
-                '#tour-group': 'bi-people',
-                '#tour-service-body': 'bi-diagram-3',
-                '#tour-type': 'bi-shield-lock',
-                '#tour-city': 'bi-building',
-                '#tour-neighborhood': 'bi-geo-alt',
-                '#tour-virtual-only': 'bi-laptop',
-                '#tour-english-only': 'bi-translate',
-                '#tour-business-meetings-only': 'bi-briefcase',
-                '#tour-clear': 'bi-arrow-counterclockwise',
-                '#tour-search': 'bi-search',
-                '#tour-pdf': 'bi-file-earmark-pdf',
-                '#tour-csv': 'bi-file-earmark-excel',
-                '#tour-city-section': 'bi-pin-map',
-                '#tour-meeting-card': 'bi-card-heading',
-                '#tour-card-time': 'bi-clock-history',
-                '#tour-card-group': 'bi-hospital',
-                '#tour-card-badges': 'bi-tags',
-                '#tour-card-contact': 'bi-person-lines-fill',
-                '#tour-card-actions': 'bi-compass'
-            };
-            
             let tourSteps = [
-                { element: '#tour-filter-options', popover: { title: '{{ __("messages.tour_filter_options") }}', description: '{{ __("messages.tour_filter_desc") }}', icon: stepIcons['#tour-filter-options'] } },
-                { element: '#tour-legend', popover: { title: '{{ __("messages.tour_legend") }}', description: '{{ __("messages.tour_legend_desc") }}', icon: stepIcons['#tour-legend'] } },
-                { element: '#tour-recurrence', popover: { title: '{{ __("messages.tour_recurrence") }}', description: '{{ __("messages.tour_recurrence_desc") }}', icon: stepIcons['#tour-recurrence'] } },
-                { element: '#tour-day', popover: { title: '{{ __("messages.tour_day") }}', description: '{{ __("messages.tour_day_desc") }}', icon: stepIcons['#tour-day'] } },
-                { element: '#tour-group', popover: { title: '{{ __("messages.tour_group") }}', description: '{{ __("messages.tour_group_desc") }}', icon: stepIcons['#tour-group'] } },
-                { element: '#tour-service-body', popover: { title: '{{ __("messages.tour_service_body") }}', description: '{{ __("messages.tour_service_body_desc") }}', icon: stepIcons['#tour-service-body'] } },
-                { element: '#tour-type', popover: { title: '{{ __("messages.tour_type") }}', description: '{{ __("messages.tour_type_desc") }}', icon: stepIcons['#tour-type'] } },
-                { element: '#tour-city', popover: { title: '{{ __("messages.tour_city") }}', description: '{{ __("messages.tour_city_desc") }}', icon: stepIcons['#tour-city'] } },
-                { element: '#tour-neighborhood', popover: { title: '{{ __("messages.tour_neighborhood") }}', description: '{{ __("messages.tour_neighborhood_desc") }}', icon: stepIcons['#tour-neighborhood'] } },
-                { element: '#tour-virtual-only', popover: { title: '{{ __("messages.tour_virtual_only") }}', description: '{{ __("messages.tour_virtual_only_desc") }}', icon: stepIcons['#tour-virtual-only'] } },
-                { element: '#tour-english-only', popover: { title: '{{ __("messages.tour_english_only") }}', description: '{{ __("messages.tour_english_only_desc") }}', icon: stepIcons['#tour-english-only'] } },
-                { element: '#tour-business-meetings-only', popover: { title: '{{ __("messages.tour_business_only") }}', description: '{{ __("messages.tour_business_only_desc") }}', icon: stepIcons['#tour-business-meetings-only'] } },
-                { element: '#tour-clear', popover: { title: '{{ __("messages.tour_clear") }}', description: '{{ __("messages.tour_clear_desc") }}', icon: stepIcons['#tour-clear'] } },
-                { element: '#tour-search', popover: { title: '{{ __("messages.tour_search") }}', description: '{{ __("messages.tour_search_desc") }}', icon: stepIcons['#tour-search'] } },
-                { element: '#tour-pdf', popover: { title: '{{ __("messages.tour_pdf") }}', description: '{{ __("messages.tour_pdf_desc") }}', icon: stepIcons['#tour-pdf'] } },
-                { element: '#tour-csv', popover: { title: '{{ __("messages.tour_csv") }}', description: '{{ __("messages.tour_csv_desc") }}', icon: stepIcons['#tour-csv'] } },
-                { element: '#tour-city-section', popover: { title: '{{ __("messages.tour_city_section") }}', description: '{{ __("messages.tour_city_section_desc") }}', icon: stepIcons['#tour-city-section'] } },
-                { element: '#tour-meeting-card', popover: { title: '{{ __("messages.tour_meeting_card") }}', description: '{{ __("messages.tour_meeting_card_desc") }}', icon: stepIcons['#tour-meeting-card'] } },
-                { element: '#tour-card-time', popover: { title: '{{ __("messages.tour_card_time") }}', description: '{{ __("messages.tour_card_time_desc") }}', icon: stepIcons['#tour-card-time'] } },
-                { element: '#tour-card-group', popover: { title: '{{ __("messages.tour_card_group") }}', description: '{{ __("messages.tour_card_group_desc") }}', icon: stepIcons['#tour-card-group'] } },
-                { element: '#tour-card-badges', popover: { title: '{{ __("messages.tour_card_badges") }}', description: '{{ __("messages.tour_card_badges_desc") }}', icon: stepIcons['#tour-card-badges'] } },
-                { element: '#tour-card-contact', popover: { title: '{{ __("messages.tour_card_contact") }}', description: '{{ __("messages.tour_card_contact_desc") }}', icon: stepIcons['#tour-card-contact'] } },
-                { element: '#tour-card-actions', popover: { title: '{{ __("messages.tour_card_actions") }}', description: '{{ __("messages.tour_card_actions_desc") }}', icon: stepIcons['#tour-card-actions'] } }
+                { element: '#tour-search', popover: { title: @js(__('messages.schedule_tour_search')), description: @js(__('messages.schedule_tour_search_desc')), icon: 'bi-search' } },
+                { element: '#tour-format', popover: { title: @js(__('messages.schedule_tour_format')), description: @js(__('messages.schedule_tour_format_desc')), icon: 'bi-camera-video' } },
+                { element: '#tour-day', popover: { title: @js(__('messages.schedule_tour_day')), description: @js(__('messages.schedule_tour_day_desc')), icon: 'bi-calendar-week' } },
+                { element: '#tour-place', popover: { title: @js(__('messages.schedule_tour_place')), description: @js(__('messages.schedule_tour_place_desc')), icon: 'bi-geo-alt' } },
+                { element: '#tour-share', popover: { title: @js(__('messages.schedule_tour_share')), description: @js(__('messages.schedule_tour_share_desc')), icon: 'bi-share' } },
+                { element: '#tour-meeting-card', popover: { title: @js(__('messages.tour_meeting_card')), description: @js(__('messages.tour_meeting_card_desc')), icon: 'bi-card-heading' } },
             ];
-
-            if (document.querySelector('#tour-meeting-card')) {
-                tourSteps.push({
-                    element: '#tour-meeting-card',
-                    popover: {
-                        title: '{{ __("messages.tour_meeting_card") }}',
-                        description: '{{ __("messages.tour_meeting_card_desc") }}',
-                        icon: stepIcons['#tour-meeting-card']
-                    }
-                });
-            }
 
             // Filter out steps whose element does not exist or is hidden in current DOM
             tourSteps = tourSteps.filter(step => !step.element || (document.querySelector(step.element) && document.querySelector(step.element).offsetParent !== null));
@@ -567,21 +337,6 @@
 
             driverObj.drive();
         };
-
-        function bindTourBtn() {
-            const startBtn = document.getElementById('start-tour-btn');
-            if (startBtn && !startBtn.dataset.tourBound) {
-                startBtn.dataset.tourBound = 'true';
-                startBtn.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    window.startMeetingTour();
-                });
-            }
-        }
-
-        document.addEventListener('livewire:navigated', bindTourBtn);
-        document.addEventListener('DOMContentLoaded', bindTourBtn);
-        bindTourBtn();
     </script>
     @endscript
 </div>

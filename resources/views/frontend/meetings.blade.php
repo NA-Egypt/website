@@ -2,23 +2,11 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
 <x-section-head>{{__('messages.Recovery Meetings')}}</x-section-head>
 
-<x-frontend.meeting-type-explainer />
-
 <livewire:meeting-filter />
 
 <button id="scrollToTopBtn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" title="Go to top">
     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width: 24px; height: 24px;">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18" />
-    </svg>
-</button>
-
-<button id="qrFloatingBtn" title="{{__('messages.scan_qr')}}">
-    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-qr-code" viewBox="0 0 16 16">
-        <path d="M2 2h2v2H2V2Z"/>
-        <path d="M6 0v6H0V0h6ZM5 1H1v4h4V1ZM4 12H2v2h2v-2Z"/>
-        <path d="M6 10v6H0v-6h6Zm-5 1v4h4v-4H1Zm11-9h2v2h-2V2Z"/>
-        <path d="M10 0v6h6V0h-6Zm5 1v4h-4V1h4ZM8 1V0h1v2H8v2H7V1h1Zm0 5V4h1v2H8ZM6 8V7h1V6h1v2h1V7h5v1h-4v1h2v1h-1v2h1v1h-1v1h-1v-2h-1v2h-2v-1h2v-1h-3V8Zm2 2v1h2v-1H8Z"/>
-        <path d="M10 11v1h2v-1h-2Zm2 2v1h1v-2h-1v1Zm-2-2v1h2v-1h-2Z"/>
     </svg>
 </button>
 
@@ -124,51 +112,6 @@
         }
         html[dir="ltr"] #scrollToTopBtn,
         html:not([dir]) #scrollToTopBtn {
-            right: 30px;
-        }
-    }
-
-    /* Floating QR button styling */
-    #qrFloatingBtn {
-        position: fixed;
-        bottom: 140px;
-        z-index: 99999;
-        background-color: rgba(0, 105, 143, 0.9);
-        color: white;
-        border: none;
-        outline: none;
-        cursor: pointer;
-        padding: 12px;
-        border-radius: 50%;
-        box-shadow: 0 4px 10px rgba(0,0,0,0.3);
-        transition: transform 0.2s, background-color 0.3s, box-shadow 0.3s;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 48px;
-        height: 48px;
-    }
-    html[dir="rtl"] #qrFloatingBtn {
-        left: 20px;
-    }
-    html[dir="ltr"] #qrFloatingBtn,
-    html:not([dir]) #qrFloatingBtn {
-        right: 20px;
-    }
-    #qrFloatingBtn:hover {
-        background-color: rgba(0, 80, 112, 1);
-        transform: scale(1.1);
-        box-shadow: 0 6px 15px rgba(0,0,0,0.4);
-    }
-    @media (min-width: 768px) {
-        #qrFloatingBtn {
-            bottom: 100px;
-        }
-        html[dir="rtl"] #qrFloatingBtn {
-            left: 30px;
-        }
-        html[dir="ltr"] #qrFloatingBtn,
-        html:not([dir]) #qrFloatingBtn {
             right: 30px;
         }
     }
@@ -312,24 +255,20 @@
 
     // Floating QR Logic
     document.addEventListener('DOMContentLoaded', function() {
-        const qrFloatingBtn = document.getElementById('qrFloatingBtn');
         const qrModal = document.getElementById('qrModal');
         const qrCloseBtn = document.querySelector('.qr-close-btn');
         const qrDownloadBtn = document.getElementById('qrDownloadBtn');
         const container = document.getElementById('qrCanvasContainer');
-        let qrGenerated = false;
 
-        // Open modal
-        qrFloatingBtn.addEventListener('click', function() {
+        // Opened from the schedule's "Download and share" menu. Drawn each time,
+        // because the page address changes with the filters.
+        window.openPageQrModal = function() {
             qrModal.style.display = 'flex';
             setTimeout(() => {
                 qrModal.classList.add('show');
             }, 10);
-            
-            if (!qrGenerated) {
-                generateQRCode();
-            }
-        });
+            generateQRCode();
+        };
 
         // Close modal
         function closeModal() {
@@ -394,11 +333,9 @@
                     
                     // Draw the logo image
                     ctx.drawImage(logo, x, y, logoSize, logoSize);
-                    qrGenerated = true;
                 };
                 logo.onerror = function() {
                     console.error('Logo image failed to load.');
-                    qrGenerated = true;
                 };
                 logo.src = "{{ asset('assets/images/na-logo-qr.jpg') }}";
             }, 150);

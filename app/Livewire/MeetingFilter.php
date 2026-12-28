@@ -5,7 +5,6 @@ namespace App\Livewire;
 use App\Models\City;
 use App\Models\Day;
 use App\Models\Group;
-use App\Models\Meeting;
 use App\Models\Neighborhood;
 use App\Models\ServiceBody;
 use App\Services\MeetingFilterService;
@@ -116,6 +115,9 @@ class MeetingFilter extends Component
         $this->englishOnly = false;
         $this->businessMeetingsOnly = false;
         $this->recurrence = 'weekly';
+
+        // Back to the plain address, so a bookmark opens on its own day, not this one.
+        $this->js("setTimeout(() => window.history.replaceState(window.history.state, '', window.location.pathname))");
     }
 
     /**
@@ -191,127 +193,79 @@ class MeetingFilter extends Component
         }
     }
 
-    public function updatedVirtualOnly($value)
+    /** Online meetings have no city or area, so choosing Online drops both. */
+    public function setFormat(string $format)
     {
-        if ($value) {
-            $this->englishOnly = false;
-            $this->businessMeetingsOnly = false;
+        $this->virtualOnly = $format === 'online';
+
+        if ($this->virtualOnly) {
+            $this->city = '';
+            $this->neighborhood = '';
         }
     }
 
-    public function updatedEnglishOnly($value)
-    {
-        if ($value) {
-            $this->virtualOnly = false;
-            $this->businessMeetingsOnly = false;
-        }
-    }
-
+    /** Business meetings are monthly, so today alone would usually be empty. */
     public function updatedBusinessMeetingsOnly($value)
     {
         if ($value) {
-            $this->virtualOnly = false;
-            $this->englishOnly = false;
             $this->day = self::ALL_DAYS;
         }
     }
 
     public function toggleVirtualOnly()
     {
-        $this->virtualOnly = ! $this->virtualOnly;
-        if ($this->virtualOnly) {
-            $this->englishOnly = false;
-            $this->businessMeetingsOnly = false;
-        }
+        $this->setFormat($this->virtualOnly ? 'in-person' : 'online');
     }
 
     public function toggleEnglishOnly()
     {
         $this->englishOnly = ! $this->englishOnly;
-        if ($this->englishOnly) {
-            $this->virtualOnly = false;
-            $this->businessMeetingsOnly = false;
-        }
     }
 
     public function toggleBusinessMeetingsOnly()
     {
         $this->businessMeetingsOnly = ! $this->businessMeetingsOnly;
-        if ($this->businessMeetingsOnly) {
-            $this->virtualOnly = false;
-            $this->englishOnly = false;
-            $this->day = self::ALL_DAYS;
-        }
+        $this->updatedBusinessMeetingsOnly($this->businessMeetingsOnly);
     }
 
-    public function updatedCity($value)
+    /** Filters add up. A new city only drops an area or group that isn't in it. */
+    public function updatedCity()
     {
-        if ($value !== '') {
-            $this->day = self::ALL_DAYS;
-            $this->serviceBody = '';
+        $this->sanitizeInput();
+
+        if ($this->city === '') {
+            return;
+        }
+
+        $inCity = fn ($q) => $this->whereNamed($q, $this->city);
+
+        if ($this->neighborhood !== '' && ! $this->whereNamed(Neighborhood::query(), $this->neighborhood)->whereHas('city', $inCity)->exists()) {
             $this->neighborhood = '';
-            $this->group = '';
-            $this->type = '';
-            $this->search = '';
-            $this->virtualOnly = false;
-            $this->englishOnly = false;
-            $this->businessMeetingsOnly = false;
-            $this->recurrence = 'weekly';
-        } else {
-            // When City changes, clear the neighborhood since the available list changes
-            $this->neighborhood = '';
+        }
+
+        if ($this->group !== '' && ! $this->whereNamed(Group::query(), $this->group)->whereHas('neighborhood.city', $inCity)->exists()) {
             $this->group = '';
         }
     }
 
-    public function updatedNeighborhood($value)
+    public function updatedNeighborhood()
     {
-        if ($value !== '') {
-            $this->day = self::ALL_DAYS;
-            $this->serviceBody = '';
-            $this->city = '';
-            $this->group = '';
-            $this->type = '';
-            $this->search = '';
-            $this->virtualOnly = false;
-            $this->englishOnly = false;
-            $this->businessMeetingsOnly = false;
-            $this->recurrence = 'weekly';
-        } else {
+        $this->sanitizeInput();
+
+        if ($this->neighborhood === '' || $this->group === '') {
+            return;
+        }
+
+        $inArea = fn ($q) => $this->whereNamed($q, $this->neighborhood);
+
+        if (! $this->whereNamed(Group::query(), $this->group)->whereHas('neighborhood', $inArea)->exists()) {
             $this->group = '';
         }
     }
 
-    public function updatedGroup($value)
+    private function whereNamed($query, string $name)
     {
-        if ($value !== '') {
-            $this->day = self::ALL_DAYS;
-            $this->serviceBody = '';
-            $this->city = '';
-            $this->neighborhood = '';
-            $this->type = '';
-            $this->search = '';
-            $this->virtualOnly = false;
-            $this->englishOnly = false;
-            $this->businessMeetingsOnly = false;
-            $this->recurrence = 'weekly';
-        }
-    }
-
-    public function updatedServiceBody($value)
-    {
-        if ($value !== '') {
-            $this->day = self::ALL_DAYS;
-            $this->group = '';
-            $this->city = '';
-            $this->neighborhood = '';
-            $this->type = '';
-            $this->search = '';
-            $this->virtualOnly = false;
-            $this->englishOnly = false;
-            $this->businessMeetingsOnly = false;
-            $this->recurrence = 'weekly';
-        }
+        return $query->where(fn ($q) => $q->where('ar_name', $name)->orWhere('en_name', $name));
     }
 
     public function render(MeetingFilterService $filterService)
@@ -380,29 +334,6 @@ class MeetingFilter extends Component
                 ->get();
         });
 
-        $openCount = Cache::remember('meetings_filter_open_count', 3600, function () {
-            return Meeting::where('type', 'open')->notMonthlyRecurrent()->count();
-        });
-
-        $closedCount = Cache::remember('meetings_filter_closed_count', 3600, function () {
-            return Meeting::where('type', 'closed')->notMonthlyRecurrent()->count();
-        });
-
-        $onlineCount = Cache::remember('meetings_filter_online_count', 3600, function () {
-            return Meeting::where(function ($bigQ) {
-                $bigQ->whereHas('group', function ($q) {
-                    $q->whereIn('group_type', ['اونلاين', 'اون لاين', 'online'])
-                        ->where(function ($sub) {
-                            $sub->whereNull('location')
-                                ->orWhere(function ($sub2) {
-                                    $sub2->where('location', 'not like', '%map%')
-                                        ->where('location', 'not like', '%goo.gl%');
-                                });
-                        });
-                })->orWhereNotNull('direct_online_group_id');
-            })->notMonthlyRecurrent()->count();
-        });
-
         $filters = [
             'day' => $this->day,
             'serviceBody' => $this->serviceBody,
@@ -421,6 +352,21 @@ class MeetingFilter extends Component
         $meetings = $filterService->filterMeetings($filters)
             ->sortBy([['day_id', 'asc'], ['start_time', 'asc']])
             ->values();
+
+        // When nothing matches, only offer a way out that has meetings behind it.
+        $allDaysCount = $onlineCount = 0;
+        if ($meetings->isEmpty()) {
+            if ($this->day !== self::ALL_DAYS) {
+                $allDaysCount = $filterService->filterMeetings(['day' => self::ALL_DAYS] + $filters)->count();
+            }
+            if (! $this->virtualOnly) {
+                $onlineCount = $filterService->filterMeetings(['virtualOnly' => true, 'city' => '', 'neighborhood' => ''] + $filters)->count();
+            }
+        }
+
+        // The week starts on today, so the next days come first.
+        $todayIndex = (int) $days->search(fn ($d) => $d->en_name === now()->format('l'));
+        $days = $days->slice($todayIndex)->concat($days->slice(0, $todayIndex))->values();
 
         $recurrences = collect([
             (object) ['id' => 'weekly', 'en_name' => 'Weekly Meetings', 'ar_name' => 'اجتماعات أسبوعية'],
@@ -451,8 +397,8 @@ class MeetingFilter extends Component
             'groups' => $groups,
             'cities' => $cities,
             'neighborhoods' => $neighborhoods,
-            'openCount' => $openCount,
-            'closedCount' => $closedCount,
+            'todayName' => $this->todayName(),
+            'allDaysCount' => $allDaysCount,
             'onlineCount' => $onlineCount,
             'recurrences' => $recurrences,
         ]);

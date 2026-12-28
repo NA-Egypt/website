@@ -256,8 +256,8 @@ $isFirstCardAcrossSections = true;
     @foreach($sortedSections as $section)
         <div class="city-section mb-5" wire:key="city-section-{{ $section->id }}">
             <!-- Glassmorphic Section Header -->
-            <div class="card mb-4 border-0 shadow-sm rounded-4 overflow-hidden" @if($loop->first) id="tour-city-section" @endif style="background: rgba(255, 255, 255, 0.85) !important; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(13, 110, 253, 0.15) !important;">
-                <div class="card-body py-3 px-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div class="card mb-3 border-0 shadow-sm rounded-4 overflow-hidden" @if($loop->first) id="tour-city-section" @endif style="background: rgba(255, 255, 255, 0.85) !important; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(13, 110, 253, 0.15) !important;">
+                <div class="card-body py-2 px-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
                     <h4 class="mb-0 fw-bold text-primary d-flex align-items-center gap-2">
                         @if($section->isOnline)
                             <x-fas-video style="width:20px; height:20px;" class="text-success" />
@@ -266,9 +266,9 @@ $isFirstCardAcrossSections = true;
                         @endif
                         <span>{{ $section->name }}</span>
                     </h4>
-                    <span class="badge bg-primary rounded-pill px-3 py-2 fs-6 shadow-sm d-inline-flex align-items-center gap-1">
+                    <span class="badge bg-primary rounded-pill px-3 py-1 fs-6 shadow-sm d-inline-flex align-items-center gap-1">
                         <x-fas-calendar-alt style="width:14px; height:14px;" />
-                        <span>{{ $section->count }} {{ __('messages.Meetings') }}</span>
+                        <span>{{ trans_choice('messages.schedule_count', $section->count) }}</span>
                     </span>
                 </div>
             </div>

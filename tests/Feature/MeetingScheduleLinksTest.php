@@ -122,7 +122,7 @@ class MeetingScheduleLinksTest extends TestCase
 
     public function test_choosing_today_in_a_city_keeps_the_day_in_the_address(): void
     {
-        $page = $this->open()->set('city', 'Cairo')->assertSet('day', 'all')->set('day', $this->today->en_name);
+        $page = $this->open()->set('city', 'Cairo')->assertSet('day', $this->today->en_name);
 
         $this->assertStringContainsString("searchParams.set('day'", json_encode($page->effects['xjs'] ?? [], JSON_UNESCAPED_SLASHES));
     }
@@ -159,5 +159,78 @@ class MeetingScheduleLinksTest extends TestCase
         $ids = $this->getJson('/api/v1/meetings?day='.$this->today->en_name)->assertOk()->json('data.*.id');
 
         $this->assertSame([1, 2], $ids);
+    }
+
+    public function test_filters_add_up_instead_of_clearing_each_other(): void
+    {
+        $page = $this->open()
+            ->set('type', 'closed')
+            ->set('city', 'Cairo')
+            ->set('neighborhood', 'Nasr City')
+            ->set('group', 'Hope')
+            ->set('serviceBody', 'Cairo Area')
+            ->assertSet('day', $this->today->en_name)
+            ->assertSet('type', 'closed')
+            ->assertSet('city', 'Cairo')
+            ->assertSet('neighborhood', 'Nasr City')
+            ->assertSet('group', 'Hope');
+
+        $this->assertSame([2, 1], $this->ids($page));
+    }
+
+    public function test_a_new_city_drops_only_the_area_and_group_outside_it(): void
+    {
+        City::forceCreate(['id' => 2, 'en_name' => 'Giza', 'ar_name' => 'الجيزة']);
+
+        $page = $this->open()->set('type', 'closed')->set('neighborhood', 'Nasr City')->set('group', 'Hope');
+
+        $page->set('city', 'Cairo')->assertSet('neighborhood', 'Nasr City')->assertSet('group', 'Hope');
+        $page->set('city', 'Giza')->assertSet('neighborhood', '')->assertSet('group', '')->assertSet('type', 'closed');
+    }
+
+    public function test_choosing_online_drops_the_place_and_keeps_the_day(): void
+    {
+        $page = $this->open()->set('city', 'Cairo')->call('setFormat', 'online')
+            ->assertSet('city', '')
+            ->assertSet('day', $this->today->en_name);
+
+        $this->assertSame([4], $this->ids($page));
+        $this->assertSame([2, 1], $this->ids($page->call('setFormat', 'in-person')));
+    }
+
+    public function test_an_empty_result_only_offers_choices_that_have_meetings(): void
+    {
+        Meeting::whereIn('id', [1, 2])->delete();
+
+        $this->open()->set('group', 'Hope')
+            ->assertSee(__('messages.schedule_show_all_days').' (1)')
+            ->assertDontSee(__('messages.schedule_show_online').' (');
+
+        $this->open()
+            ->assertSee(__('messages.schedule_show_online').' (1)')
+            ->call('setFormat', 'online')
+            ->assertDontSeeHtml('class="ms-empty"');
+
+        $this->open()->set('search', 'zzzz')
+            ->assertDontSee(__('messages.schedule_show_all_days').' (')
+            ->assertSee(__('messages.schedule_clear_all'));
+    }
+
+    public function test_the_day_row_starts_on_today(): void
+    {
+        $days = $this->open()->viewData('days');
+
+        $this->assertCount(7, $days);
+        $this->assertSame($this->today->id, $days->first()->id);
+    }
+
+    public function test_result_counts_read_naturally_in_arabic(): void
+    {
+        $count = fn (int $n) => trans_choice('messages.schedule_count', $n, [], 'ar');
+
+        $this->assertSame(
+            ['لا توجد اجتماعات', 'اجتماع واحد', 'اجتماعان', '3 اجتماعات', '30 اجتماعًا'],
+            array_map($count, [0, 1, 2, 3, 30])
+        );
     }
 }
