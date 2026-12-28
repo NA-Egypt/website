@@ -73,7 +73,7 @@
             margin-bottom: 20px;
             border: 1px solid #ffeeba;
         }
-        button {
+        #educationSurveyForm button {
             background-color: #0056b3;
             color: white;
             padding: 12px 20px;
@@ -84,7 +84,7 @@
             width: 100%;
             transition: background-color 0.3s;
         }
-        button:hover {
+        #educationSurveyForm button:hover {
             background-color: #003d7a;
         }
         .hidden {
