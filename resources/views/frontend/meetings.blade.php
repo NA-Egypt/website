@@ -69,6 +69,8 @@
     </div>
 </dialog>
 
+<x-frontend.zoom-phone-guide />
+
 <style>
     #scrollToTopBtn {
         position: fixed;

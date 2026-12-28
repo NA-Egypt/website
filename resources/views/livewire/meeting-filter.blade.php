@@ -63,6 +63,8 @@
         .meeting-schedule .ms-share-menu { position: absolute; z-index: 30; inset-inline-end: 0; top: 100%; min-width: 250px; background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; box-shadow: 0 10px 25px rgb(15 23 42 / .15); padding: 6px; }
         .meeting-schedule .ms-share-menu :is(a, button) { width: 100%; min-height: 44px; display: flex; align-items: center; gap: 12px; padding: 8px 12px; border: 0; border-radius: 8px; background: none; color: #1e293b; font-weight: 600; text-decoration: none; text-align: start; }
         .meeting-schedule .ms-share-menu :is(a, button):hover { background: #f1f5f9; }
+        .meeting-schedule .ms-zoom { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; margin-bottom: 10px; padding: 8px 14px; border: 2px solid #00698f; border-radius: 12px; background: #fff; color: #00587a; text-align: start; line-height: 1.5; }
+        .meeting-schedule .ms-zoom i { font-size: 1.4rem; }
         .meeting-schedule .ms-hint { background: #eef7fa; border-inline-start: 4px solid #00698f; border-radius: 10px; padding: 10px 14px; font-size: .9rem; line-height: 1.6; margin-bottom: 14px; }
         .meeting-schedule .ms-empty { text-align: center; padding: 32px 16px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; }
         .meeting-schedule .ms-empty h2 { font-size: 1.15rem; font-weight: 800; margin-bottom: 16px; }
@@ -231,6 +233,10 @@
     <div wire:ignore wire:key="type-explainer"><x-frontend.meeting-type-explainer /></div>
 
     @if($online)
+        <button type="button" class="ms-zoom" data-zoom-guide wire:key="zoom-guide" onclick="window.openZoomGuide()">
+            <i class="bi bi-phone" aria-hidden="true"></i>
+            <span><strong>{{ __('messages.zoom_guide_open') }}</strong> {{ __('messages.zoom_guide_open_detail') }}</span>
+        </button>
         <div class="ms-hint" id="virtual-meetings-hint" wire:key="virtual-hint">
             <strong>{{ __('messages.virtual_meetings_hint_title') }}</strong>
             <div>{{ __('messages.virtual_meetings_hint') }}</div>

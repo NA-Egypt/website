@@ -61,7 +61,7 @@ class MeetingTypeExplainerTest extends TestCase
                 ->assertDontSee('messages.schedule_');
 
             // Real dialogs: the browser handles Esc, Tab and returning focus.
-            $this->assertSame(2, substr_count($page->getContent(), '<dialog '));
+            $this->assertSame(3, substr_count($page->getContent(), '<dialog '));
         }
     }
 
