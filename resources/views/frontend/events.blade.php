@@ -77,8 +77,10 @@
                         <a class="ev-btn" href="{{ request()->fullUrlWithQuery(['view' => 'meetings']) }}" data-view-link="meetings">{{ __('messages.events_see_meetings') }}</a>
                     @endif
                 </div>
+                <x-frontend.event-follow />
             @else
                 <x-frontend.event-card :event="$activities->first()" :can-edit="$canManageAllEvents || ($canCreateEvent && (int) $activities->first()->user_id === (int) auth()->id())" next-up />
+                <x-frontend.event-follow />
 
                 @foreach($activities->skip(1)->groupBy(fn ($event) => $event->start->format('Y-m')) as $monthEvents)
                     <div class="ev-month">

@@ -14,10 +14,22 @@ class EventCalendarExport
 {
     /**
      * @param  iterable<CalendarEvent>  $occurrences
+     * @param  string|null  $feedName  Set for a calendar people subscribe to; apps then check it for changes
      */
-    public function ics(iterable $occurrences): string
+    public function ics(iterable $occurrences, ?string $feedName = null): string
     {
         $lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//NA Egypt//Events//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+
+        if ($feedName) {
+            // The X- lines say the same as the standard ones, for Google and Outlook
+            array_push($lines,
+                'NAME:'.$this->escape($feedName),
+                'X-WR-CALNAME:'.$this->escape($feedName),
+                'X-WR-TIMEZONE:Africa/Cairo',
+                'REFRESH-INTERVAL;VALUE=DURATION:PT6H',
+                'X-PUBLISHED-TTL:PT6H',
+            );
+        }
 
         foreach ($occurrences as $event) {
             $show = new EventPresenter($event);

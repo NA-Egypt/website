@@ -85,6 +85,10 @@
             @endif
         </article>
 
+        @if($isActivity)
+            <x-frontend.event-follow />
+        @endif
+
         @if($otherDates->isNotEmpty())
             <section class="ev-later">
                 <h2>{{ __('messages.events_other_dates') }}</h2>

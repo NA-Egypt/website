@@ -87,4 +87,19 @@ class EventOccurrences
             ->take($limit)
             ->values();
     }
+
+    /**
+     * Every activity date for people who subscribed: a year ahead, and three
+     * months back so an event does not vanish from their calendar once it ends.
+     *
+     * @return Collection<int, CalendarEvent>
+     */
+    public function activityFeed(): Collection
+    {
+        $to = now()->addYear();
+        $activities = CalendarEvent::where('start', '<=', $to)->get()
+            ->filter(fn (CalendarEvent $event) => $event->isActivity());
+
+        return $this->expand($activities, today()->subMonths(3), $to);
+    }
 }

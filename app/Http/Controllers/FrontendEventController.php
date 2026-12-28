@@ -64,6 +64,22 @@ class FrontendEventController extends Controller
         ]);
     }
 
+    /**
+     * The calendar people subscribe to once. Built fresh each time, so a change
+     * is there on the next check; unchanged calendars get a short "304" answer.
+     */
+    public function feed(Request $request, EventOccurrences $occurrences, EventCalendarExport $export)
+    {
+        $response = response($export->ics($occurrences->activityFeed(), __('messages.events_feed_name')), 200, [
+            'Content-Type' => 'text/calendar; charset=utf-8',
+            'Content-Disposition' => 'inline; filename="na-egypt-activities.ics"',
+        ]);
+        $response->setEtag(md5($response->getContent()));
+        $response->isNotModified($request);
+
+        return $response;
+    }
+
     private function occurrenceOn(CalendarEvent $event, string $date, EventOccurrences $occurrences): ?CalendarEvent
     {
         [$year, $month, $day] = array_map('intval', explode('-', $date));

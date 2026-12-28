@@ -711,6 +711,7 @@ Route::group(
         })->name('frontend.app');
 
         Route::get('/events', [FrontendEventController::class, 'index'])->name('frontend.events');
+        Route::get('/events/feed.ics', [FrontendEventController::class, 'feed'])->name('frontend.events.feed');
         Route::get('/events/{calendarEvent}/{date?}', [FrontendEventController::class, 'show'])
             ->whereNumber('calendarEvent')->where('date', '\d{4}-\d{2}-\d{2}')->name('frontend.events.show');
         Route::get('/events/{calendarEvent}/{date}/calendar.ics', [FrontendEventController::class, 'ics'])
