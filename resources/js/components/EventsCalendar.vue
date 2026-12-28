@@ -305,6 +305,10 @@
         </h3>
 
         <form @submit.prevent="saveForm" class="calendar-form">
+          <p v-if="form.id && originalRecurrence !== 'once'" class="series-note">
+            🔄 {{ isRtl ? 'هذا حدث متكرر: تنطبق التعديلات على جميع مواعيده.' : 'This event repeats: changes apply to every date in the series.' }}
+          </p>
+
           <div class="form-group">
             <label class="form-label">{{ isRtl ? 'العنوان' : 'Title' }} *</label>
             <input v-model="form.title" type="text" required class="form-control" />
@@ -514,6 +518,7 @@ export default {
       organizerSearchQuery: '',
       colorPresets: ['#00698f', '#28a745', '#dc3545', '#fd7e14', '#6f42c1', '#17a2b8'],
       formRecurrenceSelect: 'once',
+      originalRecurrence: 'once',
       form: {
         id: null,
         title: '',
@@ -868,22 +873,15 @@ export default {
       this.activeViewModal = false;
       this.organizerDropdownOpen = false;
       this.organizerSearchQuery = '';
-      const formatDTLocal = (str) => {
-        if (!str) return '';
-        const d = new Date(str);
-        const y = d.getFullYear();
-        const m = String(d.getMonth() + 1).padStart(2, '0');
-        const day = String(d.getDate()).padStart(2, '0');
-        const h = String(d.getHours()).padStart(2, '0');
-        const min = String(d.getMinutes()).padStart(2, '0');
-        return `${y}-${m}-${day}T${h}:${min}`;
-      };
+      // The series' own dates, not this occurrence's: saving those would move the
+      // whole series. The text is already Cairo time, so cut it, don't convert it.
+      const formatDTLocal = (str) => (str || '').slice(0, 16);
 
       this.form = {
         id: ev.id,
         title: ev.title,
-        start: formatDTLocal(ev.start),
-        end: formatDTLocal(ev.end),
+        start: formatDTLocal(ev.series_start || ev.start),
+        end: formatDTLocal(ev.series_end || ev.end),
         description: ev.description || '',
         color: ev.color || '#00698f',
         organizer: ev.organizer || this.defaultOrganizer || '',
@@ -893,6 +891,7 @@ export default {
         is_hero: Boolean(ev.is_hero)
       };
       this.formRecurrenceSelect = (ev.recurrence && ev.recurrence[0]) ? ev.recurrence[0] : 'once';
+      this.originalRecurrence = this.formRecurrenceSelect;
       this.activeFormModal = true;
     },
     async saveForm() {
@@ -906,6 +905,11 @@ export default {
         const isEdit = Boolean(this.form.id);
         const url = isEdit ? `${this.storeUrl}/${this.form.id}` : this.storeUrl;
         const method = isEdit ? 'PUT' : 'POST';
+        const payload = { ...this.form };
+        // Leave the repeat pattern alone unless it was changed here
+        if (isEdit && this.formRecurrenceSelect === this.originalRecurrence) {
+          delete payload.recurrence;
+        }
 
         const res = await fetch(url, {
           method,
@@ -914,7 +918,7 @@ export default {
             'Accept': 'application/json',
             'X-CSRF-TOKEN': token || ''
           },
-          body: JSON.stringify(this.form)
+          body: JSON.stringify(payload)
         });
 
         if (res.ok) {
@@ -1103,6 +1107,15 @@ export default {
   height: 16px;
 }
 
+.series-note {
+  margin: 0 0 1rem;
+  padding: 0.625rem 0.875rem;
+  border-radius: 0.75rem;
+  background: #f0f9ff;
+  color: #075985;
+  font-size: 0.875rem;
+}
+
 /* Month Grid */
 .month-view-container {
   border: 1px solid #f3f4f6;
@@ -1115,7 +1128,7 @@ export default {
 
 .weekday-header-grid {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   background: #f9fafb;
   border-bottom: 1px solid #e5e7eb;
   text-align: center;
@@ -1127,7 +1140,7 @@ export default {
 
 .month-days-grid {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   auto-rows: 1fr;
   grid-auto-rows: 1fr;
   flex: 1;
@@ -1246,7 +1259,7 @@ export default {
 
 .week-header-grid {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   background: #f9fafb;
   border-bottom: 1px solid #e5e7eb;
   text-align: center;
@@ -1271,7 +1284,7 @@ export default {
 
 .week-body-grid {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   min-height: 450px;
 }
 

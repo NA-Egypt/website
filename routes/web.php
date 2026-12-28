@@ -71,6 +71,7 @@ use App\Models\Meeting;
 use App\Models\Neighborhood;
 use App\Models\ServiceBody;
 use App\Models\ServiceCommittee;
+use App\Services\EventOccurrences;
 use App\Services\JftService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\App;
@@ -675,12 +676,16 @@ Route::group(
             });
 
             $announcements = Cache::remember('frontend_home_announcements', 1800, function () {
-                return CalendarEvent::orderBy('start', 'desc')->take(3)->get();
+                return app(EventOccurrences::class)->upcomingActivities(3);
             });
 
             $heroEvent = Cache::remember('frontend_home_hero_event', 1800, function () {
                 return CalendarEvent::where('is_hero', true)->latest('updated_at')->first();
             });
+            // Checked outside the cache so the banner goes as soon as the event is over
+            if ($heroEvent?->hasEnded()) {
+                $heroEvent = null;
+            }
 
             return view('frontend.home', compact('homeStats', 'jftContent', 'jftReading', 'cities', 'days', 'previewMeetings', 'announcements', 'heroEvent', 'locations', 'allMeetingsJson'));
         })->name('frontend.home');

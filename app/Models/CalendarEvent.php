@@ -69,6 +69,27 @@ class CalendarEvent extends Model
         return $this->belongsTo(User::class);
     }
 
+    public function isRecurring(): bool
+    {
+        return ! empty($this->recurrence) && ! in_array('once', $this->recurrence);
+    }
+
+    /**
+     * Activities are one-time or featured events; the rest are routine service meetings.
+     */
+    public function isActivity(): bool
+    {
+        return $this->is_featured || ! $this->isRecurring();
+    }
+
+    /**
+     * A one-time event whose end has passed. A series has no end date.
+     */
+    public function hasEnded(): bool
+    {
+        return ! $this->isRecurring() && $this->end && $this->end->isPast();
+    }
+
     // Accessor for Formatted Recurrence
     public function getFormattedRecurrenceAttribute()
     {

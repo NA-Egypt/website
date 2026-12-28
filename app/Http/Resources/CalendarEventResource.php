@@ -19,6 +19,10 @@ class CalendarEventResource extends JsonResource
             'title' => $this->title,
             'start' => $this->start ? $this->start->toIso8601String() : null,
             'end' => $this->end ? $this->end->toIso8601String() : null,
+            // The dates the series was saved with: edit forms must use these, because
+            // start/end above are those of one occurrence.
+            'series_start' => $this->resource->getOriginal('start')?->toIso8601String(),
+            'series_end' => $this->resource->getOriginal('end')?->toIso8601String(),
             'description' => $this->description,
             'user_id' => $this->user_id,
             'color' => $this->color ?? '#00698f',

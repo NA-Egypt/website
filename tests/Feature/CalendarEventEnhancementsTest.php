@@ -249,12 +249,12 @@ class CalendarEventEnhancementsTest extends TestCase
         $responseEmpty->assertDontSee('id="homepage-hero-event-banner"', false);
         $responseEmpty->assertDontSee('المؤتمر السنوي لزمالة المدمنين المجهولين بمصر (مسار يجمعنا)');
 
-        // Create a hero event (even in the past, it stays until unchecked)
+        // Create a hero event
         $hero = CalendarEvent::create([
             'title' => 'المؤتمر السنوي الحادي والثلاثون بمدينة الإسكندرية',
             'description' => 'وصف المؤتمر السنوي في الإسكندرية',
-            'start' => Carbon::now()->subDays(5),
-            'end' => Carbon::now()->subDays(2),
+            'start' => Carbon::now()->addDays(2),
+            'end' => Carbon::now()->addDays(5),
             'organizer' => 'لجنة خدمة إقليم مصر',
             'location' => 'https://maps.app.goo.gl/AlexandriaConventionVenue',
             'color' => '#00698f',

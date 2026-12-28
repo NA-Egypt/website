@@ -3573,4 +3573,5 @@ return [
     'schedule_tour_place_desc' => 'Pick a city, then an area. Other choices are under More.',
     'schedule_tour_share' => 'Download and share',
     'schedule_tour_share_desc' => 'Download the schedule, or show a QR code for this page.',
+    'event_series_edit_note' => 'This event repeats: changes apply to every date in the series.',
 ];

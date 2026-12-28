@@ -33,8 +33,9 @@ trait EventRecurrenceTrait
             return [];
         }
 
-        // We only generate instances up to $windowEndDt or up to 2 years from baseStart (safety limit)
-        $limitDate = min($windowEndDt->copy(), $baseStart->copy()->addYears(2));
+        // A series runs until it is deleted, whatever its age. The window comes from the
+        // request, so cap its length (the calendar asks for just under 4 years).
+        $limitDate = min($windowEndDt->copy(), $windowStartDt->copy()->addYears(4));
 
         if (in_array('monthly', $recurrences)) {
             $current = $baseStart->copy();

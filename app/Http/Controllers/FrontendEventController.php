@@ -3,13 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\CalendarEvent;
-use App\Traits\EventRecurrenceTrait;
+use App\Services\EventOccurrences;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
 
 class FrontendEventController extends Controller
 {
-    use EventRecurrenceTrait;
+    public function __construct(private EventOccurrences $occurrences) {}
 
     public function index()
     {
@@ -22,29 +22,8 @@ class FrontendEventController extends Controller
 
             $baseEvents = CalendarEvent::where('start', '<=', $windowEnd)->get();
 
-            $expandedEvents = collect();
-
-            foreach ($baseEvents as $event) {
-                $instances = $this->generateOccurrences($event, $windowStart, $windowEnd);
-                foreach ($instances as $instance) {
-                    // Clone the event for display
-                    $clonedEvent = clone $event;
-                    $clonedEvent->start = $instance['start'];
-                    $clonedEvent->end = $instance['end'];
-                    $expandedEvents->push($clonedEvent);
-                }
-            }
-
-            // Sort by featured status first (featured events on top), then by start date
-            $expandedEvents = $expandedEvents->sort(function ($a, $b) {
-                $aFeatured = $a->is_featured ? 1 : 0;
-                $bFeatured = $b->is_featured ? 1 : 0;
-                if ($aFeatured !== $bFeatured) {
-                    return $bFeatured <=> $aFeatured;
-                }
-
-                return $a->start <=> $b->start;
-            })->values();
+            // By date only: featured events get a badge, not a place out of order
+            $expandedEvents = $this->occurrences->expand($baseEvents, $windowStart, $windowEnd);
 
             $events = $expandedEvents->groupBy(function ($event) {
                 return Carbon::parse($event->start)->translatedFormat('F Y');
@@ -56,6 +35,8 @@ class FrontendEventController extends Controller
                     'title' => $event->title,
                     'start' => $event->start->toIso8601String(),
                     'end' => $event->end->toIso8601String(),
+                    'series_start' => $event->getOriginal('start')->toIso8601String(),
+                    'series_end' => $event->getOriginal('end')->toIso8601String(),
                     'color' => $event->color ?? '#00698f',
                     'description' => $event->description,
                     'organizer' => $event->organizer,

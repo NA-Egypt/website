@@ -160,7 +160,10 @@
                                                                     </button>
                                                                     <ul class="dropdown-menu dropdown-menu-end shadow-sm rounded-3 border-0">
                                                                         <li>
-                                                                            <button type="button" class="dropdown-item text-primary small d-flex align-items-center gap-2" onclick="editEventInBlade({{ json_encode($event) }})">
+                                                                            <button type="button" class="dropdown-item text-primary small d-flex align-items-center gap-2" onclick="editEventInBlade({{ json_encode(array_merge($event->toArray(), [
+                                                                                    'series_start' => $event->getOriginal('start')->toIso8601String(),
+                                                                                    'series_end' => $event->getOriginal('end')->toIso8601String(),
+                                                                                ])) }})">
                                                                                 <i class="bi bi-pencil"></i>
                                                                                 <span>{{ __('messages.Edit') ?? 'Edit' }}</span>
                                                                             </button>
@@ -234,10 +237,10 @@
                         data-fetch-url="{{ route('web-calendar-events.index') }}"
                         data-store-url="{{ route('web-calendar-events.store') }}"
                         data-locale="{{ app()->getLocale() }}"
-                        data-initial-events='{!! $allEventsJSON ?? "[]" !!}'
+                        data-initial-events="{{ $allEventsJSON ?? '[]' }}"
                         data-organizer-groups='@json($organizerGroups ?? [])'
                         data-default-organizer="{{ $defaultOrganizer ?? '' }}"
-                        @if($canCreateEvent) data-can-create @endif
+                        @if($canCreateEvent) data-can-create data-csrf-token="{{ csrf_token() }}" @endif
                         @if($canManageAllEvents) data-can-manage @endif
                         @if(auth()->check()) data-user-id="{{ auth()->id() }}" @endif
                         class="w-100"
@@ -332,6 +335,11 @@
                                         <option value="weekly">{{ __('messages.Weekly') ?? 'Weekly' }}</option>
                                         <option value="monthly">{{ __('messages.Monthly (Same Date)') ?? 'Monthly' }}</option>
                                         <option value="every_two_months">{{ __('messages.Every Two Months') ?? 'Every Two Months' }}</option>
+                                        <option value="1st">{{ __('messages.1st') }}</option>
+                                        <option value="2nd">{{ __('messages.2nd') }}</option>
+                                        <option value="3rd">{{ __('messages.3rd') }}</option>
+                                        <option value="4th">{{ __('messages.4th') }}</option>
+                                        <option value="last">{{ __('messages.last') }}</option>
                                     </select>
                                 </div>
 
@@ -402,6 +410,10 @@
                                     <input type="text" id="editEventTitle" name="title" required class="form-control rounded-pill border-secondary-subtle px-3">
                                 </div>
 
+                                <div class="col-12 d-none" id="editSeriesNote">
+                                    <p class="small text-secondary mb-0"><i class="bi bi-arrow-repeat me-1"></i>{{ __('messages.event_series_edit_note') }}</p>
+                                </div>
+
                                 <div class="col-12 col-md-6">
                                     <label class="form-label fw-semibold small text-dark">{{ __('messages.Start Date & Time') ?? 'Start Date & Time' }} <span class="text-danger">*</span></label>
                                     <input type="datetime-local" id="editEventStart" name="start" required class="form-control rounded-pill border-secondary-subtle px-3">
@@ -466,6 +478,11 @@
                                         <option value="weekly">{{ __('messages.Weekly') ?? 'Weekly' }}</option>
                                         <option value="monthly">{{ __('messages.Monthly (Same Date)') ?? 'Monthly' }}</option>
                                         <option value="every_two_months">{{ __('messages.Every Two Months') ?? 'Every Two Months' }}</option>
+                                        <option value="1st">{{ __('messages.1st') }}</option>
+                                        <option value="2nd">{{ __('messages.2nd') }}</option>
+                                        <option value="3rd">{{ __('messages.3rd') }}</option>
+                                        <option value="4th">{{ __('messages.4th') }}</option>
+                                        <option value="last">{{ __('messages.last') }}</option>
                                     </select>
                                 </div>
 
@@ -708,7 +725,7 @@
             };
 
             try {
-                var token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+                var token = "{{ csrf_token() }}";
                 var res = await fetch("{{ route('web-calendar-events.store') }}", {
                     method: 'POST',
                     headers: {
@@ -742,19 +759,11 @@
             document.getElementById('editEventId').value = event.id;
             document.getElementById('editEventTitle').value = event.title || '';
 
-            var formatLocal = function(dt) {
-                if (!dt) return '';
-                var d = new Date(dt);
-                var y = d.getFullYear();
-                var m = String(d.getMonth() + 1).padStart(2, '0');
-                var day = String(d.getDate()).padStart(2, '0');
-                var h = String(d.getHours()).padStart(2, '0');
-                var min = String(d.getMinutes()).padStart(2, '0');
-                return `${y}-${m}-${day}T${h}:${min}`;
-            };
-
-            document.getElementById('editEventStart').value = formatLocal(event.start);
-            document.getElementById('editEventEnd').value = formatLocal(event.end);
+            // The series' own dates, not the clicked occurrence's: saving those would move
+            // the whole series. The text is already Cairo time, so cut it rather than
+            // convert it to the browser's zone.
+            document.getElementById('editEventStart').value = event.series_start.slice(0, 16);
+            document.getElementById('editEventEnd').value = event.series_end.slice(0, 16);
             selectBladeOrganizer('edit', event.organizer || "{{ $defaultOrganizer ?? '' }}");
             document.getElementById('editEventLocation').value = event.location || '';
             document.getElementById('editEventColor').value = event.color || '#00698f';
@@ -770,6 +779,10 @@
             } else {
                 document.getElementById('editEventRecurrence').value = 'once';
             }
+            var recurrenceEl = document.getElementById('editEventRecurrence');
+            recurrenceEl.dataset.original = recurrenceEl.value;
+            var isSeries = Array.isArray(event.recurrence) && event.recurrence.length > 0 && !event.recurrence.includes('once');
+            document.getElementById('editSeriesNote').classList.toggle('d-none', !isSeries);
 
             var bsModal = new bootstrap.Modal(modalEl);
             bsModal.show();
@@ -804,8 +817,14 @@
                 is_hero: formData.get('is_hero') === '1'
             };
 
+            // Leave the repeat pattern alone unless it was changed here
+            var recurrenceEl = document.getElementById('editEventRecurrence');
+            if (recurrenceEl.value === recurrenceEl.dataset.original) {
+                delete payload.recurrence;
+            }
+
             try {
-                var token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+                var token = "{{ csrf_token() }}";
                 var res = await fetch(`{{ url('/web-calendar-events') }}/${eventId}`, {
                     method: 'PUT',
                     headers: {
@@ -836,7 +855,7 @@
             if (!confirm("{{ __('messages.confirm_delete_event') ?? 'Are you sure you want to delete this event?' }}")) return;
 
             try {
-                var token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+                var token = "{{ csrf_token() }}";
                 var res = await fetch(`{{ url('/web-calendar-events') }}/${eventId}`, {
                     method: 'DELETE',
                     headers: {

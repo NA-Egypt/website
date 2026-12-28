@@ -3579,4 +3579,5 @@ return [
     'schedule_tour_place_desc' => 'اختر المدينة ثم الحي. ستجد باقي الاختيارات في «المزيد».',
     'schedule_tour_share' => 'تحميل ومشاركة',
     'schedule_tour_share_desc' => 'حمّل الجدول أو اعرض رمز QR لهذه الصفحة.',
+    'event_series_edit_note' => 'هذا حدث متكرر: تنطبق التعديلات على جميع مواعيده.',
 ];
