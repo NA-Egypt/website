@@ -414,75 +414,7 @@
         </div>
     @endif
 
-    <style>
-        .ev-page { width: 100%; max-width: 860px; text-align: start; }
-        .ev-page > * { width: 100%; }
-        .ev-page [hidden] { display: none !important; }
-        .ev-page h2 { text-align: start; font-size: 1.05rem; font-weight: 700; color: #1f2937; margin: 0; }
-        .ev-page :is(a, button, input, summary):focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
-
-        .ev-top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 12px; }
-        .ev-views { display: flex; flex: 1 1 320px; gap: 4px; padding: 4px; border-radius: 14px; background: #e8eef2; }
-        .ev-views a { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 4px 8px; border-radius: 11px; color: #334155; font-weight: 600; font-size: .95rem; text-decoration: none; text-align: center; line-height: 1.2; }
-        .ev-views a:hover { background: #f8fafc; }
-        .ev-views a[aria-current] { background: #00698f; color: #fff; }
-        .ev-count { font-size: .8rem; padding: 0 7px; border-radius: 999px; background: rgba(15, 23, 42, .1); }
-        .ev-views a[aria-current] .ev-count { background: rgba(255, 255, 255, .22); }
-        .ev-add { min-height: 44px; }
-
-        .ev-tools { margin-bottom: 14px; }
-        .ev-search { display: flex; align-items: center; gap: 10px; min-height: 46px; padding-inline: 14px 4px; border: 1px solid #cbd5e1; border-radius: 14px; background: #fff; color: #00698f; }
-        .ev-search:focus-within { border-color: #00698f; box-shadow: 0 0 0 3px rgba(0, 105, 143, .15); }
-        .ev-search input { flex: 1; min-width: 0; height: 44px; border: 0; outline: 0 !important; background: none; color: #1f2937; font-size: 1rem; }
-        .ev-search input::placeholder { color: #64748b; opacity: 1; }
-        .ev-search input::-webkit-search-cancel-button { display: none; }
-        .ev-search button { width: 44px; height: 44px; border: 0; border-radius: 11px; background: none; color: #475569; }
-        .ev-filters { display: flex; flex-wrap: wrap; gap: 0 8px; margin-top: 4px; }
-        .ev-filters button { position: relative; min-height: 44px; padding: 0 14px; border: 0; background: none; color: #334155; font-size: .9rem; font-weight: 600; isolation: isolate; }
-        .ev-filters button::before { content: ""; position: absolute; inset: 5px 0; z-index: -1; border: 1px solid #cbd5e1; border-radius: 999px; background: #fff; }
-        .ev-filters button[aria-pressed="true"] { color: #fff; }
-        .ev-filters button[aria-pressed="true"]::before { background: #00698f; border-color: #00698f; }
-
-        .ev-intro { color: #475569; font-size: .95rem; margin-bottom: 12px; }
-        .ev-month h2 { margin: 22px 0 10px; color: #00698f; }
-
-        .ev-card { position: relative; display: flex; gap: 14px; margin-bottom: 10px; padding: 14px; border: 1px solid #e2e8f0; border-radius: 16px; background: #fff; text-align: start; }
-        .ev-date { flex: 0 0 62px; align-self: flex-start; padding: 6px 2px 8px; border-radius: 12px; background: #e6f2f6; color: #00526f; text-align: center; font-size: .8rem; font-weight: 600; line-height: 1.3; }
-        .ev-date b { display: block; font-size: 1.5rem; line-height: 1.15; }
-        .ev-main { flex: 1; min-width: 0; }
-        .ev-card h3 { margin: 0 0 4px; font-size: 1.05rem; font-weight: 700; line-height: 1.45; color: #1f2937; overflow-wrap: anywhere; }
-        .ev-card.can-edit h3 { padding-inline-end: 36px; }
-        .ev-when { margin: 0 0 6px; font-weight: 700; color: #00698f; font-size: .92rem; }
-        .ev-line { display: flex; gap: 8px; margin: 0 0 3px; color: #475569; font-size: .92rem; line-height: 1.5; overflow-wrap: anywhere; }
-        .ev-line > span { min-width: 0; }
-        .ev-line i { color: #00698f; }
-        .ev-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-        .ev-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 6px 18px; border: 1px solid #00698f; border-radius: 12px; background: #00698f; color: #fff; font-weight: 700; font-size: .92rem; text-decoration: none; }
-        .ev-btn:hover { background: #005473; color: #fff; }
-        .ev-btn-quiet { background: #fff; color: #00698f; border-color: #b6d3de; }
-        .ev-btn-quiet:hover { background: #f0f9ff; color: #005473; }
-        .ev-more summary { display: inline-flex; align-items: center; min-height: 44px; color: #00698f; font-weight: 600; font-size: .92rem; cursor: pointer; }
-        .ev-more p { margin: 0; color: #334155; white-space: pre-line; overflow-wrap: anywhere; }
-        .ev-menu { position: absolute; top: 6px; inset-inline-end: 6px; }
-        .ev-menu > button { width: 44px; height: 44px; border: 0; border-radius: 12px; background: none; color: #475569; }
-
-        .ev-next { border: 0; background: linear-gradient(135deg, #00698f, #004b66); }
-        .ev-next .ev-date { background: #fff; }
-        .ev-next :is(h3, .ev-when, .ev-line, .ev-line i, .ev-more summary, .ev-more p, .ev-menu > button) { color: #fff; }
-        .ev-next h3 { font-size: 1.2rem; }
-        .ev-next .ev-btn { background: #fff; border-color: #fff; color: #004b66; }
-        .ev-next .ev-btn-quiet { background: transparent; border-color: rgba(255, 255, 255, .6); color: #fff; }
-        .ev-flag { display: inline-block; margin-bottom: 6px; padding: 2px 12px; border-radius: 999px; background: #fde68a; color: #5b3a00; font-weight: 700; font-size: .85rem; }
-
-        .ev-empty { padding: 36px 20px; border: 1px dashed #cbd5e1; border-radius: 16px; text-align: center; color: #475569; }
-        .ev-empty > i { font-size: 2rem; color: #00698f; }
-        .ev-empty h2 { margin: 8px 0 12px; text-align: center; }
-
-        @media (max-width: 400px) {
-            .ev-views a { font-size: .85rem; padding-inline: 5px; gap: 4px; }
-            .ev-count { padding: 0 5px; }
-        }
-    </style>
+    <x-frontend.event-styles />
 
     <script>
         document.addEventListener('DOMContentLoaded', function () {

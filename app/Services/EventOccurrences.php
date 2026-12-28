@@ -55,6 +55,27 @@ class EventOccurrences
     }
 
     /**
+     * The occurrence that starts on this day, if there is one.
+     */
+    public function on(CalendarEvent $event, CarbonInterface $day): ?CalendarEvent
+    {
+        return $this->expand([$event], $day->copy()->startOfDay(), $day->copy()->endOfDay())
+            ->first(fn (CalendarEvent $occurrence) => $occurrence->start->isSameDay($day));
+    }
+
+    /**
+     * Dates of this event that have not ended, soonest first, within a year.
+     *
+     * @return Collection<int, CalendarEvent>
+     */
+    public function upcomingDates(CalendarEvent $event): Collection
+    {
+        return $this->expand([$event], today(), now()->addYear())
+            ->filter(fn (CalendarEvent $occurrence) => $occurrence->end->isFuture())
+            ->values();
+    }
+
+    /**
      * The next activities (not routine service meetings), soonest first.
      *
      * @return Collection<int, CalendarEvent>

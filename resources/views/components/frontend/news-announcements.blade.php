@@ -82,7 +82,7 @@
         </div>
 
         <div class="col-12 col-md-4 text-md-end">
-          <a href="{{ route('frontend.events') }}" class="btn btn-light rounded-pill px-4 py-2 fw-bold text-primary shadow-sm d-inline-flex align-items-center gap-2">
+          <a href="{{ route('frontend.events.show', $heroEvent->id) }}" class="btn btn-light rounded-pill px-4 py-2 fw-bold text-primary shadow-sm d-inline-flex align-items-center gap-2">
             <i class="bi bi-calendar2-check-fill text-primary"></i>
             <span>{{ __('messages.event_details_btn') ?? 'تفاصيل وجدول الحدث' }}</span>
           </a>
@@ -138,7 +138,7 @@
               @endif
             </div>
 
-            <a href="{{ route('frontend.events') }}" class="btn btn-sm btn-link text-primary text-decoration-none fw-bold p-0 shrink-0">
+            <a href="{{ route('frontend.events.show', $event->id) }}" aria-label="{{ __('messages.read_more') }}: {{ $event->title }}" class="btn btn-sm btn-link text-primary text-decoration-none fw-bold p-0 shrink-0">
               <span>{{ __('messages.read_more') ?? 'المزيد' }} &larr;</span>
             </a>
           </div>

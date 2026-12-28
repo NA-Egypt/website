@@ -4,6 +4,8 @@
     'keywords' => null,
     'ogImage' => null,
     'head' => null,
+    'robots' => 'index, follow',
+    'canonical' => null,
 ])
 @php
     $defaultTitle = __('messages.NA');
@@ -24,7 +26,7 @@
   <title>{{ $pageTitle }}</title>
   <meta name="description" content="{{ $pageDesc }}">
   <meta name="keywords" content="{{ $pageKeywords }}">
-  <meta name="robots" content="index, follow">
+  <meta name="robots" content="{{ $robots }}">
 
   <!-- Preload primary web font for instantaneous FCP/LCP text rendering -->
   <link rel="preload" href="{{ asset('fonts/95cecf452d3208890088a5b4c19c7ecf.woff2') }}" as="font" type="font/woff2" crossorigin>
@@ -37,7 +39,7 @@
   <link rel="dns-prefetch" href="https://www.googletagmanager.com">
 
   <!-- Canonical & Alternate Language Links -->
-  <link rel="canonical" href="{{ $currentUrl }}" />
+  <link rel="canonical" href="{{ $canonical ?? $currentUrl }}" />
   <link rel="alternate" hreflang="ar" href="{{ \Mcamara\LaravelLocalization\Facades\LaravelLocalization::getLocalizedURL('ar', null, [], true) }}" />
   <link rel="alternate" hreflang="en" href="{{ \Mcamara\LaravelLocalization\Facades\LaravelLocalization::getLocalizedURL('en', null, [], true) }}" />
   <link rel="alternate" hreflang="x-default" href="{{ \Mcamara\LaravelLocalization\Facades\LaravelLocalization::getNonLocalizedURL() }}" />

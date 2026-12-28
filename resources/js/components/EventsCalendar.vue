@@ -288,6 +288,10 @@
             {{ isRtl ? 'تعديل' : 'Edit' }}
           </button>
 
+          <a :href="eventPageUrl(activeEvent)" class="btn-submit btn-page">
+            {{ isRtl ? 'صفحة الحدث والمشاركة' : 'Event page and sharing' }}
+          </a>
+
           <button @click="activeViewModal = false" type="button" class="btn-close-action">
             {{ isRtl ? 'إغلاق' : 'Close' }}
           </button>
@@ -795,6 +799,10 @@ export default {
         return evDateStr === dateStr;
       });
     },
+    eventPageUrl(ev) {
+      const repeats = Array.isArray(ev.recurrence) && ev.recurrence.length > 0 && !ev.recurrence.includes('once');
+      return `/${this.locale}/events/${ev.id}${repeats ? '/' + ev.start.slice(0, 10) : ''}`;
+    },
     formatDateISO(date) {
       const y = date.getFullYear();
       const m = String(date.getMonth() + 1).padStart(2, '0');
@@ -1114,6 +1122,12 @@ export default {
   background: #f0f9ff;
   color: #075985;
   font-size: 0.875rem;
+}
+
+.btn-page {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
 }
 
 /* Month Grid */

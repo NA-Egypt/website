@@ -1,85 +1,48 @@
-{{-- One event on its next date. A series is one card; `nextUp` is the highlighted first activity. --}}
+{{-- One event on its next date, linking to its page. A series is one card; `nextUp` is the highlighted first activity. --}}
 @props(['event', 'canEdit' => false, 'nextUp' => false])
 @php
-    $start = $event->start;
-    $end = $event->end;
-    $place = $event->location_link_info;
+    $show = new App\Support\EventPresenter($event);
     $repeat = $event->repeat_label;
-    // Some people type "online on Zoom" instead of the link: still online, and not a place on a map
-    $isOnline = $place['type'] === 'zoom'
-        || ($place['type'] === 'text' && preg_match('/zoom|online|زو+م|[أا]ونلاين/iu', $event->location));
-    $shortText = $event->description && mb_strlen($event->description) <= 100;
-
-    // "2:00 – 9:00 PM"; both halves keep AM/PM when they differ
-    $sameHalf = $start->isSameDay($end) && $start->format('A') === $end->format('A');
-    $time = $start->translatedFormat($sameHalf ? 'g:i' : 'g:i A').' – '.$end->translatedFormat('g:i A');
-    $daysAway = max(0, (int) today()->diffInDays($start->copy()->startOfDay()));
-    $soon = $start->isPast() ? __('messages.events_now') : trans_choice('messages.events_countdown', $daysAway);
-
-    $placeText = match ($place['type']) {
-        'zoom' => __('messages.events_on_zoom'),
-        'map' => __('messages.events_place_on_map'),
-        'link' => __('messages.events_place_link'),
-        'empty' => __('messages.events_place_tba'),
-        default => $event->location,
-    };
-    $searchText = implode(' ', array_filter([$event->title, $event->description, $event->organizer, $placeText, $repeat, $start->translatedFormat('l j F Y')]));
+    $isNow = $event->start->isPast();
+    $searchText = implode(' ', array_filter([$event->title, $event->description, $event->organizer, $show->placeText(), $repeat, $show->date()]));
 @endphp
 <article {{ $attributes->class(['ev-card', 'ev-next' => $nextUp, 'can-edit' => $canEdit]) }}
-    data-search="{{ $searchText }}" data-days-away="{{ $daysAway }}" @if($isOnline) data-is-online @endif>
+    data-search="{{ $searchText }}" data-days-away="{{ $show->daysAway() }}" @if($show->isOnline) data-is-online @endif>
     <div class="ev-date" aria-hidden="true">
-        {{ $start->translatedFormat('l') }}
-        <b>{{ $start->day }}</b>
-        {{ $start->translatedFormat('F') }}
+        {{ $event->start->translatedFormat('l') }}
+        <b>{{ $event->start->day }}</b>
+        {{ $event->start->translatedFormat('F') }}
     </div>
 
     <div class="ev-main">
         @if($nextUp)
-            <span class="ev-flag">{{ $start->isPast() ? $soon : __('messages.events_next_up').' · '.$soon }}</span>
+            <span class="ev-flag">{{ $isNow ? '' : __('messages.events_next_up').' · ' }}{{ $show->countdown() }}</span>
         @endif
-        <h3><bdi>{{ $event->title }}</bdi></h3>
+        <h3><a href="{{ $show->url() }}"><bdi>{{ $event->title }}</bdi></a></h3>
         <p class="ev-when">
-            <span class="visually-hidden">{{ $repeat ? __('messages.events_next_date').': ' : '' }}{{ $start->translatedFormat('l j F Y') }}،</span>
-            {{ $time }}
-            @unless($start->isSameDay($end))
-                <span>({{ __('messages.events_until', ['date' => $end->translatedFormat('j F')]) }})</span>
-            @endunless
-            @if(! $nextUp && ($start->isPast() || $daysAway < 7))
-                <span>· {{ $soon }}</span>
+            <span class="visually-hidden">{{ $repeat ? __('messages.events_next_date').': ' : '' }}{{ $show->date() }}،</span>
+            {{ $show->time() }}
+            @if(! $nextUp && ($isNow || $show->daysAway() < 7))
+                <span>· {{ $show->countdown() }}</span>
             @endif
         </p>
         @if($repeat)
             <p class="ev-line"><i class="bi bi-arrow-repeat" aria-hidden="true"></i><span>{{ $repeat }}</span></p>
         @endif
-        <p class="ev-line"><i class="bi {{ $isOnline ? 'bi-camera-video' : 'bi-geo-alt' }}" aria-hidden="true"></i><span><bdi>{{ $placeText }}</bdi></span></p>
+        <p class="ev-line"><i class="bi {{ $show->isOnline ? 'bi-camera-video' : 'bi-geo-alt' }}" aria-hidden="true"></i><span><bdi>{{ $show->placeText() }}</bdi></span></p>
         @if($event->organizer)
             <p class="ev-line"><i class="bi bi-people" aria-hidden="true"></i><span><bdi>{{ $event->organizer }}</bdi></span></p>
         @endif
-
-        @if($shortText)
-            <p class="ev-line"><i class="bi bi-info-circle" aria-hidden="true"></i><span><bdi>{{ $event->description }}</bdi></span></p>
-        @elseif($event->description)
-            <details class="ev-more">
-                <summary>{{ __('messages.events_details') }}</summary>
-                <p dir="auto">{{ $event->description }}</p>
-            </details>
+        @if($event->description)
+            <p class="ev-line"><i class="bi bi-info-circle" aria-hidden="true"></i><span class="ev-clamp"><bdi>{{ $event->description }}</bdi></span></p>
         @endif
 
-        @if($place['is_link'])
-            <div class="ev-actions">
-                <a class="ev-btn {{ $nextUp ? '' : 'ev-btn-quiet' }}" href="{{ $place['url'] }}" target="_blank" rel="noopener noreferrer">
-                    <i class="bi {{ $place['type'] === 'zoom' ? 'bi-camera-video-fill' : ($place['type'] === 'map' ? 'bi-geo-alt-fill' : 'bi-box-arrow-up-right') }}" aria-hidden="true"></i>
-                    {{ __('messages.events_'.($place['type'] === 'zoom' ? 'join' : $place['type'])) }}<span class="visually-hidden">: {{ $event->title }}</span>
-                </a>
-            </div>
-        @elseif($place['type'] === 'text' && ! $isOnline)
-            <div class="ev-actions">
-                <a class="ev-btn ev-btn-quiet" href="https://www.google.com/maps/search/?api=1&query={{ urlencode($event->location) }}" target="_blank" rel="noopener noreferrer">
-                    <i class="bi bi-search" aria-hidden="true"></i>
-                    {{ __('messages.events_find_on_map') }}<span class="visually-hidden">: {{ $event->title }}</span>
-                </a>
-            </div>
-        @endif
+        <div class="ev-actions">
+            <x-frontend.event-place-button :show="$show" :primary="$nextUp" />
+            @if($nextUp)
+                <x-frontend.event-share :show="$show" />
+            @endif
+        </div>
     </div>
 
     @if($canEdit)
