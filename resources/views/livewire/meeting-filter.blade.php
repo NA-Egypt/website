@@ -69,6 +69,9 @@
         .meeting-schedule .ms-empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
         .meeting-schedule .ms-empty-actions button { min-height: 44px; padding: 8px 18px; border-radius: 10px; border: 1px solid #00698f; background: #00698f; color: #fff; font-weight: 700; }
         .meeting-schedule .ms-empty-actions button.is-quiet { background: #fff; color: #00587a; }
+        .meeting-schedule .ms-day-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; margin: 0 0 12px; padding-bottom: 8px; border-bottom: 2px solid #00698f; font-size: 1.3rem; font-weight: 800; color: #004b66; }
+        .meeting-schedule .ms-day-title small { font-size: .95rem; font-weight: 600; color: #475569; }
+        .meeting-schedule .ms-next-day { display: block; width: 100%; max-width: 420px; min-height: 48px; margin: 0 auto 16px; border: 2px solid #00698f; border-radius: 10px; background: #fff; color: #00587a; font-weight: 800; }
         .meeting-schedule .ms-results { transition: opacity .15s; }
         .meeting-schedule .ms-results.is-loading { opacity: .45; }
         @media (min-width: 768px) {
@@ -231,7 +234,8 @@
         </div>
     @endif
 
-    <div class="ms-results" wire:loading.class.delay="is-loading" wire:key="results">
+    <div class="ms-results" wire:loading.class.delay="is-loading" wire:key="results"
+         data-minute="{{ now()->hour * 60 + now()->minute }}" data-rendered="{{ now()->getTimestampMs() }}">
         @if($meetings->isEmpty())
             <div class="ms-empty">
                 <h2>{{ trans_choice('messages.schedule_count', 0) }}: {{ collect([$dayLabel, $online ? __('messages.schedule_online') : __('messages.schedule_in_person'), $search !== '' ? '"'.$search.'"' : ''])->merge($chips->pluck('label'))->filter()->implode(' · ') }}</h2>
@@ -246,7 +250,24 @@
                 </div>
             </div>
         @else
-            <x-filter.filter-card :$meetings />
+            @foreach($visibleDays as $dayId => $dayMeetings)
+                @php
+                    $dayName = $nameOf($dayMeetings->first()->day);
+                    $isToday = $dayName === $todayName;
+                @endphp
+                <div wire:key="day-group-{{ $dayId }}">
+                    @if($day === 'all')
+                        <h2 class="ms-day-title">{{ $isToday ? __('messages.Today').' · '.$dayName : $dayName }}
+                            <small>{{ trans_choice('messages.schedule_count', $dayMeetings->count()) }}</small></h2>
+                    @endif
+                    <x-filter.filter-card :meetings="$dayMeetings" :is-today="$isToday" :first="$loop->first" :day-key="$dayId" />
+                </div>
+            @endforeach
+            @if($nextDay->isNotEmpty())
+                <button type="button" class="ms-next-day" wire:click="showNextDay" wire:loading.attr="disabled" wire:key="next-day">
+                    {{ __('messages.schedule_show_day', ['day' => $nameOf($nextDay->first()->first()->day)]) }} ({{ $nextDay->first()->count() }})
+                </button>
+            @endif
         @endif
     </div>
 
@@ -263,6 +284,39 @@
 
     @script
     <script>
+        // Keep "Starts in…", "Happening now" and "Ended" right while the page stays open.
+        // Time is counted from the server's clock: older phones get Egypt's summer time wrong.
+        (() => {
+            const soon = @js(collect(range(0, \App\Support\MeetingStatus::SOON))->map(fn ($n) => trans_choice('messages.schedule_starts_in', max(1, $n))));
+            const text = { now: @js(__('messages.schedule_now')), ended: @js(__('messages.schedule_ended')) };
+            let rendered = null, since = 0;
+
+            const tick = () => {
+                const results = $wire.$el.querySelector('.ms-results');
+                if (! results) return;
+                if (results.dataset.rendered !== rendered) {
+                    rendered = results.dataset.rendered;
+                    since = Date.now();
+                }
+                const minute = Number(results.dataset.minute) + Math.floor((Date.now() - since) / 60000);
+
+                results.querySelectorAll('[data-status]').forEach((badge) => {
+                    const left = Number(badge.dataset.start) - minute;
+                    const state = minute >= Number(badge.dataset.end) ? 'ended' : left <= 0 ? 'now' : left < soon.length ? 'soon' : 'later';
+                    const label = state === 'soon' ? soon[left] : (text[state] || '');
+                    if (badge.textContent === label) return;
+                    badge.textContent = label;
+                    badge.className = 'mcard-status is-' + state;
+                    badge.hidden = state === 'later';
+                });
+            };
+
+            tick();
+            const timer = setInterval(tick, 15000);
+            document.addEventListener('visibilitychange', tick);
+            document.addEventListener('livewire:navigating', () => clearInterval(timer), { once: true });
+        })();
+
         window.startMeetingTour = function() {
             if (typeof window.driver === 'undefined' || !window.driver.js) {
                 console.error('Driver.js library is not loaded');

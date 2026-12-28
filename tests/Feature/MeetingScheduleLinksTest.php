@@ -104,12 +104,11 @@ class MeetingScheduleLinksTest extends TestCase
         $this->assertSame([2, 1], $this->ids($page));
     }
 
-    public function test_all_days_survives_a_refresh_and_is_in_weekday_order(): void
+    public function test_all_days_survives_a_refresh_and_starts_on_today(): void
     {
         $page = $this->open(['day' => 'all'])->assertSet('day', 'all');
 
-        $expected = $this->today->id < $this->otherDay->id ? [2, 1, 3] : [3, 2, 1];
-        $this->assertSame($expected, $this->ids($page));
+        $this->assertSame([2, 1, 3], $this->ids($page));
     }
 
     public function test_a_place_link_shows_the_whole_week_unless_it_names_a_day(): void

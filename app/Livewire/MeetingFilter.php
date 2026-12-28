@@ -10,6 +10,7 @@ use App\Models\ServiceBody;
 use App\Services\MeetingFilterService;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
@@ -51,6 +52,13 @@ class MeetingFilter extends Component
     #[Url]
     public $recurrence = 'weekly';
 
+    /** "All days" opens on the first days only; each request for more adds one. */
+    #[Locked]
+    public int $extraDays = 0;
+
+    /** Enough meetings to fill the first screens before asking to load more. */
+    private const FIRST_MEETINGS = 12;
+
     public function mount()
     {
         $this->sanitizeInput();
@@ -70,6 +78,8 @@ class MeetingFilter extends Component
      */
     public function updated()
     {
+        $this->extraDays = 0;
+
         if ($this->isNarrowed()) {
             $this->js(<<<'JS'
                 setTimeout(() => {
@@ -81,6 +91,11 @@ class MeetingFilter extends Component
                 })
             JS);
         }
+    }
+
+    public function showNextDay()
+    {
+        $this->extraDays++;
     }
 
     private function isNarrowed(): bool
@@ -104,6 +119,7 @@ class MeetingFilter extends Component
     public function clearFilters()
     {
         $this->day = $this->todayName();
+        $this->extraDays = 0;
 
         $this->serviceBody = '';
         $this->group = '';
@@ -197,6 +213,7 @@ class MeetingFilter extends Component
     public function setFormat(string $format)
     {
         $this->virtualOnly = $format === 'online';
+        $this->extraDays = 0;
 
         if ($this->virtualOnly) {
             $this->city = '';
@@ -220,11 +237,13 @@ class MeetingFilter extends Component
     public function toggleEnglishOnly()
     {
         $this->englishOnly = ! $this->englishOnly;
+        $this->extraDays = 0;
     }
 
     public function toggleBusinessMeetingsOnly()
     {
         $this->businessMeetingsOnly = ! $this->businessMeetingsOnly;
+        $this->extraDays = 0;
         $this->updatedBusinessMeetingsOnly($this->businessMeetingsOnly);
     }
 
@@ -348,9 +367,18 @@ class MeetingFilter extends Component
             'recurrence' => $this->recurrence,
         ];
 
+        // The week starts on today, so the next days come first.
+        $todayIndex = (int) $days->search(fn ($d) => $d->en_name === now()->format('l'));
+        $days = $days->slice($todayIndex)->concat($days->slice(0, $todayIndex))->values();
+
+        $dayOrder = $days->pluck('id')->flip();
+
         // Sorted here, not in the shared service: the mobile app's API uses that service too.
         $meetings = $filterService->filterMeetings($filters)
-            ->sortBy([['day_id', 'asc'], ['start_time', 'asc']])
+            ->sortBy([
+                fn ($a, $b) => $dayOrder->get($a->day_id) <=> $dayOrder->get($b->day_id),
+                ['start_time', 'asc'],
+            ])
             ->values();
 
         // When nothing matches, only offer a way out that has meetings behind it.
@@ -364,9 +392,14 @@ class MeetingFilter extends Component
             }
         }
 
-        // The week starts on today, so the next days come first.
-        $todayIndex = (int) $days->search(fn ($d) => $d->en_name === now()->format('l'));
-        $days = $days->slice($todayIndex)->concat($days->slice(0, $todayIndex))->values();
+        // Whole days at a time: enough to fill the first screens, then one more per request.
+        $byDay = $meetings->groupBy('day_id');
+        $firstDays = 0;
+        for ($shown = 0; $shown < self::FIRST_MEETINGS && $firstDays < $byDay->count(); $firstDays++) {
+            $shown += $byDay->values()[$firstDays]->count();
+        }
+        $visibleDays = $byDay->take($firstDays + $this->extraDays);
+        $nextDay = $byDay->slice($visibleDays->count(), 1);
 
         $recurrences = collect([
             (object) ['id' => 'weekly', 'en_name' => 'Weekly Meetings', 'ar_name' => 'اجتماعات أسبوعية'],
@@ -397,6 +430,8 @@ class MeetingFilter extends Component
             'groups' => $groups,
             'cities' => $cities,
             'neighborhoods' => $neighborhoods,
+            'visibleDays' => $visibleDays,
+            'nextDay' => $nextDay,
             'todayName' => $this->todayName(),
             'allDaysCount' => $allDaysCount,
             'onlineCount' => $onlineCount,
