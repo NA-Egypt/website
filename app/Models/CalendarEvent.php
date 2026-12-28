@@ -85,7 +85,7 @@ class CalendarEvent extends Model
      */
     public function hasEnded(): bool
     {
-        return ! $this->isRecurring() && $this->end && $this->end->isPast();
+        return ! $this->isRecurring() && $this->end->isPast();
     }
 
     // Accessor for Formatted Recurrence
@@ -123,7 +123,7 @@ class CalendarEvent extends Model
      */
     public function getRepeatLabelAttribute(): string
     {
-        if (! $this->isRecurring() || ! $this->start) {
+        if (! $this->isRecurring()) {
             return '';
         }
 
