@@ -31,6 +31,7 @@ class CalendarEventResource extends JsonResource
             'location_info' => $this->location_link_info,
             'recurrence' => $this->recurrence ?? ['once'],
             'formatted_recurrence' => $this->formatted_recurrence,
+            'repeat_label' => $this->repeat_label,
             'is_featured' => (bool) $this->is_featured,
             'is_hero' => (bool) $this->is_hero,
             'created_at' => $this->created_at ? $this->created_at->toIso8601String() : null,

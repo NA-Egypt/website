@@ -1,49 +1,40 @@
 <template>
   <div class="calendar-app-wrapper" :dir="isRtl ? 'rtl' : 'ltr'">
-    <!-- Main Card Container -->
     <div class="calendar-card">
-      
-      <!-- Top Control Bar -->
       <div class="calendar-header">
-        <!-- Navigation Buttons -->
         <div class="nav-controls">
-          <button @click="prevPeriod" type="button" class="btn-nav" :title="isRtl ? 'السابق' : 'Previous'">
-            <svg class="nav-icon" :class="{ 'rotate-180': isRtl }" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <button type="button" class="btn-nav" :aria-label="stepLabels.prev" @click="move(-1)">
+            <svg class="nav-icon" :class="{ 'rotate-180': isRtl }" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" />
             </svg>
           </button>
-          
-          <button @click="goToday" type="button" class="btn-today">
-            {{ isRtl ? 'اليوم' : 'Today' }}
-          </button>
-
-          <button @click="nextPeriod" type="button" class="btn-nav" :title="isRtl ? 'التالي' : 'Next'">
-            <svg class="nav-icon" :class="{ 'rotate-180': isRtl }" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <button type="button" class="btn-today" @click="goToday">{{ isRtl ? 'اليوم' : 'Today' }}</button>
+          <button type="button" class="btn-nav" :aria-label="stepLabels.next" @click="move(1)">
+            <svg class="nav-icon" :class="{ 'rotate-180': isRtl }" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" />
             </svg>
           </button>
         </div>
 
-        <!-- Period Title -->
-        <h2 class="period-title">{{ currentPeriodLabel }}</h2>
+        <h2 ref="periodTitle" class="period-title" aria-live="polite" tabindex="-1">{{ currentPeriodLabel }}</h2>
 
-        <!-- View Switcher & Action Button -->
-        <div class="header-actions">
-          <div class="view-switcher">
+        <div v-if="availableViews.length > 1 || canAdd" class="header-actions">
+          <div v-if="availableViews.length > 1" class="view-switcher" role="group" :aria-label="isRtl ? 'طريقة العرض' : 'View'">
             <button
               v-for="v in availableViews"
               :key="v.id"
-              @click="currentView = v.id"
               type="button"
               class="view-btn"
-              :class="{ active: currentView === v.id }"
+              :class="{ active: activeView === v.id }"
+              :aria-pressed="activeView === v.id"
+              @click="currentView = v.id"
             >
               {{ isRtl ? v.labelAr : v.labelEn }}
             </button>
           </div>
 
-          <button v-if="canCreate || canManage" @click="openCreateModal()" type="button" class="btn-add-event">
-            <svg class="add-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <button v-if="canAdd" type="button" class="btn-add-event" @click="openCreateModal(isPhone ? selectedDate : null)">
+            <svg class="add-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
             </svg>
             <span>{{ isRtl ? 'إضافة حدث' : 'Add Event' }}</span>
@@ -51,260 +42,198 @@
         </div>
       </div>
 
-      <!-- MONTH VIEW -->
-      <div v-if="currentView === 'month'" class="month-view-container">
-        <div class="weekday-header-grid">
-          <div v-for="(dayName, idx) in weekdayNames" :key="idx" class="weekday-cell">
-            {{ dayName }}
-          </div>
+      <p v-if="failed" class="load-error" role="alert">
+        {{ isRtl ? 'تعذر تحميل المواعيد.' : 'The dates could not be loaded.' }}
+        <button type="button" @click="loadEvents(true)">{{ isRtl ? 'إعادة المحاولة' : 'Try again' }}</button>
+      </p>
+
+      <!-- MONTH ON A PHONE: dots on the days, and the chosen day's events below -->
+      <div v-if="activeView === 'month' && isPhone">
+        <div class="phone-grid phone-weekdays" aria-hidden="true">
+          <span v-for="(dayName, idx) in weekdayNames" :key="idx">{{ dayName }}</span>
+        </div>
+        <div class="phone-grid" @touchstart.passive="swipeStart" @touchend.passive="swipeEnd">
+          <button
+            v-for="cell in monthCells"
+            :key="cell.dateStr"
+            type="button"
+            class="phone-day"
+            :class="{ 'other-month': !cell.isCurrentMonth, 'is-today': cell.isToday }"
+            :aria-pressed="cell.dateStr === selectedDate"
+            :aria-current="cell.isToday ? 'date' : null"
+            :aria-label="dayLabel(cell)"
+            @click="selectDay(cell.dateStr)"
+          >
+            <span class="phone-num">{{ cell.dayNum }}</span>
+            <span class="phone-dots">
+              <i v-for="(ev, idx) in cell.events.slice(0, 3)" :key="idx" :style="{ backgroundColor: ev.color || '#00698f' }"></i>
+            </span>
+          </button>
         </div>
 
+        <div class="phone-list">
+          <h3 aria-live="polite">{{ longDate(selectedDate) }}</h3>
+          <calendar-event-row
+            v-for="ev in dayViewEvents"
+            :key="ev.id + ev.start"
+            :event="ev"
+            :when="timeRange(ev)"
+            :place="placeLabel(ev)"
+            @open="openViewModal"
+          />
+          <div v-if="dayViewEvents.length === 0 && !loading" class="empty-state">
+            <p>{{ isRtl ? 'لا توجد مواعيد في هذا اليوم' : 'Nothing on this day' }}</p>
+            <button v-if="nextBusyDate" type="button" class="btn-today" @click="selectDay(nextBusyDate)">
+              {{ isRtl ? 'التالي:' : 'Next:' }} {{ longDate(nextBusyDate) }}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MONTH -->
+      <div v-else-if="activeView === 'month'" class="month-view-container">
+        <div class="weekday-header-grid">
+          <div v-for="(dayName, idx) in weekdayNames" :key="idx" class="weekday-cell">{{ dayName }}</div>
+        </div>
         <div class="month-days-grid">
           <div
             v-for="cell in monthCells"
             :key="cell.dateStr"
-            @click="onCellClick(cell.dateStr)"
             class="day-cell"
-            :class="{
-              'other-month': !cell.isCurrentMonth,
-              'is-today': cell.isToday
-            }"
+            :class="{ 'other-month': !cell.isCurrentMonth, 'is-today': cell.isToday, 'can-add': canAdd }"
+            @click="onCellClick(cell.dateStr)"
           >
             <div class="cell-top">
-              <span class="day-number" :class="{ 'today-badge': cell.isToday }">
-                {{ cell.dayNum }}
-              </span>
-              <span v-if="canCreate || canManage" class="cell-add-plus">+</span>
+              <span class="day-number" :class="{ 'today-badge': cell.isToday }" :aria-current="cell.isToday ? 'date' : null">{{ cell.dayNum }}</span>
+              <button v-if="canAdd" type="button" class="cell-add-plus" :aria-label="(isRtl ? 'إضافة حدث: ' : 'Add event: ') + longDate(cell.dateStr)" @click.stop="openCreateModal(cell.dateStr)">+</button>
             </div>
-
             <div class="cell-events-list">
-              <div
-                v-for="ev in cell.events"
-                :key="ev.id + '-' + ev.start"
-                @click.stop="openViewModal(ev)"
+              <button
+                v-for="ev in cell.shown"
+                :key="ev.id + ev.start"
+                type="button"
                 class="event-pill"
-                :style="{ backgroundColor: ev.color || '#00698f' }"
-              >
-                <span v-if="ev.is_hero" class="featured-star" :title="isRtl ? 'الحدث الرئيسي' : 'Hero Banner'">🏛️</span>
-                <span v-else-if="ev.is_featured" class="featured-star">★</span>
-                <span class="event-title-text">{{ ev.title }}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- WEEK VIEW -->
-      <div v-else-if="currentView === 'week'" class="week-view-container">
-        <div class="week-header-grid">
-          <div v-for="wDay in weekDays" :key="wDay.dateStr" class="week-header-cell">
-            <div class="week-day-name">{{ wDay.dayName }}</div>
-            <div class="week-day-num" :class="{ 'today-text': wDay.isToday }">{{ wDay.dayNum }}</div>
-          </div>
-        </div>
-
-        <div class="week-body-grid">
-          <div
-            v-for="wDay in weekDays"
-            :key="wDay.dateStr"
-            @click="onCellClick(wDay.dateStr)"
-            class="week-day-column"
-          >
-            <div class="week-events-stack">
-              <div
-                v-for="ev in wDay.events"
-                :key="ev.id + '-' + ev.start"
+                :style="{ '--ev-color': ev.color || '#00698f' }"
+                :title="ev.title"
+                :aria-label="`${ev.title}، ${longDate(cell.dateStr)}، ${timeRange(ev)}`"
                 @click.stop="openViewModal(ev)"
-                class="week-event-card"
-                :style="{ backgroundColor: ev.color || '#00698f' }"
               >
-                <div class="event-card-title">{{ ev.title }}</div>
-                <div class="event-card-time">{{ formatTime(ev.start) }} - {{ formatTime(ev.end) }}</div>
-              </div>
+                <span v-if="ev.is_featured" class="featured-star" aria-hidden="true">★</span>{{ ev.title }}
+              </button>
+              <button v-if="cell.more" type="button" class="more-pill" :aria-label="`${isRtl ? 'عرض كل مواعيد' : 'Show all events on'} ${longDate(cell.dateStr)}`" @click.stop="openDay(cell.dateStr)">
+                {{ isRtl ? `+${cell.more} أخرى` : `+${cell.more} more` }}
+              </button>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- DAY VIEW -->
-      <div v-else-if="currentView === 'day'" class="day-view-container">
-        <div class="day-view-header">
-          <h3>{{ currentDayFormatted }}</h3>
-        </div>
-
-        <div v-if="dayViewEvents.length === 0" class="empty-state">
-          {{ isRtl ? 'لا توجد أحداث في هذا اليوم' : 'No events scheduled for this day' }}
-        </div>
-
-        <div v-else class="day-events-list">
-          <div
-            v-for="ev in dayViewEvents"
-            :key="ev.id + '-' + ev.start"
-            @click="openViewModal(ev)"
-            class="day-event-row"
-            :style="{ borderLeftColor: ev.color || '#00698f', borderRightColor: isRtl ? (ev.color || '#00698f') : 'transparent' }"
+      <!-- WEEK -->
+      <div v-else-if="activeView === 'week'" class="week-view-container">
+        <div
+          v-for="wDay in weekDays"
+          :key="wDay.dateStr"
+          class="week-day-column"
+          :class="{ 'can-add': canAdd }"
+          @click="onCellClick(wDay.dateStr)"
+        >
+          <div class="week-header-cell">
+            <div class="week-day-name">{{ wDay.dayName }}</div>
+            <div class="week-day-num" :class="{ 'today-text': wDay.isToday }" :aria-current="wDay.isToday ? 'date' : null">{{ wDay.dayNum }}</div>
+          </div>
+          <button
+            v-for="ev in wDay.events"
+            :key="ev.id + ev.start"
+            type="button"
+            class="week-event-card"
+            :style="{ '--ev-color': ev.color || '#00698f' }"
+            @click.stop="openViewModal(ev)"
           >
-            <div class="day-event-details">
-              <h4 class="day-event-title">{{ ev.title }}</h4>
-              <p v-if="ev.description" class="day-event-desc">{{ ev.description }}</p>
-              <div class="day-event-meta">
-                <span v-if="ev.location">
-                  <a
-                    v-if="getLocationInfo(ev).is_link"
-                    :href="getLocationInfo(ev).url"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    @click.stop
-                    class="location-link-badge"
-                    :class="'location-link-' + getLocationInfo(ev).type"
-                  >
-                    <span>{{ getLocationInfo(ev).type === 'zoom' ? '🎥' : (getLocationInfo(ev).type === 'map' ? '📍' : '🔗') }}</span>
-                    <span>{{ getLocationInfo(ev).label }}</span>
-                  </a>
-                  <template v-else>📍 {{ ev.location }}</template>
-                </span>
-                <span v-if="ev.organizer">👤 {{ ev.organizer }}</span>
-              </div>
-            </div>
-            <div class="day-event-time">
-              {{ formatTime(ev.start) }} - {{ formatTime(ev.end) }}
-            </div>
-          </div>
+            <span class="event-card-title">{{ ev.title }}</span>
+            <span class="event-card-time">{{ timeRange(ev) }}</span>
+          </button>
         </div>
       </div>
 
-      <!-- LIST VIEW -->
-      <div v-else-if="currentView === 'list'" class="list-view-container">
-        <div v-if="sortedEvents.length === 0" class="empty-state">
-          {{ isRtl ? 'لا توجد أحداث قادمة' : 'No upcoming events' }}
-        </div>
-
-        <div v-else class="list-events-stack">
-          <div
-            v-for="ev in sortedEvents"
-            :key="ev.id + '-' + ev.start"
-            @click="openViewModal(ev)"
-            class="list-event-card"
-          >
-            <div class="list-card-accent" :style="{ backgroundColor: ev.color || '#00698f' }"></div>
-            <div class="list-card-body">
-              <div class="list-card-header">
-                <h4 class="list-card-title">{{ ev.title }}</h4>
-                <span v-if="ev.is_hero" class="hero-badge">🏛️ {{ isRtl ? 'الحدث الرئيسي' : 'Hero Banner' }}</span>
-                <span v-if="ev.is_featured" class="featured-badge">★ {{ isRtl ? 'مميز' : 'Featured' }}</span>
-              </div>
-              <p v-if="ev.description" class="list-card-desc">{{ ev.description }}</p>
-              <div class="list-card-tags">
-                <span v-if="ev.location">
-                  <a
-                    v-if="getLocationInfo(ev).is_link"
-                    :href="getLocationInfo(ev).url"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    @click.stop
-                    class="location-link-badge"
-                    :class="'location-link-' + getLocationInfo(ev).type"
-                  >
-                    <span>{{ getLocationInfo(ev).type === 'zoom' ? '🎥' : (getLocationInfo(ev).type === 'map' ? '📍' : '🔗') }}</span>
-                    <span>{{ getLocationInfo(ev).label }}</span>
-                  </a>
-                  <template v-else>📍 {{ ev.location }}</template>
-                </span>
-                <span v-if="ev.organizer">👤 {{ ev.organizer }}</span>
-                <span v-if="ev.formatted_recurrence">🔄 {{ ev.formatted_recurrence }}</span>
-              </div>
-            </div>
-            <div class="list-card-date">
-              <div class="date-main">{{ formatDate(ev.start) }}</div>
-              <div class="date-sub">{{ formatTime(ev.start) }} - {{ formatTime(ev.end) }}</div>
-            </div>
-          </div>
-        </div>
+      <!-- DAY -->
+      <div v-else-if="activeView === 'day'" class="day-view-container">
+        <calendar-event-row
+          v-for="ev in dayViewEvents"
+          :key="ev.id + ev.start"
+          :event="ev"
+          :when="timeRange(ev)"
+          :place="placeLabel(ev)"
+          @open="openViewModal"
+        />
+        <p v-if="dayViewEvents.length === 0 && !loading" class="empty-state">{{ isRtl ? 'لا توجد مواعيد في هذا اليوم' : 'Nothing on this day' }}</p>
       </div>
 
+      <!-- LIST: this month's events, for the admin calendar -->
+      <div v-else class="day-view-container">
+        <calendar-event-row
+          v-for="ev in monthEvents"
+          :key="ev.id + ev.start"
+          :event="ev"
+          :when="`${longDate(ev.start.slice(0, 10))} · ${timeRange(ev)}`"
+          :place="placeLabel(ev)"
+          @open="openViewModal"
+        />
+        <p v-if="monthEvents.length === 0 && !loading" class="empty-state">{{ isRtl ? 'لا توجد مواعيد في هذا الشهر' : 'Nothing this month' }}</p>
+      </div>
     </div>
 
-    <!-- VIEW EVENT MODAL -->
-    <div v-if="activeViewModal" class="modal-overlay" @click.self="activeViewModal = false">
-      <div class="modal-card">
-        <button @click="activeViewModal = false" class="modal-close-btn">✕</button>
+    <!-- EVENT WINDOW -->
+    <dialog ref="viewDialog" class="cal-dialog" aria-labelledby="calEventTitle" @close="activeViewModal = false" @mousedown.self="activeViewModal = false">
+      <div v-if="activeEvent" class="modal-card">
+        <button type="button" class="modal-close-btn" :aria-label="isRtl ? 'إغلاق' : 'Close'" @click="activeViewModal = false">✕</button>
 
         <div class="modal-header-row">
-          <div class="modal-color-strip" :style="{ backgroundColor: activeEvent?.color || '#00698f' }"></div>
+          <div class="modal-color-strip" :style="{ backgroundColor: activeEvent.color || '#00698f' }"></div>
           <div>
-            <h3 class="modal-event-title">{{ activeEvent?.title }}</h3>
+            <h3 id="calEventTitle" class="modal-event-title"><bdi>{{ activeEvent.title }}</bdi></h3>
             <div class="modal-badges-row">
-              <span v-if="activeEvent?.is_hero" class="hero-text">🏛️ {{ isRtl ? 'الحدث الرئيسي (الصفحة الرئيسية)' : 'Homepage Hero Banner' }}</span>
-              <span v-if="activeEvent?.is_featured" class="featured-text">★ {{ isRtl ? 'حدث مميز' : 'Featured Event' }}</span>
+              <span v-if="canManage && activeEvent.is_hero" class="hero-text">{{ isRtl ? 'الحدث الرئيسي (الصفحة الرئيسية)' : 'Homepage Hero Banner' }}</span>
+              <span v-if="activeEvent.is_featured" class="featured-text">★ {{ isRtl ? 'حدث مميز' : 'Featured Event' }}</span>
             </div>
           </div>
         </div>
 
-        <div class="modal-body-content">
+        <dl class="modal-body-content">
           <div class="info-row">
-            <span class="info-label">📅 {{ isRtl ? 'الوقت:' : 'Time:' }}</span>
-            <span class="info-val">{{ formatDate(activeEvent?.start) }} ({{ formatTime(activeEvent?.start) }} - {{ formatTime(activeEvent?.end) }})</span>
+            <dt class="info-label">{{ isRtl ? 'الموعد' : 'When' }}</dt>
+            <dd class="info-val">{{ longDate(activeEvent.start.slice(0, 10)) }}<br>{{ timeRange(activeEvent) }}</dd>
           </div>
-
-          <div v-if="activeEvent?.location" class="info-row">
-            <span class="info-label">📍 {{ isRtl ? 'الموقع:' : 'Location:' }}</span>
-            <span class="info-val">
-              <a
-                v-if="getLocationInfo(activeEvent).is_link"
-                :href="getLocationInfo(activeEvent).url"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="location-link-badge"
-                :class="'location-link-' + getLocationInfo(activeEvent).type"
-              >
-                <span>{{ getLocationInfo(activeEvent).type === 'zoom' ? '🎥' : (getLocationInfo(activeEvent).type === 'map' ? '📍' : '🔗') }}</span>
-                <span>{{ getLocationInfo(activeEvent).label }}</span>
-              </a>
-              <template v-else>{{ activeEvent.location }}</template>
-            </span>
+          <div v-if="activeEvent.repeat_label" class="info-row">
+            <dt class="info-label">{{ isRtl ? 'التكرار' : 'Repeats' }}</dt>
+            <dd class="info-val">{{ activeEvent.repeat_label }}</dd>
           </div>
-
-          <div v-if="activeEvent?.organizer" class="info-row">
-            <span class="info-label">👤 {{ isRtl ? 'المنظم:' : 'Organizer:' }}</span>
-            <span class="info-val">{{ activeEvent.organizer }}</span>
+          <div class="info-row">
+            <dt class="info-label">{{ isRtl ? 'المكان' : 'Where' }}</dt>
+            <dd class="info-val"><bdi>{{ placeLabel(activeEvent) }}</bdi></dd>
           </div>
-
-          <div v-if="activeEvent?.formatted_recurrence" class="info-row">
-            <span class="info-label">🔄 {{ isRtl ? 'التكرار:' : 'Recurrence:' }}</span>
-            <span class="info-val">{{ activeEvent.formatted_recurrence }}</span>
+          <div v-if="activeEvent.organizer" class="info-row">
+            <dt class="info-label">{{ isRtl ? 'المنظم' : 'Organizer' }}</dt>
+            <dd class="info-val"><bdi>{{ activeEvent.organizer }}</bdi></dd>
           </div>
-
-          <div v-if="activeEvent?.description" class="info-desc-box">
-            <p>{{ activeEvent.description }}</p>
-          </div>
-        </div>
+        </dl>
+        <p v-if="activeEvent.description" class="info-desc-box" dir="auto">{{ activeEvent.description }}</p>
 
         <div class="modal-footer-actions">
-          <button v-if="canEditActiveEvent" @click="deleteActiveEvent()" type="button" class="btn-delete">
-            {{ isRtl ? 'حذف' : 'Delete' }}
-          </button>
-          
-          <button v-if="canEditActiveEvent" @click="openEditModal(activeEvent)" type="button" class="btn-edit">
-            {{ isRtl ? 'تعديل' : 'Edit' }}
-          </button>
-
-          <a :href="eventPageUrl(activeEvent)" class="btn-submit btn-page">
-            {{ isRtl ? 'صفحة الحدث والمشاركة' : 'Event page and sharing' }}
-          </a>
-
-          <button @click="activeViewModal = false" type="button" class="btn-close-action">
-            {{ isRtl ? 'إغلاق' : 'Close' }}
-          </button>
+          <a v-if="getLocationInfo(activeEvent).is_link" :href="getLocationInfo(activeEvent).url" target="_blank" rel="noopener noreferrer" class="btn-submit">{{ getLocationInfo(activeEvent).label }}</a>
+          <a :href="eventPageUrl(activeEvent)" class="btn-edit">{{ isRtl ? 'صفحة الحدث والمشاركة' : 'Event page and sharing' }}</a>
+          <button v-if="canEditActiveEvent" type="button" class="btn-edit" @click="openEditModal(activeEvent)">{{ isRtl ? 'تعديل' : 'Edit' }}</button>
+          <button v-if="canEditActiveEvent" type="button" class="btn-delete" @click="deleteActiveEvent()">{{ isRtl ? 'حذف' : 'Delete' }}</button>
         </div>
       </div>
-    </div>
+    </dialog>
 
     <!-- CREATE / EDIT FORM MODAL -->
-    <div v-if="activeFormModal" class="modal-overlay" @click.self="activeFormModal = false">
-      <div class="modal-card modal-card-lg">
-        <button @click="activeFormModal = false" class="modal-close-btn">✕</button>
+    <!-- A click outside does not close it, so nobody loses what they typed -->
+    <dialog ref="formDialog" class="cal-dialog cal-dialog-lg" aria-labelledby="calFormTitle" @close="activeFormModal = false">
+      <div v-if="activeFormModal" class="modal-card">
+        <button type="button" class="modal-close-btn" :aria-label="isRtl ? 'إغلاق' : 'Close'" @click="activeFormModal = false">✕</button>
 
-        <h3 class="form-title">
+        <h3 id="calFormTitle" class="form-title">
           {{ form.id ? (isRtl ? 'تعديل الحدث' : 'Edit Event') : (isRtl ? 'إضافة حدث جديد' : 'Add New Event') }}
         </h3>
 
@@ -315,7 +244,7 @@
 
           <div class="form-group">
             <label class="form-label">{{ isRtl ? 'العنوان' : 'Title' }} *</label>
-            <input v-model="form.title" type="text" required class="form-control" />
+            <input v-model="form.title" type="text" required autofocus class="form-control" :aria-label="isRtl ? 'العنوان' : 'Title'" />
           </div>
 
           <div class="form-grid-2">
@@ -367,7 +296,7 @@
                       type="text"
                       class="combobox-search-input"
                       :placeholder="isRtl ? 'ابحث عن لجنة أو مجموعة عمل أو منطقة...' : 'Search committee, workgroup, or service body...'"
-                      @keydown.esc.stop="organizerDropdownOpen = false"
+                      @keydown.esc.stop.prevent="organizerDropdownOpen = false"
                     />
                   </div>
                   <div class="combobox-options-list">
@@ -450,7 +379,7 @@
           </div>
 
           <div class="modal-footer-actions">
-            <button @click="activeFormModal = false" type="button" class="btn-close-action">
+            <button @click="activeFormModal = false" type="button" class="btn-edit">
               {{ isRtl ? 'إلغاء' : 'Cancel' }}
             </button>
 
@@ -460,13 +389,24 @@
           </div>
         </form>
       </div>
-    </div>
+    </dialog>
   </div>
 </template>
 
 <script>
+import CalendarEventRow from './CalendarEventRow.vue';
+
+const PHONE = '(max-width: 767px)';
+const VIEWS = [
+  { id: 'month', labelEn: 'Month', labelAr: 'شهري' },
+  { id: 'week', labelEn: 'Week', labelAr: 'أسبوعي' },
+  { id: 'day', labelEn: 'Day', labelAr: 'يومي' },
+  { id: 'list', labelEn: 'List', labelAr: 'قائمة' }
+];
+
 export default {
   name: 'EventsCalendar',
+  components: { CalendarEventRow },
   props: {
     initialEvents: {
       type: Array,
@@ -485,6 +425,10 @@ export default {
       default: false
     },
     canCreate: {
+      type: Boolean,
+      default: false
+    },
+    withList: {
       type: Boolean,
       default: false
     },
@@ -514,6 +458,11 @@ export default {
       currentView: 'month',
       currentDate: new Date(),
       events: [],
+      loaded: null,
+      loading: false,
+      failed: false,
+      isPhone: window.matchMedia(PHONE).matches,
+      touchFrom: null,
       activeViewModal: false,
       activeFormModal: false,
       activeEvent: null,
@@ -535,13 +484,7 @@ export default {
         recurrence: ['once'],
         is_featured: false,
         is_hero: false
-      },
-      availableViews: [
-        { id: 'month', labelEn: 'Month', labelAr: 'شهري' },
-        { id: 'week', labelEn: 'Week', labelAr: 'أسبوعي' },
-        { id: 'day', labelEn: 'Day', labelAr: 'يومي' },
-        { id: 'list', labelEn: 'List', labelAr: 'قائمة' }
-      ]
+      }
     };
   },
   computed: {
@@ -553,6 +496,42 @@ export default {
       }
       return false;
     },
+    canAdd() {
+      return this.canCreate || this.canManage;
+    },
+    availableViews() {
+      // A phone shows the month with the day's events under it, so week and day add nothing there
+      return VIEWS.filter(v => v.id === 'month' || (v.id === 'list' ? this.withList : !this.isPhone));
+    },
+    activeView() {
+      return this.availableViews.some(v => v.id === this.currentView) ? this.currentView : 'month';
+    },
+    stepLabels() {
+      const unit = { week: ['week', 'الأسبوع'], day: ['day', 'اليوم'] }[this.activeView] || ['month', 'الشهر'];
+      return this.isRtl
+        ? { prev: `${unit[1]} السابق`, next: `${unit[1]} التالي` }
+        : { prev: `Previous ${unit[0]}`, next: `Next ${unit[0]}` };
+    },
+    selectedDate() {
+      return this.formatDateISO(this.currentDate);
+    },
+    eventsByDate() {
+      const days = {};
+      [...this.events]
+        .filter(ev => ev.start)
+        .sort((a, b) => a.start.slice(0, 19).localeCompare(b.start.slice(0, 19)))
+        .forEach(ev => this.datesOf(ev).forEach(date => (days[date] ||= []).push(ev)));
+      return days;
+    },
+    nextBusyDate() {
+      return Object.keys(this.eventsByDate).sort().find(date => date > this.selectedDate) || null;
+    },
+    monthEvents() {
+      const month = this.selectedDate.slice(0, 7);
+      return this.events
+        .filter(ev => ev.start && ev.start.startsWith(month))
+        .sort((a, b) => a.start.localeCompare(b.start));
+    },
     isRtl() {
       return this.locale === 'ar';
     },
@@ -562,21 +541,12 @@ export default {
         : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     },
     currentPeriodLabel() {
-      const year = this.currentDate.getFullYear();
-      const monthIndex = this.currentDate.getMonth();
-      const monthNamesAr = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
-      const monthNamesEn = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-      
-      const mName = this.isRtl ? monthNamesAr[monthIndex] : monthNamesEn[monthIndex];
-      return `${mName} ${year}`;
-    },
-    currentDayFormatted() {
-      return this.currentDate.toLocaleDateString(this.isRtl ? 'ar-EG' : 'en-US', {
-        weekday: 'long',
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric'
-      });
+      if (this.activeView === 'day') return this.longDate(this.selectedDate);
+      if (this.activeView === 'week') {
+        const [first, last] = [this.weekDays[0].dateStr, this.weekDays[6].dateStr];
+        return `${this.format(first, { day: 'numeric', month: 'short' })} – ${this.format(last, { day: 'numeric', month: 'short', year: 'numeric' })}`;
+      }
+      return this.format(this.selectedDate, { month: 'long', year: 'numeric' });
     },
     monthCells() {
       const year = this.currentDate.getFullYear();
@@ -634,7 +604,11 @@ export default {
         });
       }
 
-      return cells;
+      return cells.map(cell => {
+        // Three fit; with more, two and "+n more"
+        const shown = cell.events.length > 3 ? cell.events.slice(0, 2) : cell.events;
+        return { ...cell, shown, more: cell.events.length - shown.length };
+      });
     },
     weekDays() {
       const startOfWeek = new Date(this.currentDate);
@@ -662,9 +636,6 @@ export default {
       const dateStr = this.formatDateISO(this.currentDate);
       return this.getEventsForDate(dateStr);
     },
-    sortedEvents() {
-      return [...this.events].sort((a, b) => new Date(a.start) - new Date(b.start));
-    },
     filteredOrganizerGroups() {
       const q = (this.organizerSearchQuery || '').trim().toLowerCase();
       if (!q) return this.organizerGroups;
@@ -683,6 +654,12 @@ export default {
     },
     currentDate() {
       this.loadEvents();
+    },
+    activeViewModal(open) {
+      this.toggleDialog('viewDialog', open);
+    },
+    activeFormModal(open) {
+      this.toggleDialog('formDialog', open);
     }
   },
   mounted() {
@@ -691,11 +668,24 @@ export default {
     }
     this.loadEvents();
     document.addEventListener('click', this.handleOutsideComboboxClick);
+    this.phoneQuery = window.matchMedia(PHONE);
+    this.phoneQuery.addEventListener('change', this.onPhoneChange);
   },
   beforeUnmount() {
     document.removeEventListener('click', this.handleOutsideComboboxClick);
+    this.phoneQuery.removeEventListener('change', this.onPhoneChange);
   },
   methods: {
+    onPhoneChange(e) {
+      this.isPhone = e.matches;
+    },
+    // Native dialogs keep Tab inside, close with Esc and give focus back to what opened them
+    async toggleDialog(name, open) {
+      await this.$nextTick();
+      const dialog = this.$refs[name];
+      if (open && !dialog.open) dialog.showModal();
+      if (!open && dialog.open) dialog.close();
+    },
     handleOutsideComboboxClick(e) {
       if (this.organizerDropdownOpen && this.$refs.organizerCombobox && !this.$refs.organizerCombobox.contains(e.target)) {
         this.organizerDropdownOpen = false;
@@ -768,36 +758,52 @@ export default {
         label: loc
       };
     },
-    async loadEvents() {
-      try {
-        const year = this.currentDate.getFullYear();
-        const start = `${year - 1}-01-01T00:00:00`;
-        const end = `${year + 2}-12-31T23:59:59`;
-        const delimiter = this.fetchUrl.includes('?') ? '&' : '?';
-        const url = `${this.fetchUrl}${delimiter}start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}`;
+    async loadEvents(force = false) {
+      const [year, month] = [this.currentDate.getFullYear(), this.currentDate.getMonth()];
+      const need = { from: this.formatDateISO(new Date(year, month, -6)), to: this.formatDateISO(new Date(year, month + 1, 14)) };
+      if (!force && this.loaded && this.loaded.from <= need.from && this.loaded.to >= need.to) return;
 
-        const res = await fetch(url, {
+      // A few months around the one on screen, so most steps need no request
+      const range = { from: this.formatDateISO(new Date(year, month - 2, 1)), to: this.formatDateISO(new Date(year, month + 5, 0)) };
+      const request = (this.lastRequest = Symbol('load'));
+      this.loading = true;
+      this.failed = false;
+      try {
+        const delimiter = this.fetchUrl.includes('?') ? '&' : '?';
+        const res = await fetch(`${this.fetchUrl}${delimiter}start=${range.from}T00:00:00&end=${range.to}T23:59:59`, {
           headers: { 'Accept': 'application/json' }
         });
-        if (res.ok) {
-          const json = await res.json();
-          this.events = json.data || json;
-        }
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        // A newer request has taken over
+        if (request !== this.lastRequest) return;
+        this.events = json.data || json;
+        this.loaded = range;
       } catch (err) {
+        if (request !== this.lastRequest) return;
         console.error('Failed loading events', err);
+        this.failed = true;
+      } finally {
+        if (request === this.lastRequest) this.loading = false;
       }
     },
     getEventsForDate(dateStr) {
-      return this.events.filter(ev => {
-        if (!ev.start) return false;
-        let evDateStr = '';
-        if (typeof ev.start === 'string') {
-          evDateStr = ev.start.split('T')[0].split(' ')[0];
-        } else {
-          evDateStr = this.formatDateISO(new Date(ev.start));
-        }
-        return evDateStr === dateStr;
-      });
+      return this.eventsByDate[dateStr] || [];
+    },
+    // Every day a convention covers. One that only runs past midnight stays on its first day.
+    datesOf(ev) {
+      const first = ev.start.slice(0, 10);
+      const last = (ev.end || ev.start).slice(0, 10);
+      const dates = [first];
+      if (new Date(ev.end) - new Date(ev.start) < 24 * 3600 * 1000) return dates;
+      const day = new Date(`${first}T12:00:00`);
+      while (dates.length < 31) {
+        day.setDate(day.getDate() + 1);
+        const date = this.formatDateISO(day);
+        if (date > last || (date === last && ev.end.slice(11, 16) === '00:00')) break;
+        dates.push(date);
+      }
+      return dates;
     },
     eventPageUrl(ev) {
       const repeats = Array.isArray(ev.recurrence) && ev.recurrence.length > 0 && !ev.recurrence.includes('once');
@@ -809,49 +815,74 @@ export default {
       const d = String(date.getDate()).padStart(2, '0');
       return `${y}-${m}-${d}`;
     },
-    formatDate(dateStr) {
-      if (!dateStr) return '';
-      return new Date(dateStr).toLocaleDateString(this.isRtl ? 'ar-EG' : 'en-US', {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric'
-      });
+    // The text is already Cairo time: read it as it is, whatever zone the browser is in
+    format(dateStr, options) {
+      const text = dateStr.length === 10 ? `${dateStr}T12:00:00` : dateStr.slice(0, 19);
+      return new Date(text).toLocaleString(this.isRtl ? 'ar-EG-u-nu-latn' : (options.hour ? 'en-US' : 'en-GB'), options);
     },
-    formatTime(dateStr) {
-      if (!dateStr) return '';
-      return new Date(dateStr).toLocaleTimeString(this.isRtl ? 'ar-EG' : 'en-US', {
-        hour: '2-digit',
-        minute: '2-digit'
-      });
+    longDate(dateStr) {
+      return this.format(dateStr, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     },
-    prevPeriod() {
+    timeRange(ev) {
+      const time = { hour: 'numeric', minute: '2-digit', hour12: true };
+      const range = `${this.format(ev.start, time)} – ${this.format(ev.end, time)}`;
+      if (this.datesOf(ev).length === 1) return range;
+      return `${range} (${this.isRtl ? 'حتى' : 'until'} ${this.format(ev.end, { day: 'numeric', month: 'long' })})`;
+    },
+    placeLabel(ev) {
+      const info = this.getLocationInfo(ev);
+      const labels = {
+        zoom: ['أونلاين عبر زووم', 'Online on Zoom'],
+        map: ['المكان على الخريطة', 'See the map for the place'],
+        link: ['المكان في الرابط', 'See the link for the place'],
+        empty: ['يُعلن المكان لاحقًا', 'Place to be announced']
+      }[info.type];
+      return labels ? labels[this.isRtl ? 0 : 1] : ev.location;
+    },
+    dayLabel(cell) {
+      const count = cell.events.length;
+      if (!count) return this.longDate(cell.dateStr);
+      return `${this.longDate(cell.dateStr)}${this.isRtl ? `، عدد المواعيد: ${count}` : `, ${count} ${count === 1 ? 'event' : 'events'}`}`;
+    },
+    move(step) {
       const d = new Date(this.currentDate);
-      if (this.currentView === 'month') {
-        d.setMonth(d.getMonth() - 1);
-      } else if (this.currentView === 'week') {
-        d.setDate(d.getDate() - 7);
-      } else if (this.currentView === 'day') {
-        d.setDate(d.getDate() - 1);
-      }
-      this.currentDate = d;
-    },
-    nextPeriod() {
-      const d = new Date(this.currentDate);
-      if (this.currentView === 'month') {
-        d.setMonth(d.getMonth() + 1);
-      } else if (this.currentView === 'week') {
-        d.setDate(d.getDate() + 7);
-      } else if (this.currentView === 'day') {
-        d.setDate(d.getDate() + 1);
+      if (this.activeView === 'week') {
+        d.setDate(d.getDate() + step * 7);
+      } else if (this.activeView === 'day') {
+        d.setDate(d.getDate() + step);
+      } else {
+        // To the 1st, or to today in this month: the 31st has no match in a shorter month
+        d.setDate(1);
+        d.setMonth(d.getMonth() + step);
+        const today = new Date();
+        if (d.getMonth() === today.getMonth() && d.getFullYear() === today.getFullYear()) d.setDate(today.getDate());
       }
       this.currentDate = d;
     },
     goToday() {
       this.currentDate = new Date();
     },
+    selectDay(dateStr) {
+      this.currentDate = new Date(`${dateStr}T12:00:00`);
+    },
+    openDay(dateStr) {
+      this.selectDay(dateStr);
+      this.currentView = 'day';
+      this.$nextTick(() => this.$refs.periodTitle.focus());
+    },
+    swipeStart(e) {
+      this.touchFrom = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+    },
+    swipeEnd(e) {
+      if (!this.touchFrom) return;
+      const x = e.changedTouches[0].clientX - this.touchFrom.x;
+      const y = e.changedTouches[0].clientY - this.touchFrom.y;
+      this.touchFrom = null;
+      // Pages turn the way the language reads
+      if (Math.abs(x) > 60 && Math.abs(y) < 40) this.move((x < 0) === this.isRtl ? -1 : 1);
+    },
     onCellClick(dateStr) {
-      if (!this.canCreate && !this.canManage) return;
-      this.openCreateModal(dateStr);
+      if (this.canAdd) this.openCreateModal(dateStr);
     },
     openViewModal(ev) {
       this.activeEvent = ev;
@@ -931,7 +962,7 @@ export default {
 
         if (res.ok) {
           this.activeFormModal = false;
-          await this.loadEvents();
+          await this.loadEvents(true);
         } else {
           const err = await res.json();
           alert(err.message || 'Error saving event');
@@ -943,7 +974,7 @@ export default {
       }
     },
     async deleteActiveEvent() {
-      if (!this.activeEvent || !confirm(this.isRtl ? 'هل أنت تأكد من حذف هذا الحدث؟' : 'Are you sure you want to delete this event?')) return;
+      if (!this.activeEvent || !confirm(this.isRtl ? 'هل أنت متأكد من حذف هذا الحدث؟' : 'Are you sure you want to delete this event?')) return;
       
       try {
         const token = this.csrfToken || document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
@@ -957,7 +988,8 @@ export default {
 
         if (res.ok) {
           this.activeViewModal = false;
-          await this.loadEvents();
+          await this.loadEvents(true);
+          this.$refs.periodTitle.focus();
         }
       } catch (err) {
         console.error('Delete failed', err);
@@ -1124,422 +1156,175 @@ export default {
   font-size: 0.875rem;
 }
 
-.btn-page {
-  display: inline-flex;
-  align-items: center;
-  text-decoration: none;
-}
-
 /* Month Grid */
-.month-view-container {
-  border: 1px solid #f3f4f6;
+.month-view-container, .week-view-container {
+  border: 1px solid #e2e8f0;
   border-radius: 0.875rem;
   overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  flex: 1;
+}
+
+.weekday-header-grid, .month-days-grid, .week-view-container, .phone-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
 }
 
 .weekday-header-grid {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  background: #f9fafb;
-  border-bottom: 1px solid #e5e7eb;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
   text-align: center;
   font-weight: 600;
-  font-size: 0.8125rem;
-  color: #4b5563;
+  font-size: 0.875rem;
+  color: #475569;
   padding: 0.625rem 0;
 }
 
-.month-days-grid {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  auto-rows: 1fr;
-  grid-auto-rows: 1fr;
-  flex: 1;
-  min-height: 480px;
-}
-
 .day-cell {
-  min-height: 100px;
-  padding: 0.5rem;
-  border-bottom: 1px solid #f3f4f6;
-  border-right: 1px solid #f3f4f6;
+  min-height: 116px;
+  padding: 0.375rem;
+  border-bottom: 1px solid #eef2f6;
+  border-inline-end: 1px solid #eef2f6;
   background: #ffffff;
-  position: relative;
-  cursor: pointer;
-  transition: background 0.15s ease;
 }
 
-[dir="rtl"] .day-cell {
-  border-right: none;
-  border-left: 1px solid #f3f4f6;
-}
-
-.day-cell:hover {
-  background: #f0f9ff;
-}
-
-.day-cell.other-month {
-  background: #fafafa;
-  color: #9ca3af;
-}
-
-.day-cell.is-today {
-  background: rgba(0, 105, 143, 0.04);
-}
+.can-add { cursor: pointer; }
+.can-add:hover { background: #f0f9ff; }
+.day-cell.other-month { background: #f8fafc; }
+.day-cell.other-month .day-number:not(.today-badge) { color: #64748b; }
+.day-cell.is-today { background: #eef7fa; }
 
 .cell-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 0.375rem;
+  min-height: 28px;
 }
 
 .day-number {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 600;
-  color: #374151;
+  color: #1f2937;
 }
 
-.today-badge {
-  background: #00698f;
-  color: #ffffff;
-  font-weight: 700;
-}
+.day-cell .day-number.today-badge { background: #00698f; color: #ffffff; }
 
 .cell-add-plus {
-  opacity: 0;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 8px;
+  background: #e6f2f6;
   color: #00698f;
   font-weight: 700;
-  font-size: 0.875rem;
-  transition: opacity 0.15s ease;
+  opacity: 0;
 }
 
-.day-cell:hover .cell-add-plus {
-  opacity: 1;
-}
+.day-cell:hover .cell-add-plus, .cell-add-plus:focus-visible { opacity: 1; }
 
-.cell-events-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  max-height: 75px;
-  overflow-y: auto;
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* IE / Edge */
-}
+.cell-events-list { display: grid; gap: 3px; }
 
-.cell-events-list::-webkit-scrollbar {
-  display: none; /* Chrome, Safari, Opera */
+/* The event's colour is a stripe, so the text stays readable whatever colour was picked */
+.event-pill, .week-event-card {
+  width: 100%;
+  border: 0;
+  border-inline-start: 4px solid var(--ev-color);
+  border-radius: 6px;
+  background: #eef3f6;
+  color: #1f2937;
+  text-align: start;
+  cursor: pointer;
 }
 
 .event-pill {
-  padding: 0.25rem 0.5rem;
-  border-radius: 0.375rem;
-  font-size: 0.75rem;
+  display: block;
+  min-height: 24px;
+  padding: 2px 6px;
+  font-size: 0.78rem;
   font-weight: 600;
-  color: #ffffff;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.1);
-  transition: filter 0.15s ease, box-shadow 0.15s ease;
 }
 
-.event-pill:hover {
-  filter: brightness(1.12);
-  box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+.event-pill:hover, .week-event-card:hover { background: #dcebf1; }
+.featured-star { color: #b45309; margin-inline-end: 3px; }
+
+.more-pill {
+  min-height: 24px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: #00698f;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-align: start;
 }
 
-.featured-star {
-  color: #fde047;
-  margin-right: 0.25rem;
-}
+.more-pill:hover { text-decoration: underline; }
 
 /* Week View */
-.week-view-container {
-  border: 1px solid #f3f4f6;
-  border-radius: 0.875rem;
-  overflow: hidden;
-}
+.week-day-column { min-height: 380px; padding: 0 6px 8px; border-inline-end: 1px solid #eef2f6; }
+.week-header-cell { margin: 0 -6px 8px; padding: 8px 0; background: #f8fafc; border-bottom: 1px solid #e2e8f0; text-align: center; }
+.week-day-name { font-size: 0.8rem; color: #475569; }
+.week-day-num { font-size: 1.125rem; font-weight: 700; color: #1f2937; }
+.week-day-num.today-text { color: #00698f; text-decoration: underline; text-underline-offset: 4px; }
+.week-event-card { display: block; margin-bottom: 6px; padding: 6px; font-size: 0.8rem; }
+.event-card-title { display: block; font-weight: 700; overflow-wrap: anywhere; }
+.event-card-time { display: block; color: #475569; }
 
-.week-header-grid {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  background: #f9fafb;
-  border-bottom: 1px solid #e5e7eb;
-  text-align: center;
-  padding: 0.75rem 0;
-}
+/* Month on a phone */
+.phone-weekdays { margin-bottom: 4px; text-align: center; color: #475569; font-size: 0.72rem; font-weight: 600; }
+.phone-day { display: flex; flex-direction: column; align-items: center; min-height: 50px; padding: 3px 0; border: 0; border-radius: 12px; background: none; color: #1f2937; }
+.phone-num { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; font-weight: 600; }
+.phone-day.other-month .phone-num { color: #64748b; font-weight: 400; }
+.phone-day.is-today .phone-num { box-shadow: inset 0 0 0 2px #00698f; }
+.phone-day[aria-pressed="true"] .phone-num { background: #00698f; color: #ffffff; }
+.phone-dots { display: flex; gap: 3px; height: 7px; margin-top: 3px; }
+.phone-dots i { width: 7px; height: 7px; border-radius: 50%; }
+.phone-list { margin-top: 12px; padding-top: 14px; border-top: 1px solid #e2e8f0; }
+.phone-list h3 { margin: 0 0 10px; color: #00698f; font-size: 1.05rem; font-weight: 700; text-align: start; }
 
-.week-day-name {
-  font-size: 0.75rem;
-  color: #6b7280;
-  font-weight: 500;
-}
+.day-view-container { min-height: 200px; }
+.empty-state { padding: 1.5rem 0; text-align: center; color: #475569; }
+.load-error { padding: 10px 14px; border-radius: 12px; background: #fef2f2; color: #991b1b; }
+.load-error button { min-height: 44px; border: 0; background: none; color: inherit; font-weight: 700; text-decoration: underline; }
 
-.week-day-num {
-  font-size: 1.125rem;
-  font-weight: 700;
-  color: #111827;
-}
-
-.today-text {
-  color: #00698f;
-}
-
-.week-body-grid {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  min-height: 450px;
-}
-
-.week-day-column {
-  padding: 0.5rem;
-  border-right: 1px solid #f3f4f6;
-  min-height: 450px;
-  cursor: pointer;
-}
-
-[dir="rtl"] .week-day-column {
-  border-right: none;
-  border-left: 1px solid #f3f4f6;
-}
-
-.week-day-column:hover {
-  background: #f0f9ff;
-}
-
-.week-events-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.week-event-card {
-  padding: 0.5rem;
-  border-radius: 0.5rem;
-  color: #ffffff;
-  font-size: 0.75rem;
-}
-
-.event-card-title {
-  font-weight: 700;
-}
-
-.event-card-time {
-  opacity: 0.9;
-  font-size: 0.6875rem;
-}
-
-/* Day & List Views */
-.day-view-container, .list-view-container {
-  border: 1px solid #f3f4f6;
-  border-radius: 0.875rem;
-  padding: 1.5rem;
-  min-height: 400px;
-}
-
-.day-view-header h3 {
-  font-size: 1.25rem;
-  font-weight: 700;
-  margin-bottom: 1.5rem;
-  text-align: center;
-}
-
-.empty-state {
-  text-align: center;
-  color: #9ca3af;
-  padding: 3rem 0;
-  font-size: 0.9375rem;
-}
-
-.day-event-row {
-  padding: 1rem;
-  border-radius: 0.75rem;
-  background: #f9fafb;
-  border-left-width: 4px;
-  border-left-style: solid;
-  margin-bottom: 0.75rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.day-event-row:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-}
-
-.day-event-title {
-  font-weight: 700;
-  font-size: 1rem;
-  margin: 0 0 0.25rem 0;
-}
-
-.day-event-desc {
-  font-size: 0.8125rem;
-  color: #4b5563;
-  margin: 0 0 0.5rem 0;
-}
-
-.day-event-meta {
-  display: flex;
-  gap: 1rem;
-  font-size: 0.75rem;
-  color: #6b7280;
-}
-
-.day-event-time {
-  font-weight: 600;
-  font-size: 0.8125rem;
-  color: #374151;
-}
-
-.list-events-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.list-event-card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 0.875rem;
-  padding: 1rem;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.list-event-card:hover {
-  border-color: #00698f;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.06);
-}
-
-.list-card-accent {
-  width: 4px;
-  height: 48px;
-  border-radius: 2px;
-  margin-right: 0.875rem;
-}
-
-[dir="rtl"] .list-card-accent {
-  margin-right: 0;
-  margin-left: 0.875rem;
-}
-
-.list-card-body {
-  flex: 1;
-}
-
-.list-card-header {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.list-card-title {
-  font-size: 1rem;
-  font-weight: 700;
-  margin: 0;
-}
-
-.featured-badge {
-  background: #fef3c7;
-  color: #92400e;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  padding: 0.125rem 0.5rem;
-  border-radius: 9999px;
-}
-
-.list-card-desc {
-  font-size: 0.8125rem;
-  color: #6b7280;
-  margin: 0.25rem 0;
-}
-
-.list-card-tags {
-  display: flex;
-  gap: 0.75rem;
-  font-size: 0.75rem;
-  color: #9ca3af;
-}
-
-.list-card-date {
-  text-align: right;
-  font-size: 0.8125rem;
-}
-
-[dir="rtl"] .list-card-date {
-  text-align: left;
-}
-
-.date-main {
-  font-weight: 700;
-  color: #111827;
-}
-
-.date-sub {
-  color: #9ca3af;
-}
-
-/* Modals */
-.modal-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 999;
-  background: rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(4px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1rem;
-}
-
-.modal-card {
-  background: #ffffff;
-  border-radius: 1.25rem;
+/* Windows */
+.cal-dialog {
+  width: calc(100% - 24px);
   max-width: 500px;
-  width: 100%;
-  padding: 1.5rem;
-  position: relative;
-  box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 1.25rem;
+  background: #ffffff;
+  color: #1f2937;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+  text-align: start;
 }
 
-.modal-card-lg {
-  max-width: 600px;
-  max-height: 90vh;
-  overflow-y: auto;
-}
+.cal-dialog-lg { max-width: 600px; }
+.cal-dialog::backdrop { background: rgba(15, 23, 42, 0.5); }
+
+.modal-card { padding: 1.5rem; position: relative; }
 
 .modal-close-btn {
   position: absolute;
-  top: 1rem;
-  right: 1rem;
+  top: 0.5rem;
+  inset-inline-end: 0.5rem;
+  width: 44px;
+  height: 44px;
   border: none;
+  border-radius: 12px;
   background: transparent;
-  font-size: 1.25rem;
-  color: #9ca3af;
-  cursor: pointer;
-}
-
-[dir="rtl"] .modal-close-btn {
-  right: auto;
-  left: 1rem;
+  font-size: 1.1rem;
+  color: #475569;
 }
 
 .modal-header-row {
@@ -1547,6 +1332,7 @@ export default {
   align-items: center;
   gap: 0.75rem;
   margin-bottom: 1rem;
+  padding-inline-end: 36px;
 }
 
 .modal-color-strip {
@@ -1571,32 +1357,14 @@ export default {
   margin-bottom: 1.5rem;
 }
 
-.info-row {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.875rem;
-  margin-bottom: 0.625rem;
-}
-
-.info-label {
-  font-weight: 600;
-  color: #6b7280;
-}
-
-.info-val {
-  color: #111827;
-}
-
-.info-desc-box {
-  padding-top: 0.75rem;
-  border-top: 1px solid #f3f4f6;
-  font-size: 0.875rem;
-  color: #4b5563;
-}
+.info-row { display: flex; gap: 0.75rem; margin-bottom: 0.625rem; font-size: 0.95rem; }
+.info-label { flex: 0 0 76px; min-width: 0; font-weight: 600; color: #475569; }
+.info-val { flex: 1; min-width: 0; margin: 0; color: #1f2937; overflow-wrap: anywhere; }
+.info-desc-box { padding-top: 0.75rem; border-top: 1px solid #e2e8f0; color: #334155; white-space: pre-line; overflow-wrap: anywhere; }
 
 .modal-footer-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 0.5rem;
 }
@@ -1617,17 +1385,6 @@ export default {
   border-radius: 0.75rem;
   background: #f3f4f6;
   color: #374151;
-  font-weight: 600;
-  font-size: 0.875rem;
-  border: none;
-  cursor: pointer;
-}
-
-.btn-close-action {
-  padding: 0.5rem 1rem;
-  border-radius: 0.75rem;
-  background: #00698f;
-  color: #ffffff;
   font-weight: 600;
   font-size: 0.875rem;
   border: none;
@@ -1730,55 +1487,7 @@ export default {
   cursor: pointer;
 }
 
-/* Location Link Badges */
-.location-link-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  padding: 0.15rem 0.6rem;
-  border-radius: 9999px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-decoration: none;
-  transition: all 0.2s ease;
-  background: #eff6ff;
-  color: #1d4ed8;
-  border: 1px solid #bfdbfe;
-}
-
-.location-link-badge:hover {
-  background: #dbeafe;
-  color: #1e40af;
-  transform: translateY(-1px);
-}
-
-.location-link-zoom {
-  background: #eff6ff;
-  color: #1d4ed8;
-  border-color: #93c5fd;
-}
-
-.location-link-map {
-  background: #ecfdf5;
-  color: #047857;
-  border-color: #a7f3d0;
-}
-
-.location-link-map:hover {
-  background: #d1fae5;
-  color: #065f46;
-}
-
 /* Hero Badges */
-.hero-badge {
-  background: #e0e7ff;
-  color: #3730a3;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  padding: 0.125rem 0.5rem;
-  border-radius: 9999px;
-}
-
 .modal-badges-row {
   display: flex;
   flex-wrap: wrap;
@@ -1932,5 +1641,29 @@ export default {
   text-align: center;
   font-size: 0.8125rem;
   color: #9ca3af;
+}
+
+.cal-dialog :is(.btn-submit, .btn-edit, .btn-delete) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  font-size: 0.92rem;
+  text-decoration: none;
+}
+
+.calendar-app-wrapper :is(button, a, input, select, textarea):focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+.period-title:focus { outline: none; }
+
+@media (max-width: 767px) {
+  .calendar-card { padding: 0.75rem; min-height: 0; }
+  .calendar-header { gap: 0.5rem; margin-bottom: 0.75rem; padding-bottom: 0.75rem; }
+  .period-title { font-size: 1.2rem; }
+  .btn-nav { width: 44px; height: 44px; }
+  .btn-today, .btn-add-event, .view-btn { min-height: 44px; }
+  .header-actions { flex-wrap: wrap; width: 100%; }
+  .form-grid-2 { grid-template-columns: minmax(0, 1fr); }
+  .cal-dialog .form-control { min-height: 44px; font-size: 1rem; }
+  .modal-card { padding: 1.1rem; }
 }
 </style>

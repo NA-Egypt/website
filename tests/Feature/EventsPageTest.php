@@ -66,6 +66,7 @@ class EventsPageTest extends TestCase
         $march = $this->getJson('/web-calendar-events?start=2027-03-01&end=2027-03-31')->assertOk()->json('data.0');
         $this->assertStringStartsWith('2027-03-06T20:00', $march['start']);
         $this->assertStringStartsWith('2026-10-03T20:00', $march['series_start']);
+        $this->assertSame(__('messages.events_repeat_weeks', ['weeks' => __('messages.events_week_1st'), 'weekday' => 'سبت']), $march['repeat_label']);
         $this->assertStringStartsWith('2026-10-03T22:00', $march['series_end']);
 
         // What the edit forms send when only the title changes
@@ -212,5 +213,14 @@ class EventsPageTest extends TestCase
         $this->assertFalse($offersMap('Online (Zoom)'));
         $this->assertFalse($offersMap('https://us06web.zoom.us/j/1'));
         $this->assertFalse($offersMap(null));
+    }
+
+    public function test_only_the_admin_calendar_has_the_list_view(): void
+    {
+        $user = User::factory()->create();
+        $user->assignRole(Role::firstOrCreate(['name' => 'super admin', 'guard_name' => 'web']));
+
+        $this->get('/events')->assertOk()->assertDontSee('data-with-list', false);
+        $this->actingAs($user)->get('/calendar')->assertOk()->assertSee('data-with-list', false);
     }
 }

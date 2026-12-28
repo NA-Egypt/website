@@ -36,6 +36,7 @@ export const mountVueApps = () => {
         const storeUrl = el.getAttribute('data-store-url') || '/web-calendar-events';
         const canManage = el.hasAttribute('data-can-manage');
         const canCreate = el.hasAttribute('data-can-create') || canManage;
+        const withList = el.hasAttribute('data-with-list');
         const currentUserId = el.getAttribute('data-user-id') ? parseInt(el.getAttribute('data-user-id'), 10) : null;
         const locale = el.getAttribute('data-locale') || document.documentElement.lang || 'ar';
         const csrfToken = el.getAttribute('data-csrf-token') || document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
@@ -50,6 +51,7 @@ export const mountVueApps = () => {
                 storeUrl,
                 canManage,
                 canCreate,
+                withList,
                 currentUserId,
                 locale,
                 csrfToken,
