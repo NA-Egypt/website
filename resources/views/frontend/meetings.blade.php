@@ -70,6 +70,7 @@
 </dialog>
 
 <x-frontend.zoom-phone-guide />
+<x-filter.searchable-list-window />
 
 <style>
     #scrollToTopBtn {

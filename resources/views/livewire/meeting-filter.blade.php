@@ -2,6 +2,8 @@
     $field = app()->getLocale() === 'ar' ? 'ar_name' : 'en_name';
     $nameOf = fn ($item) => $item->$field;
     $online = $virtualOnly;
+    // Both languages, so typing Qena or قنا finds the same row.
+    $findBy = fn (...$items) => \App\Support\MeetingSearch::key(...collect($items)->filter()->flatMap(fn ($item) => [$item->ar_name, $item->en_name]));
     $recurrenceName = $recurrence !== 'weekly' ? ($recurrences->firstWhere('id', $recurrence)?->$field ?? $recurrence) : null;
 
     // Filters chosen in the lists. Search, format and day already show their own state.
@@ -30,6 +32,12 @@
         .meeting-schedule .ms-panel { display: grid; gap: 10px; }
         .meeting-schedule .ms-control { width: 100%; min-height: 44px; font-size: 16px; color: #1e293b; background-color: #fff; border: 1px solid #94a3b8; border-radius: 10px; padding: 8px 12px; }
         .meeting-schedule select.ms-control { text-overflow: ellipsis; }
+        .meeting-schedule .ms-pick-btn { display: flex; align-items: center; justify-content: space-between; gap: 6px; text-align: start; }
+        .meeting-schedule .ms-pick-btn > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .meeting-schedule .ms-pick-btn > i { flex-shrink: 0; font-size: .8rem; color: #475569; }
+        .meeting-schedule .ms-more .ms-pick-label { display: block; font-size: .9rem; font-weight: 700; margin-bottom: 4px; }
+        .meeting-schedule .ms-week:not(:empty) { margin: 0 0 12px; padding: 10px 14px; background: #eef7fa; border-inline-start: 4px solid #00698f; border-radius: 10px; line-height: 1.6; }
+        .meeting-schedule .ms-week:empty { margin: 0; }
         .meeting-schedule .ms-control.is-set { border-color: #00698f; background-color: #eef7fa; font-weight: 700; }
         .meeting-schedule :is(button, a, select, input, summary):focus-visible { outline: 3px solid #00698f; outline-offset: 2px; }
         .meeting-schedule .ms-search { position: relative; }
@@ -124,22 +132,21 @@
         @php $showPlace = ! $online || $city !== '' || $neighborhood !== ''; @endphp
         <div class="ms-place {{ $showPlace ? '' : 'is-online' }}" id="tour-place">
             @if($showPlace)
-                <select class="ms-control {{ $city !== '' ? 'is-set' : '' }}" wire:model.live="city" wire:key="city-select" aria-label="{{ __('messages.City') }}">
-                    <option value="">{{ __('messages.City') }}</option>
-                    @foreach($cities->filter(fn ($c) => $c->meetings_count > 0 || $nameOf($c) === $city) as $c)
-                        <option value="{{ $nameOf($c) }}">{{ $nameOf($c) }}</option>
+                <x-filter.searchable-list field="city" :title="__('messages.City')" :value="$city" wire:key="city-list">
+                    @foreach($cities->filter(fn ($c) => $c->meetings_count > 0 || $nameOf($c) === $city)->sortBy($field) as $c)
+                        <option value="{{ $nameOf($c) }}" data-find="{{ $findBy($c) }}">{{ $nameOf($c) }}</option>
                     @endforeach
-                </select>
-                <select class="ms-control {{ $neighborhood !== '' ? 'is-set' : '' }}" wire:model.live="neighborhood" wire:key="area-select-{{ $city }}" aria-label="{{ __('messages.schedule_area') }}">
-                    <option value="">{{ __('messages.schedule_area') }}</option>
+                </x-filter.searchable-list>
+                <x-filter.searchable-list field="neighborhood" :title="__('messages.schedule_area')" :value="$neighborhood" wire:key="area-list-{{ $city }}">
                     @foreach($neighborhoods->filter(fn ($n) => $n->meetings_count > 0 || $nameOf($n) === $neighborhood)->sortBy($field)->groupBy('city_id') as $cityId => $areas)
-                        <optgroup label="{{ $cities->firstWhere('id', $cityId)?->$field }}">
+                        @php $areaCity = $cities->firstWhere('id', $cityId); @endphp
+                        <optgroup label="{{ $areaCity?->$field }}">
                             @foreach($areas as $area)
-                                <option value="{{ $nameOf($area) }}">{{ $nameOf($area) }}</option>
+                                <option value="{{ $nameOf($area) }}" data-find="{{ $findBy($area, $areaCity) }}">{{ $nameOf($area) }}</option>
                             @endforeach
                         </optgroup>
                     @endforeach
-                </select>
+                </x-filter.searchable-list>
             @endif
             <button type="button" class="ms-control ms-more-btn {{ $moreCount ? 'is-set' : '' }}" id="tour-more"
                     @click="more = ! more" :aria-expanded="more.toString()" aria-expanded="false" aria-controls="more-filters">
@@ -157,24 +164,22 @@
                     <option value="closed">{{ __('messages.closed') }}</option>
                 </select>
             </label>
-            <label>
-                <span>{{ __('messages.Group') }}</span>
-                <select class="ms-control" wire:model.live="group" wire:key="group-select-{{ $city }}-{{ $neighborhood }}">
-                    <option value="">{{ __('messages.all') }}</option>
+            <div>
+                <span class="ms-pick-label" aria-hidden="true">{{ __('messages.Group') }}</span>
+                <x-filter.searchable-list field="group" :title="__('messages.Group')" :value="$group" :empty="__('messages.all')" wire:key="group-list-{{ $city }}-{{ $neighborhood }}">
                     @foreach($groups->sortBy($field) as $g)
-                        <option value="{{ $nameOf($g) }}">{{ $nameOf($g) }}</option>
+                        <option value="{{ $nameOf($g) }}" data-find="{{ $findBy($g) }}">{{ $nameOf($g) }}</option>
                     @endforeach
-                </select>
-            </label>
-            <label>
-                <span>{{ __('messages.Service Body') }}</span>
-                <select class="ms-control" wire:model.live="serviceBody">
-                    <option value="">{{ __('messages.all') }}</option>
+                </x-filter.searchable-list>
+            </div>
+            <div>
+                <span class="ms-pick-label" aria-hidden="true">{{ __('messages.Service Body') }}</span>
+                <x-filter.searchable-list field="serviceBody" :title="__('messages.Service Body')" :value="$serviceBody" :empty="__('messages.all')" wire:key="body-list">
                     @foreach($serviceBodies as $body)
-                        <option value="{{ $nameOf($body) }}">{{ $nameOf($body) }}</option>
+                        <option value="{{ $nameOf($body) }}" data-find="{{ $findBy($body) }}">{{ $nameOf($body) }}</option>
                     @endforeach
-                </select>
-            </label>
+                </x-filter.searchable-list>
+            </div>
             <label>
                 <span>{{ __('messages.Recurrence') }}</span>
                 <select class="ms-control" wire:model.live="recurrence">
@@ -243,6 +248,12 @@
         </div>
     @endif
 
+    <p class="ms-week" role="status" wire:key="week-note">{{ match ($emptyDay) {
+        '' => '',
+        $todayName => __('messages.schedule_week_today'),
+        default => __('messages.schedule_week_day', ['day' => $emptyDay]),
+    } }}</p>
+
     <p class="ms-loading" role="status" wire:loading.delay>{{ __('messages.loading_meetings') }}</p>
     <div class="ms-results" wire:loading.class.delay="is-loading" wire:key="results"
          data-minute="{{ now()->hour * 60 + now()->minute }}" data-rendered="{{ now()->getTimestampMs() }}">
@@ -253,8 +264,8 @@
                     @if($allDaysCount)
                         <button type="button" wire:click="$set('day', 'all')">{{ __('messages.schedule_show_all_days') }} ({{ $allDaysCount }})</button>
                     @endif
-                    @if($onlineCount)
-                        <button type="button" class="{{ $allDaysCount ? 'is-quiet' : '' }}" wire:click="setFormat('online')">{{ __('messages.schedule_show_online') }} ({{ $onlineCount }})</button>
+                    @if($otherFormatCount)
+                        <button type="button" class="{{ $allDaysCount ? 'is-quiet' : '' }}" wire:click="setFormat('{{ $online ? 'in-person' : 'online' }}')">{{ __($online ? 'messages.schedule_show_in_person' : 'messages.schedule_show_online') }} ({{ $otherFormatCount }})</button>
                     @endif
                     <button type="button" class="is-quiet" wire:click="clearFilters">{{ __('messages.schedule_clear_all') }}</button>
                 </div>

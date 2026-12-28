@@ -8,6 +8,7 @@ use App\Models\Group;
 use App\Models\Neighborhood;
 use App\Models\ServiceBody;
 use App\Services\MeetingFilterService;
+use App\Support\MeetingSearch;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Locked;
@@ -56,6 +57,13 @@ class MeetingFilter extends Component
     #[Locked]
     public int $extraDays = 0;
 
+    /** The day that was chosen, while all days are shown because it had nothing to show. */
+    #[Locked]
+    public string $emptyDay = '';
+
+    /** A place or search was just chosen, so an empty day may open up to the whole week. */
+    private bool $placeChanged = false;
+
     /** Enough meetings to fill the first screens before asking to load more. */
     private const FIRST_MEETINGS = 12;
 
@@ -76,9 +84,15 @@ class MeetingFilter extends Component
      * opened with, so "Cairo, today" would reopen as "Cairo, all days". Keep the
      * day in the address whenever a place or search is chosen.
      */
-    public function updated()
+    public function updated($property)
     {
         $this->extraDays = 0;
+
+        if ($property === 'day') {
+            $this->emptyDay = '';
+        } elseif (in_array($property, ['search', 'city', 'neighborhood', 'group', 'serviceBody'], true)) {
+            $this->placeChanged = true;
+        }
 
         if ($this->isNarrowed()) {
             $this->js(<<<'JS'
@@ -96,6 +110,39 @@ class MeetingFilter extends Component
     public function showNextDay()
     {
         $this->extraDays++;
+    }
+
+    /**
+     * Many places meet once or twice a week. Searching for one on another day showed
+     * nothing, as if it had no meetings, so show its whole week instead. The chosen
+     * day comes back once it has something to show.
+     */
+    private function openEmptyDay(MeetingFilterService $service): void
+    {
+        if ($this->emptyDay !== '') {
+            $this->day = $this->emptyDay;
+            $this->emptyDay = '';
+        }
+
+        if ($this->day === self::ALL_DAYS || ! $this->isNarrowed()) {
+            return;
+        }
+
+        $week = MeetingSearch::filter($service, ['day' => self::ALL_DAYS] + $this->filters());
+        $dayId = Day::where('ar_name', $this->day)->orWhere('en_name', $this->day)->value('id');
+
+        if ($week->isNotEmpty() && ! $week->contains('day_id', $dayId)) {
+            $this->emptyDay = $this->day;
+            $this->day = self::ALL_DAYS;
+        }
+    }
+
+    private function filters(): array
+    {
+        return $this->only([
+            'day', 'serviceBody', 'group', 'neighborhood', 'city', 'type', 'search',
+            'virtualOnly', 'englishOnly', 'businessMeetingsOnly', 'recurrence',
+        ]);
     }
 
     private function isNarrowed(): bool
@@ -119,6 +166,7 @@ class MeetingFilter extends Component
     public function clearFilters()
     {
         $this->day = $this->todayName();
+        $this->emptyDay = '';
         $this->extraDays = 0;
 
         $this->serviceBody = '';
@@ -214,6 +262,7 @@ class MeetingFilter extends Component
     {
         $this->virtualOnly = $format === 'online';
         $this->extraDays = 0;
+        $this->placeChanged = true;
 
         if ($this->virtualOnly) {
             $this->city = '';
@@ -225,6 +274,7 @@ class MeetingFilter extends Component
     public function updatedBusinessMeetingsOnly($value)
     {
         if ($value) {
+            $this->emptyDay = '';
             $this->day = self::ALL_DAYS;
         }
     }
@@ -291,6 +341,10 @@ class MeetingFilter extends Component
     {
         $this->normalizeFilters();
 
+        if ($this->placeChanged) {
+            $this->openEmptyDay($filterService);
+        }
+
         $days = Cache::remember('meetings_filter_days', 3600, function () {
             return Day::withCount(['meetings' => fn ($q) => $q->notMonthlyRecurrent()])->get();
         });
@@ -353,19 +407,7 @@ class MeetingFilter extends Component
                 ->get();
         });
 
-        $filters = [
-            'day' => $this->day,
-            'serviceBody' => $this->serviceBody,
-            'group' => $this->group,
-            'neighborhood' => $this->neighborhood,
-            'city' => $this->city,
-            'type' => $this->type,
-            'search' => $this->search,
-            'virtualOnly' => $this->virtualOnly,
-            'englishOnly' => $this->englishOnly,
-            'businessMeetingsOnly' => $this->businessMeetingsOnly,
-            'recurrence' => $this->recurrence,
-        ];
+        $filters = $this->filters();
 
         // The week starts on today, so the next days come first.
         $todayIndex = (int) $days->search(fn ($d) => $d->en_name === now()->format('l'));
@@ -374,7 +416,7 @@ class MeetingFilter extends Component
         $dayOrder = $days->pluck('id')->flip();
 
         // Sorted here, not in the shared service: the mobile app's API uses that service too.
-        $meetings = $filterService->filterMeetings($filters)
+        $meetings = MeetingSearch::filter($filterService, $filters)
             ->sortBy([
                 fn ($a, $b) => $dayOrder->get($a->day_id) <=> $dayOrder->get($b->day_id),
                 ['start_time', 'asc'],
@@ -382,13 +424,18 @@ class MeetingFilter extends Component
             ->values();
 
         // When nothing matches, only offer a way out that has meetings behind it.
-        $allDaysCount = $onlineCount = 0;
+        $allDaysCount = $otherFormatCount = 0;
         if ($meetings->isEmpty()) {
+            $wholeWeek = ['day' => self::ALL_DAYS] + $filters;
+            $otherFormat = ['virtualOnly' => ! $this->virtualOnly, 'city' => '', 'neighborhood' => ''];
+
             if ($this->day !== self::ALL_DAYS) {
-                $allDaysCount = $filterService->filterMeetings(['day' => self::ALL_DAYS] + $filters)->count();
+                $allDaysCount = MeetingSearch::filter($filterService, $wholeWeek)->count();
             }
-            if (! $this->virtualOnly) {
-                $onlineCount = $filterService->filterMeetings(['virtualOnly' => true, 'city' => '', 'neighborhood' => ''] + $filters)->count();
+
+            $otherFormatCount = MeetingSearch::filter($filterService, $otherFormat + $filters)->count();
+            if (! $otherFormatCount && $this->isNarrowed()) {
+                $otherFormatCount = MeetingSearch::filter($filterService, $otherFormat + $wholeWeek)->count();
             }
         }
 
@@ -434,7 +481,8 @@ class MeetingFilter extends Component
             'nextDay' => $nextDay,
             'todayName' => $this->todayName(),
             'allDaysCount' => $allDaysCount,
-            'onlineCount' => $onlineCount,
+            'otherFormatCount' => $otherFormatCount,
+            'emptyDay' => $this->emptyDay,
             'recurrences' => $recurrences,
         ]);
     }

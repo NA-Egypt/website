@@ -201,7 +201,9 @@ class MeetingScheduleLinksTest extends TestCase
     {
         Meeting::whereIn('id', [1, 2])->delete();
 
-        $this->open()->set('group', 'Hope')
+        // Choosing the group opens its week; going back to today is then the visitor's own choice.
+        $this->open()->set('group', 'Hope')->assertSet('day', 'all')
+            ->set('day', $this->today->en_name)
             ->assertSee(__('messages.schedule_show_all_days').' (1)')
             ->assertDontSee(__('messages.schedule_show_online').' (');
 

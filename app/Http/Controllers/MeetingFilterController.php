@@ -8,6 +8,7 @@ use App\Models\Transaction;
 use App\Services\BotDetectionService;
 use App\Services\MeetingFilterService;
 use App\Services\MpdfService;
+use App\Support\MeetingSearch;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
@@ -94,7 +95,7 @@ class MeetingFilterController extends Controller
             'day', 'serviceBody', 'group', 'neighborhood', 'type', 'city', 'search',
             'recurrence', 'businessMeetingsOnly', 'virtualOnly', 'englishOnly',
         ]);
-        $meetings = $this->meetingFilterService->filterMeetings($filters);
+        $meetings = MeetingSearch::filter($this->meetingFilterService, $filters);
 
         // Register custom fonts "Amiri" and "Cairo" from resources/fonts
         $mpdf = MpdfService::create([
@@ -134,7 +135,7 @@ class MeetingFilterController extends Controller
             'day', 'serviceBody', 'group', 'neighborhood', 'type', 'city', 'search',
             'recurrence', 'businessMeetingsOnly', 'virtualOnly', 'englishOnly',
         ]);
-        $meetings = $this->meetingFilterService->filterMeetings($filters);
+        $meetings = MeetingSearch::filter($this->meetingFilterService, $filters);
         $isAuthenticated = auth()->check();
 
         $headers = array_merge([
