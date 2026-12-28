@@ -1,10 +1,12 @@
-@props(['meetings', 'isToday' => false, 'first' => false, 'dayKey' => ''])
+@props(['meetings', 'isToday' => false, 'first' => false, 'dayKey' => '', 'underDay' => false])
 {{-- The cards of one day, grouped by city. --}}
 @php
 $direction = app()->getLocale() === 'ar' ? 'rtl' : 'ltr';
 $nameOf = fn ($item) => $direction === 'rtl' ? $item?->ar_name : $item?->en_name;
 $timeOf = fn ($time) => \Carbon\Carbon::parse($time)->format('g:i A');
 $now = now();
+// Headings follow on from the page title, or from the day's heading when there is one.
+[$cityTag, $groupTag] = $underDay ? ['h3', 'h4'] : ['h2', 'h3'];
 $optionIcons = [13 => 'fas-wheelchair', 14 => 'fas-parking', 15 => 'fas-smoking', 16 => 'fas-fire'];
 $statuses = $isToday
     ? $meetings->mapWithKeys(fn ($m) => [$m->id => \App\Support\MeetingStatus::of($m, $now)])
@@ -109,11 +111,11 @@ $sortedSections = $sections->sort(function($a, $b) {
 
 @foreach($sortedSections as $section)
     <section class="mcity" wire:key="city-section-{{ $dayKey }}-{{ $section->id }}">
-        <h3 class="mcity-title">
+        <{{ $cityTag }} class="mcity-title">
             <i class="bi {{ $section->isOnline ? 'bi-camera-video-fill' : 'bi-geo-alt-fill' }}" aria-hidden="true"></i>
             <span>{{ $section->name }}</span>
             <small>{{ trans_choice('messages.schedule_count', $section->count) }}</small>
-        </h3>
+        </{{ $cityTag }}>
         <div class="mcards">
             @foreach($section->meetings as $meeting)
                 @php
@@ -268,7 +270,7 @@ $sortedSections = $sections->sort(function($a, $b) {
                             <p class="mcard-notice"><i class="bi bi-pause-circle-fill" aria-hidden="true"></i> {{ __('messages.meeting_suspended_notice') }}</p>
                         @endif
 
-                        <h4 class="mcard-name" @click="handleNameClick()">{{ $nameOf($group) }}</h4>
+                        <{{ $groupTag }} class="mcard-name" @click="handleNameClick()">{{ $nameOf($group) }}</{{ $groupTag }}>
 
                         @if($place !== '')
                             <p class="mcard-address">{{ $place }}</p>

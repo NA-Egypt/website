@@ -1,24 +1,24 @@
-<x-frontend.layout title="اجتماعات زمالة المدمنين المجهولين" description="دليل وتفاصيل ومواعيد اجتماعات زمالة المدمنين المجهولين في كافة محافظات مصر وعلى الإنترنت.">
+<x-frontend.layout :title="__('messages.schedule_page_title')" :description="__('messages.schedule_page_description')">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
 <x-section-head>{{__('messages.Recovery Meetings')}}</x-section-head>
 
 <livewire:meeting-filter />
 
-<button id="scrollToTopBtn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" title="Go to top">
-    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width: 24px; height: 24px;">
+<button type="button" id="scrollToTopBtn" onclick="window.scrollTo({top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'})" aria-label="{{ __('messages.schedule_to_top') }}" title="{{ __('messages.schedule_to_top') }}">
+    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width: 24px; height: 24px;">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18" />
     </svg>
 </button>
 
-<div id="qrModal" class="qr-modal">
+<dialog id="qrModal" class="qr-modal" aria-labelledby="qrModalTitle">
     <div class="qr-modal-content">
-        <span class="qr-close-btn">&times;</span>
-        <h3 class="qr-modal-title">{{ __('messages.meetings_qr') }}</h3>
+        <button type="button" class="qr-close-btn" aria-label="{{ __('messages.Close') }}">&times;</button>
+        <h2 class="qr-modal-title" id="qrModalTitle">{{ __('messages.meetings_qr') }}</h2>
         <p class="qr-modal-subtitle">{{ __('messages.scan_qr') }}</p>
         <div class="qr-canvas-wrapper" style="background: white;">
             <div id="qrCanvasContainer" style="width: 256px; height: 256px; margin: 0 auto; display: flex; align-items: center; justify-content: center;"></div>
         </div>
-        <button id="qrDownloadBtn" class="qr-download-btn">
+        <button type="button" id="qrDownloadBtn" class="qr-download-btn">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-download" viewBox="0 0 16 16" style="margin-inline-end: 8px;">
                 <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>
                 <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/>
@@ -26,12 +26,12 @@
             {{ __('messages.download_qr') }}
         </button>
     </div>
-</div>
+</dialog>
 
 {{-- Zoom Meeting QR Modal --}}
-<div id="zoomQrModal" class="qr-modal">
-    <div class="qr-modal-content" style="max-width: 420px; padding: 24px;">
-        <span class="qr-close-btn zoom-qr-close-btn">&times;</span>
+<dialog id="zoomQrModal" class="qr-modal" aria-labelledby="zoomQrModalTitle">
+    <div class="qr-modal-content" style="max-width: 420px;">
+        <button type="button" class="qr-close-btn" aria-label="{{ __('messages.Close') }}">&times;</button>
         <div class="d-flex align-items-center justify-content-center gap-2 mb-2">
             <span class="badge rounded-pill px-3 py-1.5 fw-bold d-inline-flex align-items-center gap-1 shadow-xs" style="background-color: #e0f2fe !important; color: #0369a1 !important; border: 1px solid #bae6fd !important; font-size: 0.9rem;">
                 <i class="bi bi-camera-video-fill" style="color: #0284c7;"></i>
@@ -45,10 +45,7 @@
         </div>
 
         <div class="p-2 px-3 rounded-3 bg-light border mb-3 text-truncate d-flex align-items-center justify-content-between gap-2" style="font-size: 0.8rem; text-align: start;">
-            <span id="zoomQrUrlText" class="text-break text-truncate text-secondary font-monospace" style="direction: ltr;"></span>
-            <button type="button" id="zoomQrModalCopyIcon" class="btn btn-link btn-sm p-0 text-decoration-none text-primary" title="{{ __('messages.copy_zoom_link') }}">
-                <i class="bi bi-clipboard"></i>
-            </button>
+            <span id="zoomQrUrlText" class="text-break font-monospace" style="direction: ltr; color: #334155;"></span>
         </div>
 
         <div class="d-flex flex-column gap-2">
@@ -60,7 +57,7 @@
             <div class="d-flex gap-2">
                 <button type="button" id="zoomQrModalCopyBtn" class="btn btn-outline-secondary rounded-pill py-2 flex-grow-1 fw-semibold d-inline-flex align-items-center justify-content-center gap-1" style="font-size: 0.85rem;">
                     <i class="bi bi-clipboard"></i>
-                    <span id="zoomQrCopyLabel">{{ __('messages.copy_zoom_link') }}</span>
+                    <span id="zoomQrCopyLabel" aria-live="polite">{{ __('messages.copy_zoom_link') }}</span>
                 </button>
 
                 <button type="button" id="zoomQrModalDownloadBtn" class="btn btn-outline-primary rounded-pill py-2 flex-grow-1 fw-semibold d-inline-flex align-items-center justify-content-center gap-1" style="font-size: 0.85rem;">
@@ -70,7 +67,7 @@
             </div>
         </div>
     </div>
-</div>
+</dialog>
 
 <style>
     #scrollToTopBtn {
@@ -118,52 +115,57 @@
 
     /* Modal Styling */
     .qr-modal {
-        display: none;
         position: fixed;
-        z-index: 100000;
-        left: 0;
-        top: 0;
+        inset: 0;
         width: 100%;
         height: 100%;
+        max-width: none;
+        max-height: none;
+        margin: 0;
+        padding: 16px;
+        border: 0;
         overflow: auto;
-        background-color: rgba(0, 0, 0, 0.5);
-        backdrop-filter: blur(8px);
-        align-items: center;
-        justify-content: center;
-        opacity: 0;
-        transition: opacity 0.3s ease;
+        background-color: rgba(0, 0, 0, 0.6);
     }
-    .qr-modal.show {
+    .qr-modal[open] {
         display: flex;
-        opacity: 1;
+    }
+    .qr-modal::backdrop {
+        background: none;
+    }
+    .qr-modal :is(button, a) {
+        min-height: 44px;
+    }
+    .qr-modal :is(button, a):focus-visible {
+        outline: 3px solid #00698f;
+        outline-offset: 2px;
     }
     .qr-modal-content {
-        background: rgba(255, 255, 255, 0.95);
+        margin: auto;
+        background: #fff;
         border-radius: 16px;
-        padding: 30px;
+        padding: 48px 20px 24px;
         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
         width: 90%;
         max-width: 380px;
         text-align: center;
         position: relative;
-        transform: scale(0.8);
-        transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
         border: 1px solid rgba(255, 255, 255, 0.3);
-    }
-    .qr-modal.show .qr-modal-content {
-        transform: scale(1);
     }
     .qr-close-btn {
         position: absolute;
-        top: 15px;
+        top: 8px;
         font-size: 28px;
         font-weight: bold;
-        color: #888;
+        color: #475569;
+        background: none;
+        border: 0;
+        padding: 0;
         cursor: pointer;
         transition: color 0.2s, transform 0.2s;
         line-height: 1;
-        width: 32px;
-        height: 32px;
+        width: 44px;
+        height: 44px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -192,9 +194,17 @@
         color: #666;
         margin-bottom: 20px;
     }
+    .qr-canvas-wrapper > div {
+        max-width: 100%;
+    }
+    .qr-canvas-wrapper :is(img, canvas) {
+        max-width: 100%;
+        height: auto;
+    }
     .qr-canvas-wrapper {
+        max-width: 100%;
         background: white;
-        padding: 15px;
+        padding: 10px;
         border-radius: 12px;
         box-shadow: inset 0 0 10px rgba(0,0,0,0.05);
         display: inline-block;
@@ -256,34 +266,28 @@
     // Floating QR Logic
     document.addEventListener('DOMContentLoaded', function() {
         const qrModal = document.getElementById('qrModal');
-        const qrCloseBtn = document.querySelector('.qr-close-btn');
         const qrDownloadBtn = document.getElementById('qrDownloadBtn');
         const container = document.getElementById('qrCanvasContainer');
+
+        // The browser's own dialog keeps Tab inside the window, closes on Esc and returns
+        // focus to what opened it.
+        [qrModal, document.getElementById('zoomQrModal')].forEach((dialog) => {
+            dialog.addEventListener('click', (event) => {
+                if (event.target === dialog || event.target.closest('.qr-close-btn')) dialog.close();
+            });
+        });
+
+        // The page's QR code opens from a menu that has closed by then, so go to its button.
+        qrModal.addEventListener('close', () => setTimeout(() => window.focusShareMenu()));
+
+        window.focusShareMenu = () => document.querySelector('#tour-share > button')?.focus();
 
         // Opened from the schedule's "Download and share" menu. Drawn each time,
         // because the page address changes with the filters.
         window.openPageQrModal = function() {
-            qrModal.style.display = 'flex';
-            setTimeout(() => {
-                qrModal.classList.add('show');
-            }, 10);
+            qrModal.showModal();
             generateQRCode();
         };
-
-        // Close modal
-        function closeModal() {
-            qrModal.classList.remove('show');
-            setTimeout(() => {
-                qrModal.style.display = 'none';
-            }, 300);
-        }
-
-        qrCloseBtn.addEventListener('click', closeModal);
-        window.addEventListener('click', function(event) {
-            if (event.target === qrModal) {
-                closeModal();
-            }
-        });
 
         function generateQRCode() {
             const currentUrl = window.location.href;
@@ -301,6 +305,7 @@
             
             // Wait briefly for canvas rendering
             setTimeout(() => {
+                container.querySelector('img')?.setAttribute('alt', @js(__('messages.schedule_qr_alt_page')));
                 const canvas = container.querySelector('canvas');
                 if (!canvas) {
                     console.error('Canvas element not found in QR container.');
@@ -356,33 +361,16 @@
 
         // Zoom Meeting QR Modal Logic
         const zoomQrModal = document.getElementById('zoomQrModal');
-        const zoomQrCloseBtn = document.querySelector('.zoom-qr-close-btn');
         const zoomQrContainer = document.getElementById('zoomQrCanvasContainer');
         const zoomQrTitle = document.getElementById('zoomQrModalTitle');
         const zoomQrUrlText = document.getElementById('zoomQrUrlText');
         const zoomQrJoinBtn = document.getElementById('zoomQrJoinBtn');
         const zoomQrModalCopyBtn = document.getElementById('zoomQrModalCopyBtn');
-        const zoomQrModalCopyIcon = document.getElementById('zoomQrModalCopyIcon');
         const zoomQrCopyLabel = document.getElementById('zoomQrCopyLabel');
         const zoomQrModalDownloadBtn = document.getElementById('zoomQrModalDownloadBtn');
 
         let currentZoomUrl = '';
         let currentZoomTitle = '';
-
-        function closeZoomModal() {
-            if (!zoomQrModal) return;
-            zoomQrModal.classList.remove('show');
-            setTimeout(() => {
-                zoomQrModal.style.display = 'none';
-            }, 300);
-        }
-
-        if (zoomQrCloseBtn) zoomQrCloseBtn.addEventListener('click', closeZoomModal);
-        window.addEventListener('click', function(event) {
-            if (event.target === zoomQrModal) {
-                closeZoomModal();
-            }
-        });
 
         window.openZoomQrModal = function(url, title) {
             if (!zoomQrModal || !zoomQrContainer || !url) return;
@@ -394,10 +382,7 @@
             zoomQrUrlText.title = url;
             zoomQrJoinBtn.href = url;
 
-            zoomQrModal.style.display = 'flex';
-            setTimeout(() => {
-                zoomQrModal.classList.add('show');
-            }, 10);
+            zoomQrModal.showModal();
 
             zoomQrContainer.innerHTML = '';
             new QRCode(zoomQrContainer, {
@@ -410,6 +395,7 @@
             });
 
             setTimeout(() => {
+                zoomQrContainer.querySelector('img')?.setAttribute('alt', @js(__('messages.schedule_qr_alt_zoom')).replace(':name', currentZoomTitle));
                 const canvas = zoomQrContainer.querySelector('canvas');
                 if (!canvas) return;
 
@@ -464,7 +450,6 @@
         }
 
         if (zoomQrModalCopyBtn) zoomQrModalCopyBtn.addEventListener('click', copyZoomLink);
-        if (zoomQrModalCopyIcon) zoomQrModalCopyIcon.addEventListener('click', copyZoomLink);
 
         if (zoomQrModalDownloadBtn) {
             zoomQrModalDownloadBtn.addEventListener('click', function() {

@@ -50,6 +50,35 @@ class MeetingTypeExplainerTest extends TestCase
             ->assertDontSee('مفتوح للزوار');
     }
 
+    public function test_schedule_page_is_labelled_in_its_own_language(): void
+    {
+        foreach (['ar' => 'اجتماعات زمالة المدمنين المجهولين', 'en' => 'Narcotics Anonymous meetings in Egypt'] as $locale => $title) {
+            app()->setLocale($locale);
+
+            $page = $this->get(route('frontend.meetings'))->assertOk()
+                ->assertSee($title)
+                ->assertSee('aria-label="'.__('messages.Close').'"', false)
+                ->assertDontSee('messages.schedule_');
+
+            // Real dialogs: the browser handles Esc, Tab and returning focus.
+            $this->assertSame(2, substr_count($page->getContent(), '<dialog '));
+        }
+    }
+
+    public function test_headings_step_down_one_level_at_a_time(): void
+    {
+        $this->createMeeting('closed');
+
+        $levels = function (array $query): array {
+            preg_match_all('/<h([1-6]) class="(?:ms-day-title|mcity-title|mcard-name)"/', Livewire::withQueryParams($query)->test(MeetingFilter::class)->html(), $m);
+
+            return $m[1];
+        };
+
+        $this->assertSame(['2', '3'], $levels([]));
+        $this->assertSame(['2', '3', '4'], $levels(['day' => 'all']));
+    }
+
     public function test_each_card_explains_its_own_type(): void
     {
         $this->createMeeting('closed');

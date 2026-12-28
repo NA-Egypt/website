@@ -22,7 +22,7 @@
                         <span class="badge bg-primary px-3 py-2 rounded-pill fs-6">
                             {{ app()->getLocale() === 'ar' ? 'الخطوة' : 'Step' }} {{ $step }} / 2
                         </span>
-                        <button type="button" class="btn-close ms-2" data-bs-dismiss="modal" aria-label="Close"></button>
+                        <button type="button" class="btn-close ms-2" data-bs-dismiss="modal" aria-label="{{ __('messages.Close') }}"></button>
                     </div>
                 </div>
 

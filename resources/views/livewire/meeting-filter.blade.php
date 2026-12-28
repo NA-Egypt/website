@@ -72,6 +72,8 @@
         .meeting-schedule .ms-day-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; margin: 0 0 12px; padding-bottom: 8px; border-bottom: 2px solid #00698f; font-size: 1.3rem; font-weight: 800; color: #004b66; }
         .meeting-schedule .ms-day-title small { font-size: .95rem; font-weight: 600; color: #475569; }
         .meeting-schedule .ms-next-day { display: block; width: 100%; max-width: 420px; min-height: 48px; margin: 0 auto 16px; border: 2px solid #00698f; border-radius: 10px; background: #fff; color: #00587a; font-weight: 800; }
+        .meeting-schedule .ms-loading { position: fixed; z-index: 1040; top: 12px; left: 50%; transform: translateX(-50%); margin: 0; padding: 8px 18px; border-radius: 999px; background: #0f172a; color: #fff; font-weight: 700; }
+        .meeting-schedule :is(.ms-count, .ms-day-title):focus-visible { outline: 3px solid #00698f; outline-offset: 4px; }
         .meeting-schedule .ms-results { transition: opacity .15s; }
         .meeting-schedule .ms-results.is-loading { opacity: .45; }
         @media (min-width: 768px) {
@@ -102,12 +104,13 @@
         </div>
 
         <div class="ms-days" id="tour-day" role="radiogroup" aria-label="{{ __('messages.schedule_day') }}"
-             x-init="$nextTick(() => {
+             x-data="{ showChosen() {
                  const chosen = $el.querySelector('input:checked + label');
                  if (! chosen) return;
                  const row = $el.getBoundingClientRect(), item = chosen.getBoundingClientRect();
                  $el.scrollLeft += item.left + item.width / 2 - row.left - row.width / 2;
-             })">
+             } }"
+             x-init="$nextTick(() => showChosen())" @change="$nextTick(() => showChosen())">
             @foreach($days as $d)
                 <input type="radio" class="btn-check" name="day" id="day-{{ $d->id }}" value="{{ $nameOf($d) }}" wire:model.live="day" wire:key="day-{{ $d->id }}">
                 <label for="day-{{ $d->id }}" wire:key="day-label-{{ $d->id }}">{{ $nameOf($d) === $todayName ? __('messages.Today') : $nameOf($d) }}</label>
@@ -184,7 +187,7 @@
     </div>
 
     <div class="ms-summary">
-        <p class="ms-count" role="status" aria-live="polite">{{ trans_choice('messages.schedule_count', $meetings->count()) }} · {{ $dayLabel }}</p>
+        <p class="ms-count" role="status" tabindex="-1">{{ trans_choice('messages.schedule_count', $meetings->count()) }} · {{ $dayLabel }}</p>
         @foreach($chips as $chip)
             <button type="button" class="ms-chip" wire:click="{{ $chip['clear'] }}" wire:key="chip-{{ $chip['clear'] }}"
                     aria-label="{{ __('messages.schedule_remove_filter', ['filter' => $chip['label']]) }}">
@@ -234,6 +237,7 @@
         </div>
     @endif
 
+    <p class="ms-loading" role="status" wire:loading.delay>{{ __('messages.loading_meetings') }}</p>
     <div class="ms-results" wire:loading.class.delay="is-loading" wire:key="results"
          data-minute="{{ now()->hour * 60 + now()->minute }}" data-rendered="{{ now()->getTimestampMs() }}">
         @if($meetings->isEmpty())
@@ -257,14 +261,15 @@
                 @endphp
                 <div wire:key="day-group-{{ $dayId }}">
                     @if($day === 'all')
-                        <h2 class="ms-day-title">{{ $isToday ? __('messages.Today').' · '.$dayName : $dayName }}
+                        <h2 class="ms-day-title" tabindex="-1">{{ $isToday ? __('messages.Today').' · '.$dayName : $dayName }}
                             <small>{{ trans_choice('messages.schedule_count', $dayMeetings->count()) }}</small></h2>
                     @endif
-                    <x-filter.filter-card :meetings="$dayMeetings" :is-today="$isToday" :first="$loop->first" :day-key="$dayId" />
+                    <x-filter.filter-card :meetings="$dayMeetings" :is-today="$isToday" :first="$loop->first" :day-key="$dayId" :under-day="$day === 'all'" />
                 </div>
             @endforeach
             @if($nextDay->isNotEmpty())
-                <button type="button" class="ms-next-day" wire:click="showNextDay" wire:loading.attr="disabled" wire:key="next-day">
+                <button type="button" class="ms-next-day" wire:key="next-day"
+                        @click="const page = $wire.$el; $wire.showNextDay().then(() => setTimeout(() => [...page.querySelectorAll('.ms-day-title')].at(-1)?.focus()))">
                     {{ __('messages.schedule_show_day', ['day' => $nameOf($nextDay->first()->first()->day)]) }} ({{ $nextDay->first()->count() }})
                 </button>
             @endif
@@ -272,9 +277,9 @@
     </div>
 
     <!-- Export Wizard Modal -->
-    <div class="modal fade" id="exportWizardModal" tabindex="-1" aria-labelledby="exportWizardModalLabel" aria-hidden="true" wire:ignore.self>
+    <div class="modal fade" id="exportWizardModal" tabindex="-1" aria-label="{{ __('messages.downloadmeetingspdf') }}" aria-hidden="true" wire:ignore.self>
         <div class="modal-dialog modal-lg modal-dialog-centered">
-            <div class="modal-content glass-card border-0" style="background: rgba(255, 255, 255, 0.96) !important; backdrop-filter: blur(25px); border-radius: 20px; overflow: hidden; box-shadow: 0 15px 35px rgba(0,0,0,0.1) !important;">
+            <div class="modal-content glass-card border-0" style="background: #fff !important; border-radius: 20px; overflow: hidden; box-shadow: 0 15px 35px rgba(0,0,0,0.1) !important;">
                 <div class="modal-body p-0">
                     <livewire:meeting-export-wizard :isModal="true" />
                 </div>
@@ -317,6 +322,23 @@
             document.addEventListener('livewire:navigating', () => clearInterval(timer), { once: true });
         })();
 
+        // Removing a filter also removes the button that was pressed. Without this,
+        // keyboard and screen-reader users would be sent back to the top of the page.
+        Livewire.hook('commit', ({ component, succeed }) => {
+            if (component.id !== $wire.$id) return;
+            const pressed = document.activeElement;
+            if (! $wire.$el.contains(pressed)) return;
+            const next = pressed.closest('.ms-search') ? '#search-input-box' : '.ms-count';
+            succeed(() => setTimeout(() => {
+                if (! pressed.isConnected && document.activeElement === document.body) {
+                    $wire.$el.querySelector(next)?.focus();
+                }
+            }));
+        });
+
+        // The menu that opened the PDF window has closed by the time the window does.
+        document.getElementById('exportWizardModal').addEventListener('hidden.bs.modal', () => window.focusShareMenu?.());
+
         window.startMeetingTour = function() {
             if (typeof window.driver === 'undefined' || !window.driver.js) {
                 console.error('Driver.js library is not loaded');
@@ -348,6 +370,7 @@
                 prevBtnText: prevBtnLabel,
                 doneBtnText: '{{ __("messages.tour_done") }}',
                 steps: tourSteps,
+                onDestroyed: () => window.focusShareMenu?.(),
                 onPopoverRendered: (popover, { state }) => {
                     const currentIndex = state.activeIndex || 0;
                     const totalSteps = tourSteps.length;
