@@ -38,13 +38,13 @@
             </a>
         </div>
 
-        <article class="ev-sheet">
-            <div><span class="ev-flag {{ $over ? 'is-over' : '' }}">{{ $show->countdown() }}</span></div>
+        <article class="ev-sheet is-{{ $show->kind() }}">
+            <div><span class="ev-flag {{ $over ? 'is-over' : '' }}">{{ $show->countdown() }}</span> <span class="ev-kind">{{ __('messages.events_kind_'.$show->kind()) }}</span></div>
             <h1><bdi>{{ $event->title }}</bdi></h1>
 
             <dl class="ev-facts">
                 <div>
-                    <i class="bi bi-calendar-event" aria-hidden="true"></i>
+                    <i class="bi bi-calendar-event ev-i-when" aria-hidden="true"></i>
                     <div>
                         <dt>{{ __('messages.events_when') }}</dt>
                         <dd>{{ $show->date() }}<small>{{ $show->time() }}{{ $show->isOnline ? ' · '.__('messages.events_egypt_time') : '' }}</small></dd>
@@ -52,17 +52,17 @@
                 </div>
                 @if($repeat)
                     <div>
-                        <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
+                        <i class="bi bi-arrow-repeat ev-i-repeat" aria-hidden="true"></i>
                         <div><dt>{{ __('messages.events_repeats') }}</dt><dd>{{ $repeat }}</dd></div>
                     </div>
                 @endif
                 <div>
-                    <i class="bi {{ $show->isOnline ? 'bi-camera-video' : 'bi-geo-alt' }}" aria-hidden="true"></i>
+                    <i class="bi {{ $show->isOnline ? 'bi-camera-video ev-i-online' : 'bi-geo-alt ev-i-place' }}" aria-hidden="true"></i>
                     <div><dt>{{ __('messages.events_where') }}</dt><dd><bdi>{{ $show->placeText() }}</bdi></dd></div>
                 </div>
                 @if($event->organizer)
                     <div>
-                        <i class="bi bi-people" aria-hidden="true"></i>
+                        <i class="bi bi-people ev-i-who" aria-hidden="true"></i>
                         <div><dt>{{ __('messages.events_who') }}</dt><dd><bdi>{{ $event->organizer }}</bdi></dd></div>
                     </div>
                 @endif

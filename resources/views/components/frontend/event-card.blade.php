@@ -6,7 +6,7 @@
     $isNow = $event->start->isPast();
     $searchText = implode(' ', array_filter([$event->title, $event->description, $event->organizer, $show->placeText(), $repeat, $show->date()]));
 @endphp
-<article {{ $attributes->class(['ev-card', 'ev-next' => $nextUp, 'can-edit' => $canEdit]) }}
+<article {{ $attributes->class(['ev-card', 'is-'.$show->kind(), 'ev-next' => $nextUp, 'can-edit' => $canEdit]) }}
     data-search="{{ $searchText }}" data-id="{{ $event->id }}" data-days-away="{{ $show->daysAway() }}" @if($show->isOnline) data-is-online @endif>
     <div class="ev-date" aria-hidden="true">
         {{ $event->start->translatedFormat('l') }}
@@ -27,11 +27,11 @@
             @endif
         </p>
         @if($repeat)
-            <p class="ev-line"><i class="bi bi-arrow-repeat" aria-hidden="true"></i><span>{{ $repeat }}</span></p>
+            <p class="ev-line"><i class="bi bi-arrow-repeat ev-i-repeat" aria-hidden="true"></i><span>{{ $repeat }}</span></p>
         @endif
-        <p class="ev-line"><i class="bi {{ $show->isOnline ? 'bi-camera-video' : 'bi-geo-alt' }}" aria-hidden="true"></i><span><bdi>{{ $show->placeText() }}</bdi></span></p>
+        <p class="ev-line"><i class="bi {{ $show->isOnline ? 'bi-camera-video ev-i-online' : 'bi-geo-alt ev-i-place' }}" aria-hidden="true"></i><span><bdi>{{ $show->placeText() }}</bdi></span></p>
         @if($event->organizer)
-            <p class="ev-line"><i class="bi bi-people" aria-hidden="true"></i><span><bdi>{{ $event->organizer }}</bdi></span></p>
+            <p class="ev-line"><i class="bi bi-people ev-i-who" aria-hidden="true"></i><span><bdi>{{ $event->organizer }}</bdi></span></p>
         @endif
         @if($event->description)
             <p class="ev-line"><i class="bi bi-info-circle" aria-hidden="true"></i><span class="ev-clamp"><bdi>{{ $event->description }}</bdi></span></p>

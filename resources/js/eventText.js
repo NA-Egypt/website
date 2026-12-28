@@ -69,6 +69,23 @@ export function repeatChoices(date) {
   return ['once', 'weekly', nth, isLast && 'last', 'monthly', 'every_two_months'].filter(Boolean);
 }
 
+const KINDS = {
+  activities: ['نشاط', 'Activity'],
+  meetings: ['اجتماع خدمة', 'Service meeting'],
+  online: ['أونلاين', 'Online']
+};
+
+/** What an event's colour stands for. Same rules as EventPresenter::kind(). */
+export function eventKind(ev) {
+  const type = ev.location_info?.type;
+  if (type === 'zoom' || (type === 'text' && /zoom|online|زو+م|[أا]ونلاين/iu.test(ev.location || ''))) return 'online';
+  return ev.is_featured || !isSeries(ev.recurrence) ? 'activities' : 'meetings';
+}
+
+export function kindText(kind, locale) {
+  return KINDS[kind][isArabic(locale) ? 0 : 1];
+}
+
 export function eventPath(ev, locale) {
   return `/${locale}/events/${ev.id}${isSeries(ev.recurrence) ? `/${ev.start.slice(0, 10)}` : ''}`;
 }

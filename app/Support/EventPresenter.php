@@ -23,6 +23,16 @@ class EventPresenter
             || ($this->place['type'] === 'text' && preg_match('/zoom|online|زو+م|[أا]ونلاين/iu', $event->location));
     }
 
+    /** What the card's colour stands for: "activities", "meetings" or "online". Its name is messages.events_kind_*. */
+    public function kind(): string
+    {
+        return match (true) {
+            $this->isOnline => 'online',
+            $this->event->isActivity() => 'activities',
+            default => 'meetings',
+        };
+    }
+
     public function date(): string
     {
         return $this->event->start->translatedFormat('l j F Y');

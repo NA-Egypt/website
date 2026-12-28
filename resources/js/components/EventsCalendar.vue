@@ -79,6 +79,7 @@
             :event="ev"
             :when="timeRange(ev)"
             :place="placeLabel(ev)"
+            :locale="locale"
             @open="openViewModal"
           />
           <div v-if="dayViewEvents.length === 0 && !loading" class="empty-state">
@@ -113,9 +114,10 @@
                 :key="ev.id + ev.start"
                 type="button"
                 class="event-pill"
+                :class="`is-${eventKind(ev)}`"
                 :style="{ '--ev-color': ev.color || '#00698f' }"
                 :title="ev.title"
-                :aria-label="`${ev.title}، ${longDate(cell.dateStr)}، ${timeRange(ev)}`"
+                :aria-label="`${ev.title}، ${kindText(eventKind(ev), locale)}، ${longDate(cell.dateStr)}، ${timeRange(ev)}`"
                 @click.stop="openViewModal(ev)"
               >
                 <span v-if="ev.is_featured" class="featured-star" aria-hidden="true">★</span>{{ ev.title }}
@@ -146,6 +148,7 @@
             :key="ev.id + ev.start"
             type="button"
             class="week-event-card"
+            :class="`is-${eventKind(ev)}`"
             :style="{ '--ev-color': ev.color || '#00698f' }"
             @click.stop="openViewModal(ev)"
           >
@@ -163,6 +166,7 @@
           :event="ev"
           :when="timeRange(ev)"
           :place="placeLabel(ev)"
+          :locale="locale"
           @open="openViewModal"
         />
         <p v-if="dayViewEvents.length === 0 && !loading" class="empty-state">{{ isRtl ? 'لا توجد مواعيد في هذا اليوم' : 'Nothing on this day' }}</p>
@@ -176,10 +180,15 @@
           :event="ev"
           :when="`${longDate(ev.start.slice(0, 10))} · ${timeRange(ev)}`"
           :place="placeLabel(ev)"
+          :locale="locale"
           @open="openViewModal"
         />
         <p v-if="monthEvents.length === 0 && !loading" class="empty-state">{{ isRtl ? 'لا توجد مواعيد في هذا الشهر' : 'Nothing this month' }}</p>
       </div>
+
+      <ul v-if="!isPhone && ['month', 'week'].includes(activeView)" class="kind-legend">
+        <li v-for="kind in ['activities', 'meetings', 'online']" :key="kind" :class="`is-${kind}`">{{ kindText(kind, locale) }}</li>
+      </ul>
     </div>
 
     <!-- EVENT WINDOW -->
@@ -192,6 +201,7 @@
           <div>
             <h3 id="calEventTitle" class="modal-event-title"><bdi>{{ activeEvent.title }}</bdi></h3>
             <div class="modal-badges-row">
+              <span class="kind-text" :class="`is-${eventKind(activeEvent)}`">{{ kindText(eventKind(activeEvent), locale) }}</span>
               <span v-if="canManage && activeEvent.is_hero" class="hero-text">{{ isRtl ? 'الحدث الرئيسي (الصفحة الرئيسية)' : 'Homepage Hero Banner' }}</span>
               <span v-if="activeEvent.is_featured" class="featured-text">★ {{ isRtl ? 'حدث مميز' : 'Featured Event' }}</span>
             </div>
@@ -257,7 +267,7 @@
 <script>
 import CalendarEventRow from './CalendarEventRow.vue';
 import EventForm from './EventForm.vue';
-import { announcement, eventPath, formatDate, isSeries, longDate, placeText, timeRange } from '../eventText';
+import { announcement, eventKind, eventPath, formatDate, isSeries, kindText, longDate, placeText, timeRange } from '../eventText';
 
 const PHONE = '(max-width: 767px)';
 const VIEWS = [
@@ -516,6 +526,8 @@ export default {
       if (open && !dialog.open) dialog.showModal();
       if (!open && dialog.open) dialog.close();
     },
+    eventKind,
+    kindText,
     getLocationInfo(ev) {
       if (!ev) return { type: 'empty', is_link: false, url: null, label: '' };
       if (ev.location_info && typeof ev.location_info === 'object') {
@@ -859,7 +871,7 @@ export default {
   font-weight: 500;
   border: none;
   background: transparent;
-  color: #6b7280;
+  color: #475569;
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -896,6 +908,14 @@ export default {
   width: 16px;
   height: 16px;
 }
+
+/* One colour per kind of event; the same three are in event-styles.blade.php */
+.calendar-app-wrapper .is-activities { --kind: #b93a09; --kind-tint: #ffe8d6; }
+.calendar-app-wrapper .is-meetings { --kind: #1d4ed8; --kind-tint: #dbeafe; }
+.calendar-app-wrapper .is-online { --kind: #047857; --kind-tint: #d1fae5; }
+.kind-text { color: var(--kind); font-weight: 700; font-size: 0.85rem; }
+.kind-legend { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
+.kind-legend li { padding: 3px 12px; border-radius: 999px; background: var(--kind-tint); color: var(--kind); font-size: 0.85rem; font-weight: 700; }
 
 /* Month Grid */
 .month-view-container, .week-view-container {
@@ -974,7 +994,7 @@ export default {
   border: 0;
   border-inline-start: 4px solid var(--ev-color);
   border-radius: 6px;
-  background: #eef3f6;
+  background: var(--kind-tint);
   color: #1f2937;
   text-align: start;
   cursor: pointer;
@@ -991,7 +1011,7 @@ export default {
   text-overflow: ellipsis;
 }
 
-.event-pill:hover, .week-event-card:hover { background: #dcebf1; }
+.event-pill:hover, .week-event-card:hover { box-shadow: inset 0 0 0 1px var(--kind); }
 .featured-star { color: #b45309; margin-inline-end: 3px; }
 
 .more-pill {
@@ -1085,6 +1105,7 @@ export default {
   font-size: 1.25rem;
   font-weight: 700;
   margin: 0;
+  color: #00587a;
 }
 
 .featured-text {

@@ -6,6 +6,7 @@ use App\Models\CalendarEvent;
 use App\Models\ServiceCommittee;
 use App\Models\User;
 use App\Services\EventOccurrences;
+use App\Support\EventPresenter;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter;
@@ -212,6 +213,22 @@ class EventsPageTest extends TestCase
         $this->assertFalse($offersMap('Online (Zoom)'));
         $this->assertFalse($offersMap('https://us06web.zoom.us/j/1'));
         $this->assertFalse($offersMap(null));
+    }
+
+    public function test_each_kind_of_event_has_its_own_colour_and_its_page_names_the_kind(): void
+    {
+        $events = [
+            'activities' => $this->event(['title' => 'Day out', 'start' => '2027-01-08 14:00', 'location' => 'Cairo']),
+            'meetings' => $this->event(['title' => 'Monthly', 'start' => '2027-01-02 20:00', 'location' => 'Cairo', 'recurrence' => ['1st']]),
+            'online' => $this->event(['title' => 'On Zoom', 'start' => '2027-01-03 20:00', 'location' => 'https://us02web.zoom.us/j/123', 'recurrence' => ['1st']]),
+        ];
+
+        foreach ($events as $kind => $event) {
+            $this->get('/events')->assertOk()->assertSee('class="ev-card is-'.$kind, false);
+            $this->get((new EventPresenter($event))->url())->assertOk()
+                ->assertSee('class="ev-sheet is-'.$kind, false)
+                ->assertSee('<span class="ev-kind">'.__("messages.events_kind_{$kind}").'</span>', false);
+        }
     }
 
     public function test_only_the_admin_calendar_has_the_list_view(): void
