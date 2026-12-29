@@ -72,6 +72,16 @@ class QuickSearchTest extends TestCase
         return ['gsr' => ['gsr'], 'rsc' => ['rsc'], 'store' => ['Store Manager'], 'committee' => ['Committees']];
     }
 
+    public function test_groups_saved_before_the_search_column_existed_are_found(): void
+    {
+        $person = $this->person('gsr');
+        $group = $this->group(['ar_name' => 'حدائق القبة', 'en_name' => 'Hadayek', 'user_id' => $person->id, 'service_body_id' => $this->area->id]);
+        Group::whereKey($group->id)->toBase()->update(['search_text' => null]);
+        $this->actingAs($person);
+
+        $this->assertSame(['حدائق القبة'], array_column($this->search('القبه'), 'title'));
+    }
+
     public function test_a_committee_finds_its_own_workgroup(): void
     {
         $person = $this->person('Committees');

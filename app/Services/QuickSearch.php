@@ -53,9 +53,10 @@ final class QuickSearch
             });
         }
 
-        return $groups->where('search_text', 'like', $this->like($normalized))
-            ->orderBy('ar_name')->limit(self::PER_KIND)->get()
-            ->filter(fn (Group $group) => $this->user->can('view', $group))
+        // Not by search_text: it is empty for groups saved before that column existed.
+        return $groups->orderBy('ar_name')->get()
+            ->filter(fn (Group $group) => $this->matches($group, $normalized) && $this->user->can('view', $group))
+            ->take(self::PER_KIND)
             ->map(fn (Group $group) => $this->result('group', $group, route('group.show', $group->id)))->toBase();
     }
 
@@ -104,7 +105,7 @@ final class QuickSearch
             ])->toBase();
     }
 
-    /** For short lists without a search_text column. */
+    /** Compared here, not in SQL, so spelling variants match. These lists are short. */
     private function matches(Model $record, string $normalized): bool
     {
         return str_contains(ArabicNormalizer::normalize($record->getAttribute('ar_name').' '.$record->getAttribute('en_name')), $normalized);
