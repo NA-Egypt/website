@@ -9,8 +9,10 @@ use App\Models\ServiceBody;
 use App\Models\ServiceCommittee;
 use App\Services\Search\ArabicNormalizer;
 use App\Traits\PaginatesApi;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class LookupController extends Controller
 {
@@ -31,22 +33,19 @@ class LookupController extends Controller
             default => abort(404),
         };
 
-        $query = $modelClass::query()->select(['id', 'ar_name', 'en_name']);
+        // Addresses are searched for groups, but not returned.
+        $columns = $entity === 'groups' ? ['ar_name', 'en_name', 'ar_address', 'en_address'] : ['ar_name', 'en_name'];
 
-        if ($rawQuery !== '') {
-            if (in_array($entity, ['groups', 'cities', 'neighborhoods'], true)) {
-                $like = '%'.($normalized !== '' ? $normalized : $rawQuery).'%';
-                $query->where('search_text', 'LIKE', $like);
-            } else {
-                $like = '%'.$rawQuery.'%';
-                $query->where(function ($q) use ($like) {
-                    $q->where('ar_name', 'LIKE', $like)
-                        ->orWhere('en_name', 'LIKE', $like);
-                });
-            }
-        }
+        // Compared here, not by search_text: that column is empty for records saved
+        // before it existed. These lists hold a hundred names or so.
+        $matches = $modelClass::query()->orderBy('ar_name')->orderBy('id')->get(['id', ...$columns])
+            ->filter(fn (Model $record) => $normalized === ''
+                || str_contains(ArabicNormalizer::normalize(implode(' ', array_filter($record->only($columns)))), $normalized))
+            ->map(fn (Model $record) => $record->only(['id', 'ar_name', 'en_name']))
+            ->values();
 
-        $results = $query->orderBy('ar_name')->paginate($perPage);
+        $page = LengthAwarePaginator::resolveCurrentPage();
+        $results = new LengthAwarePaginator($matches->forPage($page, $perPage)->values(), $matches->count(), $perPage, $page, ['path' => $request->url()]);
 
         return response()->json([
             'data' => $results->items(),

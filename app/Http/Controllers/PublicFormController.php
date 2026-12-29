@@ -41,19 +41,19 @@ class PublicFormController extends Controller
         // Load fields
         $form->load('fields');
 
-        // Fetch initial limited option data if any fields require them (full search via GET /lookup/{entity}?q=)
+        // Every option: the page searches inside this list, so one left out cannot be chosen.
         $entities = [];
         foreach ($form->fields as $field) {
             if ($field->type === 'groups') {
-                $entities['groups'] = Group::orderBy('ar_name')->limit(50)->get();
+                $entities['groups'] = Group::orderBy('ar_name')->get();
             } elseif ($field->type === 'cities') {
-                $entities['cities'] = City::orderBy('ar_name')->limit(50)->get();
+                $entities['cities'] = City::orderBy('ar_name')->get();
             } elseif ($field->type === 'neighborhoods') {
-                $entities['neighborhoods'] = Neighborhood::orderBy('ar_name')->limit(50)->get();
+                $entities['neighborhoods'] = Neighborhood::orderBy('ar_name')->get();
             } elseif ($field->type === 'committees') {
-                $entities['committees'] = ServiceCommittee::orderBy('ar_name')->limit(50)->get();
+                $entities['committees'] = ServiceCommittee::orderBy('ar_name')->get();
             } elseif ($field->type === 'servicebodies') {
-                $entities['servicebodies'] = ServiceBody::orderBy('ar_name')->limit(50)->get();
+                $entities['servicebodies'] = ServiceBody::orderBy('ar_name')->get();
             }
         }
 
