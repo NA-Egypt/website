@@ -9,6 +9,10 @@
 
     </x-backhead>
 
+    @role('Committees')
+    <x-my-tasks />
+    @endrole
+
     <div class="group-info-container">
 
         {{-- Group Section  --}}

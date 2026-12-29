@@ -8,6 +8,10 @@
             @endif
         </x-backhead>
 
+        @role('gsr')
+        <x-my-tasks />
+        @endrole
+
         {{-- Consolidated Group Profile Card --}}
         <div class="glass-card p-3 p-md-4 rounded-4 mb-5 shadow-sm mt-4">
             {{-- Header Details --}}

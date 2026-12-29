@@ -14,6 +14,7 @@ import './form-select2.js';
 import './frontend.js';
 import './notify.js';
 import './sidebar.js';
+import './notifications.js';
 import "select2/dist/css/select2.css";
 
 import { initWebVitals } from './web-vitals.js';

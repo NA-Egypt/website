@@ -227,7 +227,7 @@ class CommitteeLiteratureController extends Controller implements HasMiddleware
 
         $canAcknowledge = false;
         if ($deliverySlip && $deliverySlip->status === 'transferred') {
-            if ($user->hasRole('super admin') || ($user->hasRole('Committees') && $litRequest->service_committee_id === $user->service_committee_id)) {
+            if ($user->hasRole('super admin') || ($user->hasRole('Committees') && ServiceCommittee::where('user_id', $user->id)->value('id') === $litRequest->service_committee_id)) {
                 $canAcknowledge = true;
             }
         }

@@ -1,182 +1,82 @@
 <x-layout>
   @php
-    // Only link what this person can open. Without a link, a card still shows its number.
     $user = auth()->user();
+    $ar = app()->getLocale() === 'ar';
+    // Only offer what this person can open.
     $canMeetings = $user->can('viewAny', \App\Models\Meeting::class);
-    $canCities = $user->hasRole(['super admin', 'rsc']);
+    $canStructure = $user->hasRole(['super admin', 'rsc']);
     $canForms = $user->can('manage own forms');
     $canReports = \App\Services\CommitteeReportAccess::canOpenList($user);
+    $isServiceBody = $user->hasRole('ServiceBody') && $user->service_body_id;
+    $ownCommittee = $canReports && ! $user->hasRole(['gsr', 'ServiceBody', 'rsc']) && \App\Services\CommitteeReportAccess::committeeFor($user);
+
+    $actions = array_filter([
+      $user->can('view whatsapp chats') ? ['whatsapp', __('messages.whatsapp_inbox'), route('whatsapp.inbox')] : null,
+      $ownCommittee ? ['file-earmark-plus', __('messages.dashboard_home.new_report'), route('committee-reports.create')] : null,
+      $isServiceBody && $user->can('create sb agenda') ? ['journal-plus', __('messages.dashboard_home.new_agenda'), route('service-body-agendas.create')] : null,
+      $canReports ? ['file-earmark-text', __('messages.Committee Reports'), route('committee-reports.index')] : null,
+      $canStructure || $isServiceBody ? ['journal-text', __('messages.Service Body Agendas'), route('service-body-agendas.index')] : null,
+      $canMeetings ? ['calendar-event', __('messages.Meetings'), route('meeting.index')] : null,
+      $isServiceBody ? ['people', __('messages.Groups'), route('group.index')] : null,
+      $isServiceBody ? ['cart-check', __('messages.Treasurer Dashboard'), route('literature-requests.treasurer')] : null,
+      $canForms ? ['input-cursor-text', __('messages.Manage Forms'), route('forms.index')] : null,
+      ['calendar-check', __('messages.Yearly Calendar'), route('calendar.index')],
+      ['tools', __('messages.IT Change Requests'), route('change-requests.index')],
+    ]);
+
+    $totals = array_filter([
+      [__('messages.Meetings'), $meetingsCount, $canMeetings ? route('meeting.index') : null],
+      [__('messages.Groups'), $groupsCount, route('group.index', ['view' => 'directory'])],
+      [__('messages.Neighborhoods'), $neighborhoodsCount, $canStructure ? route('city.index', ['view' => 'breakdown']) : null],
+      $showUsersCard ? [__('messages.Total Users'), $usersCount, null] : null,
+      [__('messages.Committee Reports'), $reportsCount, $canReports ? route('committee-reports.index') : null],
+      [$ar ? 'النماذج المخصصة' : 'Custom Forms', $customFormsCount, $canForms ? route('forms.index') : null],
+      [__('messages.dashboard_home.events_this_year'), $eventsCount, route('frontend.events')],
+      $user->hasRole('super admin') ? [__('messages.dashboard_home.pdf_this_month'), $pdfDownloadsCount, null] : null,
+      $user->hasRole('super admin') ? [__('messages.Subscribers'), $subscribersCount, route('subscribers.index')] : null,
+      $showNewAdditionsCard ? [__('messages.dashboard_home.new_groups_this_month'), $newGroupsCount, null] : null,
+      $showNewAdditionsCard ? [__('messages.dashboard_home.new_meetings_this_month'), $newMeetingsCount, null] : null,
+      [__('messages.dashboard_home.change_requests_this_month'), $changeRequestsCount, route('change-requests.index')],
+    ]);
   @endphp
 
-  <!--start content-->
+    <h1 class="home-hello">{{ __('messages.dashboard_home.hello', ['name' => $user->name]) }}</h1>
 
-    
-    {{-- Cards --}}
-    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-4 mb-4">
-      
-      {{-- total meetings --}}
-      <div class="col">
-        <a @if($canMeetings) href="{{ route('meeting.index') }}" @endif class="text-decoration-none">
-          <x-dashboard.card-statics name="{{ __('messages.Total') . ' ' . __('messages.Meetings') }}" qty="{{ $meetingsCount }}" color-theme="success" icon="calendar-week" />
-        </a>
+    <x-my-tasks show-empty />
+
+    <section class="glass-card home-block mb-4" aria-labelledby="home-actions">
+      <h2 id="home-actions">{{ $ar ? 'إجراءات سريعة' : 'Quick Actions' }}</h2>
+      <div class="home-actions">
+        @foreach ($actions as [$icon, $label, $url])
+          <a href="{{ $url }}"><i class="bi bi-{{ $icon }}" aria-hidden="true"></i><span>{{ $label }}</span></a>
+        @endforeach
       </div>
-      {{-- / total meetings --}}
-    
-      {{-- total Groups --}}
-      <div class="col">
-        <a href="{{ route('group.index', ['view' => 'directory']) }}" class="text-decoration-none">
-          <x-dashboard.card-statics name="{{ __('messages.Total') . ' ' . __('messages.Groups') }}" qty="{{ $groupsCount }}" color-theme="primary" icon="people-fill" />
-        </a>
+    </section>
+
+    <section class="glass-card home-block mb-4" aria-labelledby="home-totals">
+      <h2 id="home-totals">{{ __('messages.dashboard_home.totals') }}</h2>
+      <div class="home-totals">
+        @foreach ($totals as [$label, $number, $url])
+          <a @if ($url) href="{{ $url }}" @endif><strong>{{ number_format($number) }}</strong><span>{{ $label }}</span></a>
+        @endforeach
       </div>
-      {{-- / total Groups --}}
+    </section>
 
-      {{-- Total Neighborhoods --}}
-      <div class="col">
-        <a @if($canCities) href="{{ route('city.index', ['view' => 'breakdown']) }}" @endif class="text-decoration-none">
-          <x-dashboard.card-statics name="{{ __('messages.Total') . ' ' . __('messages.Neighborhoods') }}" qty="{{ $neighborhoodsCount }}" color-theme="warning" icon="geo-alt-fill" />
-        </a>
-      </div>
-      {{-- / Total Neighborhoods --}}
-
-      @if ($showUsersCard)
-      {{-- Total Users --}}
-      <div class="col">
-          <x-dashboard.card-statics name="{{ __('messages.Total Users') }}" qty="{{ $usersCount }}" color-theme="info" icon="person-badge" />
-      </div>
-      {{-- / Total Users --}}
-      @endif
-
-      {{-- Committee Reports --}}
-      <div class="col">
-        <a @if($canReports) href="{{ route('committee-reports.index') }}" @endif class="text-decoration-none">
-          <x-dashboard.card-statics name="{{ __('messages.Committee Reports') }}" qty="{{ $reportsCount }}" color-theme="danger" icon="file-earmark-text" />
-        </a>
-      </div>
-      {{-- / Committee Reports --}}
-
-      {{-- Custom Forms --}}
-      <div class="col">
-        <a @if($canForms) href="{{ route('forms.index') }}" @endif class="text-decoration-none">
-          <x-dashboard.card-statics name="{{ app()->getLocale() === 'ar' ? 'النماذج المخصصة' : 'Custom Forms' }}" qty="{{ $customFormsCount }}" color-theme="info" icon="file-earmark-spreadsheet" />
-        </a>
-      </div>
-      {{-- / Custom Forms --}}
-
-
-
-      {{-- Events --}}
-      <div class="col">
-        <a href="{{ route('frontend.events') }}" class="text-decoration-none">
-          <x-dashboard.card-statics name="{{ __('messages.Events') }}" qty="{{ $eventsCount }}" color-theme="info" icon="calendar3" description="{{ __('messages.From Today to End of this year') }}" />
-        </a>
-      </div>
-      {{-- / Events --}}
-
-      @if (auth()->user()->hasRole('super admin'))
-      {{-- PDF downloads count --}}
-      <div class="col">
-        <x-dashboard.card-statics name="{{ __('messages.Meetings PDF Downloads') }}" qty="{{ $pdfDownloadsCount }}" color-theme="info" icon="file-earmark-pdf" description="{{ __('messages.Downloads in :month', ['month' => \App\Services\DateNumberHelper::translatedFormat(now(), 'F Y')]) }}" />
-      </div>
-      {{-- / PDF downloads count --}}
-      
-      {{-- Subscribers card --}}
-      <div class="col">
-        <a href="{{ route('subscribers.index') }}" class="text-decoration-none">
-          <x-dashboard.card-statics name="{{ __('messages.Subscribers') }}" qty="{{ $subscribersCount }}" color-theme="primary" icon="envelope-paper-fill" />
-        </a>
-      </div>
-      {{-- / Subscribers card --}}
-      @endif
-
-      @if ($showNewAdditionsCard)
-      {{-- New Groups count --}}
-      <div class="col">
-        <x-dashboard.card-statics name="{{ __('messages.New Groups') }}" qty="{{ $newGroupsCount }}" color-theme="primary" icon="people-fill" description="{{ __('messages.Added this month') }}" />
-      </div>
-      {{-- / New Groups count --}}
-
-      {{-- New Meetings count --}}
-      <div class="col">
-        <x-dashboard.card-statics name="{{ __('messages.New Meetings') }}" qty="{{ $newMeetingsCount }}" color-theme="success" icon="calendar-week" description="{{ __('messages.Added this month') }}" />
-      </div>
-      {{-- / New Meetings count --}}
-      @endif
-
-      {{-- IT Change Requests count --}}
-      <div class="col">
-        <a href="{{ route('change-requests.index') }}" class="text-decoration-none">
-          <x-dashboard.card-statics name="{{ __('messages.IT Change Requests') }}" qty="{{ $changeRequestsCount }}" color-theme="warning" icon="wrench-adjustable" description="{{ __('messages.Added this month') }}" />
-        </a>
-      </div>
-      {{-- / IT Change Requests count --}}
-    </div>
-    {{-- / Cards --}}
-
-    {{-- Quick Actions Launcher --}}
-    <div class="row mb-4">
-      <div class="col-12">
-        <div class="glass-card p-3" style="border-radius: 16px;">
-          <div class="d-flex align-items-center justify-content-between mb-3 px-1">
-            <h6 class="mb-0 fw-bold text-uppercase opacity-75" style="color: var(--text-primary); letter-spacing: 0.5px;">
-              <i class="bi bi-lightning-charge-fill me-1 text-warning"></i>
-              {{ app()->getLocale() === 'ar' ? 'إجراءات سريعة' : 'Quick Actions' }}
-            </h6>
-          </div>
-          <div class="row row-cols-2 row-cols-md-4 g-3">
-            @if ($canReports)
-            <div class="col">
-              <a href="{{ route('committee-reports.index') }}" class="btn btn-light w-100 p-3 rounded-4 border d-flex align-items-center gap-3 text-start neo-list-item text-decoration-none" style="background: rgba(0,0,0,0.02); border-color: var(--glass-border) !important;">
-                <div class="rounded-3 p-2 d-flex align-items-center justify-content-center text-primary" style="width: 42px; height: 42px; background: rgba(59, 130, 246, 0.12);">
-                  <i class="bi bi-file-earmark-plus-fill fs-5"></i>
-                </div>
-                <div>
-                  <div class="fw-bold text-dark small">{{ app()->getLocale() === 'ar' ? 'تقارير اللجان' : 'Committee Reports' }}</div>
-                  <small class="text-muted" style="font-size: 0.75rem;">{{ app()->getLocale() === 'ar' ? 'عرض وإضافة التقارير' : 'Manage & Add' }}</small>
-                </div>
-              </a>
-            </div>
-            @endif
-            @if ($canMeetings)
-            <div class="col">
-              <a href="{{ route('meeting.index') }}" class="btn btn-light w-100 p-3 rounded-4 border d-flex align-items-center gap-3 text-start neo-list-item text-decoration-none" style="background: rgba(0,0,0,0.02); border-color: var(--glass-border) !important;">
-                <div class="rounded-3 p-2 d-flex align-items-center justify-content-center text-success" style="width: 42px; height: 42px; background: rgba(16, 185, 129, 0.12);">
-                  <i class="bi bi-calendar-event-fill fs-5"></i>
-                </div>
-                <div>
-                  <div class="fw-bold text-dark small">{{ app()->getLocale() === 'ar' ? 'الاجتماعات' : 'Meetings' }}</div>
-                  <small class="text-muted" style="font-size: 0.75rem;">{{ app()->getLocale() === 'ar' ? 'جدول الاجتماعات' : 'View Schedule' }}</small>
-                </div>
-              </a>
-            </div>
-            @endif
-            <div class="col">
-              <a href="{{ route('calendar.index') }}" class="btn btn-light w-100 p-3 rounded-4 border d-flex align-items-center gap-3 text-start neo-list-item text-decoration-none" style="background: rgba(0,0,0,0.02); border-color: var(--glass-border) !important;">
-                <div class="rounded-3 p-2 d-flex align-items-center justify-content-center text-warning" style="width: 42px; height: 42px; background: rgba(245, 158, 11, 0.12);">
-                  <i class="bi bi-calendar-check-fill fs-5"></i>
-                </div>
-                <div>
-                  <div class="fw-bold text-dark small">{{ app()->getLocale() === 'ar' ? 'التقويم السنوي' : 'Yearly Calendar' }}</div>
-                  <small class="text-muted" style="font-size: 0.75rem;">{{ app()->getLocale() === 'ar' ? 'الأحداث والفعاليات' : 'Events & Dates' }}</small>
-                </div>
-              </a>
-            </div>
-            <div class="col">
-              <a href="{{ route('change-requests.index') }}" class="btn btn-light w-100 p-3 rounded-4 border d-flex align-items-center gap-3 text-start neo-list-item text-decoration-none" style="background: rgba(0,0,0,0.02); border-color: var(--glass-border) !important;">
-                <div class="rounded-3 p-2 d-flex align-items-center justify-content-center text-info" style="width: 42px; height: 42px; background: rgba(14, 165, 233, 0.12);">
-                  <i class="bi bi-cpu-fill fs-5"></i>
-                </div>
-                <div>
-                  <div class="fw-bold text-dark small">{{ app()->getLocale() === 'ar' ? 'طلبات الدعم' : 'IT Change Requests' }}</div>
-                  <small class="text-muted" style="font-size: 0.75rem;">{{ app()->getLocale() === 'ar' ? 'الدعم الفني' : 'Technical Support' }}</small>
-                </div>
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-    {{-- / Quick Actions Launcher --}}
-
+    <style>
+      .home-hello { margin: 4px 4px 16px; font-size: 1.4rem; font-weight: 700; color: var(--text-primary); }
+      .home-block { padding: 16px; border-radius: 16px; }
+      .home-block h2 { margin: 0 4px 12px; font-size: 1.05rem; font-weight: 700; color: var(--text-primary); }
+      .home-actions, .home-totals { display: grid; gap: 8px; }
+      .home-actions { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+      .home-totals { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+      .home-actions a, .home-totals a { border: 1px solid var(--glass-border); border-radius: 12px; color: var(--text-primary); text-decoration: none; }
+      .home-actions a { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 12px; font-weight: 600; font-size: .92rem; }
+      .home-actions i { font-size: 1.2rem; color: #1d4ed8; }
+      .home-totals a { padding: 8px 12px; }
+      .home-totals strong { display: block; font-size: 1.2rem; }
+      .home-totals span { font-size: .82rem; color: var(--text-secondary); }
+      .home-actions a:hover, .home-totals a[href]:hover, .home-actions a:focus-visible, .home-totals a[href]:focus-visible { border-color: #2563eb; background: rgba(37, 99, 235, .06); }
+    </style>
 
     @if (auth()->user()->hasRole('ServiceBody'))
     {{-- ServiceBody Agendas --}}
@@ -255,9 +155,3 @@
   <!--end page main-->
   
 </x-layout>
-
-
-
-
-
- 

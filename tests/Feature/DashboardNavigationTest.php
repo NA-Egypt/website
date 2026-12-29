@@ -96,7 +96,7 @@ class DashboardNavigationTest extends TestCase
     {
         $home = $this->as($this->person(['ServiceBody']))->get(route('dashboard'))->assertOk();
 
-        $home->assertSee(__('messages.Total').' '.__('messages.Meetings'));
+        $home->assertSeeInOrder(['class="home-totals"', '<strong>0</strong><span>'.__('messages.Meetings').'</span>'], false);
         $this->assertNotContains(route('meeting.index'), $this->links($home, 'main a[href]'));
     }
 

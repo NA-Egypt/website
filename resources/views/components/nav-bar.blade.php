@@ -39,6 +39,10 @@
           </li>
           @endif
       
+          @auth
+          <x-notification-bell />
+          @endauth
+
           {{-- User Menu --}}
           <li class="nav-item dropdown dropdown-large">
             <a class="nav-link p-0" href="#" data-bs-toggle="dropdown">
