@@ -278,7 +278,7 @@
       {{-- 1. MY WORKSPACE                                          --}}
       {{-- ======================================================== --}}
       @if($hasMyWorkspace)
-      <li class="menu-label">{{ __('messages.My Workspace') }}</li>
+      <li class="menu-label" data-area="workspace">{{ __('messages.My Workspace') }}</li>
 
       @if($myCommittee)
       <li>
@@ -327,7 +327,7 @@
       {{-- 2. FELLOWSHIP & MEETINGS                                 --}}
       {{-- ======================================================== --}}
       @if($hasFellowshipSection)
-      <li class="menu-label">{{ __('messages.Meetings & Groups') }}</li>
+      <li class="menu-label" data-area="meetings">{{ __('messages.Meetings & Groups') }}</li>
 
       {{-- Meetings & Groups Menu --}}
       @if($hasFellowshipMeetings)
@@ -377,7 +377,7 @@
       {{-- 3. REPORTS & AGENDAS                                     --}}
       {{-- ======================================================== --}}
       @if($hasReportsAndAgendas)
-      <li class="menu-label">{{ __('messages.Reports & Agendas') }}</li>
+      <li class="menu-label" data-area="reports">{{ __('messages.Reports & Agendas') }}</li>
       <li>
         <a href="#menuReportsAgendas" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="menuReportsAgendas" title="{{ __('messages.Reports & Agendas') }}">
           <div class="parent-icon"><i class="bi bi-file-earmark-text"></i></div>
@@ -423,7 +423,7 @@
       {{-- 4. LITERATURE & STORE                                    --}}
       {{-- ======================================================== --}}
       @if($hasLitOrStore)
-      <li class="menu-label">{{ __('messages.Literature & Store') }}</li>
+      <li class="menu-label" data-area="literature">{{ __('messages.Literature & Store') }}</li>
 
       {{-- Special 1-click Cart visibility for GSRs --}}
       @if($isGsr)
@@ -493,7 +493,7 @@
       {{-- 5. SERVICES & TOOLS                                      --}}
       {{-- ======================================================== --}}
       @if($hasServices)
-      <li class="menu-label">{{ __('messages.Services & Tools') }}</li>
+      <li class="menu-label" data-area="services">{{ __('messages.Services & Tools') }}</li>
 
       {{-- Helpline Module --}}
       @if($canHelpline)
@@ -568,7 +568,7 @@
       {{-- 6. SYSTEM ADMINISTRATION                                 --}}
       {{-- ======================================================== --}}
       @can('is-super-admin')
-      <li class="menu-label">{{ __('messages.System Administration') }}</li>
+      <li class="menu-label" data-area="admin">{{ __('messages.System Administration') }}</li>
       <li>
         <a href="#menuAdmin" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="menuAdmin" title="{{ __('messages.Admin Settings') }}">
           <div class="parent-icon"><i class="bi bi-gear-fill admin-icon"></i></div>

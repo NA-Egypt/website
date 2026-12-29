@@ -44,6 +44,13 @@ export function matchPages(pages, query) {
 /** The address without the language, so a favourite works in both. */
 export const pathKey = (href) => new URL(href, 'http://menu.local').pathname.replace(/^\/(ar|en)(?=\/|$)/, '').replace(/\/+$/, '') || '/';
 
+/** Menu items take their colour from the section label above them. */
+function areaOf(link) {
+    let item = link.closest('#menu > li');
+    while (item && !item.matches('.menu-label')) item = item.previousElementSibling;
+    return item?.dataset.area ?? '';
+}
+
 function menuPages(menu) {
     const pages = new Map();
     menu.querySelectorAll('a[href]:not([data-bs-toggle])').forEach((link) => {
@@ -59,6 +66,7 @@ function menuPages(menu) {
             section: header?.textContent.replace(/\s+/g, ' ').trim() ?? '',
             url: link.href,
             newTab: link.target === '_blank',
+            area: areaOf(link),
             icon: [...(icon?.classList ?? [])].find((name) => name.startsWith('bi-')) ?? 'bi-arrow-right-short',
         });
     });
@@ -89,6 +97,7 @@ function setUp(dialog, menu) {
         label.textContent = texts.favourites;
         const links = items.map((page) => {
             const item = document.createElement('li');
+            item.dataset.area = page.area;
             item.innerHTML = '<a><div class="parent-icon"><i class="bi bi-star-fill"></i></div><div class="menu-title"></div></a>';
             const link = item.querySelector('a');
             link.href = page.url;
@@ -155,6 +164,7 @@ function setUp(dialog, menu) {
         link.querySelector('strong').textContent = title;
         link.querySelector('small').textContent = detail;
         if (page) {
+            item.dataset.area = page.area;
             const star = document.createElement('button');
             star.type = 'button';
             star.className = 'qs-star';
