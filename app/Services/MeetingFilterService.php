@@ -3,8 +3,9 @@
 namespace App\Services;
 
 use App\Models\Meeting;
-use App\Services\Search\ArabicNormalizer;
+use App\Support\MeetingSearch;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 
 class MeetingFilterService
 {
@@ -48,24 +49,6 @@ class MeetingFilterService
         if (! empty($filters['neighborhood'])) {
             $query->whereHas('group.neighborhood', function ($q) use ($filters) {
                 $q->where('ar_name', $filters['neighborhood'])->orWhere('en_name', $filters['neighborhood']);
-            });
-        }
-
-        if (! empty($filters['search'])) {
-            $rawSearch = $filters['search'];
-            $normalizedSearch = ArabicNormalizer::normalize($rawSearch);
-            $likeTerm = '%'.($normalizedSearch !== '' ? $normalizedSearch : $rawSearch).'%';
-
-            $query->where(function ($bigSearch) use ($likeTerm) {
-                $bigSearch->whereHas('group', function ($q) use ($likeTerm) {
-                    $q->where('search_text', 'LIKE', $likeTerm)
-                        ->orWhereHas('neighborhood', function ($nq) use ($likeTerm) {
-                            $nq->where('search_text', 'LIKE', $likeTerm)
-                                ->orWhereHas('city', fn ($cq) => $cq->where('search_text', 'LIKE', $likeTerm));
-                        });
-                })->orWhereHas('directOnlineGroup', function ($q) use ($likeTerm) {
-                    $q->where('search_text', 'LIKE', $likeTerm);
-                });
             });
         }
 
@@ -130,8 +113,12 @@ class MeetingFilterService
                 }
             }
 
+            $this->applySearch($query, $filters['search'] ?? null);
+
             return $query->paginate($perPage);
         }
+
+        $this->applySearch($query, $filters['search'] ?? null);
 
         if (! empty($filters['businessMeetingsOnly'])) {
             if (! empty($filters['type'])) {
@@ -147,6 +134,25 @@ class MeetingFilterService
         }
 
         return $this->mergeRecurringMeetings($query->get(), $filters);
+    }
+
+    /**
+     * Matches names the way the website does. Not by search_text: it is empty for
+     * places saved before that column existed. Call it after the other filters.
+     *
+     * @param  Builder<Meeting>  $query
+     */
+    private function applySearch(Builder $query, mixed $search): void
+    {
+        $search = is_scalar($search) ? trim((string) $search) : '';
+
+        if ($search === '') {
+            return;
+        }
+
+        $candidates = (clone $query)->setEagerLoads([])->with(['group.neighborhood.city', 'directOnlineGroup'])->get();
+
+        $query->whereKey(MeetingSearch::among($candidates, $search)->modelKeys());
     }
 
     /**

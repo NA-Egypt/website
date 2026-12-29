@@ -145,4 +145,21 @@ class ArabicSearchTest extends TestCase
         $this->assertStringContainsString('اسكندريه', $this->alexGroup->fresh()->search_text);
         $this->assertStringContainsString('123', $this->alexGroup->fresh()->search_text);
     }
+
+    public function test_the_app_finds_places_saved_before_the_search_column_existed(): void
+    {
+        foreach ([Group::class, City::class, Neighborhood::class, DirectOnlineGroup::class] as $model) {
+            $model::query()->toBase()->update(['search_text' => null]);
+        }
+
+        foreach (['اسكندرية', 'الاسكندريه', 'مجموعه الامل', 'مصطفي'] as $typed) {
+            $this->getJson('/api/v1/meetings?per_page=1&search='.urlencode($typed))->assertOk()
+                ->assertJsonCount(1, 'data')
+                ->assertJsonStructure(['data', 'links', 'meta' => ['current_page', 'last_page', 'per_page', 'total']]);
+        }
+
+        $this->getJson('/api/v1/meetings?virtualOnly=1&search='.urlencode('السلام'))->assertOk()->assertJsonCount(1, 'data');
+        $this->getJson('/api/v1/meetings?search='.urlencode('لايوجد'))->assertOk()->assertJsonCount(0, 'data');
+        $this->getJson('/api/v1/meetings?search[]=x')->assertOk();
+    }
 }

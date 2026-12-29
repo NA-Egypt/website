@@ -8,11 +8,9 @@ use App\Services\Search\ArabicNormalizer;
 use Illuminate\Support\Collection;
 
 /**
- * The website's schedule search. It compares the names themselves, so a place is
+ * The schedule search of the website and the mobile app. It compares the names themselves, so a place is
  * found even when its stored search_text is empty, and it forgives the usual ways
  * of typing Arabic: hamzas, ة/ه, ى/ي, and names with or without "ال".
- *
- * The mobile app's API keeps using MeetingFilterService directly.
  */
 class MeetingSearch
 {
@@ -27,10 +25,19 @@ class MeetingSearch
         $search = is_scalar($filters['search'] ?? null) ? trim((string) $filters['search']) : '';
         $meetings = $service->filterMeetings(['search' => ''] + $filters);
 
-        if ($search === '') {
-            return $meetings;
-        }
+        return $search === '' ? $meetings : self::among($meetings, $search);
+    }
 
+    /**
+     * The meetings whose names match what was typed.
+     *
+     * @template TMeetings of Collection<int, Meeting>
+     *
+     * @param  TMeetings  $meetings
+     * @return TMeetings
+     */
+    public static function among(Collection $meetings, string $search): Collection
+    {
         $keys = $meetings->map(fn (Meeting $meeting) => self::key(...self::textOf($meeting)));
         $found = $keys->filter(fn (string $key) => self::matches($search, $key));
 
