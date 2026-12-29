@@ -10,7 +10,7 @@
             </a>
         </div>
 
-        <form action="{{ route('forms.store') }}" method="POST" id="form-builder-form">
+        <form data-warn-unsaved action="{{ route('forms.store') }}" method="POST" id="form-builder-form">
             @csrf
             <div class="row g-4">
                 <!-- Left Column: Settings and Field Builder Configuration -->
@@ -215,13 +215,13 @@
                 <!-- Placeholder setting -->
                 <div class="col-md-6 placeholder-settings-container">
                     <label class="form-label fw-semibold small text-secondary placeholder-label">{{ __('messages.Field Placeholder') ?? 'Field Placeholder' }}</label>
-                    <input type="text" class="form-control placeholder-input" placeholder="e.g. Enter your value..." oninput="updatePreview()">
+                    <input type="text" class="form-control placeholder-input" placeholder="{{ __('messages.form_placeholder_example') }}" oninput="updatePreview()">
                 </div>
 
                 <!-- Description setting -->
                 <div class="col-md-6 description-settings-container">
                     <label class="form-label fw-semibold small text-secondary">{{ __('messages.Field Description / Help Text') ?? 'Field Description' }}</label>
-                    <input type="text" class="form-control description-input" placeholder="e.g. Help text displayed below label" oninput="updatePreview()">
+                    <input type="text" class="form-control description-input" placeholder="{{ __('messages.form_help_example') }}" oninput="updatePreview()">
                 </div>
 
                 <!-- Static Text Formatting settings (conditionally shown for static_text) -->
@@ -380,7 +380,7 @@
                 formattingContainer.classList.add('d-none');
                 placeholderContainer.classList.remove('d-none');
                 if (placeholderLabel) placeholderLabel.textContent = "{{ __('messages.Field Placeholder') ?? 'Field Placeholder' }}";
-                if (placeholderInput) placeholderInput.placeholder = "e.g. Enter your value...";
+                if (placeholderInput) placeholderInput.placeholder = @json(__('messages.form_placeholder_example'));
                 if (requiredSwitch) requiredSwitch.style.display = 'block';
             }
 

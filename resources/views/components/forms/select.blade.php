@@ -12,18 +12,20 @@
 ])
 
 @php
+    $fieldId = $attributes->get('id', str_replace('[]', '', $name));
     $default = [
         
         'data-allow-clear'=>"true",
         'class'=>"select2",
         'name'=>$name,
+        'id'=>$fieldId,
         'style'=>"width: 100%;",
     ]
 @endphp
 
 <div class="my-3">
 
-    <x-forms.label :$name :$label />
+    <x-forms.label :$name :$label :for="$fieldId" />
     @php
         // Select options data source and placeholder
         $options = null;
@@ -39,7 +41,7 @@
 
                 $field = 'en_name';
             }
-            $placeholder = "Choose Day";
+            $placeholder = __('messages.choose_day');
         }
         if (!empty($cities)) {
             $options = $cities;
@@ -50,7 +52,7 @@
 
                 $field = 'en_name';
             }
-            $placeholder = "Choose City";
+            $placeholder = __('messages.choose_city');
         }
         if (!empty($serviceBodies)) {
             $options = $serviceBodies;
@@ -61,7 +63,7 @@
 
                 $field = 'en_name';
             }
-            $placeholder = "Choose Service Body";
+            $placeholder = __('messages.choose_service_body');
         }
         if (!empty($neighborhoods)) {
             $options = $neighborhoods;
@@ -72,7 +74,7 @@
 
                 $field = 'en_name';
             }
-            $placeholder = "Choose Neighborhood";
+            $placeholder = __('messages.choose_neighborhood');
         }
         if (!empty($topics)) {
             $options = $topics;
@@ -83,7 +85,7 @@
 
                 $field = 'en_name';
             }
-            $placeholder = "Choose Topic";
+            $placeholder = __('messages.choose_topic');
         }
         if(!empty($users)){
             $options = $users;
@@ -98,7 +100,7 @@
 
                 $field = 'en_name';
             }
-            $placeholder = "Choose Group";
+            $placeholder = __('messages.choose_group');
         }
 
     @endphp

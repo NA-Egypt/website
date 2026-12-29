@@ -152,7 +152,7 @@
                                 </form>
 
                                 @if($isLoggedIn)
-                                    <form method="POST" action="{{ route('whatsapp.device.logout') }}" class="d-inline" onsubmit="return confirm('{{ __('messages.Are you sure you want to disconnect WhatsApp?') }}')">
+                                    <form method="POST" action="{{ route('whatsapp.device.logout') }}" class="d-inline" data-confirm="{{ __('messages.Are you sure you want to disconnect WhatsApp?') }}">
                                         @csrf
                                         <input type="hidden" name="device_id" value="{{ $devId }}">
                                         <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3 shadow-sm d-flex align-items-center gap-1" title="{{ __('messages.whatsapp_logout') }}">
@@ -163,7 +163,7 @@
                                 @endif
 
                                 @if(!$isPrimary || count($devices) > 1)
-                                    <form method="POST" action="{{ route('whatsapp.device.destroy', $devId) }}" class="d-inline ms-auto" onsubmit="return confirm('{{ __('messages.whatsapp_device_delete_confirm') }}')">
+                                    <form method="POST" action="{{ route('whatsapp.device.destroy', $devId) }}" class="d-inline ms-auto" data-confirm="{{ __('messages.whatsapp_device_delete_confirm') }}">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-outline-secondary btn-sm rounded-circle shadow-sm" style="width: 32px; height: 32px;" title="{{ __('messages.whatsapp_delete_device_slot') }}">

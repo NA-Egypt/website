@@ -577,9 +577,9 @@
 </template>
 
 <script setup>
+import { confirmAction } from '../confirm.js';
 import { ref, reactive, computed, onMounted } from 'vue';
 import axios from 'axios';
-import Swal from 'sweetalert2';
 import { notify } from '../notify';
 
 const props = defineProps({
@@ -816,19 +816,13 @@ const impersonateUser = async (item) => {
   const confirmMsg = (props.labels.confirmImpersonate || 'Are you sure you want to impersonate user ":name"?')
     .replace(':name', item.name || item.email);
 
-  const result = await Swal.fire({
-    title: props.labels.impersonateUser || 'Impersonate User',
-    text: confirmMsg,
-    icon: 'question',
-    showCancelButton: true,
-    confirmButtonColor: '#ffc107',
-    cancelButtonColor: '#6c757d',
-    confirmButtonText: props.labels.impersonateUser || 'Impersonate',
-    cancelButtonText: props.labels.close || 'Cancel',
-    reverseButtons: isRtl.value
+  const confirmed = await confirmAction({
+    message: confirmMsg,
+    confirmText: props.labels.impersonateUser || 'Impersonate',
+    danger: false,
   });
 
-  if (result.isConfirmed) {
+  if (confirmed) {
     const form = document.createElement('form');
     form.method = 'POST';
     form.action = getImpersonateUrl(item.id);
@@ -851,19 +845,12 @@ const confirmDelete = async (item) => {
   const confirmMsg = (props.labels.confirmDelete || 'Are you sure you want to delete user ":name"?')
     .replace(':name', item.name || item.email || item.id);
 
-  const result = await Swal.fire({
-    title: props.labels.delete || 'Delete',
-    text: confirmMsg,
-    icon: 'warning',
-    showCancelButton: true,
-    confirmButtonColor: '#dc3545',
-    cancelButtonColor: '#6c757d',
-    confirmButtonText: props.labels.delete || 'Delete',
-    cancelButtonText: props.labels.close || 'Cancel',
-    reverseButtons: isRtl.value
+  const confirmed = await confirmAction({
+    message: confirmMsg,
+    confirmText: props.labels.delete || 'Delete',
   });
 
-  if (result.isConfirmed) {
+  if (confirmed) {
     try {
       const deleteUrl = props.deleteRouteTemplate.replace('__ID__', item.id);
       const res = await axios.delete(deleteUrl, {

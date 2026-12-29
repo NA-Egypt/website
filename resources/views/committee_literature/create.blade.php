@@ -23,7 +23,7 @@
             </div>
         </div>
 
-        <form method="POST" action="{{ route('committee-literature.store') }}" id="literatureRequestForm">
+        <form data-warn-unsaved method="POST" action="{{ route('committee-literature.store') }}" id="literatureRequestForm">
             @csrf
             <input type="hidden" name="committee_id" value="{{ $committee->id }}">
 

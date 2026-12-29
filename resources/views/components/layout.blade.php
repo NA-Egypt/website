@@ -616,6 +616,8 @@ $direction = app()->getLocale() === 'ar' ? 'rtl' : 'ltr';
     })();
   </script>
 
+<x-confirm-guard />
+
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-TX958298Y6" onerror="this.onerror=null;"></script>
 <script>

@@ -12,7 +12,7 @@
             </div>
         @endif
 
-        <form action="{{ route('service-body-agendas.store') }}" method="POST" id="agendaForm" enctype="multipart/form-data">
+        <form data-warn-unsaved action="{{ route('service-body-agendas.store') }}" method="POST" id="agendaForm" enctype="multipart/form-data">
             @csrf
             <input type="hidden" name="status" id="statusInput" value="draft">
 
@@ -294,8 +294,8 @@
                 card.querySelector('.insert-column-right-btn').addEventListener('click', () => tableModule.insertColumnRight());
                 card.querySelector('.delete-row-btn').addEventListener('click', () => tableModule.deleteRow());
                 card.querySelector('.delete-column-btn').addEventListener('click', () => tableModule.deleteColumn());
-                card.querySelector('.delete-table-btn').addEventListener('click', function() {
-                    if (confirm('Are you sure you want to delete the entire table?')) {
+                card.querySelector('.delete-table-btn').addEventListener('click', async function() {
+                    if (await window.naConfirm({ message: @json(__('messages.confirm_delete_table')), confirmText: window.naText.delete })) {
                         tableModule.deleteTable();
                     }
                 });

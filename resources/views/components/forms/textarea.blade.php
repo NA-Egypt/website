@@ -4,7 +4,7 @@
     $defaults = [
         'id'=>$name,
         'name'=>$name,
-        'class'=>'rounded-xl bg-white/10 border border-white/10  w-full',
+        'class'=>'form-control',
         'style'=>'height:100px'
 ];
 
@@ -19,10 +19,8 @@ $defaults['class'] = $classes;
 @endphp
 
 
-<x-forms.label :$label :$name />
+<x-forms.label :$label :$name :for="$attributes->get('id', $name)" />
 
-<textarea {{ $attributes->merge($defaults) }} >
-    {{ old($name, $value) ?: $slot }}
-</textarea>
+<textarea {{ $attributes->merge($defaults) }}>{{ old($name, $value) ?: new \Illuminate\Support\HtmlString(trim((string) $slot)) }}</textarea>
 
 <x-forms.error :error="$errors->first($name)" />

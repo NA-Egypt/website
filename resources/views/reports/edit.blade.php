@@ -39,7 +39,7 @@
             </div>
         @endif
 
-        <form action="{{ route('committee-reports.update', $report->id) }}" method="POST" id="reportForm" enctype="multipart/form-data">
+        <form data-warn-unsaved action="{{ route('committee-reports.update', $report->id) }}" method="POST" id="reportForm" enctype="multipart/form-data">
             @csrf
             @method('PUT')
             <input type="hidden" name="status" id="statusInput" value="{{ $report->status }}">
@@ -118,7 +118,7 @@
                 </div>
                 <div class="card-body p-4">
                     <div class="table-responsive">
-                        <table class="table table-bordered align-middle text-center mb-0">
+                        <table class="table table-bordered align-middle text-center mb-0 na-cards na-cards-fields">
                             <thead class="table-light">
                                 <tr>
                                     <th>{{ __('messages.Position Name') }}</th>
@@ -449,9 +449,9 @@
                 quillEditors[sectionIndex] = quill;
                 const currentIndex = sectionIndex;
 
-                card.querySelector('.remove-section-btn').addEventListener('click', function() {
+                card.querySelector('.remove-section-btn').addEventListener('click', async function() {
                     if (isEmbedded && wgReportId) {
-                        if (!confirm('{{ __("messages.Are you sure you want to un-embed this workgroup report? It will return to available drafts.") }}')) {
+                        if (!await window.naConfirm({ message: @json(__('messages.Are you sure you want to un-embed this workgroup report? It will return to available drafts.')) })) {
                             return;
                         }
                         unEmbedWorkgroupReport(wgReportId);
@@ -520,13 +520,13 @@
             function addPositionRow(name = '', status = 'Present', election = false, memberName = '') {
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
-                    <td>
+                    <td data-label="{{ __('messages.Position Name') }}">
                         <input type="text" name="positions[${positionIndex}][name]" class="form-control" value="${name}" required>
                     </td>
-                    <td>
+                    <td data-label="{{ __('messages.Member Name') }}">
                         <input type="text" name="positions[${positionIndex}][member_name]" class="form-control" value="${memberName}">
                     </td>
-                    <td>
+                    <td data-label="{{ __('messages.Status') }}">
                         <select name="positions[${positionIndex}][status]" class="form-select" required>
                             <option value="Present" ${status === 'Present' ? 'selected' : ''}>{{__('messages.Present')}}</option>
                             <option value="Absent" ${status === 'Absent' ? 'selected' : ''}>{{__('messages.Absent')}}</option>
@@ -534,11 +534,11 @@
                             <option value="Vacant" ${status === 'Vacant' ? 'selected' : ''}>{{__('messages.Vacant')}}</option>
                         </select>
                     </td>
-                    <td class="text-center">
+                    <td class="text-center" data-label="{{ __('messages.Open for Election') }}">
                         <input type="checkbox" name="positions[${positionIndex}][election]" value="1" ${election ? 'checked' : ''} class="form-check-input">
                     </td>
-                    <td class="text-center">
-                        <button type="button" class="btn btn-outline-danger btn-sm remove-row rounded-circle">
+                    <td class="text-center na-cards-actions">
+                        <button type="button" class="btn btn-outline-danger btn-sm remove-row rounded-circle" aria-label="{{ __('messages.Delete') }}">
                             <i class="bi bi-x-lg"></i>
                         </button>
                     </td>
@@ -634,8 +634,8 @@
             });
 
             // Delete existing attachment via AJAX
-            window.deleteAttachment = function(id) {
-                if (!confirm("{{ __('messages.Are you sure you want to delete this attachment?') ?? 'Are you sure you want to delete this attachment?' }}")) {
+            window.deleteAttachment = async function(id) {
+                if (!await window.naConfirm({ message: @json(__('messages.Are you sure you want to delete this attachment?')), confirmText: window.naText.delete })) {
                     return;
                 }
 

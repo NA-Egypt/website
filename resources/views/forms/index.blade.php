@@ -172,7 +172,7 @@
                                                     </li>
                                                 @else
                                                     <li>
-                                                        <form action="{{ route('forms.archive', $form->id) }}" method="POST" class="d-inline" onsubmit="return confirm('{{ __('messages.are_you_sure') ?? 'Are you sure you want to archive this form?' }}');">
+                                                        <form action="{{ route('forms.archive', $form->id) }}" method="POST" class="d-inline" data-confirm="{{ __('messages.confirm_form_archive') }}" data-confirm-tone="info">
                                                             @csrf
                                                             <button type="submit" class="dropdown-item d-flex align-items-center gap-2 text-warning">
                                                                 <i class="bi bi-archive text-warning"></i> {{ __('messages.Archive Form') }}
@@ -181,7 +181,7 @@
                                                     </li>
                                                 @endif
                                                 <li>
-                                                    <form action="{{ route('forms.reset', $form->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to reset all submissions and views? This action cannot be undone.');">
+                                                    <form action="{{ route('forms.reset', $form->id) }}" method="POST" class="d-inline" data-confirm="{{ __('messages.confirm_form_reset') }}">
                                                         @csrf
                                                         <button type="submit" class="dropdown-item d-flex align-items-center gap-2 text-danger">
                                                             <i class="bi bi-trash-fill"></i> {{ __('messages.Reset Submissions') ?? 'Reset Submissions' }}
@@ -189,7 +189,7 @@
                                                     </form>
                                                 </li>
                                                 <li>
-                                                    <form action="{{ route('forms.destroy', $form->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this form entirely?');">
+                                                    <form action="{{ route('forms.destroy', $form->id) }}" method="POST" class="d-inline" data-confirm="{{ __('messages.confirm_form_delete') }}">
                                                         @csrf
                                                         @method('DELETE')
                                                         <button type="submit" class="dropdown-item d-flex align-items-center gap-2 text-danger">

@@ -1,0 +1,109 @@
+/* Dashboard forms and lists on phones. Limited to main.page-content, so the public site keeps its own look. */
+
+.na-cards .na-cards-select-all { display: none; }
+
+@media (max-width: 767.98px) {
+    /* 16px stops iPhones from zooming in when a field is tapped. */
+    main.page-content .form-control,
+    main.page-content .form-select,
+    main.page-content .select2-container .select2-selection,
+    main.page-content textarea {
+        font-size: 1rem;
+    }
+
+    main.page-content .form-control,
+    main.page-content .form-select {
+        max-width: none;
+        min-height: 44px;
+        text-align: start;
+    }
+
+    main.page-content .form-control-color { min-width: 44px; }
+
+    main.page-content .select2-container .select2-selection--single {
+        height: 44px !important;
+        line-height: 42px;
+    }
+
+    main.page-content .select2-container .select2-selection--single .select2-selection__rendered { line-height: 42px; }
+    main.page-content .select2-container .select2-selection--multiple { min-height: 44px; }
+
+    /* Large enough for a thumb. */
+    main.page-content .btn:not(.btn-close) {
+        min-height: 44px;
+        min-width: 44px;
+    }
+
+    main.page-content .form-check-input[type="checkbox"],
+    main.page-content .form-check-input[type="radio"] {
+        min-height: 1.4rem;
+        min-width: 1.4rem;
+    }
+
+    main.page-content .ql-toolbar button {
+        height: 36px;
+        min-width: 36px;
+    }
+
+    /* In Arabic the arrow sat on top of the chosen text. */
+    [dir="rtl"] main.page-content .select2-selection--single .select2-selection__arrow { right: auto; left: 6px; }
+    [dir="rtl"] main.page-content .select2-selection--single .select2-selection__rendered { padding-right: 12px; padding-left: 32px; }
+
+    main.page-content .form-check-inline.d-flex { padding-inline-start: 2.25rem !important; }
+
+    /* Lists: each row is a card, with the column name beside each value. */
+    main.page-content table.na-cards,
+    main.page-content .na-cards tbody,
+    main.page-content .na-cards tr { display: block; width: 100%; }
+
+    main.page-content table.na-cards,
+    main.page-content .table-responsive:has(> .na-cards) { border: 0 !important; }
+    main.page-content .na-cards thead th { display: none; }
+
+    main.page-content .na-cards thead th.na-cards-keep {
+        display: flex;
+        border: 0 !important;
+        background: transparent !important;
+    }
+
+    main.page-content .na-cards thead,
+    main.page-content .na-cards thead tr { display: block; border: 0; background: transparent !important; }
+
+    main.page-content .na-cards .na-cards-keep .form-check { align-items: center; gap: .6rem; padding-inline-start: 1.75rem; }
+    main.page-content .na-cards .na-cards-select-all { display: inline; }
+
+    main.page-content .na-cards tbody tr {
+        margin-bottom: .85rem;
+        padding: .35rem 0;
+        border: 1px solid rgba(15, 23, 42, .14) !important;
+        border-radius: 14px;
+        background: #fff;
+    }
+
+    main.page-content .na-cards tbody td {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: .35rem 1rem;
+        padding: .45rem 1rem !important;
+        border: 0;
+        text-align: end;
+    }
+
+    main.page-content .na-cards tbody td[data-label]::before {
+        content: attr(data-label);
+        color: #4a5568;
+        font-weight: 600;
+    }
+
+    main.page-content .na-cards tbody td.na-cards-title { font-size: 1.05rem; font-weight: 700; }
+    main.page-content .na-cards tbody td.na-cards-actions { justify-content: flex-start; gap: .5rem; padding-top: .7rem !important; }
+    main.page-content .na-cards tbody td.na-cards-actions .btn { margin: 0 !important; }
+    main.page-content .na-cards tbody td.na-cards-actions > div { flex-wrap: wrap; }
+    main.page-content .na-cards tbody td[colspan] { justify-content: center; text-align: center; }
+
+    /* Rows to fill in: the field takes the full width under its name. */
+    main.page-content .na-cards-fields tbody td .form-control,
+    main.page-content .na-cards-fields tbody td .form-select { width: 100%; }
+}

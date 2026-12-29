@@ -40,7 +40,7 @@
             <div class="alert alert-danger rounded-4">{{ __('messages.bulk_meetings_fix_errors') }}</div>
         @endif
 
-        <form action="{{ route('group.meetings.update', $group) }}" method="POST" id="bulk-meetings-form">
+        <form data-warn-unsaved action="{{ route('group.meetings.update', $group) }}" method="POST" id="bulk-meetings-form">
             @csrf
             @method('PUT')
 

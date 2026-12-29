@@ -213,7 +213,7 @@
                         <input type="text" name="notes" class="form-control rounded-pill border-secondary-subtle" placeholder="{{ __('messages.return_notes_placeholder') }}">
                     </div>
                     <div class="col-12 col-md-4 text-md-end">
-                        <button type="submit" class="btn btn-warning rounded-pill shadow-sm px-4 fw-bold w-100 w-md-auto" onclick="return confirm('{{ __('messages.confirm_process_return_prompt') }}')">
+                        <button type="submit" class="btn btn-warning rounded-pill shadow-sm px-4 fw-bold w-100 w-md-auto" data-confirm="{{ __('messages.confirm_process_return_prompt') }}" data-confirm-tone="info">
                             <i class="bi bi-box-arrow-left me-1"></i>{{ __('messages.submit_return_to_store') }}
                         </button>
                     </div>

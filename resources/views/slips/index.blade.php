@@ -156,7 +156,7 @@
                     </select>
                 </div>
                 <div class="col-6 col-md-2">
-                    <input type="month" name="month" value="{{ request('month') }}" class="form-control rounded-pill border-secondary-subtle">
+                    <input type="month" aria-label="{{ __('messages.Month/Year') }}" name="month" value="{{ request('month') }}" class="form-control rounded-pill border-secondary-subtle">
                 </div>
                 <div class="col-6 col-md-2 d-flex gap-1.5">
                     <button type="submit" class="btn btn-primary rounded-pill w-100 shadow-xs">
@@ -283,7 +283,7 @@
 
                                         {{-- Acknowledge Receipt Button (for Lit Committee on transfers) --}}
                                         @if($slip->type === 'transfer_to_lit' && $slip->status === 'transferred' && $canAcknowledge)
-                                            <form action="{{ route('slips.acknowledge', $slip->id) }}" method="POST" class="d-inline" onsubmit="return confirm('{{ __('messages.confirm_acknowledge_receipt_prompt') }}')">
+                                            <form action="{{ route('slips.acknowledge', $slip->id) }}" method="POST" class="d-inline" data-confirm="{{ __('messages.confirm_acknowledge_receipt_prompt') }}" data-confirm-tone="info">
                                                 @csrf
                                                 <button type="submit" class="btn btn-sm btn-success rounded-pill px-3 py-1 shadow-xs fw-medium d-inline-flex align-items-center gap-1" title="{{ __('messages.acknowledge_receipt') }}">
                                                     <i class="bi bi-check-lg"></i>
@@ -387,7 +387,7 @@
                                                     </a>
                                                     <div class="d-flex gap-2">
                                                         @if($slip->type === 'transfer_to_lit' && $slip->status === 'transferred' && $canAcknowledge)
-                                                            <form action="{{ route('slips.acknowledge', $slip->id) }}" method="POST" class="d-inline" onsubmit="return confirm('{{ __('messages.confirm_acknowledge_receipt_prompt') }}')">
+                                                            <form action="{{ route('slips.acknowledge', $slip->id) }}" method="POST" class="d-inline" data-confirm="{{ __('messages.confirm_acknowledge_receipt_prompt') }}" data-confirm-tone="info">
                                                                 @csrf
                                                                 <button type="submit" class="btn btn-success rounded-pill px-3 py-1.5 fw-medium d-inline-flex align-items-center gap-1">
                                                                     <i class="bi bi-check-lg"></i>

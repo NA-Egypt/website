@@ -6,7 +6,7 @@
         <div class="row justify-content-center">
             <div class="col-lg-10 col-xl-8">
                 <div class="glass-card p-4 p-md-5">
-                    <form action="{{ route('serviceBody.update', $serviceBody->id) }}" method="post" enctype="multipart/form-data">
+                    <form data-warn-unsaved action="{{ route('serviceBody.update', $serviceBody->id) }}" method="post" enctype="multipart/form-data">
                         @csrf
                         @method('PUT')
 

@@ -102,7 +102,7 @@
                                         </button>
 
                                         {{-- Delete Button --}}
-                                        <form action="{{ route('helpline.volunteers.destroy', $v->id) }}" method="POST" class="d-inline" onsubmit="return confirm('هل أنت متأكد من حذف هذا المتطوع؟')">
+                                        <form action="{{ route('helpline.volunteers.destroy', $v->id) }}" method="POST" class="d-inline" data-confirm="{{ __('messages.confirm_volunteer_delete') }}">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-2 py-1" title="حذف">

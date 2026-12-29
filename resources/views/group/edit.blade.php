@@ -6,7 +6,7 @@
     <x-backhead>{{__('messages.Edit') . ' ' . __('messages.Group')}}</x-backhead>
 
     <div class="container mb-5 mt-4" dir="{{ $direction }}">
-        <form action="{{ route('group.update', $group->id) }}" method="post" class="col-md-12 col-lg-9 mx-auto mt-1">
+        <form data-warn-unsaved action="{{ route('group.update', $group->id) }}" method="post" class="col-md-12 col-lg-9 mx-auto mt-1">
             @csrf
             @method('PUT')
 

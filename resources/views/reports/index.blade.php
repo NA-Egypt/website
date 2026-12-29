@@ -165,12 +165,13 @@
             </div>
         </form>
         <div class="table-responsive">
-            <table class="table table-bordered table-hover text-center align-middle">
+            <table class="table table-bordered table-hover text-center align-middle na-cards">
                 <thead class="table-light">
                     <tr>
-                        <th>
+                        <th class="na-cards-keep">
                             <div class="form-check d-flex justify-content-center">
-                                <input class="form-check-input" type="checkbox" id="selectAllReports">
+                                <input class="form-check-input" type="checkbox" id="selectAllReports" aria-label="{{ __('messages.select_all') }}">
+                                <label class="na-cards-select-all" for="selectAllReports">{{ __('messages.select_all') }}</label>
                             </div>
                         </th>
                         @if($isRsc || ($activeTab === 'workgroups'))
@@ -186,23 +187,23 @@
                 <tbody>
                     @forelse($reports as $report)
                         <tr>
-                            <td>
+                            <td data-label="{{ __('messages.select_this') }}">
                                 <div class="form-check d-flex justify-content-center">
                                     <input class="form-check-input report-checkbox" type="checkbox" name="report_ids[]" form="exportReportsForm" value="{{ $report->id }}">
                                 </div>
                             </td>
                             @if($isRsc || ($activeTab === 'workgroups'))
-                                <td>{{ $report->serviceCommittee->ar_name ?? '-' }}</td>
+                                <td class="na-cards-title">{{ $report->serviceCommittee->ar_name ?? '-' }}</td>
                             @endif
-                            <td>{{ $report->report_date ? \App\Services\DateNumberHelper::translatedFormat($report->report_date, 'Y-m-d') : \App\Services\DateNumberHelper::translatedFormat($report->created_at, 'Y-m-d') }}</td>
-                            <td>
+                            <td data-label="{{ __('messages.Report Date') }}">{{ $report->report_date ? \App\Services\DateNumberHelper::translatedFormat($report->report_date, 'Y-m-d') : \App\Services\DateNumberHelper::translatedFormat($report->created_at, 'Y-m-d') }}</td>
+                            <td data-label="{{ __('messages.Meeting Date') }}">
                                 {{ \App\Services\DateNumberHelper::translatedFormat($report->meeting_date, 'Y-m-d') }}
                                 @if($report->is_exceptional)
                                     <span class="badge bg-danger text-white ms-1" style="font-size: 0.75rem;">{{ __('messages.Exceptional Meeting') }}</span>
                                 @endif
                             </td>
-                            <td>{{ $report->meeting_day_description }}</td>
-                            <td>
+                            <td data-label="{{ __('messages.Day') }}">{{ $report->meeting_day_description }}</td>
+                            <td data-label="{{ __('messages.Status') }}">
                                 @if($report->isEmbedded())
                                     <span class="badge bg-info text-dark"><i class="bi bi-link-45deg me-1"></i>{{ __('messages.Embedded in Report') }}</span>
                                 @elseif($report->serviceCommittee && $report->serviceCommittee->isWorkgroup())
@@ -215,7 +216,7 @@
                                     <span class="badge bg-primary text-white"><i class="bi bi-check-circle me-1"></i>{{ __('messages.Submitted') ?? 'Submitted' }}</span>
                                 @endif
                             </td>
-                            <td>
+                            <td class="na-cards-actions">
                                 <a href="{{ route('committee-reports.show', $report->id) }}" class="btn btn-sm btn-info text-white me-1">
                                     <i class="bi bi-eye"></i> {{ __('messages.Show') }}
                                 </a>
@@ -223,7 +224,7 @@
                                     <i class="bi bi-file-earmark-pdf"></i> {{ __('messages.PDF Report') }}
                                 </a>
                                 @if($isRsc && $report->status === 'submitted')
-                                    <form action="{{ route('committee-reports.approveAndSend', $report->id) }}" method="POST" class="d-inline me-1" onsubmit="return confirm('{{ __('messages.Are you sure you want to approve and publish this report?') ?? 'Are you sure you want to approve and publish this report?' }}')">
+                                    <form action="{{ route('committee-reports.approveAndSend', $report->id) }}" method="POST" class="d-inline me-1" data-confirm="{{ __('messages.Are you sure you want to approve and publish this report?') ?? 'Are you sure you want to approve and publish this report?' }}" data-confirm-tone="info">
                                         @csrf
                                         <button class="btn btn-sm btn-success">
                                             <i class="bi bi-patch-check-fill"></i> {{ __('messages.Approve & Publish') ?? 'Approve & Publish' }}
@@ -235,7 +236,7 @@
                                         <i class="bi bi-pencil"></i> {{ __('messages.Edit') }}
                                     </a>
                                     @if(!$report->serviceCommittee || !$report->serviceCommittee->isWorkgroup())
-                                        <form action="{{ route('committee-reports.send', $report->id) }}" method="POST" class="d-inline me-1" onsubmit="return confirm('{{ __('messages.Are you sure you want to approve and send this report to RSC?') }}')">
+                                        <form action="{{ route('committee-reports.send', $report->id) }}" method="POST" class="d-inline me-1" data-confirm="{{ __('messages.Are you sure you want to approve and send this report to RSC?') }}" data-confirm-tone="info">
                                             @csrf
                                             <button class="btn btn-sm btn-success">
                                                 <i class="bi bi-check-circle"></i> {{ __('messages.Send to RSC') }}
@@ -244,7 +245,7 @@
                                     @endif
                                 @endif
                                 @if(auth()->check() && auth()->user()->hasRole('super admin') && $report->status === 'draft')
-                                    <form action="{{ route('committee-reports.destroy', $report->id) }}" method="POST" class="d-inline" onsubmit="return confirm('{{ __('messages.Are you sure you want to delete this report?') ?? 'Are you sure you want to delete this report?' }}')">
+                                    <form action="{{ route('committee-reports.destroy', $report->id) }}" method="POST" class="d-inline" data-confirm="{{ __('messages.Are you sure you want to delete this report?') ?? 'Are you sure you want to delete this report?' }}">
                                         @csrf
                                         @method('DELETE')
                                         <button class="btn btn-sm btn-danger">

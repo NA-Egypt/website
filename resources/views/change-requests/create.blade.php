@@ -14,7 +14,7 @@
 
         <div class="card mb-4 shadow-sm">
             <div class="card-body">
-                <form action="{{ route('change-requests.store') }}" method="POST" enctype="multipart/form-data">
+                <form data-warn-unsaved action="{{ route('change-requests.store') }}" method="POST" enctype="multipart/form-data">
                     @csrf
 
                     <div class="mb-3">

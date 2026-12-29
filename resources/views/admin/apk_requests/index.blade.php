@@ -132,7 +132,7 @@
                     <span class="badge bg-dark rounded-pill px-3 py-2 fs-6" id="selectedCountBadge">0</span>
                     <span class="fw-semibold text-secondary small">{{ __('messages.entries') }} {{ __('messages.Selected') ?? 'Selected' }}</span>
                 </div>
-                <form id="bulkDeleteForm" method="POST" action="{{ route('admin.apk_requests.bulk_destroy') }}" onsubmit="return confirm('{{ __('messages.apk_bulk_delete_confirm') }}');">
+                <form id="bulkDeleteForm" method="POST" action="{{ route('admin.apk_requests.bulk_destroy') }}" data-confirm="{{ __('messages.apk_bulk_delete_confirm') }}">
                     @csrf
                     <div id="bulkDeleteInputsContainer"></div>
                     <button type="submit" class="btn btn-danger btn-sm rounded-pill px-3 shadow-sm d-flex align-items-center gap-2">
@@ -239,7 +239,7 @@
                                 <td class="text-end px-4">
                                     <div class="d-inline-flex gap-1">
                                         {{-- Resend Link Button --}}
-                                        <form method="POST" action="{{ route('admin.apk_requests.resend', $item) }}" onsubmit="return confirm('{{ __('messages.apk_resend_confirm') }}');">
+                                        <form method="POST" action="{{ route('admin.apk_requests.resend', $item) }}" data-confirm="{{ __('messages.apk_resend_confirm') }}" data-confirm-tone="info">
                                             @csrf
                                             <button type="submit" class="btn btn-sm btn-outline-primary rounded-pill px-3 shadow-sm d-flex align-items-center gap-1" title="{{ __('messages.apk_resend_link') }}">
                                                 <i class="bi bi-send-fill"></i>
@@ -248,7 +248,7 @@
                                         </form>
 
                                         {{-- Delete Button --}}
-                                        <form method="POST" action="{{ route('admin.apk_requests.destroy', $item) }}" onsubmit="return confirm('{{ __('messages.apk_delete_confirm') }}');">
+                                        <form method="POST" action="{{ route('admin.apk_requests.destroy', $item) }}" data-confirm="{{ __('messages.apk_delete_confirm') }}">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-sm btn-outline-danger rounded-circle p-2 shadow-sm" title="{{ __('messages.delete') }}">

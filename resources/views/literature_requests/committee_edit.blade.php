@@ -20,7 +20,7 @@
 
         {{-- Form --}}
         <div class="card border-0 shadow-sm p-4">
-            <form action="{{ route('literature-requests.committee.update', $litRequest->id) }}" method="POST" id="committeeFulfillForm">
+            <form data-warn-unsaved action="{{ route('literature-requests.committee.update', $litRequest->id) }}" method="POST" id="committeeFulfillForm">
                 @csrf
                 <div class="table-responsive">
                     <table class="table align-middle table-hover mb-0" id="committeeFulfillTable">

@@ -78,7 +78,7 @@
         <!-- Agendas Table -->
         <div class="card border-0 shadow-sm" style="border-radius: 15px; overflow: hidden; background: rgba(255, 255, 255, 0.95);">
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
+                <table class="table table-hover align-middle mb-0 na-cards">
                     <thead class="bg-light text-secondary fw-bold">
                         <tr>
                             <th class="ps-4">{{ __('messages.Service Body') ?? 'Service Body' }}</th>
@@ -92,24 +92,24 @@
                     <tbody>
                         @forelse($agendas as $agenda)
                             <tr>
-                                <td class="ps-4">
+                                <td class="ps-4 na-cards-title">
                                     <span class="fw-semibold text-dark">{{ $agenda->serviceBody->ar_name }}</span>
                                 </td>
-                                <td>{{ $agenda->agenda_date->format('Y-m-d') }}</td>
-                                <td>{{ $agenda->meeting_date->format('Y-m-d') }}</td>
-                                <td>
+                                <td data-label="{{ __('messages.Writing Date') }}">{{ $agenda->agenda_date->format('Y-m-d') }}</td>
+                                <td data-label="{{ __('messages.Meeting Date') }}">{{ $agenda->meeting_date->format('Y-m-d') }}</td>
+                                <td data-label="{{ __('messages.Status') }}">
                                     <span class="badge {{ $agenda->status === 'approved' ? 'bg-success' : ($agenda->status === 'submitted' ? 'bg-primary' : 'bg-warning') }}">
-                                        {{ $agenda->status }}
+                                        {{ __('messages.status_'.$agenda->status) }}
                                     </span>
                                 </td>
-                                <td>
+                                <td data-label="{{ __('messages.Exceptional') }}">
                                     @if($agenda->is_exceptional)
                                         <span class="badge bg-danger">{{ __('messages.Yes') ?? 'Yes' }}</span>
                                     @else
                                         <span class="text-muted">-</span>
                                     @endif
                                 </td>
-                                <td class="text-end pe-4">
+                                <td class="text-end pe-4 na-cards-actions">
                                     <div class="d-inline-flex gap-2">
                                         <a href="{{ route('service-body-agendas.show', $agenda->id) }}" class="btn btn-sm btn-outline-secondary">
                                             <i class="bi bi-eye"></i> {{ __('messages.View') ?? 'View' }}
@@ -122,7 +122,7 @@
                                             <a href="{{ route('service-body-agendas.edit', $agenda->id) }}" class="btn btn-sm btn-outline-primary">
                                                 <i class="bi bi-pencil"></i> {{ __('messages.Edit') ?? 'Edit' }}
                                             </a>
-                                            <form action="{{ route('service-body-agendas.destroy', $agenda->id) }}" method="POST" onsubmit="return confirm('{{ __('messages.Are you sure you want to delete this agenda?') ?? 'Are you sure you want to delete this agenda?' }}');" class="d-inline">
+                                            <form action="{{ route('service-body-agendas.destroy', $agenda->id) }}" method="POST" data-confirm="{{ __('messages.Are you sure you want to delete this agenda?') ?? 'Are you sure you want to delete this agenda?' }}" class="d-inline">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="btn btn-sm btn-outline-danger">

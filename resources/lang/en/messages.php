@@ -3709,4 +3709,23 @@ return [
             'change_requests' => 'Open IT requests',
         ],
     ],
+
+    // Dashboard forms
+    'confirm_delete_this' => 'Delete this?',
+    'confirm_delete_table' => 'Delete the whole table?',
+    'confirm_form_reset' => 'Erase all answers and views of this form? This cannot be undone.',
+    'confirm_form_delete' => 'Delete this form?',
+    'confirm_form_archive' => 'Archive this form?',
+    'confirm_volunteer_delete' => 'Delete this volunteer?',
+    'confirm_helpline_sync' => 'Create or update the workgroup report draft for this cycle, so the PR Committee can include it?',
+    'confirm_broadcast_cancel' => 'Cancel this broadcast?',
+    'form_placeholder_example' => 'For example: Enter your value',
+    'form_help_example' => 'For example: Help text shown under the field',
+    'select_this' => 'Select',
+    'choose_day' => 'Choose a day',
+    'choose_city' => 'Choose a city',
+    'choose_service_body' => 'Choose a service body',
+    'choose_neighborhood' => 'Choose a neighborhood',
+    'choose_topic' => 'Choose a topic',
+    'choose_group' => 'Choose a group',
 ];

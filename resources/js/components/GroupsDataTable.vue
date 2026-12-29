@@ -795,6 +795,7 @@
 </template>
 
 <script setup>
+import { confirmAction } from '../confirm.js';
 import { ref, reactive, computed, onMounted } from 'vue';
 import axios from 'axios';
 import Swal from 'sweetalert2';
@@ -1050,18 +1051,12 @@ const copyToClipboard = async (text) => {
 };
 
 const confirmDelete = async (item) => {
-  const result = await Swal.fire({
-    title: props.labels.confirmDelete ? props.labels.confirmDelete.replace(':name', item.primary_name) : `Delete ${item.primary_name}?`,
-    icon: 'warning',
-    showCancelButton: true,
-    confirmButtonColor: '#dc3545',
-    cancelButtonColor: '#6c757d',
-    confirmButtonText: props.labels.delete || 'Delete',
-    cancelButtonText: props.labels.close || 'Cancel',
-    reverseButtons: isRtl.value
+  const confirmed = await confirmAction({
+    message: props.labels.confirmDelete ? props.labels.confirmDelete.replace(':name', item.primary_name) : `Delete ${item.primary_name}?`,
+    confirmText: props.labels.delete || 'Delete',
   });
 
-  if (result.isConfirmed) {
+  if (confirmed) {
     const deleteUrl = props.deleteRouteTemplate
       ? props.deleteRouteTemplate.replace('{id}', item.id)
       : `/group/${item.id}`;

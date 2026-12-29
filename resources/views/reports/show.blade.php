@@ -197,7 +197,7 @@
 
                 <div class="mt-4 text-end">
                     @if(auth()->check() && auth()->user()->hasRole('super admin') && $report->status === 'draft')
-                        <form action="{{ route('committee-reports.destroy', $report->id) }}" method="POST" class="d-inline me-2" onsubmit="return confirm('{{ __('messages.Are you sure you want to delete this report?') ?? 'Are you sure you want to delete this report?' }}')">
+                        <form action="{{ route('committee-reports.destroy', $report->id) }}" method="POST" class="d-inline me-2" data-confirm="{{ __('messages.Are you sure you want to delete this report?') ?? 'Are you sure you want to delete this report?' }}">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="btn btn-danger">
@@ -233,7 +233,7 @@
                         <div class="col-md-6 border-end pe-md-4 mb-4 mb-md-0">
                             <h6 class="fw-bold text-success"><i class="bi bi-patch-check-fill me-2"></i>{{ __('messages.Approve & Publish') ?? 'Approve & Publish' }}</h6>
                             <p class="text-muted small">{{ __('messages.approve_report_desc') ?? 'Approving this report will publish it, making it visible to all authenticated users in the archive.' }}</p>
-                            <form action="{{ route('committee-reports.approveAndSend', $report->id) }}" method="POST" onsubmit="return confirm('{{ __('messages.Are you sure you want to approve and publish this report?') }}')">
+                            <form action="{{ route('committee-reports.approveAndSend', $report->id) }}" method="POST" data-confirm="{{ __('messages.Are you sure you want to approve and publish this report?') }}" data-confirm-tone="info">
                                 @csrf
                                 <button type="submit" class="btn btn-success w-100 mt-2 py-2 fw-bold">
                                     <i class="bi bi-check-lg"></i> {{ __('messages.Approve & Publish') ?? 'Approve & Publish' }}

@@ -267,6 +267,7 @@
 <script>
 import CalendarEventRow from './CalendarEventRow.vue';
 import EventForm from './EventForm.vue';
+import { confirmAction } from '../confirm.js';
 import { announcement, eventKind, eventPath, formatDate, isSeries, kindText, longDate, placeText, timeRange } from '../eventText';
 
 const PHONE = '(max-width: 767px)';
@@ -735,7 +736,11 @@ export default {
     },
     async deleteEvent(ev) {
       const series = isSeries(ev.recurrence);
-      if (series && !confirm(this.isRtl ? 'هذا حدث متكرر. هل تريد حذف جميع مواعيده؟' : 'This event repeats. Delete every date?')) return;
+      if (series && !await confirmAction({
+        message: this.isRtl ? 'هذا حدث متكرر. هل تريد حذف جميع مواعيده؟' : 'This event repeats. Delete every date?',
+        confirmText: this.isRtl ? 'حذف' : 'Delete',
+        cancelText: this.isRtl ? 'إلغاء' : 'Cancel',
+      })) return;
       const res = await this.send('DELETE', ev.id).catch(() => null);
       if (!res?.ok) {
         this.showNotice({ text: this.isRtl ? 'لم يتم الحذف. حدّث الصفحة وحاول مرة أخرى.' : 'It was not deleted. Reload the page and try again.' });

@@ -639,6 +639,7 @@
 </template>
 
 <script setup>
+import { confirmAction } from '../confirm.js';
 import { ref, reactive, computed, onMounted } from 'vue';
 import axios from 'axios';
 import { notify } from '../notify';
@@ -971,20 +972,11 @@ const confirmDelete = async (role) => {
 
   const confirmMsg = (props.labels.confirmDeleteRole || 'Are you sure you want to delete role ":name"?').replace(':name', role.name);
 
-  if (window.Swal) {
-    const result = await window.Swal.fire({
-      title: confirmMsg,
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonColor: '#d33',
-      cancelButtonColor: '#6c757d',
-      confirmButtonText: props.labels.delete || 'Delete',
-      cancelButtonText: props.labels.cancel || 'Cancel'
-    });
-    if (!result.isConfirmed) return;
-  } else {
-    if (!confirm(confirmMsg)) return;
-  }
+  const confirmed = await confirmAction({
+    message: confirmMsg,
+    confirmText: props.labels.delete || 'Delete',
+  });
+  if (!confirmed) return;
 
   try {
     const url = props.deleteRouteTemplate.replace('{id}', role.id);

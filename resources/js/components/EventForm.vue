@@ -127,6 +127,7 @@
 </template>
 
 <script>
+import { confirmAction } from '../confirm.js';
 import { announcement, eventPath, formatDate, isSeries, longDate, repeatChoices, repeatText } from '../eventText';
 
 const DAY = 24 * 3600 * 1000;
@@ -314,9 +315,13 @@ export default {
       this.$refs.dialog.scrollTop = 0;
       if (duplicating) this.$refs.date.focus();
     },
-    close() {
+    async close() {
       const typed = !this.saved && JSON.stringify(this.form) !== this.snapshot;
-      if (typed && !confirm(this.t('Close without saving?', 'هل تريد الإغلاق دون حفظ؟'))) return;
+      if (typed && !await confirmAction({
+        message: this.t('Close without saving?', 'هل تريد الإغلاق دون حفظ؟'),
+        confirmText: this.t('Close', 'إغلاق'),
+        cancelText: this.t('Keep editing', 'متابعة الكتابة'),
+      })) return;
       this.$refs.dialog.close();
     },
     closed() {

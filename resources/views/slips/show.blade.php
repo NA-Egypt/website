@@ -20,7 +20,7 @@
                 </a>
 
                 @if($slip->type === 'transfer_to_lit' && $slip->status === 'transferred' && $canAcknowledge)
-                    <form action="{{ route('slips.acknowledge', $slip->id) }}" method="POST" class="d-inline" onsubmit="return confirm('{{ __('messages.confirm_acknowledge_receipt_prompt') }}')">
+                    <form action="{{ route('slips.acknowledge', $slip->id) }}" method="POST" class="d-inline" data-confirm="{{ __('messages.confirm_acknowledge_receipt_prompt') }}" data-confirm-tone="info">
                         @csrf
                         <button type="submit" class="btn btn-success rounded-pill px-4 py-2 shadow-sm fw-medium d-inline-flex align-items-center gap-1.5">
                             <i class="bi bi-check-lg fs-5"></i>

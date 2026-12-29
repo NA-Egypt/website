@@ -1200,9 +1200,9 @@
             // Cancel Campaign handler
             const btnCancel = document.getElementById('btnCancelCampaign');
             if (btnCancel) {
-                btnCancel.addEventListener('click', function () {
+                btnCancel.addEventListener('click', async function () {
                     if (!currentBroadcastId) return;
-                    if (!confirm('{{ __("messages.whatsapp_cancel_broadcast") }}?')) return;
+                    if (!await window.naConfirm({ message: @json(__('messages.confirm_broadcast_cancel')) })) return;
 
                     fetch(cancelRouteTemplate.replace('__ID__', currentBroadcastId), {
                         method: 'POST',

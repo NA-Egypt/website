@@ -23,7 +23,7 @@
                 <form action="{{ route('helpline.sync.workgroup') }}" method="POST" class="d-inline">
                     @csrf
                     <input type="hidden" name="cycle" value="{{ $selectedCycleKey }}">
-                    <button type="submit" class="btn btn-primary rounded-pill px-3 d-flex align-items-center gap-2 shadow-sm" onclick="return confirm('هل تريد إنشاء/تحديث مسودة تقرير مجموعة العمل لهذه الدورة لتتمكن لجنة العلاقات العامة من إدراجه؟')">
+                    <button type="submit" class="btn btn-primary rounded-pill px-3 d-flex align-items-center gap-2 shadow-sm" data-confirm="{{ __('messages.confirm_helpline_sync') }}" data-confirm-tone="info">
                         <i class="bi bi-journal-arrow-up"></i> {{ __('messages.Sync to PR Report') ?? 'إدراج بتقرير لجنة العلاقات العامة' }}
                     </button>
                 </form>

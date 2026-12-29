@@ -83,7 +83,7 @@
 
                         <div class="text-muted small fw-semibold" id="items-count-badge"></div>
                         <a href="?refresh=1" class="btn btn-sm btn-outline-secondary rounded-pill px-3" title="Sync files and reload storage box archives">
-                            <i class="bi bi-arrow-clockwise"></i> Refresh
+                            <i class="bi bi-arrow-clockwise"></i> {{ __('messages.Refresh') }}
                         </a>
                     </div>
                 </div>

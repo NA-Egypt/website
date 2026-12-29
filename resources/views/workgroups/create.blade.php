@@ -58,7 +58,7 @@
                     </div>
 
                     <!-- Form Content -->
-                    <form action="{{ route('workgroup.store') }}" method="post" enctype="multipart/form-data" id="workgroupForm" class="p-4 p-md-5">
+                    <form data-warn-unsaved action="{{ route('workgroup.store') }}" method="post" enctype="multipart/form-data" id="workgroupForm" class="p-4 p-md-5">
                         @csrf
 
                         <div class="tab-content" id="workgroupTabsContent">

@@ -442,9 +442,9 @@
 </template>
 
 <script setup>
+import { confirmAction } from '../confirm.js';
 import { ref, reactive, computed, onMounted } from 'vue';
 import axios from 'axios';
-import Swal from 'sweetalert2';
 import { notify } from '../notify';
 
 const props = defineProps({
@@ -635,19 +635,12 @@ const confirmDelete = async (item) => {
   const confirmMsg = (props.labels.confirmDelete || 'Are you sure you want to delete topic ":name"?')
     .replace(':name', item.ar_name || item.en_name || item.id);
 
-  const result = await Swal.fire({
-    title: props.labels.delete || 'Delete',
-    text: confirmMsg,
-    icon: 'warning',
-    showCancelButton: true,
-    confirmButtonColor: '#dc3545',
-    cancelButtonColor: '#6c757d',
-    confirmButtonText: props.labels.delete || 'Delete',
-    cancelButtonText: props.labels.close || 'Cancel',
-    reverseButtons: isRtl.value
+  const confirmed = await confirmAction({
+    message: confirmMsg,
+    confirmText: props.labels.delete || 'Delete',
   });
 
-  if (result.isConfirmed) {
+  if (confirmed) {
     try {
       const deleteUrl = props.deleteRouteTemplate.replace('__ID__', item.id);
       const res = await axios.delete(deleteUrl, {

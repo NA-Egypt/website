@@ -12,7 +12,7 @@
             </div>
         @endif
 
-        <form action="{{ route('service-body-agendas.update', $agenda->id) }}" method="POST" id="agendaForm" enctype="multipart/form-data">
+        <form data-warn-unsaved action="{{ route('service-body-agendas.update', $agenda->id) }}" method="POST" id="agendaForm" enctype="multipart/form-data">
             @csrf
             @method('PUT')
             <input type="hidden" name="status" id="statusInput" value="{{ $agenda->status }}">
@@ -113,7 +113,7 @@
                                             <i class="bi bi-file-earmark-arrow-down me-2"></i>{{ $attachment->original_name }}
                                         </a>
                                         @if($agenda->status === 'draft')
-                                            <button type="button" class="btn btn-sm btn-outline-danger" onclick="if(confirm('Are you sure?')) { document.getElementById('delete-attachment-form-{{ $attachment->id }}').submit(); }">
+                                            <button type="submit" form="delete-attachment-form-{{ $attachment->id }}" class="btn btn-sm btn-outline-danger" data-confirm="{{ __('messages.Are you sure you want to delete this attachment?') }}" aria-label="{{ __('messages.Delete') }} {{ $attachment->original_name }}">
                                                 <i class="bi bi-trash"></i>
                                             </button>
                                         @endif
@@ -322,8 +322,8 @@
                 card.querySelector('.insert-column-right-btn').addEventListener('click', () => tableModule.insertColumnRight());
                 card.querySelector('.delete-row-btn').addEventListener('click', () => tableModule.deleteRow());
                 card.querySelector('.delete-column-btn').addEventListener('click', () => tableModule.deleteColumn());
-                card.querySelector('.delete-table-btn').addEventListener('click', function() {
-                    if (confirm('Are you sure you want to delete the entire table?')) {
+                card.querySelector('.delete-table-btn').addEventListener('click', async function() {
+                    if (await window.naConfirm({ message: @json(__('messages.confirm_delete_table')), confirmText: window.naText.delete })) {
                         tableModule.deleteTable();
                     }
                 });

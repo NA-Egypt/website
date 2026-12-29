@@ -60,7 +60,7 @@
                     </div>
 
                     <!-- Form Content -->
-                    <form action="{{ route('workgroup.update', $workgroup->id) }}" method="post" enctype="multipart/form-data" id="workgroupForm" class="p-4 p-md-5">
+                    <form data-warn-unsaved action="{{ route('workgroup.update', $workgroup->id) }}" method="post" enctype="multipart/form-data" id="workgroupForm" class="p-4 p-md-5">
                         @csrf
                         @method('PUT')
 

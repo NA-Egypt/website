@@ -2,7 +2,7 @@
     <x-backhead>{{__('messages.Edit') . ' ' . __('messages.Group')}} ({{__('messages.legend_online')}})</x-backhead>
 
     <div class="container d-flex justify-content-center align-items-center mb-5 mt-4">
-        <form action="{{ route('direct-online-group.update', $directOnlineGroup->id) }}" method="post" class="row g-3 col-md-12 col-lg-8 mt-1 glass-card p-4">
+        <form data-warn-unsaved action="{{ route('direct-online-group.update', $directOnlineGroup->id) }}" method="post" class="row g-3 col-md-12 col-lg-8 mt-1 glass-card p-4">
             @csrf
             @method('PUT')
             

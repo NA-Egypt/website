@@ -658,7 +658,7 @@
                                                     </button>
                                                 </li>
                                                 <li>
-                                                    <form action="{{ route('store.destroy', $item->id) }}" method="POST" class="item-delete-form" data-id="{{ $item->id }}">
+                                                    <form action="{{ route('store.destroy', $item->id) }}" method="POST" class="item-delete-form" data-id="{{ $item->id }}" data-confirm="{{ __('messages.confirm_delete_item') }}">
                                                         @csrf
                                                         @method('DELETE')
                                                         <button type="submit" class="dropdown-item d-flex align-items-center gap-2 text-danger py-2">
@@ -1585,11 +1585,11 @@
             // Bulk Delete handler (Zero-reload AJAX)
             const btnBulkDelete = document.getElementById('btnBulkDelete');
             if (btnBulkDelete) {
-                btnBulkDelete.addEventListener('click', function() {
+                btnBulkDelete.addEventListener('click', async function() {
                     const selected = getSelectedCheckboxes();
                     if (selected.length === 0) return;
                     
-                    if (confirm("{{ __('messages.confirm_bulk_delete') }}")) {
+                    if (await window.naConfirm({ message: @json(__('messages.confirm_bulk_delete')), confirmText: window.naText.delete })) {
                         const ids = selected.map(cb => cb.getAttribute('data-id'));
                         fetch("{{ route('store.bulk_delete') }}", {
                             method: 'POST',
@@ -1628,7 +1628,6 @@
                 const delForm = e.target.closest('.item-delete-form');
                 if (!delForm) return;
                 e.preventDefault();
-                if (!confirm("{{ __('messages.confirm_delete_item') }}")) return;
 
                 const itemId = delForm.getAttribute('data-id');
                 fetch(delForm.action, {

@@ -19,12 +19,13 @@
                     </button>
                 </div>
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle" id="agendasTable">
+                    <table class="table table-hover align-middle na-cards" id="agendasTable">
                         <thead class="table-light">
                             <tr>
-                                <th>
+                                <th class="na-cards-keep">
                                     <div class="form-check">
-                                        <input class="form-check-input" type="checkbox" id="selectAllAgendas">
+                                        <input class="form-check-input" type="checkbox" id="selectAllAgendas" aria-label="{{ __('messages.select_all') }}">
+                                        <label class="na-cards-select-all" for="selectAllAgendas">{{ __('messages.select_all') }}</label>
                                     </div>
                                 </th>
                                 <th>{{ __('messages.Group') ?? 'Group' }}</th>
@@ -38,35 +39,35 @@
                         <tbody>
                             @foreach($agendas as $agenda)
                                 <tr>
-                                    <td>
+                                    <td data-label="{{ __('messages.select_this') }}">
                                         <div class="form-check">
                                             <input class="form-check-input agenda-checkbox" type="checkbox" name="agenda_ids[]" value="{{ $agenda->id }}">
                                         </div>
                                     </td>
-                                    <td>
+                                    <td class="na-cards-title">
                                         <a href="{{ route('group.show', $agenda->group_id) }}" class="text-decoration-none fw-bold">
                                             {{ $agenda->group->{app()->getLocale() . '_name'} }}
                                         </a>
                                     </td>
-                                    <td>
+                                    <td data-label="{{ __('messages.Month/Year') }}">
                                         <span class="badge bg-primary rounded-pill px-3 py-2">
                                             {{ \App\Services\DateNumberHelper::translatedFormat($agenda->agenda_date, 'F Y') }}
                                         </span>
                                     </td>
-                                    <td class="text-secondary">
+                                    <td class="text-secondary" data-label="{{ __('messages.Date Submitted') }}">
                                         {{ \App\Services\DateNumberHelper::translatedFormat($agenda->created_at, 'd M Y, h:i A') }}
                                     </td>
-                                    <td>
+                                    <td data-label="{{ __('messages.Submitter') }}">
                                         @if($agenda->submitter_name)
                                             {{ $agenda->submitter_name }}
                                         @else
                                             <span class="text-muted fst-italic">{{ __('messages.Not provided') ?? 'Not provided' }}</span>
                                         @endif
                                     </td>
-                                    <td>
+                                    <td data-label="{{ __('messages.Position') }}">
                                         <span class="badge bg-info text-dark rounded-pill">{{ $agenda->translated_service_position }}</span>
                                     </td>
-                                    <td>
+                                    <td class="na-cards-actions">
                                         <a href="{{ route('agenda.show', $agenda->id) }}" class="btn btn-sm btn-outline-primary rounded-pill">
                                             <i class="bi bi-eye"></i> {{ __('messages.View') ?? 'View' }}
                                         </a>

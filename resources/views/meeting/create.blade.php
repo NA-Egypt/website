@@ -3,7 +3,7 @@
     <x-backhead>{{__('messages.Add') . ' ' . __('messages.Meeting')}}</x-backhead>
 
     <div class="container-fluid glass-card p-4 p-md-5 mt-4 mb-5 mx-auto" style="max-width: 900px;">
-        <form action="{{ route('meeting.store') }}" method="post" class="meeting-form">
+        <form data-warn-unsaved action="{{ route('meeting.store') }}" method="post" class="meeting-form">
                     @csrf
 
                     @auth

@@ -12,7 +12,7 @@
                 </div>
 
                 <div class="card-body p-4">
-                    <form action="{{ route('agenda.store') }}" method="POST" id="agendaForm">
+                    <form data-warn-unsaved action="{{ route('agenda.store') }}" method="POST" id="agendaForm" @if($hasExistingAgenda) data-confirm="{{ __('messages.agenda_exists_warning') }}" data-confirm-tone="info" @endif>
                         @csrf
                         <input type="hidden" name="group_id" value="{{ $group->id }}">
 
@@ -216,13 +216,6 @@
     }
 
     document.getElementById('agendaForm').addEventListener('submit', function(e) {
-        @if($hasExistingAgenda)
-            if (!confirm("{{ __('messages.agenda_exists_warning') }}")) {
-                e.preventDefault();
-                return;
-            }
-        @endif
-
         // Populate Quill editors to hidden inputs
         document.querySelectorAll('.other-topic-row').forEach(row => {
             const idx = row.dataset.index;
@@ -299,8 +292,8 @@
         newRow.querySelector('.insert-column-right-btn').addEventListener('click', () => tableModule.insertColumnRight());
         newRow.querySelector('.delete-row-btn').addEventListener('click', () => tableModule.deleteRow());
         newRow.querySelector('.delete-column-btn').addEventListener('click', () => tableModule.deleteColumn());
-        newRow.querySelector('.delete-table-btn').addEventListener('click', function() {
-            if (confirm('Are you sure you want to delete the entire table?')) {
+        newRow.querySelector('.delete-table-btn').addEventListener('click', async function() {
+            if (await window.naConfirm({ message: @json(__('messages.confirm_delete_table')), confirmText: window.naText.delete })) {
                 tableModule.deleteTable();
             }
         });

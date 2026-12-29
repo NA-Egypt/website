@@ -12,7 +12,7 @@
             </div>
             
             <div class="glass-card-body">
-                <form method="POST" action="{{ route('users.update', $user) }}">
+                <form data-warn-unsaved method="POST" action="{{ route('users.update', $user) }}">
                     @csrf
                     @method('PUT')
                     
@@ -142,7 +142,7 @@
                         <button type="submit" class="btn btn-premium-primary">{{ __('messages.Save') ?? 'Save' }}</button>
                         <a href="{{ route('users.index') }}" class="btn btn-premium-secondary d-flex align-items-center justify-content-center">{{ __('messages.Cancel') ?? 'Cancel' }}</a>
                         @if(auth()->user()->hasRole('super admin') && !$user->hasRole('super admin'))
-                            <button type="button" class="btn btn-warning text-dark fw-bold px-3 ms-auto d-flex align-items-center gap-2 rounded-pill shadow-sm" onclick="if(confirm('{{ __('messages.impersonation_started', ['name' => $user->display_name ?? $user->name]) }}')) { document.getElementById('impersonate-form-{{ $user->id }}').submit(); }">
+                            <button type="submit" form="impersonate-form-{{ $user->id }}" class="btn btn-warning text-dark fw-bold px-3 ms-auto d-flex align-items-center gap-2 rounded-pill shadow-sm" data-confirm="{{ __('messages.confirm_impersonate') }}" data-confirm-tone="info">
                                 <i class="bi bi-incognito"></i>
                                 <span>{{ __('messages.impersonate_user') }}</span>
                             </button>

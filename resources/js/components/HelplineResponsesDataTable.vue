@@ -637,6 +637,7 @@
 </template>
 
 <script setup>
+import { confirmAction } from '../confirm.js';
 import { ref, computed, onMounted } from 'vue';
 import { notify } from '../notify';
 
@@ -1000,24 +1001,13 @@ ${call.additional_info ? `\n💡 *ملاحظات إضافية:* ${call.additiona
 };
 
 const confirmDelete = async (call) => {
-  let isConfirmed = false;
-  if (window.Swal) {
-    const res = await window.Swal.fire({
-      title: 'حذف سجل المكالمة',
-      text: `هل أنت متأكد من حذف المكالمة #${call.id}؟ لا يمكن التراجع عن هذا الإجراء.`,
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonColor: '#dc3545',
-      cancelButtonColor: '#6c757d',
-      confirmButtonText: 'نعم، احذف',
-      cancelButtonText: 'إلغاء'
-    });
-    isConfirmed = res.isConfirmed;
-  } else {
-    isConfirmed = confirm(`هل أنت متأكد من حذف المكالمة #${call.id}؟`);
-  }
+  const confirmed = await confirmAction({
+    message: `هل أنت متأكد من حذف المكالمة #${call.id}؟`,
+    details: 'لا يمكن التراجع عن هذا الإجراء.',
+    confirmText: 'نعم، احذف',
+  });
 
-  if (isConfirmed) {
+  if (confirmed) {
     try {
       const response = await fetch(`/helpline/calls/${call.id}`, {
         method: 'DELETE',

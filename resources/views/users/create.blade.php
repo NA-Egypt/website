@@ -12,7 +12,7 @@
             </div>
             
             <div class="glass-card-body">
-                <form method="POST" action="{{ route('users.store') }}">
+                <form data-warn-unsaved method="POST" action="{{ route('users.store') }}">
                     @csrf
                     
                     <div class="row g-4 mb-4">

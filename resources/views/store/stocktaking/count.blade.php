@@ -23,7 +23,7 @@
         </div>
 
         {{-- Form --}}
-        <form action="{{ route('store.stocktaking.update_count', $session->id) }}" method="POST" id="countForm">
+        <form data-warn-unsaved action="{{ route('store.stocktaking.update_count', $session->id) }}" method="POST" id="countForm">
             @csrf
             <div class="card border-0 shadow-sm p-4 mb-4">
                 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
@@ -109,7 +109,7 @@
                     <button type="submit" class="btn btn-outline-primary rounded-pill px-4 shadow-sm">
                         <i class="bi bi-save me-1"></i>{{ __('messages.save_draft_counts') }}
                     </button>
-                    <button type="submit" name="complete_session" value="1" class="btn btn-warning rounded-pill px-4 shadow-sm text-dark fw-bold" onclick="return confirm('{{ __('messages.confirm_finalize_stocktaking_msg') }}')">
+                    <button type="submit" name="complete_session" value="1" class="btn btn-warning rounded-pill px-4 shadow-sm text-dark fw-bold" data-confirm="{{ __('messages.confirm_finalize_stocktaking_msg') }}" data-confirm-tone="info">
                         <i class="bi bi-check2-circle me-1"></i>{{ __('messages.finalize_counts_and_generate_report') }}
                     </button>
                 </div>
