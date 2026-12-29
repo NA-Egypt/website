@@ -638,6 +638,7 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue';
+import { notify } from '../notify';
 
 const props = defineProps({
   initialData: {
@@ -1032,16 +1033,7 @@ const confirmDelete = async (call) => {
         pagination.value.total--;
         if (metrics.value.total_calls) metrics.value.total_calls--;
         
-        if (window.Swal) {
-          window.Swal.fire({
-            toast: true,
-            position: 'top-end',
-            icon: 'success',
-            title: 'تم حذف السجل بنجاح',
-            showConfirmButton: false,
-            timer: 2000
-          });
-        }
+        notify({ message: 'تم حذف السجل بنجاح' });
       }
     } catch (err) {
       console.error('Delete failed:', err);

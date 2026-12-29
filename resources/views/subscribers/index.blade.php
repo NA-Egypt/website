@@ -2,13 +2,6 @@
     <x-backhead>{{ __('messages.Manage Subscribers') }}</x-backhead>
 
     <div class="container-fluid py-4 px-md-5">
-        @if (session('success'))
-            <div class="alert alert-success shadow-sm d-flex align-items-center mb-3">
-                <i class="bi bi-check-circle-fill me-2"></i>
-                <div>{{ session('success') }}</div>
-            </div>
-        @endif
-
         @php
             $labels = [
                 'totalSubscribers' => __('messages.Total Subscribers'),

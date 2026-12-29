@@ -641,6 +641,7 @@
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue';
 import axios from 'axios';
+import { notify } from '../notify';
 
 const props = defineProps({
   fetchUrl: {
@@ -940,14 +941,7 @@ const submitEditRole = async () => {
         roles.value[idx].description = editForm.description;
       }
       closeEditModal();
-      if (window.Swal) {
-        window.Swal.fire({
-          icon: 'success',
-          title: props.labels.roleUpdatedSuccess || 'Role updated successfully',
-          timer: 2000,
-          showConfirmButton: false
-        });
-      }
+      notify({ message: props.labels.roleUpdatedSuccess || 'Role updated successfully' });
     }
   } catch (err) {
     if (err.response?.data?.message) {
@@ -1004,22 +998,11 @@ const confirmDelete = async (role) => {
     if (res.data?.success || res.status === 200) {
       roles.value = roles.value.filter(r => r.id !== role.id);
       kpiData.total_roles--;
-      if (window.Swal) {
-        window.Swal.fire({
-          icon: 'success',
-          title: props.labels.roleDeletedSuccess || 'Role deleted',
-          timer: 1500,
-          showConfirmButton: false
-        });
-      }
+      notify({ message: props.labels.roleDeletedSuccess || 'Role deleted' });
     }
   } catch (err) {
     const msg = err.response?.data?.message || 'Failed to delete role.';
-    if (window.Swal) {
-      window.Swal.fire({ icon: 'error', title: 'Error', text: msg });
-    } else {
-      alert(msg);
-    }
+    notify({ type: 'error', message: msg });
   }
 };
 </script>

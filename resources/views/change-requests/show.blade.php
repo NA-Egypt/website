@@ -2,10 +2,6 @@
     <x-backhead>{{ __('messages.IT Change Requests') }} #{{ $changeRequest->id }}</x-backhead>
 
     <div class="container mt-4">
-        @if(session('success'))
-            <div class="alert alert-success shadow-sm">{{ session('success') }}</div>
-        @endif
-
         <div class="card shadow-sm mb-4">
             <div class="card-header bg-light d-flex justify-content-between align-items-center">
                 <h5 class="mb-0 fw-bold">{{ $changeRequest->subject }}</h5>

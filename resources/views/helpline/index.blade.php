@@ -2,23 +2,6 @@
     <x-backhead>{{ __('messages.Helpline Calls') ?? 'مكالمات خط المساعدة' }}</x-backhead>
 
     <div class="container-fluid px-4 py-3">
-        {{-- Flash Alerts --}}
-        @if(session('success'))
-            <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm rounded-3 mb-4 d-flex align-items-center gap-2" role="alert" style="background: rgba(16, 185, 129, 0.12); color: #059669;">
-                <i class="bi bi-check-circle-fill fs-5"></i>
-                <div>{{ session('success') }}</div>
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-        @endif
-
-        @if(session('error'))
-            <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm rounded-3 mb-4 d-flex align-items-center gap-2" role="alert">
-                <i class="bi bi-exclamation-triangle-fill fs-5"></i>
-                <div>{{ session('error') }}</div>
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-        @endif
-
         {{-- Top Bar Actions --}}
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
             <div>

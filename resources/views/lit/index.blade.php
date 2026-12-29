@@ -605,26 +605,8 @@
                 }
             });
 
-            function showToast(message, type) {
-                let toastContainer = document.getElementById('litToastContainer');
-                if (!toastContainer) {
-                    toastContainer = document.createElement('div');
-                    toastContainer.id = 'litToastContainer';
-                    toastContainer.className = 'position-fixed bottom-0 end-0 p-3';
-                    toastContainer.style.zIndex = '1100';
-                    document.body.appendChild(toastContainer);
-                }
-                const toastEl = document.createElement('div');
-                toastEl.className = `toast align-items-center text-bg-${type} border-0 show mb-2`;
-                toastEl.setAttribute('role', 'alert');
-                toastEl.innerHTML = `
-                    <div class="d-flex">
-                        <div class="toast-body fw-semibold">${message}</div>
-                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
-                    </div>
-                `;
-                toastContainer.appendChild(toastEl);
-                setTimeout(() => toastEl.remove(), 3500);
+            function showToast(message, type, undoUrl) {
+                window.naNotify({ type: type === 'danger' ? 'error' : type, message, undoUrl });
             }
         });
     </script>

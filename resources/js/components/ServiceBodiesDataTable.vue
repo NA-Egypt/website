@@ -521,6 +521,7 @@
 import { ref, reactive, computed, onMounted } from 'vue';
 import axios from 'axios';
 import Swal from 'sweetalert2';
+import { notify } from '../notify';
 
 const props = defineProps({
   fetchUrl: {
@@ -753,22 +754,13 @@ const confirmDelete = async (item) => {
       });
 
       if (res.data?.success || res.status === 200 || res.status === 204) {
-        Swal.fire({
-          icon: 'success',
-          title: props.labels.deletedSuccess || 'Service body deleted successfully.',
-          timer: 2000,
-          showConfirmButton: false
-        });
+        notify({ message: props.labels.deletedSuccess || 'Service body deleted successfully.' });
         kpiData.total_service_bodies = Math.max(0, kpiData.total_service_bodies - 1);
         fetchData();
       }
     } catch (err) {
       console.error('Delete error:', err);
-      Swal.fire({
-        icon: 'error',
-        title: 'Error',
-        text: err.response?.data?.message || 'Failed to delete service body.'
-      });
+      notify({ type: 'error', message: err.response?.data?.message || 'Failed to delete service body.' });
     }
   }
 };

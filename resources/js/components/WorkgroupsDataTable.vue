@@ -523,6 +523,7 @@
 import { ref, reactive, computed, onMounted } from 'vue';
 import axios from 'axios';
 import Swal from 'sweetalert2';
+import { notify } from '../notify';
 
 const props = defineProps({
   fetchUrl: {
@@ -747,22 +748,13 @@ const confirmDelete = async (item) => {
       });
 
       if (res.data?.success || res.status === 200 || res.status === 204) {
-        Swal.fire({
-          icon: 'success',
-          title: props.labels.deletedSuccess || 'Workgroup deleted successfully.',
-          timer: 2000,
-          showConfirmButton: false
-        });
+        notify({ message: props.labels.deletedSuccess || 'Workgroup deleted successfully.' });
         kpiData.total_workgroups = Math.max(0, kpiData.total_workgroups - 1);
         fetchData();
       }
     } catch (err) {
       console.error('Delete error:', err);
-      Swal.fire({
-        icon: 'error',
-        title: 'Error',
-        text: err.response?.data?.message || 'Failed to delete workgroup.'
-      });
+      notify({ type: 'error', message: err.response?.data?.message || 'Failed to delete workgroup.' });
     }
   }
 };

@@ -3673,4 +3673,8 @@ return [
     'events_follow_privacy' => 'لا يلزم تسجيل ولا اسم. ستظهر فعاليات الزمالة في تقويمك، فانتبه لذلك إن كنت تشاركه مع العائلة أو العمل.',
     'events_duplicate' => 'تكرار الحدث',
     'events_copy_announcement' => 'انسخ إعلان واتساب',
+
+    // Dashboard messages
+    'undo_action' => 'تراجع',
+    'undo_failed' => 'تعذر التراجع. يرجى تحديث الصفحة والتحقق.',
 ];

@@ -2,10 +2,6 @@
 
     <x-backhead>{{ __('messages.Meetings') ?? 'Meetings' }} - {{ $group->{app()->getLocale() . '_name'} ?? $group->name }}</x-backhead>
 
-    @if (session('success'))
-        <div class="alert alert-success rounded-4">{{ session('success') }}</div>
-    @endif
-
     @auth
         @can('is-super-admin')
             <div class="d-flex justify-content-end mb-3">

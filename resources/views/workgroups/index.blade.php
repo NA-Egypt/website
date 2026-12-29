@@ -2,20 +2,6 @@
     <x-backhead>{{ __('messages.Manage Workgroups') }}</x-backhead>
 
     <div class="container-fluid py-4 px-md-5">
-        @if(session('success'))
-            <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
-                <i class="bi bi-check-circle-fill me-2"></i> {{ session('success') }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-        @endif
-
-        @if(session('error'))
-            <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
-                <i class="bi bi-exclamation-triangle-fill me-2"></i> {{ session('error') }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-        @endif
-
         <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
             @if(!$isSuperAdmin && $myCommittee)
                 <div class="d-flex align-items-center gap-3">

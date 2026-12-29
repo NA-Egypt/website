@@ -12,6 +12,7 @@ import select2 from 'select2';
 select2(window, $);
 import './form-select2.js';
 import './frontend.js';
+import './notify.js';
 import "select2/dist/css/select2.css";
 
 import { initWebVitals } from './web-vitals.js';

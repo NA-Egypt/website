@@ -445,6 +445,7 @@
 import { ref, reactive, computed, onMounted } from 'vue';
 import axios from 'axios';
 import Swal from 'sweetalert2';
+import { notify } from '../notify';
 
 const props = defineProps({
   fetchUrl: {
@@ -658,22 +659,13 @@ const confirmDelete = async (item) => {
       });
 
       if (res.data?.success || res.status === 200 || res.status === 204) {
-        Swal.fire({
-          icon: 'success',
-          title: props.labels.deletedSuccess || 'Topic deleted successfully.',
-          timer: 2000,
-          showConfirmButton: false
-        });
+        notify({ message: props.labels.deletedSuccess || 'Topic deleted successfully.' });
         kpiData.total_topics = Math.max(0, kpiData.total_topics - 1);
         fetchData();
       }
     } catch (err) {
       console.error('Delete error:', err);
-      Swal.fire({
-        icon: 'error',
-        title: 'Error',
-        text: err.response?.data?.message || 'Failed to delete topic.'
-      });
+      notify({ type: 'error', message: err.response?.data?.message || 'Failed to delete topic.' });
     }
   }
 };

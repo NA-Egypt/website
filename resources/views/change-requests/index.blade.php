@@ -2,10 +2,6 @@
     <x-backhead>{{ __('messages.IT Change Requests') }}</x-backhead>
 
     <div class="container mt-4">
-        @if(session('success'))
-            <div class="alert alert-success shadow-sm">{{ session('success') }}</div>
-        @endif
-
         <div class="d-flex justify-content-between align-items-center mb-3">
             <div>
                 <a href="{{ route('change-requests.create') }}" class="btn btn-primary">

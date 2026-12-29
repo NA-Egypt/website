@@ -2,13 +2,6 @@
     <x-backhead>{{ __('messages.Committee Reports') }}</x-backhead>
 
     <div class="container mt-4">
-        @if(session('success'))
-            <div class="alert alert-success">{{ session('success') }}</div>
-        @endif
-        @if(session('error'))
-            <div class="alert alert-danger">{{ session('error') }}</div>
-        @endif
-
         @if($isSuperAdmin && ($unembeddedDraftsCount > 0 || $committeeDraftsCount > 0))
             <div class="alert alert-warning d-flex align-items-center justify-content-between mb-4 shadow-sm border-0">
                 <div class="d-flex align-items-center gap-2">

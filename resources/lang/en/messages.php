@@ -3667,4 +3667,8 @@ return [
     'events_follow_privacy' => 'No sign-up and no name needed. NA activities will show in your calendar, so keep that in mind if you share it with family or work.',
     'events_duplicate' => 'Duplicate',
     'events_copy_announcement' => 'Copy WhatsApp announcement',
+
+    // Dashboard messages
+    'undo_action' => 'Undo',
+    'undo_failed' => 'Could not undo this. Please refresh the page and check.',
 ];

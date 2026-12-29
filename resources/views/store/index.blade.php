@@ -131,23 +131,6 @@
             </div>
         @endif
 
-        {{-- Alerts --}}
-        @if (session('success'))
-            <div class="alert alert-success alert-dismissible fade show border-0 rounded-4 shadow-sm mb-4" role="alert">
-                <i class="bi bi-check-circle-fill me-2"></i>
-                {{ session('success') }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-        @endif
-
-        @if (session('error'))
-            <div class="alert alert-danger alert-dismissible fade show border-0 rounded-4 shadow-sm mb-4" role="alert">
-                <i class="bi bi-exclamation-triangle-fill me-2"></i>
-                {{ session('error') }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-        @endif
-
         {{-- Search & KPI Summary Cards --}}
         <div class="row g-3 mb-4">
             <div class="col-12 col-xl-4">
@@ -1666,7 +1649,7 @@
                             applyLiveState(body.live_state, true);
                             broadcastLiveState(body.live_state);
                         }
-                        showToast(body.message, 'success');
+                        showToast(body.message, 'success', body.undo_url);
                     } else {
                         showToast(body.message || 'Failed to delete item.', 'danger');
                     }
@@ -2716,28 +2699,8 @@
             }
 
             // Helper toast function
-            function showToast(message, type) {
-                let toastContainer = document.getElementById('storeToastContainer');
-                if (!toastContainer) {
-                    toastContainer = document.createElement('div');
-                    toastContainer.id = 'storeToastContainer';
-                    toastContainer.className = 'position-fixed bottom-0 end-0 p-3';
-                    toastContainer.style.zIndex = '1100';
-                    document.body.appendChild(toastContainer);
-                }
-                const toastEl = document.createElement('div');
-                toastEl.className = `toast align-items-center text-bg-${type} border-0 show mb-2`;
-                toastEl.setAttribute('role', 'alert');
-                toastEl.innerHTML = `
-                    <div class="d-flex">
-                        <div class="toast-body fw-semibold">${message}</div>
-                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
-                    </div>
-                `;
-                toastContainer.appendChild(toastEl);
-                setTimeout(() => {
-                    toastEl.remove();
-                }, 3500);
+            function showToast(message, type, undoUrl) {
+                window.naNotify({ type: type === 'danger' ? 'error' : type, message, undoUrl });
             }
         });
     </script>

@@ -656,6 +656,7 @@
 import { ref, reactive, computed, onMounted } from 'vue';
 import axios from 'axios';
 import Swal from 'sweetalert2';
+import { kpiReverter, notify } from '../notify';
 
 const props = defineProps({
   fetchUrl: {
@@ -883,7 +884,7 @@ const confirmDelete = async (item) => {
       : `/direct-online-group/${item.id}`;
 
     try {
-      await axios.delete(deleteUrl, {
+      const response = await axios.delete(deleteUrl, {
         headers: {
           'X-CSRF-TOKEN': props.csrfToken || document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
           'Accept': 'application/json',
@@ -891,12 +892,7 @@ const confirmDelete = async (item) => {
         }
       });
 
-      Swal.fire({
-        title: props.labels.deletedSuccess || 'Deleted!',
-        icon: 'success',
-        timer: 1800,
-        showConfirmButton: false
-      });
+      const kpiBefore = { ...kpiData };
 
       // Update KPI
       if (kpiData.total_online_groups > 0) kpiData.total_online_groups--;
@@ -906,6 +902,16 @@ const confirmDelete = async (item) => {
       if (item.location_link && kpiData.active_links_count > 0) {
         kpiData.active_links_count--;
       }
+
+      const restoreKpis = kpiReverter(kpiBefore, kpiData);
+      notify({
+        message: response.data?.message || props.labels.deletedSuccess || 'Deleted!',
+        undoUrl: response.data?.undo_url,
+        onUndone: () => {
+          restoreKpis();
+          fetchData();
+        }
+      });
 
       fetchData();
     } catch (err) {

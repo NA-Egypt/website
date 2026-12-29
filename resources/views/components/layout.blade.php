@@ -637,6 +637,7 @@ $hasSidebar = auth()->check();
         <!-- Nav Bar-->
         <x-nav-bar />
         <!-- / Nav Bar-->
+        <x-flash-messages />
          @if($hasSidebar)
         <!-- sidebar -->
         <x-side-bar />

@@ -665,6 +665,7 @@
 import { ref, reactive, computed, onMounted } from 'vue';
 import axios from 'axios';
 import Swal from 'sweetalert2';
+import { kpiReverter, notify } from '../notify';
 
 const props = defineProps({
   fetchUrl: {
@@ -902,12 +903,7 @@ const confirmDelete = async (item) => {
         }
       });
 
-      Swal.fire({
-        title: props.labels.deletedSuccess || 'Deleted!',
-        icon: 'success',
-        timer: 1800,
-        showConfirmButton: false
-      });
+      const kpiBefore = { ...kpiData };
 
       // Update KPI (server sends distinct-slot counts; decrement is a fallback)
       if (response?.data?.kpi) {
@@ -918,6 +914,16 @@ const confirmDelete = async (item) => {
         if (item.group_type === 'in_person' && kpiData.in_person_meetings > 0) kpiData.in_person_meetings--;
         if (item.status === 'available' && kpiData.active_meetings > 0) kpiData.active_meetings--;
       }
+
+      const restoreKpis = kpiReverter(kpiBefore, kpiData);
+      notify({
+        message: response.data?.message || props.labels.deletedSuccess || 'Deleted!',
+        undoUrl: response.data?.undo_url,
+        onUndone: () => {
+          restoreKpis();
+          fetchData();
+        }
+      });
 
       fetchData();
     } catch (err) {
