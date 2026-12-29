@@ -1,4 +1,12 @@
 <x-layout>
+  @php
+    // Only link what this person can open. Without a link, a card still shows its number.
+    $user = auth()->user();
+    $canMeetings = $user->can('viewAny', \App\Models\Meeting::class);
+    $canCities = $user->hasRole(['super admin', 'rsc']);
+    $canForms = $user->can('manage own forms');
+    $canReports = \App\Services\CommitteeReportAccess::canOpenList($user);
+  @endphp
 
   <!--start content-->
 
@@ -8,7 +16,7 @@
       
       {{-- total meetings --}}
       <div class="col">
-        <a href="{{ route('meeting.index') }}" class="text-decoration-none">
+        <a @if($canMeetings) href="{{ route('meeting.index') }}" @endif class="text-decoration-none">
           <x-dashboard.card-statics name="{{ __('messages.Total') . ' ' . __('messages.Meetings') }}" qty="{{ $meetingsCount }}" color-theme="success" icon="calendar-week" />
         </a>
       </div>
@@ -24,7 +32,7 @@
 
       {{-- Total Neighborhoods --}}
       <div class="col">
-        <a href="{{ route('city.index', ['view' => 'breakdown']) }}" class="text-decoration-none">
+        <a @if($canCities) href="{{ route('city.index', ['view' => 'breakdown']) }}" @endif class="text-decoration-none">
           <x-dashboard.card-statics name="{{ __('messages.Total') . ' ' . __('messages.Neighborhoods') }}" qty="{{ $neighborhoodsCount }}" color-theme="warning" icon="geo-alt-fill" />
         </a>
       </div>
@@ -40,7 +48,7 @@
 
       {{-- Committee Reports --}}
       <div class="col">
-        <a href="{{ route('committee-reports.index') }}" class="text-decoration-none">
+        <a @if($canReports) href="{{ route('committee-reports.index') }}" @endif class="text-decoration-none">
           <x-dashboard.card-statics name="{{ __('messages.Committee Reports') }}" qty="{{ $reportsCount }}" color-theme="danger" icon="file-earmark-text" />
         </a>
       </div>
@@ -48,7 +56,7 @@
 
       {{-- Custom Forms --}}
       <div class="col">
-        <a href="{{ route('forms.index') }}" class="text-decoration-none">
+        <a @if($canForms) href="{{ route('forms.index') }}" @endif class="text-decoration-none">
           <x-dashboard.card-statics name="{{ app()->getLocale() === 'ar' ? 'النماذج المخصصة' : 'Custom Forms' }}" qty="{{ $customFormsCount }}" color-theme="info" icon="file-earmark-spreadsheet" />
         </a>
       </div>
@@ -115,6 +123,7 @@
             </h6>
           </div>
           <div class="row row-cols-2 row-cols-md-4 g-3">
+            @if ($canReports)
             <div class="col">
               <a href="{{ route('committee-reports.index') }}" class="btn btn-light w-100 p-3 rounded-4 border d-flex align-items-center gap-3 text-start neo-list-item text-decoration-none" style="background: rgba(0,0,0,0.02); border-color: var(--glass-border) !important;">
                 <div class="rounded-3 p-2 d-flex align-items-center justify-content-center text-primary" style="width: 42px; height: 42px; background: rgba(59, 130, 246, 0.12);">
@@ -126,6 +135,8 @@
                 </div>
               </a>
             </div>
+            @endif
+            @if ($canMeetings)
             <div class="col">
               <a href="{{ route('meeting.index') }}" class="btn btn-light w-100 p-3 rounded-4 border d-flex align-items-center gap-3 text-start neo-list-item text-decoration-none" style="background: rgba(0,0,0,0.02); border-color: var(--glass-border) !important;">
                 <div class="rounded-3 p-2 d-flex align-items-center justify-content-center text-success" style="width: 42px; height: 42px; background: rgba(16, 185, 129, 0.12);">
@@ -137,6 +148,7 @@
                 </div>
               </a>
             </div>
+            @endif
             <div class="col">
               <a href="{{ route('calendar.index') }}" class="btn btn-light w-100 p-3 rounded-4 border d-flex align-items-center gap-3 text-start neo-list-item text-decoration-none" style="background: rgba(0,0,0,0.02); border-color: var(--glass-border) !important;">
                 <div class="rounded-3 p-2 d-flex align-items-center justify-content-center text-warning" style="width: 42px; height: 42px; background: rgba(245, 158, 11, 0.12);">

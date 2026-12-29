@@ -3677,4 +3677,5 @@ return [
     // Dashboard messages
     'undo_action' => 'تراجع',
     'undo_failed' => 'تعذر التراجع. يرجى تحديث الصفحة والتحقق.',
+    'service_committee_updated_success' => 'تم تحديث بيانات اللجنة بنجاح.',
 ];

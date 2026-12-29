@@ -3671,4 +3671,5 @@ return [
     // Dashboard messages
     'undo_action' => 'Undo',
     'undo_failed' => 'Could not undo this. Please refresh the page and check.',
+    'service_committee_updated_success' => 'Committee details updated successfully.',
 ];

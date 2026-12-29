@@ -215,7 +215,12 @@ class ServiceCommitteeController extends Controller implements HasMiddleware
 
         $serviceCommittee->update($fields);
 
-        return redirect()->route('serviceCommittee.index');
+        // Only super admins can open the list; a committee returns to its own page.
+        $page = $request->user()->hasRole('super admin')
+            ? redirect()->route('serviceCommittee.index')
+            : redirect()->route('serviceCommittee.show', $serviceCommittee);
+
+        return $page->with('success', __('messages.service_committee_updated_success'));
     }
 
     /**

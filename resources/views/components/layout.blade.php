@@ -571,7 +571,7 @@ $direction = app()->getLocale() === 'ar' ? 'rtl' : 'ltr';
 
   <!-- Instant Zero-Dependency Sidebar Toggle Engine -->
   <script>
-    window.toggleSidebarMenu = function(forceState) {
+    window.toggleSidebarMenu = function(forceState, options) {
       var isMobile = window.innerWidth <= 1025;
       document.body.classList.add('is-toggling');
       if (isMobile) {
@@ -592,7 +592,9 @@ $direction = app()->getLocale() === 'ar' ? 'rtl' : 'ltr';
         document.documentElement.classList.toggle('sidebar-collapsed', isCollapsed);
         var wrapper = document.querySelector('.wrapper');
         if (wrapper) wrapper.classList.toggle('toggled', isCollapsed);
-        try { localStorage.setItem('sidebar_collapsed', isCollapsed ? 'true' : 'false'); } catch(e){}
+        if (!options || options.remember !== false) {
+          try { localStorage.setItem('sidebar_collapsed', isCollapsed ? 'true' : 'false'); } catch(e){}
+        }
       }
       setTimeout(function() {
         document.body.classList.remove('is-toggling');

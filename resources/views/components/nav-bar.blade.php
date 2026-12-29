@@ -5,9 +5,9 @@
       @endphp
       <div class="top-navbar d-flex align-items-center gap-2">
         @if(auth()->check())
-        <div class="toggle-sidebar-btn p-2 rounded-3 text-dark d-flex align-items-center justify-content-center" id="sidebarCollapseToggle" style="cursor: pointer; transition: background 0.2s;" title="{{ app()->getLocale() === 'ar' ? 'تصغير/توسيع القائمة' : 'Toggle Sidebar' }}">
-          <i class="bi bi-list fs-3"></i>
-        </div>
+        <button type="button" class="toggle-sidebar-btn p-2 rounded-3 text-dark border-0 bg-transparent d-flex align-items-center justify-content-center" id="sidebarCollapseToggle" title="{{ app()->getLocale() === 'ar' ? 'تصغير/توسيع القائمة' : 'Toggle Sidebar' }}" aria-label="{{ app()->getLocale() === 'ar' ? 'تصغير/توسيع القائمة' : 'Toggle Sidebar' }}">
+          <i class="bi bi-list fs-3" aria-hidden="true"></i>
+        </button>
         @endif
         <a href="{{ route('dashboard') }}" class="d-flex align-items-center">
           <img src="{{ asset('assets/images/na.png') }}" alt="NA Logo" width="140" height="45" style="object-fit: contain;">

@@ -91,17 +91,15 @@
     font-weight: 600;
 }
 
-/* Active Parent Glow State - Soft Sky Blue */
+/* Section that holds the current page: text only, the pill marks the page itself */
 .sidebar-wrapper .navigation li.mm-active-parent > a {
     color: #2563eb !important;
-    background: #eff6ff !important;
-    border-left: 3px solid #2563eb;
     font-weight: 600;
 }
 
-[dir="rtl"] .sidebar-wrapper .navigation li.mm-active-parent > a {
-    border-left: none;
-    border-right: 3px solid #2563eb;
+/* Collapsed menu: the page is hidden inside its section, so the icon carries the pill */
+.sidebar-collapsed .sidebar-wrapper .navigation li.mm-active-parent > a {
+    background: #eff6ff !important;
 }
 
 /* Parent Icon & Text styling */
@@ -208,9 +206,9 @@
     {{-- Header & Controls --}}
     <div class="sidebar-header-controls d-lg-none">
         <span class="fw-bold small text-uppercase sidebar-title opacity-75" style="letter-spacing: 0.5px;">{{ __('messages.dashboard') ?? 'Menu' }}</span>
-        <div class="sidebar-toggle-btn nav-toggle-icon" title="{{ __('messages.back') ?? 'Back' }}">
-            <i class="bi bi-x-lg fs-6"></i>
-        </div>
+        <button type="button" class="sidebar-toggle-btn nav-toggle-icon" aria-label="{{ __('messages.close') }}">
+            <i class="bi bi-x-lg fs-6" aria-hidden="true"></i>
+        </button>
     </div>
 
     <!--navigation-->
@@ -250,8 +248,9 @@
         $hasFellowshipSection = $hasFellowshipMeetings || $hasFellowshipStructure;
 
         // Reports & Agendas Conditions
-        $canSeeAgendas = $currentUser && ($isSuperAdmin || $isServiceBody || $isRsc);
+        $canSeeAgendas = $currentUser && ($isSuperAdmin || $isRsc || ($isServiceBody && $currentUser->service_body_id));
         $canSeeReports = $currentUser && !$isStoreManager;
+        $canOpenReports = $canSeeReports && \App\Services\CommitteeReportAccess::canOpenList($currentUser);
         $hasReportsAndAgendas = $currentUser && ($canSeeReports || $canSeeAgendas);
 
         // Literature & Store Conditions
@@ -361,7 +360,9 @@
         <div class="collapse" id="menuStructure">
           <ul>
             <li><a href="{{ route('serviceBody.index') }}"><i class="bi bi-arrow-right-short"></i>{{ __('messages.Service Body') }}</a></li>
+            @if($isSuperAdmin)
             <li><a href="{{ route('serviceCommittee.index') }}"><i class="bi bi-arrow-right-short"></i>{{ __('messages.Service Committees') }}</a></li>
+            @endif
             <li><a href="{{ route('workgroup.index') }}"><i class="bi bi-arrow-right-short"></i>{{ __('messages.Workgroups') }}</a></li>
             <li><a href="{{ route('city.index') }}"><i class="bi bi-arrow-right-short"></i>{{ __('messages.City') }}</a></li>
             <li><a href="{{ route('neighborhood.index') }}"><i class="bi bi-arrow-right-short"></i>{{ __('messages.Neighborhood') }}</a></li>
@@ -384,7 +385,7 @@
         </a>
         <div class="collapse" id="menuReportsAgendas">
           <ul>
-            @if($canSeeReports)
+            @if($canOpenReports)
             <li><a href="{{ route('committee-reports.index') }}"><i class="bi bi-arrow-right-short"></i>{{ __('messages.Committee Reports') }}</a></li>
             @endif
             @if($currentUser)
@@ -589,89 +590,6 @@
 
     </ul>
     <!--end navigation-->
-
-    <script>
-    document.addEventListener("DOMContentLoaded", function() {
-        var body = document.body;
-        var sidebar = document.querySelector(".sidebar-wrapper");
-        var pinBtn = document.getElementById("sidebarPinToggle");
-
-        if (pinBtn) {
-            pinBtn.addEventListener("click", function(e) {
-                e.preventDefault();
-                if (typeof window.toggleSidebarMenu === 'function') {
-                    window.toggleSidebarMenu();
-                }
-            });
-        }
-
-        // Auto-close mobile drawer on clicking direct navigation links
-        if (sidebar) {
-            sidebar.querySelectorAll("a[href]").forEach(function(link) {
-                var href = link.getAttribute("href");
-                if (href && href !== '#' && !href.startsWith('javascript:') && !link.hasAttribute("data-bs-toggle")) {
-                    link.addEventListener("click", function() {
-                        if (window.innerWidth <= 1025) {
-                            if (typeof window.toggleSidebarMenu === 'function') {
-                                window.toggleSidebarMenu(false);
-                            } else {
-                                body.classList.remove("sidebar-open");
-                            }
-                        }
-                    });
-                }
-            });
-        }
-
-        // Single Accordion Behavior for Submenus
-        if (sidebar) {
-            var collapses = sidebar.querySelectorAll(".collapse");
-            collapses.forEach(function(collapseEl) {
-                collapseEl.addEventListener("show.bs.collapse", function() {
-                    collapses.forEach(function(other) {
-                        if (other !== collapseEl && other.classList.contains("show")) {
-                            var bsCollapse = (typeof bootstrap !== 'undefined' && bootstrap.Collapse)
-                                ? bootstrap.Collapse.getInstance(other)
-                                : null;
-                            if (bsCollapse) {
-                                bsCollapse.hide();
-                            } else {
-                                other.classList.remove("show");
-                            }
-                        }
-                    });
-                });
-            });
-        }
-
-        // Active Route Parent Highlighting
-        var currentUrl = window.location.href.split('#')[0].split('?')[0];
-        var menuLinks = sidebar ? sidebar.querySelectorAll("a[href]") : [];
-        
-        menuLinks.forEach(function(link) {
-            var linkUrl = link.href.split('#')[0].split('?')[0];
-            if (linkUrl && linkUrl === currentUrl && linkUrl !== 'javascript:;' && linkUrl !== '#') {
-                var parentLi = link.closest("li");
-                if (parentLi) {
-                    parentLi.classList.add("mm-active");
-                }
-                
-                var parentCollapse = link.closest(".collapse");
-                if (parentCollapse) {
-                    parentCollapse.classList.add("show");
-                    var parentDropdownLi = parentCollapse.closest("li");
-                    if (parentDropdownLi) {
-                        parentDropdownLi.classList.add("mm-active-parent");
-                        var parentToggleA = parentDropdownLi.querySelector('[data-bs-toggle="collapse"]');
-                        if (parentToggleA) {
-                            parentToggleA.setAttribute("aria-expanded", "true");
-                        }
-                    }
-                }
-            }
-        });
-    });
-    </script>
 
   </aside>
   <div class="sidebar-overlay" onclick="typeof window.toggleSidebarMenu === 'function' ? window.toggleSidebarMenu(false) : document.body.classList.remove('sidebar-open')"></div>

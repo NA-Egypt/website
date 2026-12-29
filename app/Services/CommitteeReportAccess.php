@@ -61,6 +61,15 @@ final class CommitteeReportAccess
     }
 
     /**
+     * Whether the reports list has anything to show this user. Menus use it too,
+     * so nobody is offered a link that answers "forbidden".
+     */
+    public static function canOpenList(?Authenticatable $user): bool
+    {
+        return self::isRsc($user) || self::isRestrictedConsumer($user) || self::committeeFor($user) !== null;
+    }
+
+    /**
      * Whether the user's committee wrote the report, or is the parent of the workgroup that did.
      */
     public static function owns(?ServiceCommittee $committee, CommitteeReport $report): bool
