@@ -631,7 +631,7 @@ $direction = app()->getLocale() === 'ar' ? 'rtl' : 'ltr';
 @php
 $hasSidebar = auth()->check();
 @endphp
-<body class="hanken-grotesk {{ $hasSidebar ? 'has-sidebar' : '' }}" data-user-id="{{ auth()->id() }}">
+<body class="hanken-grotesk {{ $hasSidebar ? 'has-sidebar' : '' }}" data-user-id="{{ auth()->id() }}" data-area="{{ \App\Support\DashboardArea::ofRoute(request()->route()?->getName()) }}">
 {{--     wrapper--}}
     <div class="wrapper">
 

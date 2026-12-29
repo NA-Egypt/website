@@ -5,7 +5,7 @@
 <section class="my-tasks glass-card mb-4" aria-labelledby="my-tasks-title">
     <h2 id="my-tasks-title"><i class="bi bi-check2-square" aria-hidden="true"></i> {{ __('messages.dashboard_home.my_tasks') }}</h2>
     @forelse ($tasks as $task)
-        <a class="my-task" href="{{ $task['url'] }}">
+        <a class="my-task" data-area="{{ \App\Support\DashboardArea::ofTask($task['key']) }}" href="{{ $task['url'] }}">
             <span class="my-task-icon"><i class="bi bi-{{ $task['icon'] }}" aria-hidden="true"></i></span>
             <span class="my-task-text">
                 <strong>{{ __('messages.dashboard_home.tasks.'.$task['key']) }}</strong>

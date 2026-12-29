@@ -11,32 +11,32 @@
     $ownCommittee = $canReports && ! $user->hasRole(['gsr', 'ServiceBody', 'rsc']) && \App\Services\CommitteeReportAccess::committeeFor($user);
 
     $actions = array_filter([
-      $user->can('view whatsapp chats') ? ['whatsapp', __('messages.whatsapp_inbox'), route('whatsapp.inbox')] : null,
-      $ownCommittee ? ['file-earmark-plus', __('messages.dashboard_home.new_report'), route('committee-reports.create')] : null,
-      $isServiceBody && $user->can('create sb agenda') ? ['journal-plus', __('messages.dashboard_home.new_agenda'), route('service-body-agendas.create')] : null,
-      $canReports ? ['file-earmark-text', __('messages.Committee Reports'), route('committee-reports.index')] : null,
-      $canStructure || $isServiceBody ? ['journal-text', __('messages.Service Body Agendas'), route('service-body-agendas.index')] : null,
-      $canMeetings ? ['calendar-event', __('messages.Meetings'), route('meeting.index')] : null,
-      $isServiceBody ? ['people', __('messages.Groups'), route('group.index')] : null,
-      $isServiceBody ? ['cart-check', __('messages.Treasurer Dashboard'), route('literature-requests.treasurer')] : null,
-      $canForms ? ['input-cursor-text', __('messages.Manage Forms'), route('forms.index')] : null,
-      ['calendar-check', __('messages.Yearly Calendar'), route('calendar.index')],
-      ['tools', __('messages.IT Change Requests'), route('change-requests.index')],
+      $user->can('view whatsapp chats') ? ['whatsapp', __('messages.whatsapp_inbox'), route('whatsapp.inbox'), 'services'] : null,
+      $ownCommittee ? ['file-earmark-plus', __('messages.dashboard_home.new_report'), route('committee-reports.create'), 'reports'] : null,
+      $isServiceBody && $user->can('create sb agenda') ? ['journal-plus', __('messages.dashboard_home.new_agenda'), route('service-body-agendas.create'), 'reports'] : null,
+      $canReports ? ['file-earmark-text', __('messages.Committee Reports'), route('committee-reports.index'), 'reports'] : null,
+      $canStructure || $isServiceBody ? ['journal-text', __('messages.Service Body Agendas'), route('service-body-agendas.index'), 'reports'] : null,
+      $canMeetings ? ['calendar-event', __('messages.Meetings'), route('meeting.index'), 'meetings'] : null,
+      $isServiceBody ? ['people', __('messages.Groups'), route('group.index'), 'meetings'] : null,
+      $isServiceBody ? ['cart-check', __('messages.Treasurer Dashboard'), route('literature-requests.treasurer'), 'literature'] : null,
+      $canForms ? ['input-cursor-text', __('messages.Manage Forms'), route('forms.index'), 'services'] : null,
+      ['calendar-check', __('messages.Yearly Calendar'), route('calendar.index'), 'workspace'],
+      ['tools', __('messages.IT Change Requests'), route('change-requests.index'), 'services'],
     ]);
 
     $totals = array_filter([
-      [__('messages.Meetings'), $meetingsCount, $canMeetings ? route('meeting.index') : null],
-      [__('messages.Groups'), $groupsCount, route('group.index', ['view' => 'directory'])],
-      [__('messages.Neighborhoods'), $neighborhoodsCount, $canStructure ? route('city.index', ['view' => 'breakdown']) : null],
-      $showUsersCard ? [__('messages.Total Users'), $usersCount, null] : null,
-      [__('messages.Committee Reports'), $reportsCount, $canReports ? route('committee-reports.index') : null],
-      [$ar ? 'النماذج المخصصة' : 'Custom Forms', $customFormsCount, $canForms ? route('forms.index') : null],
-      [__('messages.dashboard_home.events_this_year'), $eventsCount, route('frontend.events')],
-      $user->hasRole('super admin') ? [__('messages.dashboard_home.pdf_this_month'), $pdfDownloadsCount, null] : null,
-      $user->hasRole('super admin') ? [__('messages.Subscribers'), $subscribersCount, route('subscribers.index')] : null,
-      $showNewAdditionsCard ? [__('messages.dashboard_home.new_groups_this_month'), $newGroupsCount, null] : null,
-      $showNewAdditionsCard ? [__('messages.dashboard_home.new_meetings_this_month'), $newMeetingsCount, null] : null,
-      [__('messages.dashboard_home.change_requests_this_month'), $changeRequestsCount, route('change-requests.index')],
+      [__('messages.Meetings'), $meetingsCount, $canMeetings ? route('meeting.index') : null, 'meetings'],
+      [__('messages.Groups'), $groupsCount, route('group.index', ['view' => 'directory']), 'meetings'],
+      [__('messages.Neighborhoods'), $neighborhoodsCount, $canStructure ? route('city.index', ['view' => 'breakdown']) : null, 'meetings'],
+      $showUsersCard ? [__('messages.Total Users'), $usersCount, null, 'admin'] : null,
+      [__('messages.Committee Reports'), $reportsCount, $canReports ? route('committee-reports.index') : null, 'reports'],
+      [$ar ? 'النماذج المخصصة' : 'Custom Forms', $customFormsCount, $canForms ? route('forms.index') : null, 'services'],
+      [__('messages.dashboard_home.events_this_year'), $eventsCount, route('frontend.events'), 'workspace'],
+      $user->hasRole('super admin') ? [__('messages.dashboard_home.pdf_this_month'), $pdfDownloadsCount, null, 'meetings'] : null,
+      $user->hasRole('super admin') ? [__('messages.Subscribers'), $subscribersCount, route('subscribers.index'), 'admin'] : null,
+      $showNewAdditionsCard ? [__('messages.dashboard_home.new_groups_this_month'), $newGroupsCount, null, 'meetings'] : null,
+      $showNewAdditionsCard ? [__('messages.dashboard_home.new_meetings_this_month'), $newMeetingsCount, null, 'meetings'] : null,
+      [__('messages.dashboard_home.change_requests_this_month'), $changeRequestsCount, route('change-requests.index'), 'services'],
     ]);
   @endphp
 
@@ -47,8 +47,8 @@
     <section class="glass-card home-block mb-4" aria-labelledby="home-actions">
       <h2 id="home-actions">{{ $ar ? 'إجراءات سريعة' : 'Quick Actions' }}</h2>
       <div class="home-actions">
-        @foreach ($actions as [$icon, $label, $url])
-          <a href="{{ $url }}"><i class="bi bi-{{ $icon }}" aria-hidden="true"></i><span>{{ $label }}</span></a>
+        @foreach ($actions as [$icon, $label, $url, $area])
+          <a href="{{ $url }}" data-area="{{ $area }}"><i class="bi bi-{{ $icon }}" aria-hidden="true"></i><span>{{ $label }}</span></a>
         @endforeach
       </div>
     </section>
@@ -56,8 +56,8 @@
     <section class="glass-card home-block mb-4" aria-labelledby="home-totals">
       <h2 id="home-totals">{{ __('messages.dashboard_home.totals') }}</h2>
       <div class="home-totals">
-        @foreach ($totals as [$label, $number, $url])
-          <a @if ($url) href="{{ $url }}" @endif><strong>{{ number_format($number) }}</strong><span>{{ $label }}</span></a>
+        @foreach ($totals as [$label, $number, $url, $area])
+          <a @if ($url) href="{{ $url }}" @endif data-area="{{ $area }}"><strong>{{ number_format($number) }}</strong><span>{{ $label }}</span></a>
         @endforeach
       </div>
     </section>
@@ -80,7 +80,7 @@
 
     @if (auth()->user()->hasRole('ServiceBody'))
     {{-- ServiceBody Agendas --}}
-    <div class="row mb-4">
+    <div class="row mb-4" data-area="reports">
       <div class="col-12">
         <div class="neo-table-wrapper w-100">
           <div class="bg-transparent border-0 border-bottom py-3 px-4 d-flex justify-content-between align-items-center" style="border-bottom: 1px solid var(--glass-border) !important;">

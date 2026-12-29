@@ -1,0 +1,56 @@
+/*
+ * One colour per dashboard area, taken from the NA key tags. App\Support\DashboardArea
+ * says which area a page belongs to. Red is left for deleting and errors, and buttons
+ * stay blue everywhere, so a colour always means "where am I", never "what happens".
+ */
+:root {
+    --area-workspace: #854d0e; --area-workspace-soft: #fef3c7; --area-workspace-tag: #b47705;
+    --area-meetings: #1d4ed8; --area-meetings-soft: #dbeafe; --area-meetings-tag: #2563eb;
+    --area-reports: #b93a0a; --area-reports-soft: #ffedd5; --area-reports-tag: #ea580c;
+    --area-literature: #166534; --area-literature-soft: #dcfce7; --area-literature-tag: #16a34a;
+    --area-services: #6d28d9; --area-services-soft: #ede9fe; --area-services-tag: #7c3aed;
+    --area-admin: #334155; --area-admin-soft: #e2e8f0; --area-admin-tag: #64748b;
+}
+
+/* In the menu a label colours the items after it; the next label takes over, so keep this order. */
+[data-area="workspace"], .menu-label[data-area="workspace"] ~ li:not([data-area]) { --area: var(--area-workspace); --area-soft: var(--area-workspace-soft); --area-tag: var(--area-workspace-tag); }
+[data-area="meetings"], .menu-label[data-area="meetings"] ~ li:not([data-area]) { --area: var(--area-meetings); --area-soft: var(--area-meetings-soft); --area-tag: var(--area-meetings-tag); }
+[data-area="reports"], .menu-label[data-area="reports"] ~ li:not([data-area]) { --area: var(--area-reports); --area-soft: var(--area-reports-soft); --area-tag: var(--area-reports-tag); }
+[data-area="literature"], .menu-label[data-area="literature"] ~ li:not([data-area]) { --area: var(--area-literature); --area-soft: var(--area-literature-soft); --area-tag: var(--area-literature-tag); }
+[data-area="services"], .menu-label[data-area="services"] ~ li:not([data-area]) { --area: var(--area-services); --area-soft: var(--area-services-soft); --area-tag: var(--area-services-tag); }
+[data-area="admin"], .menu-label[data-area="admin"] ~ li:not([data-area]) { --area: var(--area-admin); --area-soft: var(--area-admin-soft); --area-tag: var(--area-admin-tag); }
+
+/* Menu */
+body .sidebar-wrapper .navigation li.menu-label { color: var(--area, var(--text-secondary)) !important; opacity: 1; }
+body .sidebar-wrapper .navigation .parent-icon { width: 28px; height: 28px; margin-inline: 0 9px; flex: none; border-radius: 8px; background: var(--area-soft); color: var(--area) !important; opacity: 1; }
+body .sidebar-wrapper .navigation .parent-icon i { color: inherit !important; }
+body .sidebar-wrapper .navigation > li > a { min-height: 38px; padding: 5px 8px; }
+body .sidebar-wrapper .navigation li a:hover { color: var(--area) !important; background: color-mix(in srgb, var(--area-soft) 55%, transparent) !important; }
+body .sidebar-wrapper .navigation li.mm-active > a { color: var(--area) !important; background: var(--area-soft) !important; border-color: var(--area-tag) !important; box-shadow: none !important; }
+body .sidebar-wrapper .navigation li.mm-active-parent > a { color: var(--area) !important; }
+body .sidebar-wrapper .navigation li.mm-active > a .parent-icon,
+body .sidebar-wrapper .navigation li.mm-active-parent > a .parent-icon { background: var(--area); color: #fff !important; }
+body .sidebar-wrapper .navigation ul::before { background: var(--area-tag); opacity: .45; }
+
+/* The page itself */
+body[data-area] .page-content .text-gradient { background-image: linear-gradient(135deg, var(--area) 30%, color-mix(in srgb, var(--area) 45%, var(--area-tag)) 100%); }
+body[data-area] .page-content :is(.table, .dataTable, .neo-table, .custom-datatable) thead th { background: var(--area-soft) !important; border-bottom-color: var(--area-tag) !important; color: var(--area) !important; }
+
+/* Home page */
+.page-content .home-actions { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+.home-actions a[data-area] { position: relative; padding-inline: 10px 12px; }
+/* A key tag: a coloured tab with the hole for the ring. */
+.home-actions a[data-area] i { display: grid; place-items: center; flex: 0 0 38px; height: 46px; padding-top: 9px; border-radius: 9px 9px 12px 12px; background: radial-gradient(circle at 50% 8px, #fff 3px, transparent 3.6px) var(--area-tag); color: #fff; font-size: 1.15rem; }
+.home-actions a[data-area]:hover, .home-actions a[data-area]:focus-visible,
+.home-totals a[data-area][href]:hover, .home-totals a[data-area][href]:focus-visible { border-color: var(--area-tag); background: var(--area-soft); }
+.home-totals a[data-area] { border-color: transparent; background: color-mix(in srgb, var(--area-soft) 60%, #fff); }
+.home-totals a[data-area] strong { color: var(--area); font-size: 1.45rem; line-height: 1.3; }
+
+.my-task[data-area] { background: color-mix(in srgb, var(--area-soft) 45%, #fff); }
+.my-task[data-area]:hover, .my-task[data-area]:focus-visible { background: var(--area-soft); }
+.my-task[data-area] .my-task-icon { color: var(--area); background: var(--area-soft); }
+.my-task[data-area]:hover .my-task-icon, .my-task[data-area]:focus-visible .my-task-icon { background: #fff; }
+.my-task[data-area] .my-task-count { background: var(--area); }
+
+/* Quick search */
+.qs-row[data-area] a > i { color: var(--area); }
