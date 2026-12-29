@@ -162,112 +162,113 @@
             </form>
         </div>
 
-        <form action="{{ route('committee-reports.exportPdf') }}" method="POST">
+        {{-- Closed before the table, whose rows have their own forms; the checkboxes join it with form="exportReportsForm". --}}
+        <form id="exportReportsForm" action="{{ route('committee-reports.exportPdf') }}" method="POST">
             @csrf
             <div class="mb-3">
                 <button type="submit" class="btn btn-outline-danger">
                     <i class="bi bi-file-earmark-pdf"></i> {{ __('messages.export_selected_to_pdf') ?? 'Export Selected to PDF' }}
                 </button>
             </div>
-            <div class="table-responsive">
-                <table class="table table-bordered table-hover text-center align-middle">
-                    <thead class="table-light">
+        </form>
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover text-center align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>
+                            <div class="form-check d-flex justify-content-center">
+                                <input class="form-check-input" type="checkbox" id="selectAllReports">
+                            </div>
+                        </th>
+                        @if($isRsc || ($activeTab === 'workgroups'))
+                            <th>{{ __('messages.Committee') }}</th>
+                        @endif
+                        <th>{{ __('messages.Report Date') }}</th>
+                        <th>{{ __('messages.Meeting Date') }}</th>
+                        <th>{{ __('messages.Day') }}</th>
+                        <th>{{ __('messages.Status') ?? 'Status' }}</th>
+                        <th>{{ __('messages.Actions') }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($reports as $report)
                         <tr>
-                            <th>
+                            <td>
                                 <div class="form-check d-flex justify-content-center">
-                                    <input class="form-check-input" type="checkbox" id="selectAllReports">
+                                    <input class="form-check-input report-checkbox" type="checkbox" name="report_ids[]" form="exportReportsForm" value="{{ $report->id }}">
                                 </div>
-                            </th>
+                            </td>
                             @if($isRsc || ($activeTab === 'workgroups'))
-                                <th>{{ __('messages.Committee') }}</th>
+                                <td>{{ $report->serviceCommittee->ar_name ?? '-' }}</td>
                             @endif
-                            <th>{{ __('messages.Report Date') }}</th>
-                            <th>{{ __('messages.Meeting Date') }}</th>
-                            <th>{{ __('messages.Day') }}</th>
-                            <th>{{ __('messages.Status') ?? 'Status' }}</th>
-                            <th>{{ __('messages.Actions') }}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($reports as $report)
-                            <tr>
-                                <td>
-                                    <div class="form-check d-flex justify-content-center">
-                                        <input class="form-check-input report-checkbox" type="checkbox" name="report_ids[]" value="{{ $report->id }}">
-                                    </div>
-                                </td>
-                                @if($isRsc || ($activeTab === 'workgroups'))
-                                    <td>{{ $report->serviceCommittee->ar_name ?? '-' }}</td>
+                            <td>{{ $report->report_date ? \App\Services\DateNumberHelper::translatedFormat($report->report_date, 'Y-m-d') : \App\Services\DateNumberHelper::translatedFormat($report->created_at, 'Y-m-d') }}</td>
+                            <td>
+                                {{ \App\Services\DateNumberHelper::translatedFormat($report->meeting_date, 'Y-m-d') }}
+                                @if($report->is_exceptional)
+                                    <span class="badge bg-danger text-white ms-1" style="font-size: 0.75rem;">{{ __('messages.Exceptional Meeting') }}</span>
                                 @endif
-                                <td>{{ $report->report_date ? \App\Services\DateNumberHelper::translatedFormat($report->report_date, 'Y-m-d') : \App\Services\DateNumberHelper::translatedFormat($report->created_at, 'Y-m-d') }}</td>
-                                <td>
-                                    {{ \App\Services\DateNumberHelper::translatedFormat($report->meeting_date, 'Y-m-d') }}
-                                    @if($report->is_exceptional)
-                                        <span class="badge bg-danger text-white ms-1" style="font-size: 0.75rem;">{{ __('messages.Exceptional Meeting') }}</span>
-                                    @endif
-                                </td>
-                                <td>{{ $report->meeting_day_description }}</td>
-                                <td>
-                                    @if($report->isEmbedded())
-                                        <span class="badge bg-info text-dark"><i class="bi bi-link-45deg me-1"></i>{{ __('messages.Embedded in Report') }}</span>
-                                    @elseif($report->serviceCommittee && $report->serviceCommittee->isWorkgroup())
-                                        <span class="badge bg-warning text-dark"><i class="bi bi-file-earmark me-1"></i>{{ __('messages.Draft for Committee') }}</span>
-                                    @elseif($report->status === 'draft')
-                                        <span class="badge bg-warning text-dark"><i class="bi bi-file-earmark me-1"></i>{{ __('messages.Draft') ?? 'Draft' }}</span>
-                                    @elseif($report->status === 'approved')
-                                        <span class="badge bg-success text-white"><i class="bi bi-patch-check-fill me-1"></i>{{ __('messages.Approved') ?? 'Approved & Published' }}</span>
-                                    @else
-                                        <span class="badge bg-primary text-white"><i class="bi bi-check-circle me-1"></i>{{ __('messages.Submitted') ?? 'Submitted' }}</span>
-                                    @endif
-                                </td>
-                                <td>
-                                    <a href="{{ route('committee-reports.show', $report->id) }}" class="btn btn-sm btn-info text-white me-1">
-                                        <i class="bi bi-eye"></i> {{ __('messages.Show') }}
+                            </td>
+                            <td>{{ $report->meeting_day_description }}</td>
+                            <td>
+                                @if($report->isEmbedded())
+                                    <span class="badge bg-info text-dark"><i class="bi bi-link-45deg me-1"></i>{{ __('messages.Embedded in Report') }}</span>
+                                @elseif($report->serviceCommittee && $report->serviceCommittee->isWorkgroup())
+                                    <span class="badge bg-warning text-dark"><i class="bi bi-file-earmark me-1"></i>{{ __('messages.Draft for Committee') }}</span>
+                                @elseif($report->status === 'draft')
+                                    <span class="badge bg-warning text-dark"><i class="bi bi-file-earmark me-1"></i>{{ __('messages.Draft') ?? 'Draft' }}</span>
+                                @elseif($report->status === 'approved')
+                                    <span class="badge bg-success text-white"><i class="bi bi-patch-check-fill me-1"></i>{{ __('messages.Approved') ?? 'Approved & Published' }}</span>
+                                @else
+                                    <span class="badge bg-primary text-white"><i class="bi bi-check-circle me-1"></i>{{ __('messages.Submitted') ?? 'Submitted' }}</span>
+                                @endif
+                            </td>
+                            <td>
+                                <a href="{{ route('committee-reports.show', $report->id) }}" class="btn btn-sm btn-info text-white me-1">
+                                    <i class="bi bi-eye"></i> {{ __('messages.Show') }}
+                                </a>
+                                <a href="{{ route('committee-reports.pdf', $report->id) }}" class="btn btn-sm btn-secondary me-1">
+                                    <i class="bi bi-file-earmark-pdf"></i> {{ __('messages.PDF Report') }}
+                                </a>
+                                @if($isRsc && $report->status === 'submitted')
+                                    <form action="{{ route('committee-reports.approveAndSend', $report->id) }}" method="POST" class="d-inline me-1" onsubmit="return confirm('{{ __('messages.Are you sure you want to approve and publish this report?') ?? 'Are you sure you want to approve and publish this report?' }}')">
+                                        @csrf
+                                        <button class="btn btn-sm btn-success">
+                                            <i class="bi bi-patch-check-fill"></i> {{ __('messages.Approve & Publish') ?? 'Approve & Publish' }}
+                                        </button>
+                                    </form>
+                                @endif
+                                @if(($isSuperAdmin || !$isRsc) && $report->status === 'draft')
+                                    <a href="{{ route('committee-reports.edit', $report->id) }}" class="btn btn-sm btn-primary me-1">
+                                        <i class="bi bi-pencil"></i> {{ __('messages.Edit') }}
                                     </a>
-                                    <a href="{{ route('committee-reports.pdf', $report->id) }}" class="btn btn-sm btn-secondary me-1">
-                                        <i class="bi bi-file-earmark-pdf"></i> {{ __('messages.PDF Report') }}
-                                    </a>
-                                    @if($isRsc && $report->status === 'submitted')
-                                        <form action="{{ route('committee-reports.approveAndSend', $report->id) }}" method="POST" class="d-inline me-1" onsubmit="return confirm('{{ __('messages.Are you sure you want to approve and publish this report?') ?? 'Are you sure you want to approve and publish this report?' }}')">
+                                    @if(!$report->serviceCommittee || !$report->serviceCommittee->isWorkgroup())
+                                        <form action="{{ route('committee-reports.send', $report->id) }}" method="POST" class="d-inline me-1" onsubmit="return confirm('{{ __('messages.Are you sure you want to approve and send this report to RSC?') }}')">
                                             @csrf
                                             <button class="btn btn-sm btn-success">
-                                                <i class="bi bi-patch-check-fill"></i> {{ __('messages.Approve & Publish') ?? 'Approve & Publish' }}
+                                                <i class="bi bi-check-circle"></i> {{ __('messages.Send to RSC') }}
                                             </button>
                                         </form>
                                     @endif
-                                    @if(($isSuperAdmin || !$isRsc) && $report->status === 'draft')
-                                        <a href="{{ route('committee-reports.edit', $report->id) }}" class="btn btn-sm btn-primary me-1">
-                                            <i class="bi bi-pencil"></i> {{ __('messages.Edit') }}
-                                        </a>
-                                        @if(!$report->serviceCommittee || !$report->serviceCommittee->isWorkgroup())
-                                            <form action="{{ route('committee-reports.send', $report->id) }}" method="POST" class="d-inline me-1" onsubmit="return confirm('{{ __('messages.Are you sure you want to approve and send this report to RSC?') }}')">
-                                                @csrf
-                                                <button class="btn btn-sm btn-success">
-                                                    <i class="bi bi-check-circle"></i> {{ __('messages.Send to RSC') }}
-                                                </button>
-                                            </form>
-                                        @endif
-                                    @endif
-                                    @if(auth()->check() && auth()->user()->hasRole('super admin') && $report->status === 'draft')
-                                        <form action="{{ route('committee-reports.destroy', $report->id) }}" method="POST" class="d-inline" onsubmit="return confirm('{{ __('messages.Are you sure you want to delete this report?') ?? 'Are you sure you want to delete this report?' }}')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button class="btn btn-sm btn-danger">
-                                                <i class="bi bi-trash"></i> {{ __('messages.Delete') }}
-                                            </button>
-                                        </form>
-                                    @endif
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="{{ $isRsc ? 7 : 6 }}">{{ __('messages.No reports found.') }}</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-        </form>
+                                @endif
+                                @if(auth()->check() && auth()->user()->hasRole('super admin') && $report->status === 'draft')
+                                    <form action="{{ route('committee-reports.destroy', $report->id) }}" method="POST" class="d-inline" onsubmit="return confirm('{{ __('messages.Are you sure you want to delete this report?') ?? 'Are you sure you want to delete this report?' }}')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button class="btn btn-sm btn-danger">
+                                            <i class="bi bi-trash"></i> {{ __('messages.Delete') }}
+                                        </button>
+                                    </form>
+                                @endif
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="{{ $isRsc ? 7 : 6 }}">{{ __('messages.No reports found.') }}</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
 
         <script>
             document.addEventListener('DOMContentLoaded', function() {

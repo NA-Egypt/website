@@ -116,10 +116,6 @@
                                             <button type="button" class="btn btn-sm btn-outline-danger" onclick="if(confirm('Are you sure?')) { document.getElementById('delete-attachment-form-{{ $attachment->id }}').submit(); }">
                                                 <i class="bi bi-trash"></i>
                                             </button>
-                                            <form id="delete-attachment-form-{{ $attachment->id }}" action="{{ route('service-body-agendas.deleteAttachment', $attachment->id) }}" method="POST" class="d-none">
-                                                @csrf
-                                                @method('DELETE')
-                                            </form>
                                         @endif
                                     </div>
                                 @endforeach
@@ -147,6 +143,16 @@
                 </button>
             </div>
         </form>
+
+        {{-- Outside #agendaForm: a form inside a form breaks saving and would send its DELETE with the agenda. --}}
+        @if($agenda->status === 'draft')
+            @foreach($agenda->attachments as $attachment)
+                <form id="delete-attachment-form-{{ $attachment->id }}" action="{{ route('service-body-agendas.deleteAttachment', $attachment->id) }}" method="POST" class="d-none">
+                    @csrf
+                    @method('DELETE')
+                </form>
+            @endforeach
+        @endif
     </div>
 
     <!-- Quill Styles -->
