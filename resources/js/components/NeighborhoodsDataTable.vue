@@ -476,6 +476,7 @@
 import { confirmAction } from '../confirm.js';
 import { ref, reactive, computed, onMounted } from 'vue';
 import axios from 'axios';
+import { useRememberedFilters } from './useRememberedFilters.js';
 import { notify } from '../notify';
 
 const props = defineProps({
@@ -702,6 +703,13 @@ const confirmDelete = async (item) => {
     }
   }
 };
+
+useRememberedFilters('neighborhoods', {
+  search: searchQuery,
+  choices: { selectedCity, selectedHasGroups },
+  view: { pageSize, sortColumn, sortDirection },
+  reset: resetAllFilters
+});
 
 onMounted(() => {
   fetchData();

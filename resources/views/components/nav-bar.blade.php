@@ -40,6 +40,16 @@
           @endif
       
           @auth
+          <li class="me-2">
+            <button type="button" class="top-search" data-quick-search aria-label="{{ __('messages.quick_search.hint') }}" title="{{ __('messages.quick_search.open') }} (Ctrl+K)">
+              <i class="bi bi-search" aria-hidden="true"></i>
+              <span class="d-none d-lg-inline">{{ __('messages.quick_search.open') }}</span>
+              <kbd class="d-none d-lg-inline" aria-hidden="true">Ctrl K</kbd>
+            </button>
+          </li>
+          <li class="me-2 d-none d-sm-block">
+            <button type="button" class="top-star" data-favourite-page hidden><i class="bi bi-star" aria-hidden="true"></i></button>
+          </li>
           <x-notification-bell />
           @endauth
 

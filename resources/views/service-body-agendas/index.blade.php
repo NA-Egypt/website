@@ -21,7 +21,7 @@
         @if($isRsc)
             <div class="card mb-4 border-0 shadow-sm" style="border-radius: 12px; background: rgba(255, 255, 255, 0.9);">
                 <div class="card-body p-3">
-                    <form action="{{ route('service-body-agendas.index') }}" method="GET" class="row g-2 align-items-end">
+                    <form data-remember-filters="service-body-agendas" action="{{ route('service-body-agendas.index') }}" method="GET" class="row g-2 align-items-end">
                         <div class="col-md-4 col-sm-6">
                             <label class="form-label small fw-bold text-muted">{{ __('messages.Filter by Service Body') ?? 'Filter by Service Body' }}</label>
                             <select name="service_body_id" class="form-select">
@@ -43,7 +43,7 @@
             </div>
         @else
             <div class="mb-4">
-                <form action="{{ route('service-body-agendas.index') }}" method="GET" id="searchFilterForm">
+                <form data-remember-filters="service-body-agendas" action="{{ route('service-body-agendas.index') }}" method="GET" id="searchFilterForm">
                     <div class="input-group shadow-sm rounded-pill overflow-hidden border" style="background: rgba(255, 255, 255, 0.55); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.25) !important;">
                         <span class="input-group-text border-0 bg-transparent ps-4 text-muted">
                             <i class="bi bi-search"></i>

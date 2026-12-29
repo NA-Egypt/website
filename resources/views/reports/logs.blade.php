@@ -19,7 +19,7 @@
         <!-- Filter Card -->
         <div class="card border-0 shadow-sm rounded-4 mb-4">
             <div class="card-body p-3 p-md-4">
-                <form action="{{ route('committee-reports.logs') }}" method="GET" class="row g-3">
+                <form data-remember-filters="committee-reports-logs" action="{{ route('committee-reports.logs') }}" method="GET" class="row g-3">
                     <div class="col-md-3">
                         <label class="form-label small fw-semibold text-muted">{{ __('messages.Search') }}</label>
                         <div class="input-group">

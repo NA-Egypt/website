@@ -131,7 +131,7 @@
 
         {{-- Interactive Filter Bar --}}
         <div class="card p-3 p-md-4 shadow-sm border-0 mb-4 rounded-4 bg-white">
-            <form action="{{ route('slips.index') }}" method="GET" class="row g-2.5 align-items-center">
+            <form data-remember-filters="slips" action="{{ route('slips.index') }}" method="GET" class="row g-2.5 align-items-center">
                 <div class="col-12 col-md-4">
                     <div class="input-group">
                         <span class="input-group-text bg-light border-secondary-subtle border-end-0 rounded-start-pill px-3">

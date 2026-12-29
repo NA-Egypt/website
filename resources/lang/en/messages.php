@@ -3728,4 +3728,33 @@ return [
     'choose_neighborhood' => 'Choose a neighborhood',
     'choose_topic' => 'Choose a topic',
     'choose_group' => 'Choose a group',
+
+    // Quick search (Ctrl+K), favourites and remembered filters
+    'quick_search' => [
+        'open' => 'Search',
+        'hint' => 'Go to a page, or find a group, committee or person',
+        'placeholder' => 'Search pages, groups, committees…',
+        'empty' => 'Nothing found. Try fewer letters.',
+        'type' => 'Type at least 2 letters to search records.',
+        'failed' => 'Records could not be searched. Pages still work.',
+        'pages' => 'Pages',
+        'favourites' => 'Favourites',
+        'records' => 'Records',
+        'add' => 'Add to favourites',
+        'remove' => 'Remove from favourites',
+        'added' => 'Added to favourites',
+        'removed' => 'Removed from favourites',
+        'results' => ':count results',
+        'close' => 'Close',
+        'star_help' => 'Press the star to keep a page at the top of the menu.',
+        'filters' => 'Showing your last filters.',
+        'show_all' => 'Show all',
+        'kinds' => [
+            'group' => 'Group',
+            'online_group' => 'Online group',
+            'committee' => 'Committee',
+            'workgroup' => 'Workgroup',
+            'user' => 'User',
+        ],
+    ],
 ];

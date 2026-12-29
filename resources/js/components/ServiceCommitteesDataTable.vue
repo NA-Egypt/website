@@ -482,6 +482,7 @@
 import { confirmAction } from '../confirm.js';
 import { ref, reactive, computed, onMounted } from 'vue';
 import axios from 'axios';
+import { useRememberedFilters } from './useRememberedFilters.js';
 import { notify } from '../notify';
 
 const props = defineProps({
@@ -699,6 +700,13 @@ const confirmDelete = async (item) => {
     }
   }
 };
+
+useRememberedFilters('service-committees', {
+  search: searchQuery,
+  choices: { selectedHasWorkgroups },
+  view: { pageSize, sortColumn, sortDirection },
+  reset: resetAllFilters
+});
 
 onMounted(() => {
   fetchData();

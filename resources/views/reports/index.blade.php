@@ -104,7 +104,7 @@
                 </button>
             </div>
             
-            <form action="{{ route('committee-reports.index') }}" method="GET" class="d-flex flex-wrap gap-2">
+            <form data-remember-filters="committee-reports" action="{{ route('committee-reports.index') }}" method="GET" class="d-flex flex-wrap gap-2">
                 @if(request('tab'))
                     <input type="hidden" name="tab" value="{{ request('tab') }}">
                 @endif

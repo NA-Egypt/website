@@ -798,6 +798,7 @@
 import { confirmAction } from '../confirm.js';
 import { ref, reactive, computed, onMounted } from 'vue';
 import axios from 'axios';
+import { useRememberedFilters } from './useRememberedFilters.js';
 import Swal from 'sweetalert2';
 import { kpiReverter, notify } from '../notify';
 
@@ -1113,6 +1114,13 @@ const confirmDelete = async (item) => {
     }
   }
 };
+
+useRememberedFilters('groups', {
+  search: searchQuery,
+  choices: { selectedServiceBody, selectedHasMeetings },
+  view: { pageSize, sortColumn, sortDirection },
+  reset: resetAllFilters
+});
 
 onMounted(() => {
   fetchData();

@@ -656,6 +656,7 @@
 import { confirmAction } from '../confirm.js';
 import { ref, reactive, computed, onMounted } from 'vue';
 import axios from 'axios';
+import { useRememberedFilters } from './useRememberedFilters.js';
 import Swal from 'sweetalert2';
 import { kpiReverter, notify } from '../notify';
 
@@ -933,6 +934,13 @@ const confirmDelete = async (item) => {
     }
   }
 };
+
+useRememberedFilters('direct-online-groups', {
+  search: searchQuery,
+  choices: { selectedHasMeetings, selectedHasLink },
+  view: { pageSize, sortColumn, sortDirection },
+  reset: resetAllFilters
+});
 
 onMounted(() => {
   fetchData();

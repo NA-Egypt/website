@@ -11,6 +11,8 @@
         'yes' => __('messages.yes'),
         'cancel' => __('messages.Cancel'),
         'delete' => __('messages.Delete'),
+        'lastFilters' => __('messages.quick_search.filters'),
+        'showAll' => __('messages.quick_search.show_all'),
         'selectAll' => __('messages.select_all'),
     ]) }};
     (function () {

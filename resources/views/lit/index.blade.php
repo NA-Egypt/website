@@ -110,7 +110,7 @@
 
         {{-- Search & Category filter --}}
         <div class="card p-3 shadow-sm border-0 mb-4 justify-content-center">
-            <form action="{{ route('lit.index') }}" method="GET" class="row g-2 align-items-center">
+            <form data-remember-filters="lit" action="{{ route('lit.index') }}" method="GET" class="row g-2 align-items-center">
                 <div class="col-12 col-md-5 position-relative">
                     <input type="search" id="litSearchInput" name="search" value="{{ request('search') }}" class="form-control rounded-pill bg-transparent border-secondary-subtle px-4 pe-5" placeholder="{{ __('messages.search_literature') }} ( / )">
                     <span class="kbd-badge position-absolute top-50 translate-middle-y end-0 me-3 d-none d-md-inline-flex" style="pointer-events: none;">/</span>

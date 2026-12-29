@@ -45,6 +45,7 @@ use App\Http\Controllers\NeighborhoodController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\PublicFormController;
+use App\Http\Controllers\QuickSearchController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\ServiceBodyAgendaController;
@@ -113,6 +114,8 @@ Route::group(
             // Dashboard:
             Route::get('/dashboard', [GreatingPagesController::class, 'dashboard'])
                 ->name('dashboard');
+            Route::get('/dashboard/search', QuickSearchController::class)
+                ->middleware('throttle:120,1')->name('dashboard.search');
 
             // GSR Meetings Guide:
             Route::get('/gsr-guide', [GsrGuideController::class, 'index'])->name('gsr.guide');

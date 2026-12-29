@@ -15,6 +15,8 @@ import './frontend.js';
 import './notify.js';
 import './confirm.js';
 import './form-help.js';
+import './remember-filters.js';
+import './quick-search.js';
 import './sidebar.js';
 import './notifications.js';
 import "select2/dist/css/select2.css";

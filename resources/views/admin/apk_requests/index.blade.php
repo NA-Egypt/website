@@ -91,7 +91,7 @@
         {{-- Filter & Search Form --}}
         <div class="card border-0 shadow-sm rounded-4 mb-4" style="background: var(--card-bg, #ffffff);">
             <div class="card-body p-3">
-                <form method="GET" action="{{ route('admin.apk_requests.index') }}" class="row g-3 align-items-end" id="filterForm">
+                <form data-remember-filters="admin-apk_requests" method="GET" action="{{ route('admin.apk_requests.index') }}" class="row g-3 align-items-end" id="filterForm">
                     <div class="col-lg-6 col-md-8">
                         <label class="form-label small text-muted fw-semibold mb-1">{{ __('messages.search') ?? 'Search' }}</label>
                         <div class="input-group">

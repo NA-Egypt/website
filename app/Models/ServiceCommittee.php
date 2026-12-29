@@ -32,7 +32,8 @@ class ServiceCommittee extends Model
         'end_date' => 'date',
     ];
 
-    public function parent()
+    /** @return BelongsTo<ServiceCommittee, $this> */
+    public function parent(): BelongsTo
     {
         return $this->belongsTo(ServiceCommittee::class, 'parent_id');
     }

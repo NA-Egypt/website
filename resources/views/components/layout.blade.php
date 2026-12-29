@@ -631,7 +631,7 @@ $direction = app()->getLocale() === 'ar' ? 'rtl' : 'ltr';
 @php
 $hasSidebar = auth()->check();
 @endphp
-<body class="hanken-grotesk {{ $hasSidebar ? 'has-sidebar' : '' }}">
+<body class="hanken-grotesk {{ $hasSidebar ? 'has-sidebar' : '' }}" data-user-id="{{ auth()->id() }}">
 {{--     wrapper--}}
     <div class="wrapper">
 
@@ -646,6 +646,7 @@ $hasSidebar = auth()->check();
         <!-- sidebar -->
         <x-side-bar />
         <!-- / sidebar -->
+        <x-quick-search />
          @endif
         <main class="page-content hanken-grotesk">
           <div class="container-fluid">
