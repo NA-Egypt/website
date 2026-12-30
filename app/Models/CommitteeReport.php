@@ -6,6 +6,7 @@ use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class CommitteeReport extends Model
@@ -41,7 +42,8 @@ class CommitteeReport extends Model
         'positions_status' => 'array', // automatically serialize/unserialize JSON
     ];
 
-    public function serviceCommittee()
+    /** @return BelongsTo<ServiceCommittee, $this> */
+    public function serviceCommittee(): BelongsTo
     {
         return $this->belongsTo(ServiceCommittee::class);
     }
