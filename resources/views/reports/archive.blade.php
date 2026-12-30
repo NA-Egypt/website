@@ -15,6 +15,10 @@
 
     <div class="container-fluid px-3 px-lg-4 mt-3 mb-5">
 
+        @if(!empty($sharedNotice))
+            <div class="alert alert-warning rounded-4" role="status">{{ $sharedNotice }}</div>
+        @endif
+
         <!-- Live Cloud Sync Status & Action Header Bar -->
         <div class="card border-0 shadow-sm rounded-4 mb-3 overflow-hidden archive-sync-banner">
             <div class="card-body py-3 px-3 px-md-4">

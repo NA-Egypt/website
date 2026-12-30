@@ -3,11 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\CommitteeReport;
+use App\Models\CommitteeReportAttachment;
 use App\Models\ServiceCommittee;
 use App\Services\CommitteeReportAccess;
 use App\Services\OneDriveSyncService;
 use App\Services\ReportArchiver;
+use App\Services\SharedArchiveFolders;
 use App\Traits\ResolvesCommitteeReportAccess;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Auth;
@@ -25,6 +28,7 @@ class CommitteeReportArchiveController extends Controller
     {
         $archiver = app(ReportArchiver::class);
         $syncService = app(OneDriveSyncService::class);
+        $sharedFolders = app(SharedArchiveFolders::class);
         $canManageArchive = $this->isRsc();
 
         // 1. Get database reports matching user visibility & filters
@@ -120,11 +124,7 @@ class CommitteeReportArchiveController extends Controller
         // If user is a restricted consumer (ServiceBody / GSR), identify restricted current-month report filenames to hide
         $restrictedFilenames = [];
         if (! $this->isRsc() && $this->isRestrictedConsumer($user)) {
-            $restrictedReports = CommitteeReport::with('serviceCommittee')->notYetReleased()->get();
-
-            foreach ($restrictedReports as $rReport) {
-                $restrictedFilenames[$archiver->getExpectedPdfFilename($rReport)] = true;
-            }
+            $restrictedFilenames = $this->unreleasedPdfFilenames($archiver);
         }
 
         $committees = ServiceCommittee::orderBy('ar_name')->get();
@@ -297,6 +297,9 @@ class CommitteeReportArchiveController extends Controller
             }
         }
 
+        // Show only what is in folders shared on OneDrive (no-op while that setting is off)
+        $filesByPath = array_filter($filesByPath, fn (array $file) => $sharedFolders->allows($file['path']));
+
         // 4. Build structured directory tree matching Archives hierarchy
         $tree = [];
 
@@ -305,7 +308,7 @@ class CommitteeReportArchiveController extends Controller
             foreach ($allStorageboxDirs as $dirInfo) {
                 $rawDirPath = is_array($dirInfo) ? ($dirInfo['path'] ?? '') : (string) $dirInfo;
                 $dirMtime = is_array($dirInfo) ? ($dirInfo['mtime'] ?? null) : null;
-                if ($rawDirPath === '') {
+                if ($rawDirPath === '' || ! $sharedFolders->allows($rawDirPath)) {
                     continue;
                 }
 
@@ -448,7 +451,14 @@ class CommitteeReportArchiveController extends Controller
         $archiveTree = $sanitizeTree($tree);
         $syncState = $syncService->getSyncState();
 
-        return view('reports.archive', compact('archiveTree', 'committees', 'syncState', 'canManageArchive'));
+        $sharedNotice = match (true) {
+            ! $sharedFolders->enabled() => null,
+            $sharedFolders->folders() === null => __('messages.archive_shared_unavailable'),
+            $sharedFolders->folders() === [] => __('messages.archive_shared_none'),
+            default => null,
+        };
+
+        return view('reports.archive', compact('archiveTree', 'committees', 'syncState', 'canManageArchive', 'sharedNotice'));
     }
 
     public function archiveSyncStatus()
@@ -566,6 +576,17 @@ class CommitteeReportArchiveController extends Controller
             abort(400, 'No folder or file paths specified for zip download.');
         }
 
+        $sharedFolders = app(SharedArchiveFolders::class);
+        if (! empty($folderPath) && ! $sharedFolders->allowsAnythingIn($folderPath)) {
+            abort(403, __('messages.archive_folder_not_shared'));
+        }
+
+        // Same rule as the archive page, plus the attachments of those reports
+        $withheld = $this->isRestrictedConsumer(auth()->user()) && ! $this->isRsc()
+            ? $this->unreleasedPdfFilenames($archiver) + $this->unreleasedAttachmentFilenames()
+            : [];
+        $mayDownload = fn (string $path) => $sharedFolders->allows($path) && ! isset($withheld[basename($path)]);
+
         $zipDir = storage_path('app/private/tmp');
         if (! is_dir($zipDir)) {
             @mkdir($zipDir, 0775, true);
@@ -582,9 +603,12 @@ class CommitteeReportArchiveController extends Controller
         $addedCount = 0;
         $disk = Storage::disk('storagebox');
 
-        $addDiskDirectoryToZip = function (string $diskRelDir, string $zipPrefix) use (&$addDiskDirectoryToZip, $disk, $zip, &$addedCount) {
+        $addDiskDirectoryToZip = function (string $diskRelDir, string $zipPrefix) use ($disk, $zip, $mayDownload, &$addedCount) {
             $files = $disk->allFiles($diskRelDir);
             foreach ($files as $f) {
+                if (! $mayDownload($f)) {
+                    continue;
+                }
                 $relInside = ltrim(substr($f, strlen($diskRelDir)), '/');
                 $entryName = trim($zipPrefix.'/'.$relInside, '/');
                 $fullPath = $disk->path($f);
@@ -613,7 +637,7 @@ class CommitteeReportArchiveController extends Controller
                     $fullPath = $disk->path($diskRel);
                     if (is_dir($fullPath)) {
                         $addDiskDirectoryToZip($diskRel, basename($diskRel));
-                    } elseif (is_file($fullPath) && is_readable($fullPath)) {
+                    } elseif ($mayDownload($diskRel) && is_file($fullPath) && is_readable($fullPath)) {
                         $zip->addFile($fullPath, basename($diskRel));
                         $addedCount++;
                     }
@@ -649,6 +673,8 @@ class CommitteeReportArchiveController extends Controller
         if (str_contains($targetPath, '..')) {
             abort(403, 'Invalid target path.');
         }
+
+        $this->ensureShared($request, $targetPath);
 
         $archiver = app(ReportArchiver::class);
         $syncService = app(OneDriveSyncService::class);
@@ -712,6 +738,7 @@ class CommitteeReportArchiveController extends Controller
         if (str_contains($parentPath, '..') || $folderName === '') {
             abort(422, 'Invalid folder name or parent path.');
         }
+        $this->ensureShared($request, $parentPath);
 
         $archiver = app(ReportArchiver::class);
         $syncService = app(OneDriveSyncService::class);
@@ -766,6 +793,10 @@ class CommitteeReportArchiveController extends Controller
         }
         $newTreePath = $parentTreePath.'/'.$newName;
 
+        // Checking the new path too stops a shared folder being renamed out of the shared list
+        $this->ensureShared($request, $oldTreePath);
+        $this->ensureShared($request, $newTreePath);
+
         $oldDiskRel = $archiver->toDiskRelativePath($oldTreePath);
         $newDiskRel = $archiver->toDiskRelativePath($newTreePath);
 
@@ -809,6 +840,7 @@ class CommitteeReportArchiveController extends Controller
         if (str_contains($rawPath, '..') || $rawPath === '' || $rawPath === 'Archives') {
             abort(422, 'Cannot delete root archive folder.');
         }
+        $this->ensureShared($request, $rawPath);
 
         $archiver = app(ReportArchiver::class);
         $syncService = app(OneDriveSyncService::class);
@@ -864,7 +896,19 @@ class CommitteeReportArchiveController extends Controller
 
         try {
             $filePath = Crypt::decryptString($encryptedPath);
+        } catch (\Exception $e) {
+            Log::error('Failed to decrypt or download file from storagebox: '.$e->getMessage());
+            abort(403, 'Invalid download request.');
+        }
 
+        // The agenda archive shares this route and is not limited to shared folders
+        if (str_starts_with($filePath, SharedArchiveFolders::AGENDA_LINK_PREFIX)) {
+            $filePath = substr($filePath, strlen(SharedArchiveFolders::AGENDA_LINK_PREFIX));
+        } elseif (! app(SharedArchiveFolders::class)->allows($filePath)) {
+            abort(403, __('messages.archive_folder_not_shared'));
+        }
+
+        try {
             // Check if file exists on storagebox disk
             if (! Storage::disk('storagebox')->exists($filePath)) {
                 abort(404, 'File not found on storage box.');
@@ -898,5 +942,51 @@ class CommitteeReportArchiveController extends Controller
             Log::error('Failed to decrypt or download file from storagebox: '.$e->getMessage());
             abort(403, 'Invalid download request.');
         }
+    }
+
+    /**
+     * Refuse to change anything outside the shared folders while only those are shown.
+     */
+    private function ensureShared(Request $request, string $path): void
+    {
+        if (app(SharedArchiveFolders::class)->allows($path)) {
+            return;
+        }
+
+        $message = __('messages.archive_folder_not_shared');
+        abort_if($request->expectsJson(), 403, $message);
+
+        throw new HttpResponseException(redirect()->route('committee-reports.archive')->with('error', $message));
+    }
+
+    /**
+     * Archived PDF names of reports that restricted consumers may not have yet.
+     *
+     * @return array<string, true>
+     */
+    private function unreleasedPdfFilenames(ReportArchiver $archiver): array
+    {
+        $names = [];
+        foreach (CommitteeReport::with('serviceCommittee')->notYetReleased()->get() as $report) {
+            $names[$archiver->getExpectedPdfFilename($report)] = true;
+        }
+
+        return $names;
+    }
+
+    /**
+     * Archived names of the attachments of those reports.
+     *
+     * @return array<string, true>
+     */
+    private function unreleasedAttachmentFilenames(): array
+    {
+        $names = [];
+        $attachments = CommitteeReportAttachment::whereIn('committee_report_id', CommitteeReport::notYetReleased()->select('id'))->get();
+        foreach ($attachments as $attachment) {
+            $names[sprintf('attachment_%d_%s', $attachment->id, basename($attachment->original_name))] = true;
+        }
+
+        return $names;
     }
 }

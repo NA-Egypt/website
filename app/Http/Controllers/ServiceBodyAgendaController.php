@@ -8,6 +8,7 @@ use App\Models\ServiceBodyAgendaAttachment;
 use App\Services\MpdfService;
 use App\Services\ServiceBodyAgendaAccess;
 use App\Services\ServiceBodyAgendaArchiver;
+use App\Services\SharedArchiveFolders;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -548,7 +549,7 @@ class ServiceBodyAgendaController extends Controller
                 'is_dir' => false,
                 'name' => $fileInfo['name'],
                 'path' => $prefixedPath,
-                'encrypted_path' => Crypt::encryptString($filePath),
+                'encrypted_path' => Crypt::encryptString(SharedArchiveFolders::AGENDA_LINK_PREFIX.$filePath),
                 'size' => $fileInfo['size'],
             ];
         }

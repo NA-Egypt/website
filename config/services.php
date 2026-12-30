@@ -72,5 +72,7 @@ return [
         'remote' => env('ONEDRIVE_RCLONE_REMOTE', 'onedrive'),
         'remote_path' => env('ONEDRIVE_REMOTE_PATH', ''),
         'sync_mode' => env('ONEDRIVE_SYNC_MODE', 'bisync'),
+        // Show only folders shared on OneDrive in the report archive. Does not change what is synced.
+        'archive_shared_only' => env('ONEDRIVE_ARCHIVE_SHARED_ONLY', false),
     ],
 ];

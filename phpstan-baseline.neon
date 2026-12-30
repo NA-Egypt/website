@@ -319,12 +319,6 @@ parameters:
 			path: app/Http/Controllers/CommitteeReportArchiveController.php
 
 		-
-			message: '#^Anonymous function has an unused use \$addDiskDirectoryToZip\.$#'
-			identifier: closure.unusedUse
-			count: 1
-			path: app/Http/Controllers/CommitteeReportArchiveController.php
-
-		-
 			message: '#^Expression on left side of \?\? is not nullable\.$#'
 			identifier: nullCoalesce.expr
 			count: 2
