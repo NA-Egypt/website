@@ -81,6 +81,31 @@ return [
             'description' => 'متابعة سجل الحركات المالية والمخزنية التفصيلية لعهد المطبوعات.',
             'category' => 'store',
         ],
+        'reconcile literature' => [
+            'label' => 'مطابقة المطبوعات',
+            'description' => 'مطابقة مخزون المطبوعات مع المخزن وإرجاع الأصناف.',
+            'category' => 'store',
+        ],
+        'manage committee literature' => [
+            'label' => 'إدارة طلبات مطبوعات اللجان',
+            'description' => 'الاطلاع على طلبات مطبوعات كل اللجان وإصدار أذون صرفها.',
+            'category' => 'store',
+        ],
+        'fulfil literature requests' => [
+            'label' => 'تنفيذ طلبات مطبوعات هيئات الخدمة',
+            'description' => 'الاطلاع على طلبات هيئات الخدمة وتحديد الكميات المصروفة وإعادة الفاتورة.',
+            'category' => 'store',
+        ],
+        'send literature requests' => [
+            'label' => 'إرسال طلب مطبوعات هيئة الخدمة',
+            'description' => 'إدارة طلبات مجموعات هيئة الخدمة التابع لها وإرسال الفاتورة المجمعة.',
+            'category' => 'store',
+        ],
+        'view group literature requests' => [
+            'label' => 'عرض طلبات مطبوعات مجموعته',
+            'description' => 'الاطلاع على طلبات المطبوعات السابقة لمجموعته.',
+            'category' => 'store',
+        ],
         'manage literature requests' => [
             'label' => 'إدارة طلبات المطبوعات',
             'description' => 'معالجة وتنفيذ طلبات المطبوعات المقدمة من اللجان والمجموعات.',

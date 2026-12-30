@@ -19,6 +19,7 @@ use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Route;
 use Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter;
@@ -39,10 +40,10 @@ class LiteratureStoreAccessTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const NO_ROLE = 'no role';
+    protected const NO_ROLE = 'no role';
 
     /** The permissions of each role on the live site on 31 December 2026. */
-    private const ROLES = [
+    protected const ROLES = [
         'super admin' => ['acknowledge inventory slips', 'approve literature requests', 'approve sb agenda', 'create calendar events', 'create sb agenda', 'delete sb agenda', 'edit literature requests', 'edit sb agenda', 'manage calendar events', 'manage literature requests', 'manage store', 'manage whatsapp', 'reply whatsapp messages', 'view api analytics', 'view inventory slips', 'view lit inventory', 'view lit ledger', 'view whatsapp chats'],
         'gsr' => ['gsr'],
         'Committees' => ['can_manage_calendar', 'Committees', 'create calendar events', 'manage own forms'],
@@ -57,10 +58,10 @@ class LiteratureStoreAccessTest extends TestCase
         self::NO_ROLE => [],
     ];
 
-    private const EVERYONE = ['super admin', 'gsr', 'Committees', 'ServiceBody', 'Phoneline', 'rsc', 'Form Builder', 'Store Manager', 'Lit User', 'Treasurer', 'Workgroups', self::NO_ROLE];
+    protected const EVERYONE = ['super admin', 'gsr', 'Committees', 'ServiceBody', 'Phoneline', 'rsc', 'Form Builder', 'Store Manager', 'Lit User', 'Treasurer', 'Workgroups', self::NO_ROLE];
 
     /** Who can do each action. "own" and "other" say whose record it is. */
-    private const CAN = [
+    protected const CAN = [
         'store.stocktaking.index' => ['super admin', 'Store Manager'],
         'store.stocktaking.start' => ['super admin', 'Store Manager'],
         'store.stocktaking.count' => ['super admin', 'Store Manager'],
@@ -140,7 +141,7 @@ class LiteratureStoreAccessTest extends TestCase
      * Pages with no role check: they look for a group or committee that is the
      * person's own, and send everyone else back with a message.
      */
-    private const DEPENDS_ON_A_LINK = [
+    protected const DEPENDS_ON_A_LINK = [
         'literature-requests.cart',
         'literature-requests.cart.update',
         'literature-requests.submit',
@@ -150,7 +151,7 @@ class LiteratureStoreAccessTest extends TestCase
     ];
 
     /** What one permission opens by itself, for someone with no role. */
-    private const PERMISSION_OPENS = [
+    protected const PERMISSION_OPENS = [
         'manage store' => 'all of the store except inline price changes',
         'view lit inventory' => ['lit.index', 'lit.damage', 'lit.reconciliation', 'lit.reconciliation.return'],
         'view lit ledger' => ['inventory.live_state', 'lit.ledger', 'lit.ledger.pdf', 'lit.ledger.csv'],
@@ -162,7 +163,7 @@ class LiteratureStoreAccessTest extends TestCase
     ];
 
     /** The literature and store links each role sees in the side menu. */
-    private const MENU = [
+    protected const MENU = [
         'super admin' => ['store.stocktaking.index', 'store.index', 'store.reports', 'lit.reconciliation', 'lit.ledger', 'slips.index', 'literature-requests.treasurer', 'literature-requests.committee', 'literature-requests.archive', 'committee-literature.index'],
         'gsr' => ['literature-requests.cart', 'literature-requests.archive'],
         'Committees' => ['committee-literature.index'],
@@ -178,7 +179,7 @@ class LiteratureStoreAccessTest extends TestCase
     ];
 
     /** @var array<string, int> */
-    private array $ids = [];
+    protected array $ids = [];
 
     protected function setUp(): void
     {
@@ -213,6 +214,8 @@ class LiteratureStoreAccessTest extends TestCase
             }
             $this->ids["user.$name"] = $user->id;
         }
+        // The live grants the new permissions will get.
+        (require database_path('migrations/2026_12_31_110000_add_literature_permissions.php'))->up();
         $stranger = User::factory()->create()->id;
 
         $item = InventoryItem::create([
@@ -270,7 +273,7 @@ class LiteratureStoreAccessTest extends TestCase
      *
      * @return array{0: string, 1: int|null, 2: array<string, mixed>}
      */
-    private function action(string $action): array
+    protected function action(string $action): array
     {
         [$route, $case] = array_pad(explode(' | ', $action), 2, 'own');
         $id = $this->ids;
@@ -309,7 +312,7 @@ class LiteratureStoreAccessTest extends TestCase
     }
 
     /** "yes", "no" (refused), or "empty": sent back because no group or committee is theirs. */
-    private function attempt(User $user, string $action): string
+    protected function attempt(User $user, string $action): string
     {
         [$name, $record, $input] = $this->action($action);
         $route = Route::getRoutes()->getByName($name);
@@ -338,7 +341,7 @@ class LiteratureStoreAccessTest extends TestCase
     }
 
     /** @return list<string> */
-    private function nothingOfTheirs(): array
+    protected function nothingOfTheirs(): array
     {
         return [
             __('messages.flash.literature_requests.group_required'),
@@ -350,7 +353,13 @@ class LiteratureStoreAccessTest extends TestCase
         ];
     }
 
-    private function person(string $role): User
+    /** @return list<array<mixed>> what the silent comparison wrote down */
+    protected function differences(): array
+    {
+        return array_map(fn ($record) => $record->context, Log::channel('access')->getLogger()->getHandlers()[0]->getRecords());
+    }
+
+    protected function person(string $role): User
     {
         return User::findOrFail($this->ids["user.$role"]);
     }
@@ -372,12 +381,13 @@ class LiteratureStoreAccessTest extends TestCase
         }
 
         $this->assertSame($expected, $actual);
+        $this->assertSame([], $this->differences(), 'A permission would answer differently.');
     }
 
     /** @return array<string, array{string}> */
     public static function permissions(): array
     {
-        return array_combine(array_keys(self::PERMISSION_OPENS), array_map(fn (string $name) => [$name], array_keys(self::PERMISSION_OPENS)));
+        return array_combine(array_keys(static::PERMISSION_OPENS), array_map(fn (string $name) => [$name], array_keys(static::PERMISSION_OPENS)));
     }
 
     #[DataProvider('permissions')]
@@ -385,7 +395,7 @@ class LiteratureStoreAccessTest extends TestCase
     {
         $user = User::factory()->create();
         $user->givePermissionTo(Permission::findOrCreate($permission, 'web'));
-        $opens = self::PERMISSION_OPENS[$permission];
+        $opens = static::PERMISSION_OPENS[$permission];
         $expected = $actual = [];
         foreach (self::CAN as $action => $roles) {
             $isOpened = is_array($opens) ? in_array($action, $opens, true) : str_starts_with($action, 'store.') && ! str_ends_with($action, 'price');

@@ -128,7 +128,7 @@ class UserController extends Controller
         $refused = session()->hasOldInput();
         $savedRoles = $user->roles->pluck('name')->all();
         $savedPermissions = $user->permissions->pluck('name')->all();
-        [$offered, $notOffered] = Permission::all()->partition(fn (Permission $p) => ! in_array($p->name, Permission::NOT_OFFERED, true));
+        [$offered, $notOffered] = Permission::all()->partition(fn (Permission $p) => ! in_array($p->name, Permission::notOffered(), true));
 
         return [
             'user' => $user,
@@ -161,7 +161,7 @@ class UserController extends Controller
             ]);
 
             // Permissions the form does not show must not be lost by saving it.
-            $kept = $user->permissions()->whereIn('name', Permission::NOT_OFFERED)->pluck('name')->all();
+            $kept = $user->permissions()->whereIn('name', Permission::notOffered())->pluck('name')->all();
             $this->access->setAccess($user, $request->roles ?? [], array_unique([...$request->permissions ?? [], ...$kept]));
         });
 

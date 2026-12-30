@@ -301,7 +301,7 @@
 
             <div class="table-responsive">
                 @php 
-                    $canEditPrice = auth()->check() && (auth()->user()->hasRole('super admin') || auth()->user()->hasRole('Lit User') || auth()->user()->hasRole('Committees') || auth()->user()->can('view lit inventory')); 
+                    $canEditPrice = auth()->check() && \App\Services\AccessRules::allows(auth()->user(), 'change prices in the store list'); 
                     
                     $isRtl = app()->getLocale() === 'ar';
                     $transferIcon = $isRtl ? 'bi-arrow-left-circle-fill' : 'bi-arrow-right-circle-fill';

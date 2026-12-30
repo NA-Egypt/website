@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\AccessRules;
 use App\Services\InventoryLedgerService;
 use App\Services\MpdfService;
 use Carbon\Carbon;
@@ -22,7 +23,7 @@ class LitLedgerController extends Controller implements HasMiddleware
     private function authorizeAccess(): void
     {
         $user = Auth::user();
-        if (! $user || (! $user->can('view lit ledger') && ! $user->hasRole('Lit User') && ! $user->hasRole('Store Manager') && ! $user->hasRole('rsc') && ! $user->hasRole('super admin'))) {
+        if (! $user || ! AccessRules::allows($user, 'see the ledger')) {
             abort(403, 'Unauthorized');
         }
     }

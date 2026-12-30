@@ -6,6 +6,7 @@ use App\Exceptions\UserFacingException;
 use App\Models\InventoryItem;
 use App\Models\InventoryTransaction;
 use App\Models\StocktakingSession;
+use App\Services\AccessRules;
 use App\Services\InventoryLedgerService;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
@@ -157,7 +158,7 @@ class StoreController extends Controller implements HasMiddleware
     public function inlineUpdate(Request $request, InventoryItem $item)
     {
         $user = Auth::user();
-        $canEditPrice = $user->hasRole('super admin') || $user->hasRole('Lit User') || $user->hasRole('Committees') || $user->can('view lit inventory');
+        $canEditPrice = AccessRules::allows($user, 'change prices in the store list');
 
         $request->validate([
             'selling_price' => 'nullable|numeric|min:0',
@@ -249,7 +250,7 @@ class StoreController extends Controller implements HasMiddleware
     public function bulkInlineUpdate(Request $request)
     {
         $user = Auth::user();
-        $canEditPrice = $user->hasRole('super admin') || $user->hasRole('Lit User') || $user->hasRole('Committees') || $user->can('view lit inventory');
+        $canEditPrice = AccessRules::allows($user, 'change prices in the store list');
 
         $request->validate([
             'items' => 'required|array|min:1',

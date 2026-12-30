@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\AccessRules;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Spatie\Permission\Models\Permission as SpatiePermission;
@@ -21,8 +22,19 @@ class Permission extends SpatiePermission
     /** Only checked by Api\HelplineCallApiController; the Helpline role covers it. */
     public const HELPLINE_API_ONLY = ['Phoneline', 'super admin'];
 
-    /** Not offered on the user and role forms. Whoever already has one keeps it. */
+    /** Never offered on the user and role forms. Whoever already has one keeps it. */
     public const NOT_OFFERED = [...self::NO_EFFECT, ...self::HELPLINE_API_ONLY];
+
+    /**
+     * Also leaves out permissions that do not count yet, so nobody is offered
+     * a switch that does nothing.
+     *
+     * @return list<string>
+     */
+    public static function notOffered(): array
+    {
+        return [...self::NOT_OFFERED, ...AccessRules::notInEffectYet()];
+    }
 
     /**
      * The accessors to append to the model's array form.

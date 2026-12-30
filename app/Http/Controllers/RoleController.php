@@ -18,7 +18,7 @@ class RoleController extends Controller
         $roles = RoleCatalog::sort(Role::with(['permissions', 'users'])->get())
             ->each(fn (Role $role) => $role->setAttribute(
                 'offered_count',
-                $role->permissions->whereNotIn('name', Permission::NOT_OFFERED)->count()
+                $role->permissions->whereNotIn('name', Permission::notOffered())->count()
             ));
 
         return view('roles.index', compact('roles'));
@@ -39,7 +39,7 @@ class RoleController extends Controller
 
     private function form(Role $role, ?Role $source = null)
     {
-        [$offered, $notOffered] = Permission::all()->partition(fn (Permission $p) => ! in_array($p->name, Permission::NOT_OFFERED, true));
+        [$offered, $notOffered] = Permission::all()->partition(fn (Permission $p) => ! in_array($p->name, Permission::notOffered(), true));
         $saved = $role->permissions->pluck('id')->all();
 
         return view('roles.form', [
@@ -101,7 +101,7 @@ class RoleController extends Controller
 
             if ($request->boolean('with_permissions') && $role->name !== RoleCatalog::SUPER_ADMIN) {
                 // Permissions the form does not show must not be lost by saving it.
-                $kept = $role->permissions()->whereIn('name', Permission::NOT_OFFERED)->pluck('id')->all();
+                $kept = $role->permissions()->whereIn('name', Permission::notOffered())->pluck('id')->all();
                 $this->access->setRolePermissions($role, [...$request->permissions ?? [], ...$kept]);
             }
         });

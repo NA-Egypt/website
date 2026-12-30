@@ -197,7 +197,7 @@ class LiteratureRequestController extends Controller implements HasMiddleware
                     }
                 }
             }
-        } elseif ($user->hasRole('gsr')) {
+        } elseif (Access::seesOwnGroup($user)) {
             // GSR sees only their group requests
             $group = Access::currentGroup($user);
             if ($group) {
@@ -239,7 +239,7 @@ class LiteratureRequestController extends Controller implements HasMiddleware
                 if ($litRequest->service_body_id !== $user->service_body_id) {
                     abort(403);
                 }
-            } elseif ($user->hasRole('gsr')) {
+            } elseif (Access::seesOwnGroup($user)) {
                 $group = Access::currentGroup($user);
                 if (! $group || $litRequest->group_id !== $group->id) {
                     abort(403);

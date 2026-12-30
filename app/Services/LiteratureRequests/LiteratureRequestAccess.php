@@ -5,6 +5,7 @@ namespace App\Services\LiteratureRequests;
 use App\Models\Group;
 use App\Models\LiteratureRequest;
 use App\Models\User;
+use App\Services\AccessRules;
 use Carbon\CarbonInterface;
 
 /**
@@ -29,12 +30,19 @@ final class LiteratureRequestAccess
     /** Treasurers and service body members manage their own service body's requests. */
     public static function isServiceBodyStaff(User $user): bool
     {
-        return $user->hasRole(['Treasurer', 'ServiceBody']);
+        // Being super admin does not make someone part of a service body.
+        return self::isAdmin($user) ? $user->hasRole(['Treasurer', 'ServiceBody']) : AccessRules::allows($user, 'send service body requests');
     }
 
     public static function isLitCommittee(User $user): bool
     {
-        return $user->hasRole(['super admin', 'Lit User', 'Store Manager']);
+        return AccessRules::allows($user, 'fulfil service body requests');
+    }
+
+    /** A GSR may look back at their own group's requests. */
+    public static function seesOwnGroup(User $user): bool
+    {
+        return AccessRules::allows($user, 'see own group requests');
     }
 
     /**

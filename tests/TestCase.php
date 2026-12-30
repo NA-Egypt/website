@@ -4,6 +4,7 @@ namespace Tests;
 
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\Http;
+use Monolog\Handler\TestHandler;
 use RuntimeException;
 
 abstract class TestCase extends BaseTestCase
@@ -35,6 +36,9 @@ abstract class TestCase extends BaseTestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        // Tests must not add to the real record of access differences.
+        config(['logging.channels.access' => ['driver' => 'monolog', 'handler' => TestHandler::class]]);
 
         config(['filesystems.disks.storagebox.root' => storage_path('framework/testing/storagebox')]);
         Http::preventStrayRequests();

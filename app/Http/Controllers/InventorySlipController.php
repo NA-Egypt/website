@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\InventorySlip;
+use App\Services\AccessRules;
 use App\Services\MpdfService;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
@@ -21,7 +22,7 @@ class InventorySlipController extends Controller implements HasMiddleware
     private function authorizeViewSlips(): void
     {
         $user = Auth::user();
-        if (! $user || (! $user->can('view inventory slips') && ! $user->hasRole('Lit User') && ! $user->hasRole('Store Manager') && ! $user->hasRole('rsc') && ! $user->hasRole('super admin'))) {
+        if (! $user || ! AccessRules::allows($user, 'see slips')) {
             abort(403, 'Unauthorized');
         }
     }
@@ -61,7 +62,7 @@ class InventorySlipController extends Controller implements HasMiddleware
 
         $slips = $query->orderBy('created_at', 'desc')->paginate(15)->withQueryString();
 
-        $canAcknowledge = $user->can('acknowledge inventory slips') || $user->hasRole('super admin') || $user->hasRole('Lit User');
+        $canAcknowledge = AccessRules::allows($user, 'confirm slips');
 
         $stats = [
             'total_slips' => InventorySlip::count(),
@@ -84,7 +85,7 @@ class InventorySlipController extends Controller implements HasMiddleware
 
         $slip->load(['issuer', 'receiver', 'items.item']);
 
-        $canAcknowledge = $user->can('acknowledge inventory slips') || $user->hasRole('super admin') || $user->hasRole('Lit User');
+        $canAcknowledge = AccessRules::allows($user, 'confirm slips');
 
         return view('slips.show', compact('slip', 'canAcknowledge'));
     }
@@ -95,7 +96,7 @@ class InventorySlipController extends Controller implements HasMiddleware
     public function acknowledgeReceipt(Request $request, InventorySlip $slip)
     {
         $user = Auth::user();
-        if (! $user || (! $user->can('acknowledge inventory slips') && ! $user->hasRole('super admin') && ! $user->hasRole('Lit User'))) {
+        if (! $user || ! AccessRules::allows($user, 'confirm slips')) {
             abort(403, 'Unauthorized');
         }
 

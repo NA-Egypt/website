@@ -31,7 +31,7 @@
                 </a>
                 @endif
 
-                @if(auth()->check() && (auth()->user()->can('view lit ledger') || auth()->user()->hasRole('Lit User') || auth()->user()->hasRole('Store Manager') || auth()->user()->hasRole('rsc') || auth()->user()->hasRole('super admin')))
+                @if(auth()->check() && \App\Services\AccessRules::allows(auth()->user(), 'see the ledger'))
                 <a href="{{ route('lit.ledger') }}" class="btn btn-primary rounded-pill px-3 py-2 shadow-sm d-inline-flex align-items-center gap-1 transition-all">
                     <i class="bi bi-journal-text"></i>
                     <span>{{ __('messages.monthly_ledger') }}</span>

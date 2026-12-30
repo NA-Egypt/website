@@ -91,3 +91,20 @@ Permission checks are enforced in both the web and REST API controllers:
 - **التعديل والتحديث**: يتم التحقق بواسطة `$user->hasPermissionTo('edit sb agenda')` ويشترط أن تكون الأجندة بحالة "مسودة" (draft).
 - **الحذف**: يتم التحقق بواسطة `$user->hasPermissionTo('delete sb agenda')` ويشترط أن تكون الأجندة بحالة "مسودة".
 - **الاعتماد / الإرجاع لمسودة**: مقصور على دوري RSC والمشرف العام مهما كانت صلاحيات المستخدم، ويشترط أن تكون الأجندة بحالة "مقدمة" (submitted). وينطبق الأمر نفسه على حفظ أجندة بحالة "معتمدة" (approved) من الويب أو الـ API.
+
+## Moving from role names to permissions
+
+Access is being moved from role names to permissions one area at a time (`App\Services\AccessRules`). While an area is not listed in `ACCESS_BY_PERMISSION` (`.env`), the role names decide. The permission is only compared, and any difference is written to `storage/logs/access-*.log` (user id, rule, and what the permission says).
+
+- `php artisan access:compare` checks everyone against every rule and shows who would gain or lose access. It changes nothing.
+- To switch literature over: set `ACCESS_BY_PERMISSION=literature` and run `scripts/deploy.sh`. To go back, empty it and run the script again.
+
+| New permission | Given to (besides super admin) |
+|---|---|
+| `reconcile literature` | Lit User, Committees |
+| `manage committee literature` | Lit User |
+| `fulfil literature requests` | Lit User, Store Manager |
+| `send literature requests` | Treasurer, ServiceBody |
+| `view group literature requests` | gsr |
+
+`manage`, `edit` and `approve literature requests` still have no effect: the roles that hold them do not match who can do these things.

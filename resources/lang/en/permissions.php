@@ -81,6 +81,31 @@ return [
             'description' => 'Inspect comprehensive financial and movement history of literature items.',
             'category' => 'store',
         ],
+        'reconcile literature' => [
+            'label' => 'Reconcile Literature',
+            'description' => 'Compare literature stock with the store and return items.',
+            'category' => 'store',
+        ],
+        'manage committee literature' => [
+            'label' => 'Manage Committee Literature Orders',
+            'description' => 'See every committee\'s literature orders and issue their slips.',
+            'category' => 'store',
+        ],
+        'fulfil literature requests' => [
+            'label' => 'Fulfil Service Body Literature Requests',
+            'description' => 'See the requests service bodies send, set the quantities supplied and return the invoice.',
+            'category' => 'store',
+        ],
+        'send literature requests' => [
+            'label' => 'Send the Service Body\'s Literature Request',
+            'description' => 'Manage the group carts of their own service body and send the combined invoice.',
+            'category' => 'store',
+        ],
+        'view group literature requests' => [
+            'label' => 'See Own Group\'s Literature Requests',
+            'description' => 'Look back at the past literature requests of their own group.',
+            'category' => 'store',
+        ],
         'manage literature requests' => [
             'label' => 'Manage Literature Requests',
             'description' => 'Process, approve, fulfill, or reject literature distribution orders.',

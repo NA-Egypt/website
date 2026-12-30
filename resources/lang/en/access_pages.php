@@ -49,6 +49,7 @@ return [
     'nobody' => 'Nobody has it besides super admins.',
     'old_title' => 'Older permissions, not offered any more',
     'old_intro' => 'Ticking these does not give useful access. They are listed so you can see who still has one.',
+    'not_in_effect_yet' => 'Not in use yet: the role decides for now',
     'no_effect' => 'No effect',
     'helpline_api_only' => 'Only opens the helpline calls list in the app interface (API)',
     'no_match' => 'No permission matches your search.',

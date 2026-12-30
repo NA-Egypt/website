@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Exceptions\UserFacingException;
 use App\Models\InventoryItem;
 use App\Models\InventoryTransaction;
+use App\Services\AccessRules;
 use App\Services\DateNumberHelper;
 use App\Services\InventoryLedgerService;
 use Carbon\Carbon;
@@ -26,7 +27,7 @@ class LitReconciliationController extends Controller implements HasMiddleware
     public function index(Request $request, InventoryLedgerService $ledgerService)
     {
         $user = Auth::user();
-        if (! $user->can('view lit inventory') && ! $user->hasRole('super admin') && ! $user->hasRole('Lit User') && ! $user->hasRole('Committees')) {
+        if (! AccessRules::allows($user, 'reconcile literature')) {
             abort(403, 'Unauthorized');
         }
 
@@ -55,7 +56,7 @@ class LitReconciliationController extends Controller implements HasMiddleware
     public function processReturn(Request $request, InventoryLedgerService $ledgerService)
     {
         $user = Auth::user();
-        if (! $user->can('view lit inventory') && ! $user->hasRole('super admin') && ! $user->hasRole('Lit User') && ! $user->hasRole('Committees')) {
+        if (! AccessRules::allows($user, 'reconcile literature')) {
             abort(403, 'Unauthorized');
         }
 

@@ -9,6 +9,7 @@ use App\Models\LiteratureRequest;
 use App\Models\LiteratureRequestItem;
 use App\Models\ServiceCommittee;
 use App\Notifications\LiteratureRequestStageNotification;
+use App\Services\AccessRules;
 use App\Services\InventoryLedgerService;
 use App\Services\MpdfService;
 use Carbon\Carbon;
@@ -40,7 +41,7 @@ class CommitteeLiteratureController extends Controller implements HasMiddleware
     private function getCurrentCommittee(?Request $request = null): ?ServiceCommittee
     {
         $user = Auth::user();
-        if ($user->hasRole('super admin') || $user->hasRole('Lit User')) {
+        if (AccessRules::allows($user, 'manage committee orders')) {
             $committeeId = $request ? ($request->input('committee_id') ?? $request->input('service_committee_id')) : request('committee_id');
             if ($committeeId) {
                 return ServiceCommittee::find($committeeId);
@@ -58,7 +59,7 @@ class CommitteeLiteratureController extends Controller implements HasMiddleware
     public function index(Request $request)
     {
         $user = Auth::user();
-        $isLitUser = $user->hasRole('super admin') || $user->hasRole('Lit User');
+        $isLitUser = AccessRules::allows($user, 'manage committee orders');
 
         $committee = $this->getCurrentCommittee($request);
         if (! $committee && ! $isLitUser) {
@@ -94,7 +95,7 @@ class CommitteeLiteratureController extends Controller implements HasMiddleware
             ->orderBy('name')
             ->get();
 
-        $allCommittees = (Auth::user()->hasRole('super admin') || Auth::user()->hasRole('Lit User'))
+        $allCommittees = AccessRules::allows(Auth::user(), 'manage committee orders')
             ? ServiceCommittee::orderBy('ar_name')->get()
             : collect();
 
@@ -183,7 +184,7 @@ class CommitteeLiteratureController extends Controller implements HasMiddleware
             ->findOrFail($id);
 
         $user = Auth::user();
-        if (! $user->hasRole('super admin') && ! $user->hasRole('Lit User')) {
+        if (! AccessRules::allows($user, 'manage committee orders')) {
             $userCommittee = ServiceCommittee::where('user_id', $user->id)->first();
             if (! $userCommittee || $userCommittee->id !== $litRequest->service_committee_id) {
                 abort(403, 'Unauthorized');
@@ -232,7 +233,7 @@ class CommitteeLiteratureController extends Controller implements HasMiddleware
             }
         }
 
-        $canManageFulfillment = $user->hasRole('super admin') || $user->hasRole('Lit User');
+        $canManageFulfillment = AccessRules::allows($user, 'manage committee orders');
 
         return view('committee_literature.show', compact('litRequest', 'deliverySlip', 'returnSlips', 'summaryItems', 'canAcknowledge', 'canManageFulfillment'));
     }
@@ -243,7 +244,7 @@ class CommitteeLiteratureController extends Controller implements HasMiddleware
     public function issueSlip(Request $request, $id)
     {
         $user = Auth::user();
-        if (! $user->hasRole('super admin') && ! $user->hasRole('Lit User')) {
+        if (! AccessRules::allows($user, 'manage committee orders')) {
             abort(403, 'Unauthorized');
         }
 
@@ -330,7 +331,7 @@ class CommitteeLiteratureController extends Controller implements HasMiddleware
         $slip = InventorySlip::with('literatureRequest')->findOrFail($slipId);
 
         $user = Auth::user();
-        if (! $user->hasRole('super admin') && ! $user->hasRole('Lit User')) {
+        if (! AccessRules::allows($user, 'manage committee orders')) {
             $userCommittee = ServiceCommittee::where('user_id', $user->id)->first();
             if (! $userCommittee || $userCommittee->id !== $slip->service_committee_id) {
                 abort(403, 'Unauthorized');
@@ -499,7 +500,7 @@ class CommitteeLiteratureController extends Controller implements HasMiddleware
             ->findOrFail($slipId);
 
         $user = Auth::user();
-        if (! $user->hasRole('super admin') && ! $user->hasRole('Lit User')) {
+        if (! AccessRules::allows($user, 'manage committee orders')) {
             $userCommittee = ServiceCommittee::where('user_id', $user->id)->first();
             if (! $userCommittee || $userCommittee->id !== $slip->service_committee_id) {
                 abort(403, 'Unauthorized');

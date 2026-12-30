@@ -73,6 +73,15 @@ return [
             'replace_placeholders' => true,
         ],
 
+        // Cases where a permission would answer differently from a role name.
+        'access' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/access.log'),
+            'level' => 'debug',
+            'days' => 60,
+            'permission' => 0664,
+        ],
+
         'slack' => [
             'driver' => 'slack',
             'url' => env('LOG_SLACK_WEBHOOK_URL'),
