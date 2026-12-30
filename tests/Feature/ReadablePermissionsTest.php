@@ -129,13 +129,13 @@ class ReadablePermissionsTest extends TestCase
 
         $response = $this->get(route('users.create'));
         $response->assertStatus(200);
-        $response->assertSee('userPermissionSearch');
-        $response->assertSee('user-perm-item');
+        $response->assertSee('data-permission-search', false);
+        $response->assertSee('uf-permission');
 
         $responseEdit = $this->get(route('users.edit', $admin));
         $responseEdit->assertStatus(200);
-        $responseEdit->assertSee('userPermissionSearch');
-        $responseEdit->assertSee('user-perm-item');
+        $responseEdit->assertSee('data-permission-search', false);
+        $responseEdit->assertSee('uf-permission');
     }
 
     public function test_role_assign_permissions_view_renders_readable_permissions()
@@ -147,14 +147,16 @@ class ReadablePermissionsTest extends TestCase
 
         $role = Role::create(['name' => 'Test Role', 'guard_name' => 'web']);
 
-        $response = $this->get(route('roles.assign-permissions', $role));
+        // The old address leads to the role form.
+        $this->get(route('roles.assign-permissions', $role))->assertRedirect(route('roles.edit', $role));
+
+        $response = $this->get(route('roles.edit', $role));
         $response->assertStatus(200);
-        $response->assertSee('permissionSearch');
-        $response->assertSee('permission-card');
+        $response->assertSee('data-permission-search', false);
         $response->assertSee('data-search', false);
     }
 
-    public function test_permissions_controller_json_search_matches_readable_name()
+    public function test_permission_guide_can_be_searched_by_readable_name()
     {
         $roleAdmin = Role::firstOrCreate(['name' => 'super admin', 'guard_name' => 'web']);
         $admin = User::factory()->create();
@@ -163,10 +165,7 @@ class ReadablePermissionsTest extends TestCase
 
         app()->setLocale('en');
 
-        $response = $this->getJson(route('permissions.index', ['search' => 'Agendas']));
-        $response->assertStatus(200);
-
-        $names = collect($response->json('data'))->pluck('name');
-        $this->assertTrue($names->contains('create sb agenda'));
+        $this->get(route('permissions.index'))->assertOk()
+            ->assertSee('data-search="create service body agendas create sb agenda', false);
     }
 }

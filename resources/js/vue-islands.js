@@ -12,7 +12,6 @@ const ServiceBodyMap = defineAsyncComponent(() => import('./components/ServiceBo
 const CtkDateTimePickerWrapper = defineAsyncComponent(() => import('./components/CtkDateTimePickerWrapper.vue'));
 const EventsCalendar = defineAsyncComponent(() => import('./components/EventsCalendar.vue'));
 const VueSelectWrapper = defineAsyncComponent(() => import('./components/VueSelectWrapper.vue'));
-const RolesDataTable = defineAsyncComponent(() => import('./components/RolesDataTable.vue'));
 const MeetingsDataTable = defineAsyncComponent(() => import('./components/MeetingsDataTable.vue'));
 const GroupsDataTable = defineAsyncComponent(() => import('./components/GroupsDataTable.vue'));
 const DirectOnlineGroupsDataTable = defineAsyncComponent(() => import('./components/DirectOnlineGroupsDataTable.vue'));
@@ -24,7 +23,6 @@ const ServiceCommitteesDataTable = defineAsyncComponent(() => import('./componen
 const ServiceBodiesDataTable = defineAsyncComponent(() => import('./components/ServiceBodiesDataTable.vue'));
 const UsersDataTable = defineAsyncComponent(() => import('./components/UsersDataTable.vue'));
 const SubscribersDataTable = defineAsyncComponent(() => import('./components/SubscribersDataTable.vue'));
-const PermissionsDataTable = defineAsyncComponent(() => import('./components/PermissionsDataTable.vue'));
 const HelplineResponsesDataTable = defineAsyncComponent(() => import('./components/HelplineResponsesDataTable.vue'));
 
 export const mountVueApps = () => {
@@ -113,35 +111,6 @@ export const mountVueApps = () => {
             })
         });
         app.mount(transactionsEl);
-    }
-
-    const rolesEl = document.querySelector('[data-vue-app="RolesDataTable"]');
-    if (rolesEl && !rolesEl.dataset.vueMounted) {
-        rolesEl.dataset.vueMounted = 'true';
-        const fetchUrl = rolesEl.getAttribute('data-fetch-url') || '';
-        const createRoute = rolesEl.getAttribute('data-create-route') || '';
-        const assignPermissionsTemplate = rolesEl.getAttribute('data-assign-permissions-template') || '';
-        const detailsRouteTemplate = rolesEl.getAttribute('data-details-route-template') || '';
-        const updateRouteTemplate = rolesEl.getAttribute('data-update-route-template') || '';
-        const deleteRouteTemplate = rolesEl.getAttribute('data-delete-route-template') || '';
-        const initialKpiStats = JSON.parse(rolesEl.getAttribute('data-kpi-stats') || '{}');
-        const labels = JSON.parse(rolesEl.getAttribute('data-labels') || '{}');
-        const csrfToken = rolesEl.getAttribute('data-csrf-token') || document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-
-        const app = createApp({
-            render: () => h(RolesDataTable, {
-                fetchUrl,
-                createRoute,
-                assignPermissionsTemplate,
-                detailsRouteTemplate,
-                updateRouteTemplate,
-                deleteRouteTemplate,
-                initialKpiStats,
-                labels,
-                csrfToken
-            })
-        });
-        app.mount(rolesEl);
     }
 
     const meetingsEl = document.querySelector('[data-vue-app="MeetingsDataTable"]');
@@ -485,35 +454,6 @@ export const mountVueApps = () => {
             })
         });
         app.mount(subscribersEl);
-    }
-
-    const permissionsEl = document.querySelector('[data-vue-app="PermissionsDataTable"]');
-    if (permissionsEl && !permissionsEl.dataset.vueMounted) {
-        permissionsEl.dataset.vueMounted = 'true';
-        const fetchUrl = permissionsEl.getAttribute('data-fetch-url') || '';
-        const createRoute = permissionsEl.getAttribute('data-create-route') || '';
-        const createLabel = permissionsEl.getAttribute('data-create-label') || '';
-        const editRouteTemplate = permissionsEl.getAttribute('data-edit-route-template') || '';
-        const deleteRouteTemplate = permissionsEl.getAttribute('data-delete-route-template') || '';
-        const categories = JSON.parse(permissionsEl.getAttribute('data-categories') || '[]');
-        const initialKpiStats = JSON.parse(permissionsEl.getAttribute('data-kpi-stats') || '{}');
-        const labels = JSON.parse(permissionsEl.getAttribute('data-labels') || '{}');
-        const csrfToken = permissionsEl.getAttribute('data-csrf-token') || document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-
-        const app = createApp({
-            render: () => h(PermissionsDataTable, {
-                fetchUrl,
-                createRoute,
-                createLabel,
-                editRouteTemplate,
-                deleteRouteTemplate,
-                categories,
-                initialKpiStats,
-                labels,
-                csrfToken
-            })
-        });
-        app.mount(permissionsEl);
     }
 
     const datePickerEls = document.querySelectorAll('[data-vue-app="VueCtkDateTimePicker"]');

@@ -25,7 +25,7 @@ return [
     'extra_hint' => 'Only for something their role does not already include.',
     'extra_count' => ':count on',
     'included' => 'Included in :role',
-    'kept' => 'Older permissions this person still has. They change nothing on the site and stay as they are:',
+    'kept' => 'Older permissions this person still has. They are not offered any more and stay as they are:',
     'summary' => 'What they can do',
     'summary_none' => 'Nothing yet. Choose a role.',
     'summary_all' => 'Everything on the site',

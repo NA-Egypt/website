@@ -5,81 +5,52 @@ namespace App\Http\Controllers;
 use App\Models\Permission;
 use App\Services\UserAccess;
 use App\Support\RoleCatalog;
-use App\Traits\PaginatesDataTables;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Models\Role;
 
 class RoleController extends Controller
 {
-    use PaginatesDataTables;
-
     public function __construct(private readonly UserAccess $access) {}
 
-    public function index(Request $request)
+    public function index()
     {
-        if ($request->wantsJson() || $request->ajax()) {
-            $query = Role::with('permissions')->withCount(['users', 'permissions']);
-            $roles = $this->paginateDataTable($query, $request, ['name', 'description', 'permissions.name']);
+        $roles = RoleCatalog::sort(Role::with(['permissions', 'users'])->get())
+            ->each(fn (Role $role) => $role->setAttribute(
+                'offered_count',
+                $role->permissions->whereNotIn('name', Permission::NOT_OFFERED)->count()
+            ));
 
-            $roles->getCollection()->transform(function ($role) {
-                $categoryCounts = [
-                    'agenda' => 0,
-                    'store' => 0,
-                    'calendar' => 0,
-                    'forms' => 0,
-                    'general' => 0,
-                ];
-
-                foreach ($role->permissions as $permission) {
-                    $cat = $permission->category ?? 'general';
-                    if (isset($categoryCounts[$cat])) {
-                        $categoryCounts[$cat]++;
-                    } else {
-                        $categoryCounts['general']++;
-                    }
-                }
-
-                $role->category_counts = $categoryCounts;
-                $role->is_system_role = RoleCatalog::isProtected($role->name);
-
-                return $role;
-            });
-
-            return response()->json($roles);
-        }
-
-        $roles = collect();
-        $kpiStats = [
-            'total_roles' => Role::count(),
-            'system_roles' => Role::whereIn('name', RoleCatalog::PROTECTED)->count(),
-            'total_permissions' => Permission::count(),
-            'total_assignments' => DB::table('model_has_roles')->count(),
-        ];
-
-        return view('roles.index', compact('roles', 'kpiStats'));
+        return view('roles.index', compact('roles'));
     }
 
-    public function details(Role $role)
+    /** A blank role, or a copy of another one's permissions (?from=id). */
+    public function create(Request $request)
     {
-        $role->load(['permissions', 'users:id,name,email']);
-        $role->is_system_role = RoleCatalog::isProtected($role->name);
+        $source = Role::where('name', '!=', RoleCatalog::SUPER_ADMIN)->find($request->integer('from'));
 
-        $permissions = Permission::whereIn('id', $role->permissions->pluck('id'))->get();
-        $groupedPermissions = Permission::getGrouped($permissions);
+        return $this->form(new Role, $source);
+    }
 
-        return response()->json([
+    public function edit(Role $role)
+    {
+        return $this->form($role);
+    }
+
+    private function form(Role $role, ?Role $source = null)
+    {
+        [$offered, $notOffered] = Permission::all()->partition(fn (Permission $p) => ! in_array($p->name, Permission::NOT_OFFERED, true));
+        $saved = $role->permissions->pluck('id')->all();
+
+        return view('roles.form', [
             'role' => $role,
-            'grouped_permissions' => $groupedPermissions,
-            'users' => $role->users,
+            'source' => $source,
+            'groupedPermissions' => Permission::getGrouped($offered),
+            'saved' => $saved,
+            // After a refused save, what the admin had ticked.
+            'chosen' => session()->hasOldInput() ? (array) old('permissions', []) : ($source ? $source->permissions->pluck('id')->all() : $saved),
+            'kept' => $notOffered->whereIn('id', $saved),
         ]);
-    }
-
-    public function create()
-    {
-        $permissions = Permission::all();
-
-        return view('roles.create', compact('permissions'));
     }
 
     public function store(Request $request)
@@ -104,14 +75,14 @@ class RoleController extends Controller
 
     public function update(Request $request, Role $role)
     {
-        $isSystemRole = RoleCatalog::isProtected($role->name);
-
         $validated = $request->validate([
             'name' => 'required|string|max:255|unique:roles,name,'.$role->id,
             'description' => 'nullable|string|max:1000',
+            'permissions' => 'nullable|array',
         ]);
 
-        if ($isSystemRole && strtolower($role->name) !== strtolower($validated['name'])) {
+        // Role checks in the code are case-sensitive, so "GSR" is a rename too.
+        if (RoleCatalog::isProtected($role->name) && $role->name !== $validated['name']) {
             if ($request->wantsJson() || $request->ajax()) {
                 return response()->json([
                     'success' => false,
@@ -119,13 +90,21 @@ class RoleController extends Controller
                 ], 422);
             }
 
-            return back()->with('error', __('messages.system_role_cannot_be_renamed'));
+            return back()->withInput()->with('error', __('messages.system_role_cannot_be_renamed'));
         }
 
-        $role->update([
-            'name' => $validated['name'],
-            'description' => $validated['description'] ?? null,
-        ]);
+        DB::transaction(function () use ($request, $role, $validated) {
+            $role->update([
+                'name' => $validated['name'],
+                'description' => $validated['description'] ?? null,
+            ]);
+
+            if ($request->boolean('with_permissions') && $role->name !== RoleCatalog::SUPER_ADMIN) {
+                // Permissions the form does not show must not be lost by saving it.
+                $kept = $role->permissions()->whereIn('name', Permission::NOT_OFFERED)->pluck('id')->all();
+                $this->access->setRolePermissions($role, [...$request->permissions ?? [], ...$kept]);
+            }
+        });
 
         if ($request->wantsJson() || $request->ajax()) {
             return response()->json([
@@ -138,14 +117,13 @@ class RoleController extends Controller
         return redirect()->route('roles.index')->with('success', __('messages.role_updated_success'));
     }
 
+    /** The old address of the permissions page. */
     public function assignPermissions(Role $role)
     {
-        $permissions = Permission::all();
-
-        return view('roles.assign-permissions', compact('role', 'permissions'));
+        return redirect()->route('roles.edit', $role);
     }
 
-    // Update permissions for a role
+    /** Still answers pages that were open before the role form replaced it. */
     public function updatePermissions(Request $request, Role $role)
     {
         // No list at all means every switch is off, which is a valid choice.

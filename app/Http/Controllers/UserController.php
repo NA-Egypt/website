@@ -116,12 +116,11 @@ class UserController extends Controller
         $refused = session()->hasOldInput();
         $savedRoles = $user->roles->pluck('name')->all();
         $savedPermissions = $user->permissions->pluck('name')->all();
-        $order = array_flip(RoleCatalog::PROTECTED);
         [$offered, $notOffered] = Permission::all()->partition(fn (Permission $p) => ! in_array($p->name, Permission::NOT_OFFERED, true));
 
         return [
             'user' => $user,
-            'roles' => Role::with('permissions')->get()->sortBy(fn (Role $role) => $order[$role->name] ?? 99)->values(),
+            'roles' => RoleCatalog::sort(Role::with('permissions')->get()),
             'groupedPermissions' => Permission::getGrouped($offered),
             'serviceBodies' => ServiceBody::orderBy(app()->getLocale() === 'ar' ? 'ar_name' : 'en_name')->get(),
             'savedRoles' => $savedRoles,

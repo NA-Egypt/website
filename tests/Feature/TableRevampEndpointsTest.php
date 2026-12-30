@@ -8,7 +8,6 @@ use App\Models\DirectOnlineGroup;
 use App\Models\Group;
 use App\Models\Meeting;
 use App\Models\Neighborhood;
-use App\Models\Permission;
 use App\Models\ServiceBody;
 use App\Models\ServiceCommittee;
 use App\Models\Topic;
@@ -354,23 +353,6 @@ class TableRevampEndpointsTest extends TestCase
         ]));
         $jsonResponse->assertStatus(200);
         $jsonResponse->assertJsonFragment(['email' => 'subscriber@example.com']);
-    }
-
-    public function test_permissions_index_renders_and_returns_json()
-    {
-        $perm = Permission::firstOrCreate(['name' => 'view_reports', 'guard_name' => 'web']);
-
-        $viewResponse = $this->actingAs($this->admin)->get(route('permissions.index'));
-        $viewResponse->assertStatus(200);
-        $viewResponse->assertViewHas('kpiStats');
-        $viewResponse->assertViewHas('categories');
-        $viewResponse->assertSee('PermissionsDataTable');
-
-        $jsonResponse = $this->actingAs($this->admin)->getJson(route('permissions.index', [
-            'search' => 'view_reports',
-        ]));
-        $jsonResponse->assertStatus(200);
-        $jsonResponse->assertJsonFragment(['name' => 'view_reports']);
     }
 
     public function test_all_revamped_table_views_have_no_untranslated_messages_keys()

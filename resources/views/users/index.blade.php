@@ -1,5 +1,6 @@
 <x-layout>
-    <x-backhead>{{ __('messages.Users') }}</x-backhead>
+    <x-backhead>{{ __('access_pages.area') }}</x-backhead>
+    <div class="container access-page"><x-access-tabs active="users" /></div>
 
     <div class="container-fluid py-4 px-md-5">
         @php

@@ -12,7 +12,7 @@
     $serviceBodyId = old('service_body_id', $user->exists ? $user->getRawOriginal('service_body_id') : null);
     $rolesForScript = $roles->mapWithKeys(fn ($role) => [$role->name => [
         'label' => RoleCatalog::label($role->name),
-        'description' => RoleCatalog::description($role->name) ?: (string) $role->description,
+        'description' => RoleCatalog::describe($role),
         'permissions' => $role->permissions->pluck('name'),
     ]]);
     $canImpersonate = $user->exists && auth()->user()->hasRole('super admin') && ! $user->hasRole('super admin') && ! $user->isDeactivated();
@@ -60,7 +60,7 @@
                                    @checked(in_array($role->name, $chosenRoles) || in_array((string) $role->id, $chosenRoles, true))>
                             <span>
                                 <span class="uf-role-name">{{ RoleCatalog::label($role->name) }}</span>
-                                <span class="uf-role-text">{{ RoleCatalog::description($role->name) ?: $role->description }}</span>
+                                <span class="uf-role-text">{{ RoleCatalog::describe($role) }}</span>
                                 <code class="uf-key" dir="ltr">{{ $role->name }}</code>
                             </span>
                         </label>
@@ -116,29 +116,7 @@
                 </summary>
                 <p class="uf-hint mt-2">{{ __('user_form.extra_hint') }}</p>
                 @if ($errors->has('permissions.*')) <div class="text-danger mb-2">{{ $errors->first('permissions.*') }}</div> @endif
-                <input type="search" id="userPermissionSearch" class="form-control mb-3"
-                       placeholder="{{ __('messages.Search permissions...') }}" aria-label="{{ __('messages.Search permissions...') }}">
-
-                @foreach ($groupedPermissions as $category)
-                    @continue($category['permissions']->isEmpty())
-                    <fieldset class="uf-category">
-                        <legend><i class="bi {{ $category['icon'] }}" aria-hidden="true"></i> {{ $category['title'] }}</legend>
-                        @foreach ($category['permissions'] as $permission)
-                            <label class="uf-permission user-perm-item" data-label="{{ $permission->display_name }}"
-                                   data-search="{{ mb_strtolower("{$permission->display_name} {$permission->name} {$permission->description}") }}">
-                                <input type="checkbox" name="permissions[]" value="{{ $permission->name }}" class="form-check-input"
-                                       @checked(in_array($permission->name, $chosenPermissions, true))>
-                                <i class="bi bi-lock-fill uf-lock" aria-hidden="true" hidden></i>
-                                <span>
-                                    <span class="fw-semibold">{{ $permission->display_name }}</span>
-                                    <span class="uf-included" hidden></span>
-                                    <span class="uf-role-text">{{ $permission->description }}</span>
-                                </span>
-                            </label>
-                        @endforeach
-                    </fieldset>
-                @endforeach
-                <p id="noSearchMatches" class="text-center text-muted py-3 mb-0" hidden>{{ __('messages.No permissions match your search') }}</p>
+                <x-permission-picker :groups="$groupedPermissions" :chosen="$chosenPermissions" />
 
                 @if ($keptPermissions->isNotEmpty())
                     <p class="uf-hint mb-0">
@@ -284,17 +262,6 @@
         permissionBoxes.filter((box) => AGENDA.includes(box.value)).forEach((box) => { box.checked = grants.includes(box.value); });
         update();
     }));
-
-    const search = $('userPermissionSearch');
-    search.addEventListener('keydown', (event) => { if (event.key === 'Enter') event.preventDefault(); });
-    search.addEventListener('input', () => {
-        const query = search.value.trim().toLowerCase();
-        permissionBoxes.forEach((box) => { row(box).hidden = !row(box).dataset.search.includes(query); });
-        form.querySelectorAll('.uf-category').forEach((category) => {
-            category.hidden = !category.querySelector('.uf-permission:not([hidden])');
-        });
-        $('noSearchMatches').hidden = Boolean(form.querySelector('.uf-permission:not([hidden])'));
-    });
 
     update();
     // The browser may restore earlier choices after "Back".

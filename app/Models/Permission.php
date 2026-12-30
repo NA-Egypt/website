@@ -9,16 +9,20 @@ use Spatie\Permission\Models\Permission as SpatiePermission;
 class Permission extends SpatiePermission
 {
     /**
-     * Permissions that change nothing when given to a person: old copies of
-     * role names, ones the code never checks, and approving agendas, which goes
-     * by the RSC role. They are not offered on the user form, and anyone who
-     * already holds one keeps it.
+     * Permissions the site never checks: old copies of role names, ones no
+     * code asks about, and approving agendas, which goes by the RSC role.
      */
-    public const NOT_OFFERED = [
-        'super admin', 'rsc', 'Committees', 'store', 'gsr', 'RCM', 'FAC', 'TR', 'Sec', 'Phoneline',
+    public const NO_EFFECT = [
+        'rsc', 'Committees', 'store', 'gsr', 'RCM', 'FAC', 'TR', 'Sec',
         'manage literature requests', 'approve literature requests', 'edit literature requests',
         'view api analytics', 'approve sb agenda',
     ];
+
+    /** Only checked by Api\HelplineCallApiController; the Helpline role covers it. */
+    public const HELPLINE_API_ONLY = ['Phoneline', 'super admin'];
+
+    /** Not offered on the user and role forms. Whoever already has one keeps it. */
+    public const NOT_OFFERED = [...self::NO_EFFECT, ...self::HELPLINE_API_ONLY];
 
     /**
      * The accessors to append to the model's array form.

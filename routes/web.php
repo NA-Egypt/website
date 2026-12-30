@@ -327,7 +327,7 @@ Route::group(
                 Route::get('/permissions/{permission}', [PermissionController::class, 'readOnly']);
 
                 // Roles:
-                Route::resource('roles', RoleController::class)->only(['index', 'create', 'store']);
+                Route::resource('roles', RoleController::class)->only(['index', 'create', 'store', 'edit']);
 
                 // users:
                 Route::post('users/bulk-action', [UserController::class, 'bulkAction'])->name('users.bulk_action');
@@ -339,9 +339,6 @@ Route::group(
                 Route::get('/roles/{role}/assign-permissions',
                     [RoleController::class, 'assignPermissions'])
                     ->name('roles.assign-permissions');
-                Route::get('/roles/{role}/details',
-                    [RoleController::class, 'details'])
-                    ->name('roles.details');
                 Route::put('/roles/{role}',
                     [RoleController::class, 'update'])
                     ->name('roles.update');

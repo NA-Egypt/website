@@ -576,9 +576,9 @@
         </a>
         <div class="collapse" id="menuAdmin">
           <ul>
-            <li><a href="{{ route('users.index') }}"><i class="bi bi-arrow-right-short"></i>{{ __('messages.Users List') }}</a></li>
-            <li><a href="{{ route('permissions.index') }}"><i class="bi bi-arrow-right-short"></i>{{ __('messages.Permissions') }}</a></li>
-            <li><a href="{{ route('roles.index') }}"><i class="bi bi-arrow-right-short"></i>{{ __('messages.Rules') }}</a></li>
+            <li><a href="{{ route('users.index') }}"><i class="bi bi-arrow-right-short"></i>{{ __('access_pages.users') }}</a></li>
+            <li><a href="{{ route('roles.index') }}"><i class="bi bi-arrow-right-short"></i>{{ __('access_pages.roles') }}</a></li>
+            <li><a href="{{ route('permissions.index') }}"><i class="bi bi-arrow-right-short"></i>{{ __('access_pages.guide') }}</a></li>
             <li><a href="{{ route('subscribers.index') }}"><i class="bi bi-arrow-right-short"></i>{{ __('messages.Subscribers') }}</a></li>
             <li><a href="{{ route('transactions.index') }}"><i class="bi bi-arrow-right-short"></i>{{ __('messages.Logs Details') }}</a></li>
             <li><a href="{{ route('admin.api_usage.index') }}"><i class="bi bi-arrow-right-short"></i>{{ __('messages.API & Mobile Analytics') }}</a></li>

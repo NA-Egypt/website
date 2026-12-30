@@ -173,7 +173,7 @@
 .fb-reset::backdrop { background: rgba(15, 23, 42, .6); }
 
 /* The user form (users/_form.blade.php). */
-:is(html, body, .wrapper, main.page-content):has(#user-form) { overflow: visible !important; overflow-x: clip !important; }
+:is(html, body, .wrapper, main.page-content):has(.user-form) { overflow: visible !important; overflow-x: clip !important; }
 .user-form { display: grid; gap: 1rem; margin-block: 1rem 2rem; text-align: start; }
 .user-form :is(.row > *, label, .form-text, .invalid-feedback) { text-align: start !important; }
 .user-form [hidden] { display: none !important; }
@@ -214,3 +214,33 @@
     .uf-side { position: sticky; top: 90px; }
     .uf-summary { max-height: calc(100vh - 110px); overflow-y: auto; }
 }
+
+/* Users, roles and the permission guide. */
+.access-page { margin-top: 1rem; text-align: start; }
+.access-page [hidden] { display: none !important; }
+.access-page .uf-heading, .access-page p { text-align: start !important; }
+.access-tabs { display: flex; gap: .25rem; margin-bottom: 1rem; border-bottom: 1px solid rgba(15, 23, 42, .18); }
+.access-tabs a { min-height: 44px; padding: .6rem 1rem; border-bottom: 3px solid transparent; color: #334155; font-weight: 600; }
+.access-tabs a:hover { color: #1d4ed8; }
+.access-tabs a[aria-current] { border-color: #1d4ed8; color: #1d4ed8; }
+.access-intro { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1rem; }
+.access-roles { display: grid; gap: 1rem; margin-bottom: 2rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.access-role { display: flex; flex-direction: column; }
+.access-role summary, .uf-summary summary { min-height: 32px; color: #1d4ed8; font-weight: 600; cursor: pointer; }
+.access-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: auto; }
+.access-badge { display: inline-block; padding: .05rem .55rem; border-radius: 99px; background: #f1f5f9; color: #334155; font-size: .78rem; font-weight: 600; }
+.access-people { max-height: 240px; overflow-y: auto; }
+.guide-item { border-top: 1px solid rgba(15, 23, 42, .1); }
+.guide-item > summary { display: flex; align-items: center; gap: 1rem; min-height: 44px; padding: .65rem 0; cursor: pointer; list-style: none; }
+.guide-item > summary::-webkit-details-marker { display: none; }
+.guide-item > summary::after { content: "\f282"; font-family: bootstrap-icons; transition: transform .15s; }
+.guide-item[open] > summary::after { transform: rotate(180deg); }
+.guide-name { flex: 1; min-width: 0; }
+.guide-item .uf-count { flex: none; }
+.guide-holders { padding: 0 0 1rem; }
+#guide-old > summary { min-height: 32px; cursor: pointer; }
+.access-page :is(summary, ul, li, .guide-name, .guide-holders, .access-role) { text-align: start !important; }
+.access-tabs a, .access-people a { text-decoration: none; }
+.access-tabs a:hover, .access-people a:hover { text-decoration: underline; }
+.access-page .btn > .bi { margin-inline-end: .4rem; }
+.access-people { padding-inline-start: 1.6rem; }

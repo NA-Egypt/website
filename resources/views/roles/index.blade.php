@@ -1,74 +1,54 @@
+@php use App\Support\RoleCatalog; @endphp
 <x-layout>
-    <x-backhead>{{ __('messages.Manage Roles') }}</x-backhead>
+    <x-backhead>{{ __('access_pages.area') }}</x-backhead>
+    <div class="container access-page">
+        <x-access-tabs active="roles" />
 
-    @php
-    $labels = [
-        'totalRoles' => __('messages.Total Roles'),
-        'systemRoles' => __('messages.System Roles'),
-        'totalPermissions' => __('messages.Total Permissions'),
-        'activeAssignments' => __('messages.Active Assignments'),
-        'roleInfo' => __('messages.Role Information'),
-        'assignedUsers' => __('messages.Assigned Users'),
-        'permissionsBreakdown' => __('messages.Permissions Breakdown'),
-        'actions' => __('messages.Control'),
-        'systemRole' => __('messages.System Role'),
-        'customRole' => __('messages.Custom Role'),
-        'view' => __('messages.View Details'),
-        'edit' => __('messages.Edit') ?? 'Edit',
-        'editRoleInfo' => __('messages.Edit Role Info'),
-        'assignPermissions' => __('messages.Assign Permissions'),
-        'delete' => __('messages.Delete') ?: (__('messages.delete') ?: 'Delete'),
-        'cancel' => __('messages.Cancel') ?: (__('messages.cancel') ?: 'Cancel'),
-        'newRole' => __('messages.New Role'),
-        'searchPlaceholder' => __('messages.Search roles or permissions...'),
-        'allTypes' => __('messages.All Types'),
-        'rolesList' => __('messages.Roles List'),
-        'showing' => __('messages.Showing') ?? 'Showing',
-        'prev' => __('messages.previous') ?? 'Prev',
-        'next' => __('messages.next') ?? 'Next',
-        'noDescription' => __('messages.No description provided'),
-        'loading' => __('messages.Loading...') ?? 'Loading...',
-        'noRolesFound' => __('messages.No results found') ?? 'No roles found',
-        'noRolesMatchCriteria' => __('messages.No permissions match your search') ?? 'Try adjusting your search query.',
-        'permissionsLabel' => __('messages.Permissions') ?? 'Permissions',
-        'clickToViewUsers' => __('messages.Click to view users') ?? 'Click to view assigned users',
-        'systemRoleCannotDelete' => __('messages.Cannot Delete System Role'),
-        'systemRoleCannotRename' => __('messages.System roles cannot be renamed'),
-        'systemRoleProtectedDesc' => __('messages.Cannot Delete System Role'),
-        'roleName' => __('messages.Role Name'),
-        'roleDescription' => __('messages.Role Description'),
-        'roleDescriptionPlaceholder' => __('messages.Role Description'),
-        'saveChanges' => __('messages.Save Changes'),
-        'close' => __('messages.Close'),
-        'permissionsTab' => __('messages.Permissions Tab'),
-        'assignedUsersTab' => __('messages.Assigned Users Tab'),
-        'searchInPermissions' => __('messages.Search in permissions...'),
-        'searchInUsers' => __('messages.Search in users...'),
-        'noPermissionsAssigned' => __('messages.No permissions assigned to this role'),
-        'noUsersAssigned' => __('messages.No users assigned to this role'),
-        'loadingDetails' => __('messages.Loading...') ?? 'Loading details...',
-        'roleUpdatedSuccess' => __('messages.role_updated_success'),
-        'roleDeletedSuccess' => __('messages.role_deleted'),
-        'confirmDeleteRole' => __('messages.Confirm Delete Role'),
-        'catAgenda' => __('messages.Service Body Agendas') ?? 'Service Body Agendas',
-        'catStore' => __('messages.Store & Lit') ?? 'Store & Literature',
-        'catCalendar' => __('messages.Calendar') ?? 'Calendar',
-        'catForms' => __('messages.Forms Builder') ?? 'Custom Forms',
-        'catGeneral' => __('messages.General & Others') ?? 'General & Others',
-    ];
-    @endphp
+        <div class="access-intro">
+            <p class="uf-hint mb-0">{{ __('access_pages.roles_intro') }}</p>
+            <a href="{{ route('roles.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg" aria-hidden="true"></i> {{ __('access_pages.new_role') }}</a>
+        </div>
 
-    <div class="container py-3">
-        <div data-vue-app="RolesDataTable"
-             data-fetch-url="{{ route('roles.index') }}"
-             data-create-route="{{ route('roles.create') }}"
-             data-assign-permissions-template="{{ str_replace('1', '{id}', route('roles.assign-permissions', ['role' => 1])) }}"
-             data-details-route-template="{{ str_replace('1', '{id}', route('roles.details', ['role' => 1])) }}"
-             data-update-route-template="{{ str_replace('1', '{id}', route('roles.update', ['role' => 1])) }}"
-             data-delete-route-template="{{ str_replace('1', '{id}', route('roles.destroy', ['role' => 1])) }}"
-             data-kpi-stats="{{ json_encode($kpiStats ?? ['total_roles' => 0, 'system_roles' => 0, 'total_permissions' => 0, 'total_assignments' => 0]) }}"
-             data-labels="{{ json_encode($labels) }}"
-             data-csrf-token="{{ csrf_token() }}">
+        <div class="access-roles">
+            @foreach ($roles as $role)
+                @php
+                    $label = RoleCatalog::label($role->name);
+                    $protected = RoleCatalog::isProtected($role->name);
+                @endphp
+                <article class="uf-card access-role">
+                    <h3 class="uf-heading">{{ $label }}</h3>
+                    <p class="mb-2">
+                        <code class="uf-key" dir="ltr">{{ $role->name }}</code>
+                        @if ($protected) <span class="access-badge">{{ __('access_pages.built_in') }}</span> @endif
+                    </p>
+                    <p class="uf-role-text">{{ RoleCatalog::describe($role) }}</p>
+
+                    @if ($role->users->isEmpty())
+                        <p class="text-muted mb-1">{{ trans_choice('access_pages.people', 0) }}</p>
+                    @else
+                        <details>
+                            <summary>{{ trans_choice('access_pages.people', $role->users->count()) }}</summary>
+                            @include('roles._people', ['people' => $role->users])
+                        </details>
+                    @endif
+                    <p class="text-muted mb-3">
+                        {{ $role->name === RoleCatalog::SUPER_ADMIN ? __('access_pages.everything') : trans_choice('access_pages.permissions', $role->offered_count) }}
+                    </p>
+
+                    <div class="access-actions">
+                        <a href="{{ route('roles.edit', $role) }}" class="btn btn-outline-primary" aria-label="{{ __('access_pages.edit_named', ['name' => $label]) }}">{{ __('access_pages.edit') }}</a>
+                        @if ($role->name !== RoleCatalog::SUPER_ADMIN)
+                            <a href="{{ route('roles.create', ['from' => $role->id]) }}" class="btn btn-outline-secondary" aria-label="{{ __('access_pages.duplicate_named', ['name' => $label]) }}">{{ __('access_pages.duplicate') }}</a>
+                        @endif
+                        @if (! $protected && $role->users->isEmpty())
+                            <form method="POST" action="{{ route('roles.destroy', $role) }}" data-confirm="{{ __('access_pages.confirm_delete', ['name' => $label]) }}">
+                                @csrf @method('DELETE')
+                                <button class="btn btn-outline-danger" aria-label="{{ __('access_pages.delete_named', ['name' => $label]) }}">{{ __('messages.Delete') }}</button>
+                            </form>
+                        @endif
+                    </div>
+                </article>
+            @endforeach
         </div>
     </div>
 </x-layout>

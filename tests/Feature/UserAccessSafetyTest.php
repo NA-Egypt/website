@@ -283,7 +283,7 @@ class UserAccessSafetyTest extends TestCase
 
         $this->putJson(route('roles.update', $role), ['name' => 'Helper', 'description' => 'New'])->assertOk();
         $this->assertSame('New', $role->fresh()->description);
-        $this->getJson(route('roles.index', ['search' => 'New']))->assertOk()->assertJsonPath('total', 1);
+        $this->get(route('roles.index'))->assertOk()->assertSee('Helper')->assertSee('New');
     }
 
     public function test_roles_the_code_needs_and_roles_in_use_are_protected(): void

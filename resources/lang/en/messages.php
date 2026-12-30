@@ -122,7 +122,6 @@ return [
     'accessability' => 'Accessability',
     'Total Users' => 'Total Users',
     'Users List' => 'Users List',
-    'Rules' => 'Rules',
     'All Days' => 'All Days',
     'Permissions' => 'Permissions',
     'Manage Permissions' => 'Manage Permissions',
