@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\CommitteeReport;
+use App\Models\CustomForm;
 use App\Models\Day;
 use App\Models\ServiceBody;
 use App\Models\ServiceBodyAgenda;
@@ -74,6 +75,7 @@ class DashboardFormsTest extends TestCase
         ServiceBodyAgenda::create([
             'service_body_id' => $this->serviceBody()->id, 'agenda_date' => now(), 'meeting_date' => now(), 'status' => 'draft', 'body' => [],
         ]);
+        CustomForm::create(['title' => 'استبيان', 'type' => 'survey', 'status' => 'unpublished', 'user_id' => auth()->id()]);
         $page = $this->page(route($route));
 
         $headings = $page->querySelectorAll('table.na-cards thead th');
@@ -93,7 +95,7 @@ class DashboardFormsTest extends TestCase
 
     public static function cardLists(): array
     {
-        return ['reports' => ['committee-reports.index'], 'agendas' => ['service-body-agendas.index']];
+        return ['reports' => ['committee-reports.index'], 'agendas' => ['service-body-agendas.index'], 'forms' => ['forms.index']];
     }
 
     #[DataProvider('formPages')]

@@ -6,6 +6,7 @@ use App\Exceptions\UserFacingException;
 use App\Models\CustomForm;
 use App\Services\CustomForms\CustomFormEditor;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class CustomFormController extends Controller
@@ -20,14 +21,11 @@ class CustomFormController extends Controller
     public function index(Request $request)
     {
         $user = auth()->user();
-        if ($user->hasRole('super admin') || $user->hasRole('rsc')) {
-            $allForms = CustomForm::with('submissions')->orderBy('created_at', 'desc')->get();
-        } else {
-            $allForms = CustomForm::with('submissions')
-                ->where('user_id', $user->id)
-                ->orderBy('created_at', 'desc')
-                ->get();
-        }
+        $allForms = CustomForm::withCount('submissions')
+            ->withMax('submissions as last_submission_at', 'created_at')
+            ->when(! $user->hasRole(['super admin', 'rsc']), fn ($query) => $query->where('user_id', $user->id))
+            ->orderBy('created_at', 'desc')
+            ->get();
 
         $activeCount = $allForms->where('status', '!=', 'archived')->count();
         $archivedCount = $allForms->where('status', '===', 'archived')->count();
@@ -45,36 +43,42 @@ class CustomFormController extends Controller
         return view('forms.index', compact('forms', 'filter', 'activeCount', 'archivedCount', 'totalCount'));
     }
 
-    public function create()
+    public function create(CustomFormEditor $editor)
     {
-        return view('forms.create');
+        return view('forms.create', ['cards' => $editor->cards(null, $this->typedFields())]);
     }
 
     public function store(Request $request, CustomFormEditor $editor)
     {
-        $request->validate(CustomFormEditor::rules());
+        $request->validate(CustomFormEditor::rules(), [], CustomFormEditor::attributes());
 
-        $form = CustomForm::create([
-            'title' => $request->title,
-            'type' => $request->type,
-            'status' => $request->status,
-            'user_id' => auth()->id(),
-            'slug' => Str::random(12),
-            'settings' => $editor->settings($request->input('settings', [])),
-        ]);
+        DB::transaction(function () use ($request, $editor) {
+            $form = CustomForm::create([
+                'title' => $request->title,
+                'type' => $request->type,
+                'status' => $request->status,
+                'user_id' => auth()->id(),
+                'slug' => Str::random(12),
+                'settings' => $editor->settings($request->input('settings', [])),
+            ]);
 
-        $editor->syncFields($form, $request->input('fields', []));
+            $editor->syncFields($form, $request->input('fields', []));
+        });
 
         return redirect()->route('forms.index')->with('success', __('messages.form_created_success'));
     }
 
-    public function edit(CustomForm $form)
+    public function edit(CustomForm $form, CustomFormEditor $editor)
     {
         $this->checkAccess($form);
         $form->load('fields');
-        $isArchived = $form->isArchived();
 
-        return view('forms.edit', compact('form', 'isArchived'));
+        return view('forms.edit', [
+            'form' => $form,
+            'isArchived' => $form->isArchived(),
+            'cards' => $editor->cards($form, $this->typedFields()),
+            'answers' => $form->answerCounts(),
+        ]);
     }
 
     public function update(Request $request, CustomForm $form, CustomFormEditor $editor)
@@ -85,19 +89,31 @@ class CustomFormController extends Controller
             return back()->with('error', __('messages.form_archived_locked'));
         }
 
-        $request->validate(CustomFormEditor::rules());
+        $request->validate(CustomFormEditor::rules(), [], CustomFormEditor::attributes());
 
-        $form->update([
-            'title' => $request->title,
-            'type' => $request->type,
-            'status' => $request->status,
-            'settings' => $editor->settings($request->input('settings', [])),
-        ]);
+        DB::transaction(function () use ($request, $form, $editor) {
+            $form->update([
+                'title' => $request->title,
+                'type' => $request->type,
+                'status' => $request->status,
+                'settings' => $editor->settings($request->input('settings', [])),
+            ]);
 
-        // Fields keep their IDs so existing submissions stay matched.
-        $editor->syncFields($form, $request->input('fields', []));
+            // Fields keep their IDs so existing submissions stay matched.
+            $editor->syncFields(
+                $form,
+                $request->input('fields', []),
+                $request->has('builder') ? $request->input('removed', []) : null
+            );
+        });
 
         return redirect()->route('forms.index')->with('success', __('messages.form_updated_success'));
+    }
+
+    /** The questions as they were typed, when saving was refused; otherwise null. */
+    private function typedFields(): ?array
+    {
+        return session()->hasOldInput('builder') ? (array) old('fields', []) : null;
     }
 
     public function destroy(CustomForm $form)
@@ -179,9 +195,15 @@ class CustomFormController extends Controller
         return redirect()->route('forms.index')->with('success', __('messages.form_duplicated_success'));
     }
 
-    public function resetSubmissions(CustomForm $form)
+    public function resetSubmissions(Request $request, CustomForm $form)
     {
         $this->checkAccess($form);
+
+        // Erasing answers cannot be undone, so the form's title has to be typed.
+        if (Str::squish((string) $request->input('confirm_title')) !== Str::squish($form->title)) {
+            return redirect()->route('forms.index')->with('error', __('messages.form_builder.reset_wrong_title'));
+        }
+
         $form->submissions()->delete();
         $form->views = 0;
         $form->save();

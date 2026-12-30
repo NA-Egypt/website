@@ -82,6 +82,9 @@ const start = async () => {
     if (document.getElementById('public-submission-form')) {
         await import('./public-form.js').catch((err) => console.error('Failed to load the form script', err));
     }
+    if (document.getElementById('form-builder')) {
+        import('./form-builder.js').catch((err) => console.error('Failed to load the form builder', err));
+    }
     mountVueApps();
 };
 

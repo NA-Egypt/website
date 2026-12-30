@@ -2,7 +2,7 @@
 
     <x-backhead>{{ __('messages.Form Builder') ?? 'Form Builder' }}</x-backhead>
 
-    <div class="container-fluid px-4">
+    <div class="container-fluid px-2 px-md-4">
         
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
             <div>
@@ -35,204 +35,163 @@
             </a>
         </div>
 
-        <div class="glass-card p-3 p-md-4">
+        <div class="glass-card forms-list p-2 p-md-3">
             <div class="table-responsive">
-                <table class="table neo-table align-middle text-center display" id="forms-table" style="width:100%;">
+                <table class="table neo-table align-middle text-center na-cards" id="forms-table" style="width:100%;">
                     <thead>
                         <tr>
-                            <th>{{ __('messages.Title') ?? 'Title' }}</th>
-                            <th>{{ __('messages.Status') ?? 'Status' }}</th>
-                            <th>{{ __('messages.Last Submission') ?? 'Last Submission' }}</th>
-                            <th>{{ __('messages.Views') ?? 'Views' }}</th>
-                            <th>{{ __('messages.Submissions') ?? 'Submissions' }}</th>
-                            <th>{{ __('messages.Conversion') ?? 'Conversion' }}</th>
-                            <th>{{ __('messages.Actions') ?? 'Actions' }}</th>
+                            <th>{{ __('messages.Title') }}</th>
+                            <th>{{ __('messages.Status') }}</th>
+                            <th>{{ __('messages.Last Submission') }}</th>
+                            <th>{{ __('messages.Views') }}</th>
+                            <th>{{ __('messages.Submissions') }}</th>
+                            <th>{{ __('messages.Conversion') }}</th>
+                            <th>{{ __('messages.Actions') }}</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach ($forms as $form)
+                        @forelse ($forms as $form)
                             @php
-                                $lastSubmission = $form->submissions()->latest()->first();
-                                $conversion = $form->conversion_rate;
-                                $isArchived = $form->status === 'archived';
-                                $statusBadge = $isArchived 
-                                    ? 'bg-secondary text-white' 
-                                    : ($form->status === 'published' ? 'bg-success' : ($form->status === 'draft' ? 'bg-warning text-dark' : 'bg-secondary'));
+                                $isArchived = $form->isArchived();
+                                $publicUrl = route('forms.show.public', $form->slug);
+                                $typeName = ['survey' => 'Survey', 'service_position_application' => 'Service Position Application', 'suggestions' => 'Suggestions'][$form->type] ?? 'Event Registration';
+                                $statusName = ['published' => 'Published', 'draft' => 'Draft', 'archived' => 'Archived'][$form->status] ?? 'Unpublished';
+                                $statusBadge = ['published' => 'bg-success', 'draft' => 'bg-warning text-dark'][$form->status] ?? 'bg-secondary';
                             @endphp
-                            <tr class="{{ $isArchived ? 'opacity-75' : '' }}">
-                                <td class="fw-bold" style="color: var(--text-primary);" title="{{ $form->title }}">
-                                    <div class="d-flex flex-column align-items-center gap-1">
-                                        <span>{{ \Illuminate\Support\Str::limit($form->title, 35) }}</span>
-                                        @if ($form->type === 'survey')
-                                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-2 py-0.5" style="font-size: 0.7rem;">{{ __('messages.Survey') ?? 'Survey' }}</span>
-                                        @elseif ($form->type === 'service_position_application')
-                                            <span class="badge rounded-pill px-2 py-0.5" style="font-size: 0.7rem; background-color: rgba(99, 102, 241, 0.12); color: #4f46e5; border: 1px solid rgba(99, 102, 241, 0.25);">{{ __('messages.Service Position Application') ?? 'Service Position Application' }}</span>
-                                        @elseif ($form->type === 'suggestions')
-                                            <span class="badge rounded-pill px-2 py-0.5" style="font-size: 0.7rem; background-color: rgba(245, 158, 11, 0.12); color: #d97706; border: 1px solid rgba(245, 158, 11, 0.25);">{{ __('messages.Suggestions') ?? 'Suggestions' }}</span>
-                                        @else
-                                            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2 py-0.5" style="font-size: 0.7rem;">{{ __('messages.Event Registration') ?? 'Event Registration' }}</span>
-                                        @endif
-                                    </div>
+                            <tr>
+                                <td class="na-cards-title fw-bold">
+                                    <span class="d-block text-break">{{ $form->title }}</span>
+                                    <span class="badge bg-primary-subtle text-primary border rounded-pill text-wrap">{{ __('messages.'.$typeName) }}</span>
                                 </td>
-                                <td>
-                                    <div class="d-flex align-items-center justify-content-center gap-2">
-                                        @if (!$isArchived)
-                                            <form action="{{ route('forms.toggleStatus', $form->id) }}" method="POST" id="status-toggle-{{ $form->id }}" class="m-0">
+                                <td data-label="{{ __('messages.Status') }}">
+                                    <span class="d-inline-flex align-items-center gap-2">
+                                        @if (! $isArchived)
+                                            <form action="{{ route('forms.toggleStatus', $form->id) }}" method="POST" class="m-0">
                                                 @csrf
-                                                <div class="form-check form-switch mb-0">
-                                                    <input class="form-check-input" type="checkbox" role="switch" id="switch-{{ $form->id }}" onchange="document.getElementById('status-toggle-{{ $form->id }}').submit()" {{ $form->status === 'published' ? 'checked' : '' }} style="cursor: pointer;">
-                                                </div>
+                                                <span class="form-check form-switch m-0">
+                                                    <input class="form-check-input" type="checkbox" role="switch" aria-label="{{ __('messages.form_builder.accepts') }}: {{ $form->title }}" onchange="this.form.submit()" @checked($form->status === 'published')>
+                                                </span>
                                             </form>
                                         @endif
-                                        <span class="badge {{ $statusBadge }} rounded-pill px-2.5 py-1 small d-inline-flex align-items-center gap-1">
-                                            @if ($isArchived)
-                                                <i class="bi bi-archive-fill"></i> {{ __('messages.Archived') ?? 'Archived' }}
-                                            @else
-                                                {{ ucfirst($form->status) }}
-                                            @endif
-                                        </span>
-                                    </div>
+                                        <span class="badge {{ $statusBadge }} rounded-pill">{{ __('messages.'.$statusName) }}</span>
+                                    </span>
                                 </td>
-                                <td class="text-secondary">
-                                    {{ $lastSubmission ? $lastSubmission->created_at->format('Y-m-d H:i') : '-' }}
-                                </td>
-                                <td>
-                                    <span class="badge bg-info text-dark rounded-pill px-2.5">{{ $form->views }}</span>
-                                </td>
-                                <td>
-                                    <span class="badge bg-primary rounded-pill px-2.5">{{ $form->submissions->count() }}</span>
-                                </td>
-                                <td>
-                                    <div class="d-flex align-items-center justify-content-center gap-2">
-                                        <div class="progress" style="width: 60px; height: 6px;">
-                                            <div class="progress-bar bg-success" role="progressbar" style="width: {{ $conversion }}%" aria-valuenow="{{ $conversion }}" aria-valuemin="0" aria-valuemax="100"></div>
-                                        </div>
-                                        <small class="fw-bold text-success">{{ $conversion }}%</small>
-                                    </div>
-                                </td>
-                                <td>
-                                    <div class="d-flex align-items-center justify-content-center gap-2">
-                                        <a href="{{ route('forms.report', $form->id) }}" class="btn btn-sm btn-outline-primary rounded-pill px-3 d-flex align-items-center gap-1">
-                                            <i class="bi bi-graph-up"></i> {{ __('messages.Report') ?? 'Report' }}
-                                        </a>
-                                        <a href="{{ route('forms.edit', $form->id) }}" class="btn btn-sm btn-outline-info rounded-pill px-3 d-flex align-items-center gap-1">
-                                            <i class="bi bi-pencil"></i> {{ __('messages.Edit') ?? 'Edit' }}
-                                        </a>
-                                        
-                                        <!-- Gear Dropdown for Admin Features -->
+                                <td data-label="{{ __('messages.Last Submission') }}"><span dir="ltr">{{ $form->last_submission_at ? \Carbon\Carbon::parse($form->last_submission_at)->format('Y-m-d H:i') : '-' }}</span></td>
+                                <td data-label="{{ __('messages.Views') }}">{{ $form->views }}</td>
+                                <td data-label="{{ __('messages.Submissions') }}">{{ $form->submissions_count }}</td>
+                                <td data-label="{{ __('messages.Conversion') }}">{{ $form->conversion_rate }}%</td>
+                                <td class="na-cards-actions">
+                                    <div class="d-flex align-items-center justify-content-center gap-1">
+                                        <a href="{{ route('forms.report', $form->id) }}" class="btn btn-sm btn-outline-primary rounded-pill px-2 text-nowrap"><i class="bi bi-graph-up" aria-hidden="true"></i> {{ __('messages.Report') }}</a>
+                                        <a href="{{ route('forms.edit', $form->id) }}" class="btn btn-sm btn-outline-primary rounded-pill px-2 text-nowrap"><i class="bi bi-pencil" aria-hidden="true"></i> {{ __('messages.Edit') }}</a>
+                                        <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-2 text-nowrap" data-copy-link="{{ $publicUrl }}"><i class="bi bi-link-45deg" aria-hidden="true"></i> <span>{{ __('messages.form_builder.copy_link') }}</span></button>
+
                                         <div class="dropdown">
-                                            <button class="btn btn-sm btn-outline-secondary rounded-circle p-1 d-flex align-items-center justify-content-center" type="button" data-bs-toggle="dropdown" data-bs-boundary="viewport" aria-expanded="false" style="width: 32px; height: 32px;">
-                                                <i class="bi bi-gear-fill"></i>
+                                            <button class="btn btn-sm btn-outline-secondary rounded-circle" type="button" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false" aria-label="{{ __('messages.form_builder.more') }}: {{ $form->title }}">
+                                                <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
                                             </button>
                                             <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg rounded-3">
+                                                <li><a href="{{ $publicUrl }}" target="_blank" class="dropdown-item"><i class="bi bi-eye text-primary" aria-hidden="true"></i> {{ __('messages.Preview') }}</a></li>
                                                 <li>
-                                                    <!-- Preview link triggers modal or new tab -->
-                                                    <a href="{{ route('forms.show.public', $form->slug) }}" target="_blank" class="dropdown-item d-flex align-items-center gap-2">
-                                                        <i class="bi bi-eye text-primary"></i> {{ __('messages.Preview') ?? 'Preview' }}
-                                                    </a>
-                                                </li>
-                                                <li>
-                                                    <button class="dropdown-item d-flex align-items-center gap-2" onclick="copyFormUrl('{{ route('forms.show.public', $form->slug) }}')">
-                                                        <i class="bi bi-link-45deg text-success"></i> {{ __('messages.Copy URL') ?? 'Copy URL' }}
-                                                    </button>
-                                                </li>
-                                                @if (!$isArchived)
-                                                    <li>
-                                                        <form action="{{ route('forms.toggleStatus', $form->id) }}" method="POST" class="d-inline">
-                                                            @csrf
-                                                            <button type="submit" class="dropdown-item d-flex align-items-center gap-2">
-                                                                <i class="bi bi-toggle-on text-warning"></i> 
-                                                                {{ $form->status === 'published' ? (__('messages.Unpublish') ?? 'Unpublish') : (__('messages.Publish') ?? 'Publish') }}
-                                                            </button>
-                                                        </form>
-                                                    </li>
-                                                @endif
-                                                <li>
-                                                    <a href="{{ route('forms.report', $form->id) }}" class="dropdown-item d-flex align-items-center gap-2">
-                                                        <i class="bi bi-database text-info"></i> {{ __('messages.View Submissions') ?? 'View Submissions' }}
-                                                    </a>
-                                                </li>
-                                                <li>
-                                                    <form action="{{ route('forms.duplicate', $form->id) }}" method="POST" class="d-inline">
+                                                    <form action="{{ route('forms.duplicate', $form->id) }}" method="POST" class="m-0">
                                                         @csrf
-                                                        <button type="submit" class="dropdown-item d-flex align-items-center gap-2">
-                                                            <i class="bi bi-files text-secondary"></i> {{ __('messages.Duplicate') ?? 'Duplicate' }}
-                                                        </button>
+                                                        <button type="submit" class="dropdown-item"><i class="bi bi-files text-secondary" aria-hidden="true"></i> {{ __('messages.Duplicate') }}</button>
                                                     </form>
                                                 </li>
-                                                <li><hr class="dropdown-divider"></li>
                                                 @if ($isArchived)
                                                     <li>
-                                                        <form action="{{ route('forms.unarchive', $form->id) }}" method="POST" class="d-inline">
+                                                        <form action="{{ route('forms.unarchive', $form->id) }}" method="POST" class="m-0">
                                                             @csrf
-                                                            <button type="submit" class="dropdown-item d-flex align-items-center gap-2 text-success">
-                                                                <i class="bi bi-arrow-counterclockwise text-success"></i> {{ __('messages.Restore Form') }}
-                                                            </button>
+                                                            <button type="submit" class="dropdown-item"><i class="bi bi-arrow-counterclockwise text-success" aria-hidden="true"></i> {{ __('messages.Restore Form') }}</button>
                                                         </form>
                                                     </li>
                                                 @else
                                                     <li>
-                                                        <form action="{{ route('forms.archive', $form->id) }}" method="POST" class="d-inline" data-confirm="{{ __('messages.confirm_form_archive') }}" data-confirm-tone="info">
+                                                        <form action="{{ route('forms.archive', $form->id) }}" method="POST" class="m-0" data-confirm="{{ __('messages.confirm_form_archive') }}" data-confirm-tone="info">
                                                             @csrf
-                                                            <button type="submit" class="dropdown-item d-flex align-items-center gap-2 text-warning">
-                                                                <i class="bi bi-archive text-warning"></i> {{ __('messages.Archive Form') }}
-                                                            </button>
+                                                            <button type="submit" class="dropdown-item"><i class="bi bi-archive text-secondary" aria-hidden="true"></i> {{ __('messages.Archive Form') }}</button>
                                                         </form>
                                                     </li>
                                                 @endif
                                                 <li>
-                                                    <form action="{{ route('forms.reset', $form->id) }}" method="POST" class="d-inline" data-confirm="{{ __('messages.confirm_form_reset') }}">
-                                                        @csrf
-                                                        <button type="submit" class="dropdown-item d-flex align-items-center gap-2 text-danger">
-                                                            <i class="bi bi-trash-fill"></i> {{ __('messages.Reset Submissions') ?? 'Reset Submissions' }}
-                                                        </button>
-                                                    </form>
-                                                </li>
-                                                <li>
-                                                    <form action="{{ route('forms.destroy', $form->id) }}" method="POST" class="d-inline" data-confirm="{{ __('messages.confirm_form_delete') }}">
+                                                    <form action="{{ route('forms.destroy', $form->id) }}" method="POST" class="m-0" data-confirm="{{ __('messages.confirm_form_delete') }}">
                                                         @csrf
                                                         @method('DELETE')
-                                                        <button type="submit" class="dropdown-item d-flex align-items-center gap-2 text-danger">
-                                                            <i class="bi bi-x-circle-fill"></i> {{ __('messages.Delete') ?? 'Delete' }}
-                                                        </button>
+                                                        <button type="submit" class="dropdown-item text-danger"><i class="bi bi-trash" aria-hidden="true"></i> {{ __('messages.Delete') }}</button>
                                                     </form>
                                                 </li>
+                                                @if ($form->submissions_count > 0 || $form->views > 0)
+                                                    <li><hr class="dropdown-divider my-3"></li>
+                                                    <li>
+                                                        <button type="button" class="dropdown-item text-danger" data-reset-url="{{ route('forms.reset', $form->id) }}" data-title="{{ $form->title }}" data-count="{{ $form->submissions_count }}">
+                                                            <i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {{ __('messages.form_builder.reset_title') }}…
+                                                        </button>
+                                                    </li>
+                                                @endif
                                             </ul>
                                         </div>
                                     </div>
                                 </td>
                             </tr>
-                        @endforeach
+                        @empty
+                            <tr><td colspan="7" class="text-secondary py-4">{{ __('messages.form_builder.empty_list') }}</td></tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>
         </div>
     </div>
 
-    <!-- Alert toast for URL copy confirmation -->
-    <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1050;">
-        <div id="copy-toast" class="toast align-items-center text-white bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true">
-            <div class="d-flex">
-                <div class="toast-body d-flex align-items-center gap-2">
-                    <i class="bi bi-check-circle-fill"></i> URL copied to clipboard!
-                </div>
-                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+    <dialog class="fb-reset" id="resetDialog" aria-labelledby="resetDialogTitle">
+        <form method="POST" id="resetForm">
+            @csrf
+            <h5 class="fw-bold text-danger" id="resetDialogTitle"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> {{ __('messages.form_builder.reset_title') }}</h5>
+            <p class="mb-2">{{ __('messages.form_builder.reset_warning') }}</p>
+            <p class="mb-3">{{ __('messages.Submissions') }}: <strong id="resetCount"></strong></p>
+            <label for="resetTitle" class="form-label">{{ __('messages.form_builder.reset_type') }} <strong class="d-block text-break" id="resetExpected"></strong></label>
+            <input type="text" name="confirm_title" id="resetTitle" class="form-control" autocomplete="off" required>
+            <div class="d-flex gap-2 mt-3">
+                <button type="button" class="btn btn-secondary flex-fill" id="resetCancel">{{ __('messages.Cancel') }}</button>
+                <button type="submit" class="btn btn-danger flex-fill" id="resetSubmit" disabled>{{ __('messages.form_builder.reset_title') }}</button>
             </div>
-        </div>
-    </div>
+        </form>
+    </dialog>
 
     <script>
-        function copyFormUrl(url) {
-            navigator.clipboard.writeText(url).then(() => {
-                const toastEl = document.getElementById('copy-toast');
-                if (toastEl) {
-                    const toast = new bootstrap.Toast(toastEl);
-                    toast.show();
+        document.querySelectorAll('[data-copy-link]').forEach((button) => {
+            const label = button.querySelector('span');
+            const text = label.textContent;
+            button.addEventListener('click', async () => {
+                try {
+                    await navigator.clipboard.writeText(button.dataset.copyLink);
+                    label.textContent = @json(__('messages.link_copied'));
+                    setTimeout(() => { label.textContent = text; }, 2000);
+                } catch {
+                    window.prompt(@json(__('messages.form_builder.copy_failed')), button.dataset.copyLink);
                 }
-            }).catch(err => {
-                alert('Failed to copy URL: ' + err);
             });
-        }
+        });
+
+        (() => {
+            const dialog = document.getElementById('resetDialog');
+            const typed = document.getElementById('resetTitle');
+            const submit = document.getElementById('resetSubmit');
+            const squish = (value) => value.replace(/\s+/g, ' ').trim();
+            let expected = '';
+
+            document.querySelectorAll('[data-reset-url]').forEach((button) => button.addEventListener('click', () => {
+                expected = squish(button.dataset.title);
+                document.getElementById('resetForm').action = button.dataset.resetUrl;
+                document.getElementById('resetExpected').textContent = expected;
+                document.getElementById('resetCount').textContent = button.dataset.count;
+                typed.value = '';
+                submit.disabled = true;
+                dialog.showModal();
+                typed.focus();
+            }));
+            typed.addEventListener('input', () => { submit.disabled = squish(typed.value) !== expected; });
+            document.getElementById('resetCancel').addEventListener('click', () => dialog.close());
+        })();
     </script>
 
 </x-layout>

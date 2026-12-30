@@ -40,13 +40,19 @@ class CustomFormField extends Model
     /** The column names of a table question. */
     public function columnList(): array
     {
+        return $this->savedColumns() ?: [__('messages.Position'), __('messages.Date Submitted')];
+    }
+
+    /** The columns the owner typed; empty when the standard ones are used. */
+    public function savedColumns(): array
+    {
         $options = $this->options ?? [];
         $columns = $options['columns'] ?? $options['choices'] ?? [];
         if (empty($columns) && ! empty($options['options'])) {
             $columns = array_values(array_filter(array_map('trim', explode(',', $options['options']))));
         }
 
-        return $columns ?: [__('messages.Position'), __('messages.Date Submitted')];
+        return $columns;
     }
 
     public function form()

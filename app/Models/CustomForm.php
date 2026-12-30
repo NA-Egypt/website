@@ -79,13 +79,32 @@ class CustomForm extends Model
         return $this->hasMany(CustomFormSubmission::class, 'custom_form_id');
     }
 
+    /**
+     * How many responses answer each question.
+     *
+     * @return array<int, int> question id => answers
+     */
+    public function answerCounts(): array
+    {
+        $counts = [];
+        foreach ($this->submissions()->select(['id', 'data'])->lazyById() as $submission) {
+            foreach ($submission->data ?? [] as $fieldId => $answer) {
+                if ($answer !== null && $answer !== '' && $answer !== []) {
+                    $counts[(int) $fieldId] = ($counts[(int) $fieldId] ?? 0) + 1;
+                }
+            }
+        }
+
+        return $counts;
+    }
+
     public function getConversionRateAttribute()
     {
         if ($this->views <= 0) {
             return 0;
         }
 
-        return round(($this->submissions()->count() / $this->views) * 100, 1);
+        return round((($this->submissions_count ?? $this->submissions()->count()) / $this->views) * 100, 1);
     }
 
     public function isArchived(): bool

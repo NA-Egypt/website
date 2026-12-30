@@ -41,8 +41,10 @@ class PublicFormController extends Controller
             }
         }
 
-        // Increment views
-        $form->increment('views');
+        // Count visitors: not the people who manage the form, nor the page coming back with an error.
+        if (! $form->canBeManagedBy(auth()->user()) && ! session()->has('errors')) {
+            $form->increment('views');
+        }
 
         // Load fields
         $form->load('fields');

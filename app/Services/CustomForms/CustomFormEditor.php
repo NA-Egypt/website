@@ -30,13 +30,73 @@ class CustomFormEditor
             'fields.*.label' => 'required|string|max:255',
             'fields.*.type' => 'required|string',
             'fields.*.required' => 'nullable|boolean',
-            'fields.*.options' => 'nullable|string', // comma separated options or columns
+            // Choices or columns: one entry each from the builder, or comma separated text.
+            'fields.*.choices' => 'nullable|array',
+            'fields.*.choices.*.text' => 'nullable|string|max:255',
+            'fields.*.choices.*.note' => 'nullable|string|max:1000',
+            'fields.*.options' => 'nullable|string',
             'fields.*.placeholder' => 'nullable|string|max:255',
             'fields.*.description' => 'nullable|string|max:1000',
             'fields.*.bold' => 'nullable|boolean',
             'fields.*.italic' => 'nullable|boolean',
             'fields.*.align' => 'nullable|string|in:left,center,right',
+            'removed' => 'nullable|array',
+            'removed.*' => 'integer',
         ];
+    }
+
+    /** What the messages call each input, instead of "fields.0.label". */
+    public static function attributes(): array
+    {
+        return [
+            'title' => __('messages.Form Title'),
+            'settings.subtitle' => __('messages.Form Subtitle'),
+            'settings.emails' => __('messages.Notification Emails'),
+            'fields.*.label' => __('messages.Field Label / Name'),
+            'fields.*.type' => __('messages.Field Input Type'),
+            'fields.*.placeholder' => __('messages.Field Placeholder'),
+            'fields.*.description' => __('messages.Field Description / Help Text'),
+            'fields.*.choices.*.text' => __('messages.form_builder.choice'),
+            'fields.*.choices.*.note' => __('messages.form_builder.note'),
+        ];
+    }
+
+    /**
+     * The builder's cards: what was typed when the form comes back with an
+     * error, otherwise the saved questions. Keys match the error messages.
+     */
+    public function cards(?CustomForm $form, ?array $typed = null): array
+    {
+        if ($typed !== null) {
+            return array_map(fn (array $field) => [
+                'id' => $field['id'] ?? null,
+                'label' => $field['label'] ?? '',
+                'type' => $field['type'] ?? 'text',
+                'required' => ! empty($field['required']),
+                'choices' => $this->choiceRows($field),
+            ] + $this->fieldOptions($field), array_filter($typed, 'is_array'));
+        }
+
+        return $form === null ? [] : $form->fields->map(function (CustomFormField $field) {
+            $options = $field->options ?? [];
+            $choices = $field->type === 'table' ? $field->savedColumns() : $field->choiceList();
+
+            return [
+                'id' => $field->id,
+                'label' => $field->label,
+                'type' => $field->type,
+                'required' => $field->required,
+                'choices' => array_map(
+                    fn ($choice) => ['text' => (string) $choice, 'note' => $options['option_notes'][$choice] ?? ''],
+                    array_values(array_filter($choices, 'is_scalar'))
+                ),
+                'placeholder' => $options['placeholder'] ?? null,
+                'description' => $options['description'] ?? null,
+                'bold' => ! empty($options['bold']),
+                'italic' => ! empty($options['italic']),
+                'align' => $options['align'] ?? 'left',
+            ];
+        })->values()->all();
     }
 
     /**
@@ -66,15 +126,25 @@ class CustomFormEditor
 
     /**
      * Save the builder's fields in order. Fields that keep their `id` are
-     * updated in place so existing submissions still match them; fields
-     * missing from the list are deleted.
+     * updated in place so existing submissions still match them, and a field
+     * people have answered keeps its type.
+     *
+     * The builder names the fields it removed. Any other missing field was
+     * added elsewhere in the meantime, and stays. Without that list (null),
+     * every missing field is deleted.
      */
-    public function syncFields(CustomForm $form, array $fields): void
+    public function syncFields(CustomForm $form, array $fields, ?array $removed = null): void
     {
         $existing = $form->fields()->get()->keyBy('id');
+        $answers = $existing->isEmpty() ? [] : $form->answerCounts();
         $kept = [];
 
         foreach ($fields as $index => $fieldData) {
+            $fieldId = ! empty($fieldData['id']) ? (int) $fieldData['id'] : null;
+            if ($fieldId && $existing->has($fieldId) && isset($answers[$fieldId])) {
+                $fieldData['type'] = $existing->get($fieldId)->type;
+            }
+
             $attributes = [
                 'label' => $fieldData['label'],
                 'type' => $fieldData['type'],
@@ -83,7 +153,6 @@ class CustomFormEditor
                 'sort_order' => $index,
             ];
 
-            $fieldId = ! empty($fieldData['id']) ? (int) $fieldData['id'] : null;
             if ($fieldId && $existing->has($fieldId)) {
                 $existing->get($fieldId)->update($attributes);
                 $kept[] = $fieldId;
@@ -92,12 +161,17 @@ class CustomFormEditor
             }
         }
 
-        $form->fields()->whereNotIn('id', $kept)->delete();
+        $gone = $existing->keys()->diff($kept);
+        if ($removed !== null) {
+            $gone = $gone->intersect(array_map('intval', $removed));
+        }
+        $form->fields()->whereIn('id', $gone->all())->delete();
     }
 
     /**
-     * Options are typed as text: comma separated, and for selects one per
-     * line with an optional "Choice: note".
+     * The settings saved with a field. Choices come as a list, or as text:
+     * comma separated, and for selects one per line with an optional
+     * "Choice: note".
      */
     public function fieldOptions(array $fieldData): array
     {
@@ -106,7 +180,22 @@ class CustomFormEditor
         $columns = [];
         $optionNotes = [];
 
-        if (! empty($rawOptions)) {
+        if (is_array($fieldData['choices'] ?? null)) {
+            foreach (in_array($fieldData['type'] ?? '', ['select', 'checkbox', 'table'], true) ? $this->choiceRows($fieldData) : [] as $row) {
+                if ($row['text'] === '' || in_array($row['text'], $choices, true)) {
+                    continue;
+                }
+                $choices[] = $row['text'];
+                if ($row['note'] !== '' && $fieldData['type'] === 'select') {
+                    $optionNotes[$row['text']] = $row['note'];
+                }
+            }
+            $columns = $choices;
+            $rawOptions = implode(', ', array_map(
+                fn (string $choice) => isset($optionNotes[$choice]) ? $choice.': '.$optionNotes[$choice] : $choice,
+                $choices
+            ));
+        } elseif (! empty($rawOptions)) {
             if (($fieldData['type'] ?? '') === 'select') {
                 $items = array_values(array_filter(array_map('trim', preg_split('/[\r\n,]+/', $rawOptions))));
                 foreach ($items as $item) {
@@ -139,5 +228,20 @@ class CustomFormEditor
             'italic' => ! empty($fieldData['italic']),
             'align' => $fieldData['align'] ?? 'left',
         ];
+    }
+
+    /** @return list<array{text: string, note: string}> */
+    private function choiceRows(array $fieldData): array
+    {
+        if (! is_array($fieldData['choices'] ?? null)) {
+            $options = $this->fieldOptions($fieldData);
+
+            return array_map(fn (string $choice) => ['text' => $choice, 'note' => $options['option_notes'][$choice] ?? ''], $options['choices']);
+        }
+
+        return array_values(array_map(fn ($row) => [
+            'text' => trim((string) ($row['text'] ?? '')),
+            'note' => trim((string) ($row['note'] ?? '')),
+        ], array_filter($fieldData['choices'], 'is_array')));
     }
 }
