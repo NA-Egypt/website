@@ -188,4 +188,30 @@ class WorkgroupApiTest extends TestCase
         $response->assertStatus(204);
         $this->assertDatabaseMissing('service_committees', ['id' => $workgroup->id]);
     }
+
+    /** The list is public, the account behind a workgroup is not. */
+    public function test_guests_do_not_see_the_account_behind_a_workgroup(): void
+    {
+        $account = User::factory()->create(['email' => 'account@example.test']);
+        $parent = ServiceCommittee::create(['ar_name' => 'x', 'en_name' => 'x', 'email' => 'parent@example.test', 'ar_address' => 'x', 'en_address' => 'x']);
+        $workgroup = ServiceCommittee::create([
+            'ar_name' => 'x', 'en_name' => 'x', 'email' => 'public@example.test', 'ar_address' => 'x', 'en_address' => 'x',
+            'parent_id' => $parent->id, 'workgroup_type' => 'permanent', 'status' => 'active', 'user_id' => $account->id,
+        ]);
+        $pages = ["/api/v1/workgroups/{$workgroup->id}" => 'data', '/api/v1/workgroups' => 'data.0'];
+
+        foreach ($pages as $page => $path) {
+            $response = $this->getJson($page)->assertOk()->assertDontSee($account->email);
+            $this->assertArrayNotHasKey('user', $response->json($path));
+            $this->assertArrayNotHasKey('user_id', $response->json($path));
+            $this->assertSame('public@example.test', $response->json($path)['email']);
+        }
+
+        Sanctum::actingAs(User::factory()->create());
+        foreach ($pages as $page => $path) {
+            $data = $this->getJson($page)->assertOk()->json($path);
+            $this->assertSame(['id', 'name', 'display_name', 'email'], array_keys($data['user']));
+            $this->assertSame($account->id, $data['user_id']);
+        }
+    }
 }
