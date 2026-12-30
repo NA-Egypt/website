@@ -234,6 +234,14 @@ class AccessRulesTest extends TestCase
         $this->actingAs($admin)->get(route('permissions.index'))->assertDontSee(__('access_pages.not_in_effect_yet'));
     }
 
+    public function test_an_old_permission_is_no_longer_offered_once_it_stops_counting(): void
+    {
+        $this->assertNotContains('can_manage_calendar', Permission::notOffered());
+
+        config(['access.by_permission' => ['calendar']]);
+        $this->assertContains('can_manage_calendar', Permission::notOffered());
+    }
+
     public function test_every_rule_and_new_permission_has_a_name_in_both_languages(): void
     {
         foreach (['en', 'ar'] as $locale) {

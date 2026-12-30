@@ -4,7 +4,7 @@
     <summary>
         <span class="guide-name">
             <span class="fw-semibold">{{ $permission->display_name }}</span>
-            @if (in_array($permission->name, AccessRules::usesPermissions('helpline') ? Permission::NOT_OFFERED : Permission::NO_EFFECT, true))
+            @if (in_array($permission->name, [...Permission::NO_EFFECT, ...AccessRules::noLongerInEffect()], true))
                 <span class="access-badge">{{ __('access_pages.no_effect') }}</span>
             @elseif (in_array($permission->name, AccessRules::notInEffectYet(), true))
                 <span class="access-badge">{{ __('access_pages.not_in_effect_yet') }}</span>

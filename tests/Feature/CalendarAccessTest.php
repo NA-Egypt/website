@@ -9,9 +9,11 @@ use App\Models\Event;
 use App\Models\ServiceBody;
 use App\Models\ServiceCommittee;
 use App\Models\User;
+use App\Services\AccessRules;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Laravel\Sanctum\Sanctum;
 use Livewire\Livewire;
@@ -144,6 +146,7 @@ class CalendarAccessTest extends TestCase
             }
             $this->people[$name] = $user->id;
         }
+        (require database_path('migrations/2026_12_31_120000_add_helpline_permission.php'))->up(); // The side menu asks about it.
         $this->stranger = User::factory()->create()->id;
 
         $day = new Day;
@@ -292,6 +295,13 @@ class CalendarAccessTest extends TestCase
         }
 
         $this->assertSame($expected, $actual);
+        $this->assertSame([], $this->differences(), 'A permission would answer differently.');
+    }
+
+    /** @return list<array<mixed>> what the silent comparison wrote down */
+    protected function differences(): array
+    {
+        return array_map(fn ($record) => $record->context, Log::channel('access')->getLogger()->getHandlers()[0]->getRecords());
     }
 
     /** @return array<string, array{string}> */
@@ -325,6 +335,36 @@ class CalendarAccessTest extends TestCase
         $covered = array_filter(array_map(fn (string $action) => explode(' | ', $action)[0], array_keys(static::CAN)), fn (string $name) => ! str_starts_with($name, 'page.'));
 
         $this->assertEqualsCanonicalizing(array_values(array_unique($pages)), array_values(array_unique($covered)));
+    }
+
+    protected function writerWhoManagesWithoutTheRscRole(): User
+    {
+        $user = User::factory()->create();
+
+        return $user->givePermissionTo(Permission::findOrCreate('create calendar events', 'web'), Permission::findOrCreate('manage calendar events', 'web'));
+    }
+
+    /** One such account exists on the live site. The website already lets it do this. */
+    public function test_managing_events_by_permission_does_not_count_in_the_yearly_pages_own_actions(): void
+    {
+        $user = $this->writerWhoManagesWithoutTheRscRole();
+
+        $this->assertSame('yes', $this->attempt($user, 'web-calendar-events.update | other'));
+        $this->assertSame([], $this->differences());
+        $this->assertSame('no', $this->attempt($user, 'page.saveEvent | other'));
+        $this->assertSame([['user_id' => $user->id, 'rule' => 'manage all events on the yearly page', 'permission_says' => 'yes']], $this->differences());
+    }
+
+    /** Until the switch, the role is enough even if someone takes its permissions away. */
+    public function test_the_rsc_role_is_enough_without_its_permissions(): void
+    {
+        Role::findByName('rsc')->revokePermissionTo(['create calendar events', 'manage calendar events']);
+        $rsc = User::findOrFail($this->people['rsc']);
+
+        $isSwitched = AccessRules::usesPermissions('calendar');
+        foreach (['web-calendar-events.store', 'web-calendar-events.destroy | other', 'api.v1.events.update', 'page.saveEvent', 'page.saveEvent | other'] as $action) {
+            $this->assertSame($isSwitched ? 'no' : 'yes', $this->attempt($rsc, $action), $action);
+        }
     }
 
     /** The buttons on the public events page and the yearly calendar, and the menu link. */

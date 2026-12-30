@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\CalendarEventResource;
 use App\Models\CalendarEvent;
 use App\Models\User;
+use App\Services\AccessRules;
 use App\Services\EventOccurrences;
 use App\Traits\EventRecurrenceTrait;
 use App\Traits\PaginatesApi;
@@ -182,8 +183,6 @@ class CalendarEventController extends Controller
             return false;
         }
 
-        return $user->hasRole('super admin')
-            || $user->hasRole('rsc')
-            || $user->can('manage calendar events');
+        return AccessRules::allows($user, 'manage all events');
     }
 }

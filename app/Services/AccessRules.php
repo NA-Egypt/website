@@ -74,6 +74,23 @@ final class AccessRules
             'area' => 'analytics', 'permission' => 'view api analytics',
             'roles' => [], 'or' => [],
         ],
+        'write events' => [
+            'area' => 'calendar', 'permission' => 'create calendar events',
+            'roles' => ['rsc', 'Committees', 'ServiceBody'], 'or' => ['create calendar events'],
+        ],
+        'manage all events' => [
+            'area' => 'calendar', 'permission' => 'manage calendar events',
+            'roles' => ['rsc'], 'or' => ['manage calendar events'],
+        ],
+        // The yearly calendar page has its own, slightly different, old checks.
+        'write events on the yearly page' => [
+            'area' => 'calendar', 'permission' => 'create calendar events',
+            'roles' => ['rsc', 'Committees', 'ServiceBody'], 'or' => ['create calendar events', 'can_manage_calendar'],
+        ],
+        'manage all events on the yearly page' => [
+            'area' => 'calendar', 'permission' => 'manage calendar events',
+            'roles' => ['rsc'], 'or' => [],
+        ],
     ];
 
     /** Permissions that only start to count when their area is switched over. */
@@ -84,6 +101,13 @@ final class AccessRules
         'send literature requests' => 'literature',
         'view group literature requests' => 'literature',
         'view api analytics' => 'analytics',
+    ];
+
+    /** Old permissions that stop counting once their area is switched over. */
+    private const RETIRED = [
+        'Phoneline' => 'helpline',
+        'super admin' => 'helpline',
+        'can_manage_calendar' => 'calendar',
     ];
 
     public static function allows(User $user, string $rule): bool
@@ -140,6 +164,12 @@ final class AccessRules
     public static function notInEffectYet(): array
     {
         return array_keys(array_filter(self::NEW, fn (string $area) => ! self::usesPermissions($area)));
+    }
+
+    /** @return list<string> */
+    public static function noLongerInEffect(): array
+    {
+        return array_keys(array_filter(self::RETIRED, fn (string $area) => self::usesPermissions($area)));
     }
 
     /** Once a day for each person and rule, so a busy page cannot fill the log. */

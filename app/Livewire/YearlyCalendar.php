@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\CalendarEvent;
+use App\Services\AccessRules;
 use App\Traits\EventRecurrenceTrait;
 use Carbon\Carbon;
 use Illuminate\Validation\Rule;
@@ -91,11 +92,11 @@ class YearlyCalendar extends Component
         }
 
         $validatedData = $this->validate();
-        $canManageHero = $this->isRsc() || (auth()->check() && auth()->user()->can('manage calendar events'));
+        $canManageHero = auth()->check() && AccessRules::allows(auth()->user(), 'manage all events');
 
         if ($this->eventId) {
             $event = CalendarEvent::findOrFail($this->eventId);
-            if (! $this->isRsc() && $event->user_id !== auth()->id()) {
+            if (! $this->managesAllEvents() && $event->user_id !== auth()->id()) {
                 abort(403, 'Unauthorized action.');
             }
             $updateData = [
@@ -141,7 +142,7 @@ class YearlyCalendar extends Component
 
         $event = CalendarEvent::findOrFail($id);
 
-        if (! $this->isRsc() && $event->user_id !== auth()->id()) {
+        if (! $this->managesAllEvents() && $event->user_id !== auth()->id()) {
             abort(403, 'Unauthorized action.');
         }
 
@@ -168,7 +169,7 @@ class YearlyCalendar extends Component
 
         if ($this->eventId) {
             $event = CalendarEvent::findOrFail($this->eventId);
-            if (! $this->isRsc() && $event->user_id !== auth()->id()) {
+            if (! $this->managesAllEvents() && $event->user_id !== auth()->id()) {
                 abort(403, 'Unauthorized action.');
             }
             $event->delete();
@@ -213,14 +214,14 @@ class YearlyCalendar extends Component
         $this->dispatch('open-modal');
     }
 
-    public function isRsc()
+    public function managesAllEvents()
     {
         if (! auth()->check()) {
             return false;
         }
         $user = auth()->user();
 
-        return $user->hasRole('super admin') || $user->hasRole('rsc');
+        return AccessRules::allows($user, 'manage all events on the yearly page');
     }
 
     public function checkAuth()
@@ -230,12 +231,7 @@ class YearlyCalendar extends Component
         }
         $user = auth()->user();
 
-        return $user->can('create calendar events') ||
-               $user->can('can_manage_calendar') ||
-               $user->hasRole('super admin') ||
-               $user->hasRole('rsc') ||
-               $user->hasRole('Committees') ||
-               $user->hasRole('ServiceBody');
+        return AccessRules::allows($user, 'write events on the yearly page');
     }
 
     public function render()

@@ -26,14 +26,14 @@ class Permission extends SpatiePermission
     public const NOT_OFFERED = [...self::NO_EFFECT, ...self::HELPLINE_API_ONLY];
 
     /**
-     * Also leaves out permissions that do not count yet, so nobody is offered
+     * Also leaves out permissions that do not count yet or any more, so nobody is offered
      * a switch that does nothing.
      *
      * @return list<string>
      */
     public static function notOffered(): array
     {
-        return [...self::NOT_OFFERED, ...AccessRules::notInEffectYet()];
+        return [...self::NOT_OFFERED, ...AccessRules::notInEffectYet(), ...AccessRules::noLongerInEffect()];
     }
 
     /**

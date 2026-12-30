@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\EventResource;
 use App\Models\Event;
+use App\Services\AccessRules;
 use App\Traits\PaginatesApi;
 use Illuminate\Http\Request;
 
@@ -27,7 +28,7 @@ class EventController extends Controller
     private function authorizeManageEvents(Request $request): void
     {
         $user = $request->user();
-        if (! $user || (! $user->can('create calendar events') && ! $user->hasRole('Committees') && ! $user->hasRole('ServiceBody') && ! $user->hasRole('rsc') && ! $user->hasRole('super admin'))) {
+        if (! $user || ! AccessRules::allows($user, 'write events')) {
             abort(403, 'Unauthorized action.');
         }
     }

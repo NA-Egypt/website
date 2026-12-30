@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Models\CalendarEvent;
 use App\Models\User;
+use App\Services\AccessRules;
 
 class CalendarEventPolicy
 {
@@ -28,11 +29,7 @@ class CalendarEventPolicy
      */
     public function create(User $user): bool
     {
-        return $user->can('create calendar events')
-            || $user->hasRole('super admin')
-            || $user->hasRole('rsc')
-            || $user->hasRole('Committees')
-            || $user->hasRole('ServiceBody');
+        return AccessRules::allows($user, 'write events');
     }
 
     /**
@@ -40,7 +37,7 @@ class CalendarEventPolicy
      */
     public function update(User $user, CalendarEvent $calendarEvent): bool
     {
-        if ($user->hasRole('super admin') || $user->hasRole('rsc') || $user->can('manage calendar events')) {
+        if (AccessRules::allows($user, 'manage all events')) {
             return true;
         }
 
@@ -53,7 +50,7 @@ class CalendarEventPolicy
      */
     public function delete(User $user, CalendarEvent $calendarEvent): bool
     {
-        if ($user->hasRole('super admin') || $user->hasRole('rsc') || $user->can('manage calendar events')) {
+        if (AccessRules::allows($user, 'manage all events')) {
             return true;
         }
 

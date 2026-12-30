@@ -1,16 +1,6 @@
 @php
-    $canCreateEvent = auth()->check() && (
-        auth()->user()->can('create calendar events') ||
-        auth()->user()->hasRole('Committees') ||
-        auth()->user()->hasRole('ServiceBody') ||
-        auth()->user()->hasRole('rsc') ||
-        auth()->user()->hasRole('super admin')
-    );
-    $canManageAllEvents = auth()->check() && (
-        auth()->user()->can('manage calendar events') ||
-        auth()->user()->hasRole('rsc') ||
-        auth()->user()->hasRole('super admin')
-    );
+    $canCreateEvent = auth()->check() && \App\Services\AccessRules::allows(auth()->user(), 'write events');
+    $canManageAllEvents = auth()->check() && \App\Services\AccessRules::allows(auth()->user(), 'manage all events');
 @endphp
 
 <div>
