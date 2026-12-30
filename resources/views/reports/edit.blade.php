@@ -32,7 +32,7 @@
             </div>
         @endif
 
-        @if($report->review_notes && auth()->check() && !auth()->user()->hasRole('ServiceBody') && !auth()->user()->hasRole('gsr'))
+        @if($report->review_notes && ! \App\Services\CommitteeReportAccess::isRestrictedConsumer(auth()->user()))
             <div class="alert alert-warning border-start border-warning border-4 mb-4 shadow-sm rounded-3">
                 <h5 class="alert-heading fw-bold text-dark"><i class="bi bi-exclamation-triangle-fill text-warning me-2"></i>{{ __('messages.Review Notes') ?? 'RSC Review Notes / Comments' }}</h5>
                 <p class="mb-0 text-dark">{{ $report->review_notes }}</p>

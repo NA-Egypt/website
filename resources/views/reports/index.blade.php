@@ -81,7 +81,7 @@
 
         <div class="d-flex justify-content-between align-items-center mb-3">
             <div class="d-flex gap-2">
-                @if(auth()->check() && (auth()->user()->hasRole('super admin') || auth()->user()->hasRole('rsc') || \App\Models\ServiceCommittee::where('user_id', auth()->id())->orWhere('email', auth()->user()->email)->exists()))
+                @if(auth()->check() && ($isRsc || \App\Models\ServiceCommittee::where('user_id', auth()->id())->orWhere('email', auth()->user()->email)->exists()))
                     <x-button-a href="{{ route('committee-reports.create') }}" color="outline-primary" name="{{ __('messages.Add Report') }}" />
                 @endif
                 <a href="{{ route('committee-reports.archive') }}" class="btn btn-outline-info">

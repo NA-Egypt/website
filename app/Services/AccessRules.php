@@ -19,7 +19,9 @@ final class AccessRules
 {
     /**
      * "roles", "or" and "addresses" are the old check: one of these role names,
-     * one of these permissions, or an account with one of these addresses. "permission" is the new one. "needs" is asked both ways.
+     * one of these permissions, or an account with one of these addresses. An
+     * old check with "except" lets in everyone but those roles. "permission" is
+     * the new one, and "or with" another that includes it. "needs" is asked both ways.
      */
     public const RULES = [
         'see the ledger' => [
@@ -91,6 +93,23 @@ final class AccessRules
             'area' => 'calendar', 'permission' => 'manage calendar events',
             'roles' => ['rsc'], 'or' => [],
         ],
+        'review committee reports' => [
+            'area' => 'reports', 'permission' => 'review committee reports',
+            'roles' => ['rsc'], 'or' => [],
+        ],
+        'manage the reports archive' => [
+            'area' => 'reports', 'permission' => 'manage reports archive',
+            'roles' => ['rsc'], 'or' => [],
+        ],
+        'read reports before release day' => [
+            'area' => 'reports', 'permission' => 'read reports before release day', 'or with' => 'review committee reports',
+            'roles' => [], 'or' => [], 'except' => ['ServiceBody', 'gsr'],
+        ],
+        // Which workgroups they reach still depends on the committee they run.
+        'manage workgroups' => [
+            'area' => 'reports', 'permission' => 'manage workgroups',
+            'roles' => ['Committees', 'rsc', 'Workgroups'], 'or' => [],
+        ],
     ];
 
     /** Permissions that only start to count when their area is switched over. */
@@ -101,6 +120,10 @@ final class AccessRules
         'send literature requests' => 'literature',
         'view group literature requests' => 'literature',
         'view api analytics' => 'analytics',
+        'review committee reports' => 'reports',
+        'manage reports archive' => 'reports',
+        'read reports before release day' => 'reports',
+        'manage workgroups' => 'reports',
     ];
 
     /** Old permissions that stop counting once their area is switched over. */
@@ -140,12 +163,13 @@ final class AccessRules
         return self::meetsNeeds($user, $rule)
             && ($user->hasRole([RoleCatalog::SUPER_ADMIN, ...$roles])
                 || $user->canAny($permissions)
-                || in_array($user->email, self::RULES[$rule]['addresses'] ?? [], true));
+                || in_array($user->email, self::RULES[$rule]['addresses'] ?? [], true)
+                || (isset(self::RULES[$rule]['except']) && ! $user->hasRole(self::RULES[$rule]['except'])));
     }
 
     public static function byPermission(User $user, string $rule): bool
     {
-        return self::meetsNeeds($user, $rule) && $user->can(self::RULES[$rule]['permission']);
+        return self::meetsNeeds($user, $rule) && $user->canAny(array_filter([self::RULES[$rule]['permission'], self::RULES[$rule]['or with'] ?? null]));
     }
 
     private static function meetsNeeds(User $user, string $rule): bool

@@ -82,7 +82,8 @@ class RolePagesTest extends TestCase
 
         $this->put(route('roles.update', $role), ['name' => 'Workgroups', 'with_permissions' => '1'])->assertSessionHas('success');
 
-        $this->assertSame([], $this->permissionsOf($role));
+        // Those that do not count yet are not shown, so they are kept.
+        $this->assertSame([], array_diff($this->permissionsOf($role), Permission::notOffered()));
     }
 
     public function test_an_update_without_the_switches_leaves_permissions_alone(): void

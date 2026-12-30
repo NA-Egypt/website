@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Services\CommitteeReportAccess;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -16,10 +17,7 @@ class CommitteeReportResource extends JsonResource
     {
         $data = parent::toArray($request);
 
-        $user = auth()->user();
-        $isRestricted = ! $user || $user->hasRole('ServiceBody') || $user->hasRole('gsr');
-
-        if ($isRestricted) {
+        if (CommitteeReportAccess::isRestrictedConsumer(auth()->user())) {
             unset($data['review_notes']);
         }
 

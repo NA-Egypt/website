@@ -9,7 +9,6 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Laravel\Sanctum\Sanctum;
 use Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter;
@@ -102,7 +101,7 @@ class HelplineAnalyticsAccessTest extends TestCase
             $this->people[$email] = (User::firstWhere('email', $email) ?? User::factory()->create(['email' => $email]))->syncRoles([])->id;
         }
 
-        (require database_path('migrations/2026_12_31_120000_add_helpline_permission.php'))->up();
+        LiveRoles::addNewPermissions();
 
         $this->volunteer = HelplineVolunteer::create(['name' => 'Volunteer', 'is_active' => true, 'sort_order' => 0])->id;
         $this->call = HelplineCall::create($this->newCall() + ['entry_time' => now()])->id;
@@ -180,7 +179,7 @@ class HelplineAnalyticsAccessTest extends TestCase
             ['user_id' => $this->people[self::PHONE], 'rule' => 'list helpline calls in the app', 'permission_says' => 'yes'],
             ['user_id' => $this->people[self::PR], 'rule' => 'list helpline calls in the app', 'permission_says' => 'yes'],
         ] : [];
-        $this->assertSame($planned, array_map(fn ($record) => $record->context, Log::channel('access')->getLogger()->getHandlers()[0]->getRecords()));
+        $this->assertSame($planned, LiveRoles::differences());
     }
 
     public function test_what_one_permission_opens(): void

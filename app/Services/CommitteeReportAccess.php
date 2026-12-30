@@ -33,12 +33,24 @@ final class CommitteeReportAccess
 
     public static function isRsc(?Authenticatable $user): bool
     {
-        return $user instanceof User && $user->hasRole(['super admin', 'rsc']);
+        return $user instanceof User && AccessRules::allows($user, 'review committee reports');
+    }
+
+    public static function canManageArchive(?Authenticatable $user): bool
+    {
+        return $user instanceof User && AccessRules::allows($user, 'manage the reports archive');
     }
 
     public static function isRestrictedConsumer(?Authenticatable $user): bool
     {
-        return ! $user instanceof User || $user->hasRole(['ServiceBody', 'gsr']);
+        if (! $user instanceof User) {
+            return true;
+        }
+
+        // A super admin who is also a GSR or a service body gets their list of released reports.
+        return self::isSuperAdmin($user)
+            ? $user->hasRole(['ServiceBody', 'gsr'])
+            : ! AccessRules::allows($user, 'read reports before release day');
     }
 
     public static function committeeFor(?Authenticatable $user): ?ServiceCommittee

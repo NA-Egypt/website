@@ -19,7 +19,6 @@ use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Route;
 use Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter;
@@ -202,8 +201,7 @@ class LiteratureStoreAccessTest extends TestCase
             $this->ids["user.$name"] = $user->id;
         }
         // The live grants the new permissions will get.
-        (require database_path('migrations/2026_12_31_110000_add_literature_permissions.php'))->up();
-        (require database_path('migrations/2026_12_31_120000_add_helpline_permission.php'))->up(); // The side menu asks about it.
+        LiveRoles::addNewPermissions();
         $stranger = User::factory()->create()->id;
 
         $item = InventoryItem::create([
@@ -344,7 +342,7 @@ class LiteratureStoreAccessTest extends TestCase
     /** @return list<array<mixed>> what the silent comparison wrote down */
     protected function differences(): array
     {
-        return array_map(fn ($record) => $record->context, Log::channel('access')->getLogger()->getHandlers()[0]->getRecords());
+        return LiveRoles::differences();
     }
 
     protected function person(string $role): User

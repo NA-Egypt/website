@@ -29,7 +29,7 @@ class CommitteeReportArchiveController extends Controller
         $archiver = app(ReportArchiver::class);
         $syncService = app(OneDriveSyncService::class);
         $sharedFolders = app(SharedArchiveFolders::class);
-        $canManageArchive = $this->isRsc();
+        $canManageArchive = $this->canManageArchive();
 
         // 1. Get database reports matching user visibility & filters
         $query = CommitteeReport::with(['serviceCommittee', 'attachments']);
@@ -470,7 +470,7 @@ class CommitteeReportArchiveController extends Controller
 
     public function connectOneDrive()
     {
-        if (! $this->isRsc()) {
+        if (! $this->canManageArchive()) {
             abort(403, 'Unauthorized');
         }
 
@@ -484,7 +484,7 @@ class CommitteeReportArchiveController extends Controller
 
     public function saveOneDriveToken(Request $request)
     {
-        if (! $this->isRsc()) {
+        if (! $this->canManageArchive()) {
             abort(403, 'Unauthorized');
         }
 
@@ -512,7 +512,7 @@ class CommitteeReportArchiveController extends Controller
 
     public function triggerArchiveSync(Request $request)
     {
-        if (! $this->isRsc()) {
+        if (! $this->canManageArchive()) {
             abort(403, 'Unauthorized');
         }
 
@@ -659,7 +659,7 @@ class CommitteeReportArchiveController extends Controller
 
     public function uploadArchiveFiles(Request $request)
     {
-        if (! $this->isRsc()) {
+        if (! $this->canManageArchive()) {
             abort(403, 'Unauthorized');
         }
 
@@ -723,7 +723,7 @@ class CommitteeReportArchiveController extends Controller
 
     public function createArchiveFolder(Request $request)
     {
-        if (! $this->isRsc()) {
+        if (! $this->canManageArchive()) {
             abort(403, 'Unauthorized');
         }
 
@@ -769,7 +769,7 @@ class CommitteeReportArchiveController extends Controller
 
     public function renameArchiveItem(Request $request)
     {
-        if (! $this->isRsc()) {
+        if (! $this->canManageArchive()) {
             abort(403, 'Unauthorized');
         }
 
@@ -827,7 +827,7 @@ class CommitteeReportArchiveController extends Controller
 
     public function deleteArchiveItem(Request $request)
     {
-        if (! $this->isRsc()) {
+        if (! $this->canManageArchive()) {
             abort(403, 'Unauthorized');
         }
 

@@ -6,6 +6,10 @@ return [
             'title' => 'Service Body Agendas',
             'icon' => 'bi-journals',
         ],
+        'reports' => [
+            'title' => 'Committee Reports & Workgroups',
+            'icon' => 'bi-file-earmark-text',
+        ],
         'store' => [
             'title' => 'Store & Literature',
             'icon' => 'bi-box-seam',
@@ -149,6 +153,28 @@ return [
             'label' => 'Manage Helplines',
             'description' => 'View and export helpline call responses, manage volunteers list, and synchronize monthly reports.',
             'category' => 'forms',
+        ],
+
+        // Committee reports and workgroups
+        'review committee reports' => [
+            'label' => 'Review Committee Reports',
+            'description' => 'Read, edit, approve and return the reports of every committee.',
+            'category' => 'reports',
+        ],
+        'manage reports archive' => [
+            'label' => 'Manage Reports Archive',
+            'description' => 'Upload, rename and delete files in the reports archive, and sync it with OneDrive.',
+            'category' => 'reports',
+        ],
+        'read reports before release day' => [
+            'label' => 'Read Reports Before Release Day',
+            'description' => 'Read submitted and newly approved reports without waiting for the 10th of the next month. The list of reports is then for people who run a committee.',
+            'category' => 'reports',
+        ],
+        'manage workgroups' => [
+            'label' => 'Manage Workgroups',
+            'description' => 'Open the workgroup pages, and add, edit and delete the workgroups of the committee the person runs.',
+            'category' => 'reports',
         ],
 
         // Legacy / System Role-Named Permissions

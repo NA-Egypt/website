@@ -13,7 +13,6 @@ use App\Services\AccessRules;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Laravel\Sanctum\Sanctum;
 use Livewire\Livewire;
@@ -146,7 +145,7 @@ class CalendarAccessTest extends TestCase
             }
             $this->people[$name] = $user->id;
         }
-        (require database_path('migrations/2026_12_31_120000_add_helpline_permission.php'))->up(); // The side menu asks about it.
+        LiveRoles::addNewPermissions();
         $this->stranger = User::factory()->create()->id;
 
         $day = new Day;
@@ -301,7 +300,7 @@ class CalendarAccessTest extends TestCase
     /** @return list<array<mixed>> what the silent comparison wrote down */
     protected function differences(): array
     {
-        return array_map(fn ($record) => $record->context, Log::channel('access')->getLogger()->getHandlers()[0]->getRecords());
+        return LiveRoles::differences();
     }
 
     /** @return array<string, array{string}> */

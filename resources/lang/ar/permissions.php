@@ -6,6 +6,10 @@ return [
             'title' => 'جداول أعمال هيئات الخدمة',
             'icon' => 'bi-journals',
         ],
+        'reports' => [
+            'title' => 'تقارير اللجان ومجموعات العمل',
+            'icon' => 'bi-file-earmark-text',
+        ],
         'store' => [
             'title' => 'المخزن والمطبوعات',
             'icon' => 'bi-box-seam',
@@ -149,6 +153,28 @@ return [
             'label' => 'إدارة خطوط المساعدة',
             'description' => 'عرض وتصدير استجابات مكالمات خط المساعدة، وإدارة قائمة المتطوعين ومزامنة التقارير.',
             'category' => 'forms',
+        ],
+
+        // Committee reports and workgroups
+        'review committee reports' => [
+            'label' => 'مراجعة تقارير اللجان',
+            'description' => 'قراءة تقارير جميع اللجان وتعديلها واعتمادها وإرجاعها.',
+            'category' => 'reports',
+        ],
+        'manage reports archive' => [
+            'label' => 'إدارة أرشيف التقارير',
+            'description' => 'رفع ملفات أرشيف التقارير وإعادة تسميتها وحذفها ومزامنتها مع OneDrive.',
+            'category' => 'reports',
+        ],
+        'read reports before release day' => [
+            'label' => 'قراءة التقارير قبل يوم النشر',
+            'description' => 'قراءة التقارير المقدمة والمعتمدة حديثاً دون انتظار يوم 10 من الشهر التالي. وتصبح قائمة التقارير عندها لمن يتولى لجنة.',
+            'category' => 'reports',
+        ],
+        'manage workgroups' => [
+            'label' => 'إدارة مجموعات العمل',
+            'description' => 'فتح صفحات مجموعات العمل، وإضافة مجموعات عمل اللجنة التي يتولاها الشخص وتعديلها وحذفها.',
+            'category' => 'reports',
         ],
 
         // Legacy / System Role-Named Permissions

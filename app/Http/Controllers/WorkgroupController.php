@@ -18,7 +18,7 @@ class WorkgroupController extends Controller implements HasMiddleware
     public static function middleware(): array
     {
         return [
-            new Middleware('role:super admin|Committees|rsc|Workgroups'),
+            new Middleware('access:manage workgroups'),
         ];
     }
 

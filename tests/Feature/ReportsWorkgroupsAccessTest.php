@@ -12,6 +12,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Route;
@@ -448,6 +449,7 @@ class ReportsWorkgroupsAccessTest extends TestCase
             $this->people[$name] = $user->id;
         }
         $this->stranger = User::factory()->create()->id;
+        LiveRoles::addNewPermissions();
     }
 
     /** Saving a OneDrive token or syncing would start real background work. */
@@ -673,6 +675,26 @@ class ReportsWorkgroupsAccessTest extends TestCase
         }
 
         $this->assertSame($expected, $actual);
+        $this->assertSame([], LiveRoles::differences(), 'A permission would answer differently.');
+    }
+
+    /** The known difference, as the site answers it now. */
+    public function test_someone_with_no_role_reads_reports_before_release_day(): void
+    {
+        $nobody = User::findOrFail($this->people[LiveRoles::NO_ROLE]);
+
+        $this->assertSame('yes', $this->attempt($nobody, 'committee-reports.show | no committee | other, submitted'));
+        $this->assertSame('no', $this->attempt($nobody, 'committee-reports.index | no committee'));
+        $this->assertCount(1, Log::channel('access')->getLogger()->getHandlers()[0]->getRecords());
+    }
+
+    /** A super admin who is also a GSR gets the GSR's list, as before. */
+    public function test_a_super_admin_who_is_also_a_gsr_still_gets_the_list_of_released_reports(): void
+    {
+        $both = User::factory()->create()->assignRole(['super admin', 'gsr']);
+
+        $this->assertSame('no', $this->attempt($both, 'committee-reports.index | no committee | other, approved'));
+        $this->assertSame('yes', $this->attempt($both, 'committee-reports.show | no committee | other, approved'));
     }
 
     /** Nothing here asks for a permission yet: holding all of them is the same as having no role. */
@@ -713,9 +735,6 @@ class ReportsWorkgroupsAccessTest extends TestCase
 
     public function test_the_menu_links_each_role_sees(): void
     {
-        if (file_exists($helpline = database_path('migrations/2026_12_31_120000_add_helpline_permission.php'))) {
-            (require $helpline)->up(); // The side menu asks about it.
-        }
         $links = fn (User $user, array $committees): array => array_keys(array_filter([
             'reports' => route('committee-reports.index'), 'archive' => route('committee-reports.archive'), 'guide' => route('reports.guide'),
             'committees' => route('serviceCommittee.index'), 'workgroups' => route('workgroup.index'),

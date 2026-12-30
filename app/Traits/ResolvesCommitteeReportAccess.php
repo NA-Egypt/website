@@ -21,6 +21,11 @@ trait ResolvesCommitteeReportAccess
         return CommitteeReportAccess::isRsc(Auth::user());
     }
 
+    protected function canManageArchive(): bool
+    {
+        return CommitteeReportAccess::canManageArchive(Auth::user());
+    }
+
     protected function isRestrictedConsumer($user)
     {
         return CommitteeReportAccess::isRestrictedConsumer($user);
