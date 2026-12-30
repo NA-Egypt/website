@@ -9,6 +9,7 @@ use App\Models\Group;
 use App\Models\Neighborhood;
 use App\Models\ServiceBody;
 use App\Models\ServiceCommittee;
+use App\Traits\RecognisesRepeatedSubmissions;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -18,6 +19,8 @@ use Illuminate\Support\Facades\Mail;
 
 class PublicFormController extends Controller
 {
+    use RecognisesRepeatedSubmissions;
+
     public function show($slug)
     {
         $form = CustomForm::where('slug', $slug)->firstOrFail();
@@ -198,7 +201,7 @@ class PublicFormController extends Controller
 
         // The same page sending the same answers again (a second tap, a refresh) is one response.
         // Changed answers are a new one: people go back to register the next person.
-        $sentKey = $this->sentKey($request, $form, $submissionData);
+        $sentKey = $this->sentKey($request, $form->id, $submissionData);
         if ($sentKey !== null && ! Cache::add($sentKey, true, now()->addDay())) {
             return $this->toThanks($request, $form);
         }
@@ -322,15 +325,5 @@ class PublicFormController extends Controller
         $request->session()->put('forms_sent.'.$form->id, now()->timestamp);
 
         return redirect()->route('forms.thanks.public', $form->slug);
-    }
-
-    /** Null for pages without a token, such as those opened before this was added. */
-    private function sentKey(Request $request, CustomForm $form, array $answers): ?string
-    {
-        $token = $request->input('submission_token');
-
-        return is_string($token) && $token !== ''
-            ? 'form-sent:'.$form->id.':'.hash('sha256', $token.json_encode($answers))
-            : null;
     }
 }

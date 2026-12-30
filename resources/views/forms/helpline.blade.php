@@ -475,6 +475,7 @@
         }
 
         .yes-no-pill {
+            position: relative;
             flex: 1;
             display: flex;
             align-items: center;
@@ -490,8 +491,12 @@
             touch-action: manipulation;
         }
 
+        /* Out of sight, but still reachable by keyboard and screen readers. */
         .yes-no-pill input {
-            display: none;
+            position: absolute;
+            opacity: 0;
+            width: 1px;
+            height: 1px;
         }
 
         .yes-no-pill.active-no {
@@ -515,6 +520,42 @@
             align-items: center;
             gap: 6px;
             font-weight: 600;
+        }
+
+        [hidden] { display: none !important; }
+
+        .option-card:has(input:focus-visible),
+        .yes-no-pill:has(input:focus-visible),
+        .date-option-card:focus-visible {
+            outline: 3px solid rgba(29, 78, 216, 0.55);
+            outline-offset: 2px;
+        }
+
+        .field-group { scroll-margin-top: 16px; }
+        .field-group.has-error .option-card,
+        .field-group.has-error .form-control { border-color: #f87171; }
+
+        .remembered-volunteer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 4px 12px;
+            padding: 6px 14px;
+            background: var(--primary-light);
+            border: 2px solid var(--primary);
+            border-radius: var(--radius-md);
+        }
+
+        .remembered-volunteer button {
+            min-height: 44px;
+            background: none;
+            border: none;
+            color: var(--primary);
+            font-size: 0.95rem;
+            font-weight: 700;
+            text-decoration: underline;
+            cursor: pointer;
         }
 
         /* Submit Button - 54px Touch Target */
@@ -739,58 +780,43 @@
             color: #64748b;
         }
 
-        /* Mobile Adjustments (<= 640px) */
+        /* Phones: two choices in a row, so the whole form is a short scroll */
         @media (max-width: 640px) {
-            body {
-                padding: 12px 10px;
-            }
-            .form-header-card {
-                padding: 20px 16px;
-                border-radius: 16px;
-                margin-bottom: 14px;
-            }
-            .form-title {
-                font-size: 1.2rem;
-            }
-            .form-subtitle {
-                font-size: 0.82rem;
-            }
-            .form-body-card {
-                padding: 20px 14px;
-                border-radius: 16px;
-            }
-            .field-group {
-                margin-bottom: 20px;
-                padding-bottom: 18px;
-            }
-            .options-grid {
-                grid-template-columns: 1fr;
-                gap: 8px;
-            }
-            .options-grid.options-inline {
-                grid-template-columns: 1fr 1fr;
-                gap: 8px;
-            }
-            .date-quick-grid {
-                grid-template-columns: 1fr 1fr;
-                gap: 8px;
-            }
-            .date-picker-wrapper {
-                max-width: 100%;
-            }
-            .option-card {
-                min-height: 50px;
-                padding: 12px 14px;
-            }
-            .yes-no-group {
-                max-width: 100%;
-            }
-            .yes-no-pill {
-                min-height: 46px;
-            }
-            .btn-submit {
-                font-size: 1.05rem;
-            }
+            body { padding: 8px 8px; }
+            .form-header-card { padding: 12px 14px; border-radius: 14px; margin-bottom: 8px; }
+            .header-icon-wrap { width: 38px; height: 38px; }
+            .form-title { font-size: 1.05rem; }
+            .form-subtitle { font-size: 0.78rem; margin-top: 0; }
+            .form-body-card { padding: 14px 12px; border-radius: 14px; }
+            .field-group, .field-group:last-of-type { margin-bottom: 12px; padding-bottom: 12px; }
+            .field-label { margin-bottom: 8px; line-height: 1.4; }
+            .options-grid, .options-grid.options-inline { grid-template-columns: 1fr 1fr; gap: 6px; }
+            .option-card { min-height: 46px; padding: 6px 10px; gap: 8px; border-width: 1.5px; border-radius: 12px; }
+            .option-card input[type="radio"] { width: 18px; height: 18px; }
+            .option-card input[type="radio"]:checked::after { top: 4px; left: 4px; width: 6px; height: 6px; }
+            .option-text { font-size: 0.88rem; line-height: 1.3; }
+            .option-text .svg-icon { display: none; }
+            .shift-time-text { font-size: 0.8rem; white-space: nowrap; }
+            .date-quick-grid { grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
+            .date-option-card { min-height: 50px; padding: 6px 2px; align-items: center; gap: 2px; }
+            .date-card-header { justify-content: center; }
+            .date-card-dot { display: none; }
+            .date-card-title { font-size: 0.85rem; }
+            .date-card-sub { font-size: 0.68rem; padding-right: 0; }
+            .date-picker-wrapper, .yes-no-group { max-width: 100%; }
+            .form-control { min-height: 46px; padding: 8px 14px; }
+            textarea.form-control { min-height: 92px; }
+            #additional_info { min-height: 64px; }
+            .field-description { margin-bottom: 8px; line-height: 1.4; }
+            .yes-no-group { padding: 4px; }
+            .yes-no-pill { min-height: 44px; padding: 6px 16px; }
+            .turnstile-wrapper { margin-bottom: 12px; }
+            .btn-submit { font-size: 1.05rem; }
+            .form-footer { margin-top: 10px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
         }
     </style>
 </head>
@@ -814,14 +840,15 @@
     <div class="form-body-card">
         <form id="helplineForm" action="{{ route('forms.helpline.submit') }}" method="POST">
             @csrf
+            <input type="hidden" name="submission_token" value="{{ \Illuminate\Support\Str::uuid() }}">
 
             <!-- 1. Duration of Call (First Option) -->
-            <div class="field-group" id="group_duration">
-                <label class="field-label">
+            <div class="field-group" id="group_duration" role="radiogroup" aria-labelledby="label_duration" aria-describedby="error_duration">
+                <div class="field-label" id="label_duration">
                     <span class="field-badge-number">1</span>
                     مدة المكالمة
                     <span class="required-star">*</span>
-                </label>
+                </div>
                 <div class="options-grid options-inline">
                     <label class="option-card">
                         <input type="radio" name="duration" value="less_than_5" required {{ old('duration') === 'less_than_5' ? 'checked' : '' }}>
@@ -832,12 +859,7 @@
                         <span class="option-text">أكثر من 5 دقائق</span>
                     </label>
                 </div>
-                @error('duration')
-                    <div class="error-message">
-                        <svg class="svg-icon" width="16" height="16" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/><path d="M7.002 11a1 1 0 1 1 2 0 1 1 0 0 1-2 0zM7.1 4.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0z"/></svg>
-                        <span>{{ $message }}</span>
-                    </div>
-                @enderror
+                @include('forms.partials.helpline-error', ['field' => 'duration'])
             </div>
 
             <!-- 2. Call Date (Today by default, restricted to [Today - 3 days .. Today]) -->
@@ -881,7 +903,7 @@
                            id="call_date"
                            name="call_date"
                            class="form-control date-picker-input"
-                           value="{{ $today }}"
+                           value="{{ old('call_date', $today) }}"
                            min="{{ $computedMinDate }}"
                            max="{{ $today }}"
                            autocomplete="off"
@@ -891,21 +913,16 @@
                     <svg class="svg-icon" width="14" height="14" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/><path d="m8.93 6.588-2.29.287-.082.38.45.083c.294.07.352.176.288.469l-.738 3.468c-.194.897.105 1.319.808 1.319.545 0 1.178-.252 1.465-.598l.088-.416c-.2.176-.492.246-.686.246-.275 0-.375-.193-.304-.533zM9 4.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0"/></svg>
                     <span>متاح تسجيل المكالمات لتاريخ اليوم أو حتى 3 أيام سابقة كحد أقصى.</span>
                 </div>
-                @error('call_date')
-                    <div class="error-message">
-                        <svg class="svg-icon" width="16" height="16" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/><path d="M7.002 11a1 1 0 1 1 2 0 1 1 0 0 1-2 0zM7.1 4.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0z"/></svg>
-                        <span>{{ $message }}</span>
-                    </div>
-                @enderror
+                @include('forms.partials.helpline-error', ['field' => 'call_date'])
             </div>
 
             <!-- 3. Call Time / Shifts -->
-            <div class="field-group" id="group_shifts">
-                <label class="field-label">
+            <div class="field-group" id="group_shifts" role="radiogroup" aria-labelledby="label_call_time_shift" aria-describedby="error_call_time_shift">
+                <div class="field-label" id="label_call_time_shift">
                     <span class="field-badge-number">3</span>
                     توقيت المكالمة (الوردية)
                     <span class="required-star">*</span>
-                </label>
+                </div>
                 <div class="options-grid">
                     @foreach($shifts as $shift)
                     <label class="option-card">
@@ -917,69 +934,49 @@
                     </label>
                     @endforeach
                 </div>
-                @error('call_time_shift')
-                    <div class="error-message">
-                        <svg class="svg-icon" width="16" height="16" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/><path d="M7.002 11a1 1 0 1 1 2 0 1 1 0 0 1-2 0zM7.1 4.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0z"/></svg>
-                        <span>{{ $message }}</span>
-                    </div>
-                @enderror
+                @include('forms.partials.helpline-error', ['field' => 'call_time_shift'])
             </div>
 
             <!-- 4. Types of Callers -->
-            <div class="field-group" id="group_caller_type">
-                <label class="field-label">
+            <div class="field-group" id="group_caller_type" role="radiogroup" aria-labelledby="label_caller_type" aria-describedby="error_caller_type">
+                <div class="field-label" id="label_caller_type">
                     <span class="field-badge-number">4</span>
                     فئة المتصل
                     <span class="required-star">*</span>
-                </label>
+                </div>
                 <div class="options-grid">
                     @foreach($callerTypes as $type)
                     <label class="option-card">
-                        <input type="radio" name="caller_type" value="{{ $type }}" required {{ old('caller_type') === $type ? 'checked' : '' }} onchange="handleCallerTypeChange('{{ $type }}')">
+                        <input type="radio" name="caller_type" value="{{ $type }}" required {{ old('caller_type') === $type ? 'checked' : '' }} onchange="handleCallerTypeChange(this.value)">
                         <span class="option-text">{{ $type }}</span>
                     </label>
                     @endforeach
                 </div>
                 <div id="caller_type_other_box" class="other-input-container {{ old('caller_type') === 'أخرى' ? 'active' : '' }}">
-                    <input type="text" name="caller_type_other" class="form-control" placeholder="يرجى توضيح فئة المتصل هنا..." value="{{ old('caller_type_other') }}">
-                    @error('caller_type_other')
-                        <div class="error-message">
-                            <svg class="svg-icon" width="16" height="16" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/><path d="M7.002 11a1 1 0 1 1 2 0 1 1 0 0 1-2 0zM7.1 4.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0z"/></svg>
-                            <span>{{ $message }}</span>
-                        </div>
-                    @enderror
+                    <input type="text" name="caller_type_other" class="form-control" maxlength="255" aria-label="فئة المتصل: أخرى" placeholder="يرجى توضيح فئة المتصل هنا..." value="{{ old('caller_type_other') }}">
+                    @include('forms.partials.helpline-error', ['field' => 'caller_type_other'])
                 </div>
-                @error('caller_type')
-                    <div class="error-message">
-                        <svg class="svg-icon" width="16" height="16" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/><path d="M7.002 11a1 1 0 1 1 2 0 1 1 0 0 1-2 0zM7.1 4.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0z"/></svg>
-                        <span>{{ $message }}</span>
-                    </div>
-                @enderror
+                @include('forms.partials.helpline-error', ['field' => 'caller_type'])
             </div>
 
             <!-- 5. How did you know about us? -->
-            <div class="field-group" id="group_referral_source">
-                <label class="field-label">
+            <div class="field-group" id="group_referral_source" role="radiogroup" aria-labelledby="label_referral_source" aria-describedby="error_referral_source">
+                <div class="field-label" id="label_referral_source">
                     <span class="field-badge-number">5</span>
                     كيف عرفت عن الزمالة؟
                     <span class="required-star">*</span>
-                </label>
+                </div>
                 <div class="options-grid">
                     @foreach($referralSources as $source)
                     <label class="option-card">
-                        <input type="radio" name="referral_source" value="{{ $source }}" required {{ old('referral_source') === $source ? 'checked' : '' }} onchange="handleReferralSourceChange('{{ $source }}')">
+                        <input type="radio" name="referral_source" value="{{ $source }}" required {{ old('referral_source') === $source ? 'checked' : '' }} onchange="handleReferralSourceChange(this.value)">
                         <span class="option-text">{{ $source }}</span>
                     </label>
                     @endforeach
                 </div>
                 <div id="referral_source_other_box" class="other-input-container {{ old('referral_source') === 'أخرى' ? 'active' : '' }}">
-                    <input type="text" name="referral_source_other" class="form-control" placeholder="يرجى كتابة مصدر المعرفة هنا..." value="{{ old('referral_source_other') }}">
-                    @error('referral_source_other')
-                        <div class="error-message">
-                            <svg class="svg-icon" width="16" height="16" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/><path d="M7.002 11a1 1 0 1 1 2 0 1 1 0 0 1-2 0zM7.1 4.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0z"/></svg>
-                            <span>{{ $message }}</span>
-                        </div>
-                    @enderror
+                    <input type="text" name="referral_source_other" class="form-control" maxlength="255" aria-label="كيف عرفت عن الزمالة: أخرى" placeholder="يرجى كتابة مصدر المعرفة هنا..." value="{{ old('referral_source_other') }}">
+                    @include('forms.partials.helpline-error', ['field' => 'referral_source_other'])
                 </div>
                 <!-- Hospital Name Box (when لجنة المستشفيات is selected) -->
                 <div id="hospital_name_box" class="other-input-container {{ old('referral_source') === 'لجنة المستشفيات' ? 'active' : '' }}">
@@ -987,13 +984,8 @@
                         اسم المستشفى
                         <span class="required-star">*</span>
                     </label>
-                    <input type="text" id="hospital_name_input" name="hospital_name" class="form-control" placeholder="يرجى كتابة اسم المستشفى هنا..." value="{{ old('hospital_name') }}" {{ old('referral_source') === 'لجنة المستشفيات' ? 'required' : '' }}>
-                    @error('hospital_name')
-                        <div class="error-message">
-                            <svg class="svg-icon" width="16" height="16" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/><path d="M7.002 11a1 1 0 1 1 2 0 1 1 0 0 1-2 0zM7.1 4.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0z"/></svg>
-                            <span>{{ $message }}</span>
-                        </div>
-                    @enderror
+                    <input type="text" id="hospital_name_input" name="hospital_name" class="form-control" maxlength="255" placeholder="يرجى كتابة اسم المستشفى هنا..." value="{{ old('hospital_name') }}" {{ old('referral_source') === 'لجنة المستشفيات' ? 'required' : '' }}>
+                    @include('forms.partials.helpline-error', ['field' => 'hospital_name'])
                 </div>
                 <!-- Poster Location Box (when ملصقات الزمالة is selected) -->
                 <div id="poster_location_box" class="other-input-container {{ old('referral_source') === 'ملصقات الزمالة' ? 'active' : '' }}">
@@ -1001,33 +993,27 @@
                         مكان الملصق
                         <span class="required-star">*</span>
                     </label>
-                    <input type="text" id="poster_location_input" name="poster_location" class="form-control" placeholder="يرجى كتابة مكان تواجد الملصق (الشارع، المنطقة، المعلم)..." value="{{ old('poster_location') }}" {{ old('referral_source') === 'ملصقات الزمالة' ? 'required' : '' }}>
-                    @error('poster_location')
-                        <div class="error-message">
-                            <svg class="svg-icon" width="16" height="16" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/><path d="M7.002 11a1 1 0 1 1 2 0 1 1 0 0 1-2 0zM7.1 4.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0z"/></svg>
-                            <span>{{ $message }}</span>
-                        </div>
-                    @enderror
+                    <input type="text" id="poster_location_input" name="poster_location" class="form-control" maxlength="255" placeholder="يرجى كتابة مكان تواجد الملصق (الشارع، المنطقة، المعلم)..." value="{{ old('poster_location') }}" {{ old('referral_source') === 'ملصقات الزمالة' ? 'required' : '' }}>
+                    @include('forms.partials.helpline-error', ['field' => 'poster_location'])
                 </div>
-                @error('referral_source')
-                    <div class="error-message">
-                        <svg class="svg-icon" width="16" height="16" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/><path d="M7.002 11a1 1 0 1 1 2 0 1 1 0 0 1-2 0zM7.1 4.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0z"/></svg>
-                        <span>{{ $message }}</span>
-                    </div>
-                @enderror
+                @include('forms.partials.helpline-error', ['field' => 'referral_source'])
             </div>
 
             <!-- 6. Volunteer Names (From DB + Other) -->
-            <div class="field-group" id="group_volunteer_name">
-                <label class="field-label">
+            <div class="field-group" id="group_volunteer_name" role="radiogroup" aria-labelledby="label_volunteer_name" aria-describedby="error_volunteer_name">
+                <div class="field-label" id="label_volunteer_name">
                     <span class="field-badge-number">6</span>
                     اسم متلقي المكالمة (المتطوع)
                     <span class="required-star">*</span>
-                </label>
-                <div class="options-grid">
+                </div>
+                <div class="remembered-volunteer" id="rememberedVolunteer" hidden>
+                    <span>مسجَّل باسم: <strong id="rememberedVolunteerName"></strong></span>
+                    <button type="button" id="changeVolunteer">لست أنت؟ غيّر الاسم</button>
+                </div>
+                <div class="options-grid" id="volunteerChoices">
                     @foreach($volunteers as $v)
                     <label class="option-card">
-                        <input type="radio" name="volunteer_name" value="{{ $v->name }}" required {{ old('volunteer_name') === $v->name ? 'checked' : '' }} onchange="handleOtherToggle('volunteer_name', '{{ $v->name }}', 'volunteer_name_other_box')">
+                        <input type="radio" name="volunteer_name" value="{{ $v->name }}" required {{ old('volunteer_name') === $v->name ? 'checked' : '' }} onchange="handleOtherToggle('volunteer_name', this.value, 'volunteer_name_other_box')">
                         <span class="option-text">
                             <svg class="svg-icon text-primary" width="16" height="16" viewBox="0 0 16 16"><path d="M3 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1zm5-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6"/></svg>
                             {{ $v->name }}
@@ -1043,29 +1029,19 @@
                     </label>
                 </div>
                 <div id="volunteer_name_other_box" class="other-input-container {{ old('volunteer_name') === 'أخرى' ? 'active' : '' }}">
-                    <input type="text" name="volunteer_name_other" class="form-control" placeholder="اكتب اسم المتطوع هنا..." value="{{ old('volunteer_name_other') }}">
-                    @error('volunteer_name_other')
-                        <div class="error-message">
-                            <svg class="svg-icon" width="16" height="16" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/><path d="M7.002 11a1 1 0 1 1 2 0 1 1 0 0 1-2 0zM7.1 4.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0z"/></svg>
-                            <span>{{ $message }}</span>
-                        </div>
-                    @enderror
+                    <input type="text" name="volunteer_name_other" class="form-control" maxlength="150" aria-label="اسم المتطوع" placeholder="اكتب اسم المتطوع هنا..." value="{{ old('volunteer_name_other') }}">
+                    @include('forms.partials.helpline-error', ['field' => 'volunteer_name_other'])
                 </div>
-                @error('volunteer_name')
-                    <div class="error-message">
-                        <svg class="svg-icon" width="16" height="16" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/><path d="M7.002 11a1 1 0 1 1 2 0 1 1 0 0 1-2 0zM7.1 4.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0z"/></svg>
-                        <span>{{ $message }}</span>
-                    </div>
-                @enderror
+                @include('forms.partials.helpline-error', ['field' => 'volunteer_name'])
             </div>
 
             <!-- 7. Transferred to Step 12 Volunteer (Default: No) -->
-            <div class="field-group" id="group_is_step_12">
-                <label class="field-label">
+            <div class="field-group" id="group_is_step_12" role="radiogroup" aria-labelledby="label_is_step_12" aria-describedby="error_is_step_12">
+                <div class="field-label" id="label_is_step_12">
                     <span class="field-badge-number">7</span>
                     هل تم تحويل المكالمة إلى متطوع خطوة 12؟
                     <span class="required-star">*</span>
-                </label>
+                </div>
                 <div class="yes-no-group">
                     <label class="yes-no-pill active-no" id="pill_step12_no">
                         <input type="radio" name="is_step_12" value="0" {{ old('is_step_12', '0') === '0' ? 'checked' : '' }} onchange="updatePillState('step12', 'no')">
@@ -1076,12 +1052,7 @@
                         نعم
                     </label>
                 </div>
-                @error('is_step_12')
-                    <div class="error-message">
-                        <svg class="svg-icon" width="16" height="16" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/><path d="M7.002 11a1 1 0 1 1 2 0 1 1 0 0 1-2 0zM7.1 4.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0z"/></svg>
-                        <span>{{ $message }}</span>
-                    </div>
-                @enderror
+                @include('forms.partials.helpline-error', ['field' => 'is_step_12'])
             </div>
 
             <!-- 8. Brief of Call (Long Textbox) -->
@@ -1094,21 +1065,16 @@
                 </label>
                 <p class="field-description">سجل ملخصاً واضحاً لما دار في المكالمة وما تم تقديمه للمتصل من معلومات أو مساعدة.</p>
                 <textarea id="call_brief" name="call_brief" class="form-control" rows="4" placeholder="اكتب ملخص المكالمة هنا..." {{ in_array(old('caller_type'), ['عضو حالي', 'مكالمة بالخطأ']) ? '' : 'required' }}>{{ old('call_brief') }}</textarea>
-                @error('call_brief')
-                    <div class="error-message">
-                        <svg class="svg-icon" width="16" height="16" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/><path d="M7.002 11a1 1 0 1 1 2 0 1 1 0 0 1-2 0zM7.1 4.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0z"/></svg>
-                        <span>{{ $message }}</span>
-                    </div>
-                @enderror
+                @include('forms.partials.helpline-error', ['field' => 'call_brief'])
             </div>
 
             <!-- 9. Discuss in Coming Meeting (Default: No) -->
-            <div class="field-group" id="group_discuss_in_meeting">
-                <label class="field-label">
+            <div class="field-group" id="group_discuss_in_meeting" role="radiogroup" aria-labelledby="label_discuss_in_meeting" aria-describedby="error_discuss_in_meeting">
+                <div class="field-label" id="label_discuss_in_meeting">
                     <span class="field-badge-number">9</span>
                     هل ترغب في مناقشة هذه المكالمة في الاجتماع القادم؟
                     <span class="required-star">*</span>
-                </label>
+                </div>
                 <div class="yes-no-group">
                     <label class="yes-no-pill active-no" id="pill_meeting_no">
                         <input type="radio" name="discuss_in_meeting" value="0" {{ old('discuss_in_meeting', '0') === '0' ? 'checked' : '' }} onchange="updatePillState('meeting', 'no')">
@@ -1119,12 +1085,7 @@
                         نعم
                     </label>
                 </div>
-                @error('discuss_in_meeting')
-                    <div class="error-message">
-                        <svg class="svg-icon" width="16" height="16" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/><path d="M7.002 11a1 1 0 1 1 2 0 1 1 0 0 1-2 0zM7.1 4.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0z"/></svg>
-                        <span>{{ $message }}</span>
-                    </div>
-                @enderror
+                @include('forms.partials.helpline-error', ['field' => 'discuss_in_meeting'])
             </div>
 
             <!-- 10. Additional Information (Optional) -->
@@ -1135,12 +1096,7 @@
                     <span style="font-size: 0.85rem; font-weight: normal; color: var(--text-muted);">(اختياري)</span>
                 </label>
                 <textarea id="additional_info" name="additional_info" class="form-control" rows="2" placeholder="أي ملاحظات أو تفاصيل إضافية أخرى إن وجدت...">{{ old('additional_info') }}</textarea>
-                @error('additional_info')
-                    <div class="error-message">
-                        <svg class="svg-icon" width="16" height="16" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/><path d="M7.002 11a1 1 0 1 1 2 0 1 1 0 0 1-2 0zM7.1 4.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0z"/></svg>
-                        <span>{{ $message }}</span>
-                    </div>
-                @enderror
+                @include('forms.partials.helpline-error', ['field' => 'additional_info'])
             </div>
 
             <!-- Cloudflare Turnstile Spam Prevention Widget -->
@@ -1153,12 +1109,7 @@
                          data-response-field-name="cf-turnstile-response"
                          data-expired-callback="onTurnstileExpired"
                          data-error-callback="onTurnstileError"></div>
-                    @error('cf-turnstile-response')
-                        <div class="error-message mt-2">
-                            <svg class="svg-icon" width="16" height="16" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/><path d="M7.002 11a1 1 0 1 1 2 0 1 1 0 0 1-2 0zM7.1 4.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0z"/></svg>
-                            <span>{{ $message }}</span>
-                        </div>
-                    @enderror
+                    @include('forms.partials.helpline-error', ['field' => 'cf-turnstile-response'])
                 </div>
             @endif
 
@@ -1370,6 +1321,105 @@
         if (banner) banner.style.display = 'none';
     }
 
+    /* ----- Errors, each at its question ----- */
+
+    function setError(name, message) {
+        const box = document.querySelector(`[data-error-for="${name}"]`);
+        if (!box) return false;
+        box.querySelector('span').textContent = message;
+        box.hidden = !message;
+        const group = box.closest('.field-group');
+        if (group) group.classList.toggle('has-error', !!group.querySelector('.error-message:not([hidden])'));
+        document.querySelectorAll(`#helplineForm [name="${name}"]`).forEach(field => {
+            if (message) field.setAttribute('aria-invalid', 'true');
+            else field.removeAttribute('aria-invalid');
+        });
+        return true;
+    }
+
+    function clearErrors() {
+        document.querySelectorAll('[data-error-for]').forEach(box => setError(box.dataset.errorFor, ''));
+    }
+
+    function focusFirstError() {
+        const box = document.querySelector('.error-message:not([hidden])');
+        if (!box) return;
+        const fields = [...document.querySelectorAll(`#helplineForm [name="${box.dataset.errorFor}"]`)];
+        const field = fields.find(item => item.checked) || fields[0];
+        (box.closest('.field-group') || box).scrollIntoView({ block: 'start' });
+        if (field) field.focus({ preventScroll: true });
+    }
+
+    const chosen = name => document.querySelector(`#helplineForm input[name="${name}"]:checked`)?.value;
+    const typed = name => document.querySelector(`#helplineForm [name="${name}"]`).value.trim();
+
+    /** What still needs an answer: the same rules and words as the server. */
+    function missingAnswers() {
+        const missing = {};
+        const need = (name, answered, message) => { if (!answered) missing[name] = message; };
+        const caller = chosen('caller_type');
+        const source = chosen('referral_source');
+
+        need('duration', chosen('duration'), 'يرجى اختيار مدة المكالمة.');
+        need('call_time_shift', chosen('call_time_shift'), 'يرجى اختيار الوردية / توقيت المكالمة.');
+        need('caller_type', caller, 'يرجى اختيار فئة المتصل.');
+        if (caller === 'أخرى') need('caller_type_other', typed('caller_type_other'), 'يرجى تحديد فئة المتصل في خانة أخرى.');
+        need('referral_source', source, 'يرجى تحديد كيف عرف المتصل عن الزمالة.');
+        if (source === 'أخرى') need('referral_source_other', typed('referral_source_other'), 'يرجى توضيح مصدر المعرفة في خانة أخرى.');
+        if (source === 'لجنة المستشفيات') need('hospital_name', typed('hospital_name'), 'يرجى كتابة اسم المستشفى.');
+        if (source === 'ملصقات الزمالة') need('poster_location', typed('poster_location'), 'يرجى كتابة مكان الملصق.');
+        need('volunteer_name', chosen('volunteer_name'), 'يرجى اختيار اسم متلقي المكالمة.');
+        if (chosen('volunteer_name') === 'أخرى') need('volunteer_name_other', typed('volunteer_name_other'), 'يرجى كتابة اسم المتطوع في خانة أخرى.');
+        if (caller !== 'عضو حالي' && caller !== 'مكالمة بالخطأ') need('call_brief', typed('call_brief'), 'يرجى كتابة نبذة أو ملخص عن المكالمة.');
+        return missing;
+    }
+
+    /* ----- The volunteer's own name, kept on this device. Nothing about a call is kept. ----- */
+
+    const VOLUNTEER_KEY = 'helpline-volunteer';
+    const volunteerBar = document.getElementById('rememberedVolunteer');
+    const volunteerChoices = document.getElementById('volunteerChoices');
+
+    function rememberVolunteer() {
+        const name = chosen('volunteer_name');
+        try {
+            if (name && name !== 'أخرى') localStorage.setItem(VOLUNTEER_KEY, name);
+        } catch (e) { /* Not allowed on this device: the name is picked each time. */ }
+    }
+
+    function showVolunteerChoices() {
+        volunteerBar.hidden = true;
+        volunteerChoices.hidden = false;
+    }
+
+    function applyRememberedVolunteer() {
+        showVolunteerChoices();
+        if (chosen('volunteer_name')) return; // Sent back by the server with an error
+        let name = null;
+        try { name = localStorage.getItem(VOLUNTEER_KEY); } catch (e) {}
+        // Someone no longer on the list has to pick again.
+        const choice = name && [...document.querySelectorAll('input[name="volunteer_name"]')].find(item => item.value === name);
+        if (!choice) return;
+        choice.checked = true;
+        document.getElementById('rememberedVolunteerName').textContent = name;
+        volunteerBar.hidden = false;
+        volunteerChoices.hidden = true;
+    }
+
+    document.getElementById('changeVolunteer').addEventListener('click', () => {
+        try { localStorage.removeItem(VOLUNTEER_KEY); } catch (e) {}
+        const choices = [...document.querySelectorAll('input[name="volunteer_name"]')];
+        choices.forEach(item => { item.checked = false; });
+        showVolunteerChoices();
+        choices[0].focus();
+    });
+
+    /** One token for each call, so two calls that look alike are both saved. */
+    function newSubmissionToken() {
+        const random = crypto.getRandomValues(new Uint32Array(4));
+        document.querySelector('input[name="submission_token"]').value = Array.from(random, part => part.toString(16)).join('-');
+    }
+
     // Turnstile lifecycle callbacks
     function onTurnstileExpired() {
         console.warn('Turnstile token expired. Resetting widget...');
@@ -1449,8 +1499,10 @@
         dateInput.min = bounds.minDate;
         dateInput.max = bounds.today;
         dateInput.value = dateValue;
+        dateChosen = true;
         syncQuickDateCards(dateValue);
         hideFormAlert();
+        setError('call_date', '');
     }
 
     function openCallDatePicker() {
@@ -1467,9 +1519,15 @@
         }
     }
 
-    function initCallDateToToday() {
+    // Today, unless the volunteer has chosen another day that can still be recorded.
+    let dateChosen = @json(old('call_date') !== null);
+
+    function initCallDate() {
         const bounds = getCallDateBounds();
         const dateInput = document.getElementById('call_date');
+        const chosen = dateChosen && dateInput && dateInput.value >= bounds.minDate && dateInput.value <= bounds.today
+            ? dateInput.value
+            : bounds.today;
 
         // Refresh quick-select cards with client's exact local dates
         const cards = document.querySelectorAll('#dateQuickCards .date-option-card');
@@ -1486,15 +1544,15 @@
         if (dateInput) {
             dateInput.min = bounds.minDate;
             dateInput.max = bounds.today;
-            dateInput.value = bounds.today;
+            dateInput.value = chosen;
         }
 
-        syncQuickDateCards(bounds.today);
+        syncQuickDateCards(chosen);
     }
 
     // Initialize pill states and dynamic fields on page load
     document.addEventListener('DOMContentLoaded', () => {
-        initCallDateToToday();
+        initCallDate();
 
         const dateInput = document.getElementById('call_date');
         if (dateInput) {
@@ -1514,6 +1572,7 @@
                 const bounds = getCallDateBounds();
                 dateInput.min = bounds.minDate;
                 dateInput.max = bounds.today;
+                dateChosen = true;
 
                 if (!dateInput.value) {
                     dateInput.value = bounds.today;
@@ -1548,14 +1607,17 @@
             handleReferralSourceChange(checkedReferralSource);
         }
 
+        applyRememberedVolunteer();
+        focusFirstError();
+
         @if(session('success_submitted'))
             triggerSuccessCountdown();
         @endif
     });
 
-    // Ensure today's date is always set when returning to the form via browser back/forward cache
+    // Returning to an open page, perhaps the next day: refresh the days on offer
     window.addEventListener('pageshow', () => {
-        initCallDateToToday();
+        initCallDate();
     });
 
     // AJAX Submission with 5s countdown
@@ -1566,9 +1628,23 @@
     const countdownFill = document.getElementById('countdownFill');
     let timerInterval = null;
 
+    form.noValidate = true; // Our messages are at the questions, in Arabic on every device.
+
+    const clearOwnError = event => { if (event.target.name) setError(event.target.name, ''); };
+    form.addEventListener('input', clearOwnError);
+    form.addEventListener('change', event => {
+        clearOwnError(event);
+        // Another choice closes the boxes that belonged to the previous one.
+        if (event.target.name === 'caller_type') ['caller_type_other', 'call_brief'].forEach(name => setError(name, ''));
+        if (event.target.name === 'referral_source') ['referral_source_other', 'hospital_name', 'poster_location'].forEach(name => setError(name, ''));
+        if (event.target.name === 'volunteer_name') setError('volunteer_name_other', '');
+    });
+
     form.addEventListener('submit', function(e) {
         e.preventDefault();
+        if (submitBtn.disabled) return;
         hideFormAlert();
+        clearErrors();
 
         // Validate call date bounds before checkValidity so custom Arabic alert is shown
         const dateInput = document.getElementById('call_date');
@@ -1590,44 +1666,10 @@
             }
         }
 
-        if (!form.checkValidity()) {
-            form.reportValidity();
-            return;
-        }
-
-        const callerType = document.querySelector('input[name="caller_type"]:checked')?.value;
-        if (callerType === 'أخرى' && !document.querySelector('input[name="caller_type_other"]').value.trim()) {
-            showFormAlert('يرجى تحديد فئة المتصل في خانة أخرى.', 'حقل مطلوب', document.querySelector('input[name="caller_type_other"]'));
-            return;
-        }
-
-        const refSource = document.querySelector('input[name="referral_source"]:checked')?.value;
-        if (refSource === 'أخرى' && !document.querySelector('input[name="referral_source_other"]').value.trim()) {
-            showFormAlert('يرجى توضيح كيف عرف المتصل عن الزمالة في خانة أخرى.', 'حقل مطلوب', document.querySelector('input[name="referral_source_other"]'));
-            return;
-        }
-
-        if (refSource === 'لجنة المستشفيات' && !document.getElementById('hospital_name_input').value.trim()) {
-            showFormAlert('يرجى كتابة اسم المستشفى.', 'حقل مطلوب', document.getElementById('hospital_name_input'));
-            return;
-        }
-
-        if (refSource === 'ملصقات الزمالة' && !document.getElementById('poster_location_input').value.trim()) {
-            showFormAlert('يرجى كتابة مكان الملصق.', 'حقل مطلوب', document.getElementById('poster_location_input'));
-            return;
-        }
-
-        if (callerType !== 'عضو حالي' && callerType !== 'مكالمة بالخطأ') {
-            const briefInput = document.getElementById('call_brief');
-            if (!briefInput.value.trim()) {
-                showFormAlert('يرجى كتابة نبذة أو ملخص عن المكالمة.', 'حقل مطلوب', briefInput);
-                return;
-            }
-        }
-
-        const volunteerName = document.querySelector('input[name="volunteer_name"]:checked')?.value;
-        if (volunteerName === 'أخرى' && !document.querySelector('input[name="volunteer_name_other"]').value.trim()) {
-            showFormAlert('يرجى كتابة اسم المتطوع في خانة أخرى.', 'حقل مطلوب', document.querySelector('input[name="volunteer_name_other"]'));
+        const missing = Object.entries(missingAnswers());
+        if (missing.length) {
+            missing.forEach(([name, message]) => setError(name, message));
+            focusFirstError();
             return;
         }
 
@@ -1685,6 +1727,8 @@
         })
         .then(data => {
             if (data.success) {
+                rememberVolunteer();
+                newSubmissionToken();
                 triggerSuccessCountdown();
             } else {
                 showFormAlert('حدث خطأ أثناء الحفظ. يرجى مراجعة البيانات والمحاولة مجدداً.', 'خطأ أثناء الحفظ');
@@ -1698,9 +1742,12 @@
             }
 
             if (err.errors) {
-                const msg = Object.values(err.errors).flat().join('\n');
-                showFormAlert(msg, 'يرجى مراجعة البيانات المدخلة');
-            } else if (err.message) {
+                const other = Object.entries(err.errors).filter(([name, messages]) => !setError(name, messages[0]));
+                if (other.length) showFormAlert(other.map(([, messages]) => messages[0]).join('\n'), 'يرجى مراجعة البيانات المدخلة');
+                focusFirstError();
+            } else if (err instanceof TypeError) {
+                showFormAlert('تعذر الاتصال بالخادم. بياناتك ما زالت هنا؛ تأكد من الإنترنت ثم اضغط حفظ مرة أخرى.', 'لا يوجد اتصال');
+            } else if (err.message && !(err.status >= 500)) {
                 showFormAlert(err.message, err.status === 419 ? 'تجديد الجلسة' : 'تنبيه');
             } else {
                 showFormAlert('حدث خطأ أثناء الحفظ. يرجى مراجعة البيانات والمحاولة مجدداً.', 'خطأ أثناء الحفظ');
@@ -1739,13 +1786,16 @@
         overlay.style.display = 'none';
 
         hideFormAlert();
+        clearErrors();
         form.reset();
+        dateChosen = false;
+        applyRememberedVolunteer();
 
         if (typeof turnstile !== 'undefined') {
             try { turnstile.reset(); } catch (e) {}
         }
 
-        initCallDateToToday();
+        initCallDate();
 
         updatePillState('step12', 'no');
         updatePillState('meeting', 'no');

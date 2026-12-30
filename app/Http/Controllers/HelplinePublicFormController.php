@@ -6,11 +6,15 @@ use App\Models\HelplineCall;
 use App\Models\HelplineVolunteer;
 use App\Rules\Turnstile;
 use App\Services\HelplineReportService;
+use App\Traits\RecognisesRepeatedSubmissions;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class HelplinePublicFormController extends Controller
 {
+    use RecognisesRepeatedSubmissions;
+
     protected HelplineReportService $reportService;
 
     public function __construct(HelplineReportService $reportService)
@@ -120,32 +124,55 @@ class HelplinePublicFormController extends Controller
             }
         }
 
-        // Create call record with exact entry timestamp
-        $call = HelplineCall::create([
-            'duration' => $validated['duration'],
-            'call_date' => $validated['call_date'],
-            'call_time_shift' => $validated['call_time_shift'],
-            'caller_type' => $validated['caller_type'],
-            'caller_type_other' => $validated['caller_type_other'] ?? null,
-            'referral_source' => $validated['referral_source'],
-            'referral_source_other' => $validated['referral_source_other'] ?? null,
-            'hospital_name' => $validated['hospital_name'] ?? null,
-            'poster_location' => $validated['poster_location'] ?? null,
-            'volunteer_id' => $volunteerId,
-            'volunteer_name' => $validated['volunteer_name'],
-            'volunteer_name_other' => $validated['volunteer_name_other'] ?? null,
-            'is_step_12' => in_array($validated['is_step_12'], ['1', 1, 'yes', true], true),
-            'call_brief' => $validated['call_brief'] ?? null,
-            'discuss_in_meeting' => in_array($validated['discuss_in_meeting'], ['1', 1, 'yes', true], true),
-            'additional_info' => $validated['additional_info'] ?? null,
-            'entry_time' => Carbon::now(),
-        ]);
+        // Saved already by this page: answer as before, without a second record.
+        $sentKey = $this->sentKey($request, 'helpline', $validated);
+        if ($sentKey !== null && ! Cache::add($sentKey, 0, now()->addDay())) {
+            return $this->saved($request, Cache::get($sentKey) ?: null);
+        }
 
+        try {
+            // Create call record with exact entry timestamp
+            $call = HelplineCall::create([
+                'duration' => $validated['duration'],
+                'call_date' => $validated['call_date'],
+                'call_time_shift' => $validated['call_time_shift'],
+                'caller_type' => $validated['caller_type'],
+                'caller_type_other' => $validated['caller_type_other'] ?? null,
+                'referral_source' => $validated['referral_source'],
+                'referral_source_other' => $validated['referral_source_other'] ?? null,
+                'hospital_name' => $validated['hospital_name'] ?? null,
+                'poster_location' => $validated['poster_location'] ?? null,
+                'volunteer_id' => $volunteerId,
+                'volunteer_name' => $validated['volunteer_name'],
+                'volunteer_name_other' => $validated['volunteer_name_other'] ?? null,
+                'is_step_12' => in_array($validated['is_step_12'], ['1', 1, 'yes', true], true),
+                'call_brief' => $validated['call_brief'] ?? null,
+                'discuss_in_meeting' => in_array($validated['discuss_in_meeting'], ['1', 1, 'yes', true], true),
+                'additional_info' => $validated['additional_info'] ?? null,
+                'entry_time' => Carbon::now(),
+            ]);
+        } catch (\Throwable $e) {
+            if ($sentKey !== null) {
+                Cache::forget($sentKey);
+            }
+
+            throw $e;
+        }
+
+        if ($sentKey !== null) {
+            Cache::put($sentKey, $call->id, now()->addDay());
+        }
+
+        return $this->saved($request, $call->id);
+    }
+
+    private function saved(Request $request, ?int $callId)
+    {
         if ($request->wantsJson() || $request->ajax()) {
             return response()->json([
                 'success' => true,
                 'message' => 'تم تسجيل استجابة المكالمة بنجاح.',
-                'call_id' => $call->id,
+                'call_id' => $callId,
             ], 201);
         }
 

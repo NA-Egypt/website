@@ -109,6 +109,53 @@ class HelplineCallTest extends TestCase
         $this->assertNotNull($call->entry_time);
     }
 
+    private function wrongCall(array $changes = []): array
+    {
+        return $changes + [
+            'duration' => 'less_than_5',
+            'call_date' => now()->format('Y-m-d'),
+            'call_time_shift' => '10:00 AM - 12:00 PM',
+            'caller_type' => 'مكالمة بالخطأ',
+            'referral_source' => 'Facebook',
+            'volunteer_name' => 'أحمد ع.',
+            'is_step_12' => '0',
+            'discuss_in_meeting' => '0',
+        ];
+    }
+
+    public function test_a_retry_from_the_same_page_is_saved_once()
+    {
+        $first = $this->postJson('/forms/helpline', $this->wrongCall(['submission_token' => 'page-one']))->assertCreated();
+        $this->postJson('/forms/helpline', $this->wrongCall(['submission_token' => 'page-one']))
+            ->assertCreated()->assertJson(['success' => true, 'call_id' => $first->json('call_id')]);
+
+        $this->assertSame(1, HelplineCall::count());
+    }
+
+    /** Two wrong numbers in a row look the same, but the page has a new token for each call. */
+    public function test_alike_calls_and_changed_answers_are_all_saved()
+    {
+        foreach ([['submission_token' => 'one'], ['submission_token' => 'two'], ['submission_token' => 'two', 'call_brief' => 'changed'], [], []] as $changes) {
+            $this->postJson('/forms/helpline', $this->wrongCall($changes))->assertCreated();
+        }
+
+        $this->assertSame(5, HelplineCall::count());
+    }
+
+    public function test_an_error_sits_at_its_question()
+    {
+        $page = $this->followingRedirects()->from('/forms/helpline')
+            ->post('/forms/helpline', $this->wrongCall(['caller_type' => 'أخرى', 'call_brief' => 'x']))->assertOk();
+
+        $html = new \DOMDocument;
+        @$html->loadHTML('<?xml encoding="utf-8"?>'.$page->getContent());
+        $error = fn (string $field) => (new \DOMXPath($html))->query("//*[@data-error-for='{$field}']")->item(0);
+
+        $this->assertStringContainsString('يرجى تحديد فئة المتصل', $error('caller_type_other')->textContent);
+        $this->assertFalse($error('caller_type_other')->hasAttribute('hidden'));
+        $this->assertTrue($error('duration')->hasAttribute('hidden'));
+    }
+
     public function test_public_form_validates_conditional_other_fields()
     {
         $payload = [
