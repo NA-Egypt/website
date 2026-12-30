@@ -23,7 +23,7 @@ The following table outlines the permissions introduced for Service Body Agendas
 | :--- | :--- | :--- | :--- |
 | **RCM** | `ServiceBody` | `create sb agenda`, `edit sb agenda` | Create and edit draft agendas for their own Service Body. View agendas. |
 | **Secretary (SEC)** | `ServiceBody` | `create sb agenda`, `edit sb agenda` | Create and edit draft agendas for their own Service Body. |
-| **Facilitator (FAC)** | `ServiceBody` | `approve sb agenda`, `delete sb agenda` | Approve submitted agendas (releasing them) or delete draft agendas for their own Service Body. |
+| **Facilitator (FAC)** | `ServiceBody` | `delete sb agenda` | Delete draft agendas for their own Service Body. Cannot approve. |
 | **RSC / Admin** | `super admin` or `rsc` | *All permissions granted by default* | Fully manage all agendas across all Service Bodies. |
 
 ### 3. User Administration UI/UX
@@ -46,7 +46,7 @@ Permission checks are enforced in both the web and REST API controllers:
 - **Create/Store**: Checked via `$user->hasPermissionTo('create sb agenda')`. The user must belong to the Service Body target unless they are RSC/Admin.
 - **Edit/Update**: Checked via `$user->hasPermissionTo('edit sb agenda')`. The agenda must be in `draft` status.
 - **Destroy**: Checked via `$user->hasPermissionTo('delete sb agenda')`. The agenda must be in `draft` status.
-- **Approve / Return to Draft**: Checked via `$user->hasPermissionTo('approve sb agenda')`. The agenda must be in `submitted` status.
+- **Approve / Return to Draft**: RSC and super admin roles only, whatever permissions the user holds. The agenda must be in `submitted` status. Saving an agenda with status `approved` is limited the same way, on the web and in the API.
 
 ---
 
@@ -67,7 +67,7 @@ Permission checks are enforced in both the web and REST API controllers:
 | :--- | :--- | :--- | :--- |
 | **RCM** | `ServiceBody` | `create sb agenda`, `edit sb agenda` | إنشاء وتعديل مسودات الأجندات الخاصة بهيئة الخدمة التابع لها، واستعراضها. |
 | **السكرتير (SEC)** | `ServiceBody` | `create sb agenda`, `edit sb agenda` | إنشاء وتعديل مسودات الأجندات التابعة لهيئة الخدمة الخاصة به. |
-| **الميسر (FAC)** | `ServiceBody` | `approve sb agenda`, `delete sb agenda` | اعتماد الأجندات المقدمة ونشرها، أو حذف مسودات الأجندات التابعة لهيئة الخدمة الخاصة به. |
+| **الميسر (FAC)** | `ServiceBody` | `delete sb agenda` | حذف مسودات الأجندات التابعة لهيئة الخدمة الخاصة به. لا يمكنه الاعتماد. |
 | **لجنة الخدمة الإقليمية / المشرف** | `super admin` أو `rsc` | *تمنح جميع الصلاحيات افتراضياً* | إدارة كاملة للأجندات عبر كافة هيئات الخدمة. |
 
 ### 3. واجهة مستخدم إدارة الأعضاء (UI/UX)
@@ -90,4 +90,4 @@ Permission checks are enforced in both the web and REST API controllers:
 - **الإنشاء والحفظ**: يتم التحقق بواسطة `$user->hasPermissionTo('create sb agenda')` ويشترط انتساب المستخدم لهيئة الخدمة المستهدفة (ما لم يكن مشرفاً أو RSC).
 - **التعديل والتحديث**: يتم التحقق بواسطة `$user->hasPermissionTo('edit sb agenda')` ويشترط أن تكون الأجندة بحالة "مسودة" (draft).
 - **الحذف**: يتم التحقق بواسطة `$user->hasPermissionTo('delete sb agenda')` ويشترط أن تكون الأجندة بحالة "مسودة".
-- **الاعتماد / الإرجاع لمسودة**: يتم التحقق بواسطة `$user->hasPermissionTo('approve sb agenda')` ويشترط أن تكون الأجندة بحالة "مقدمة" (submitted).
+- **الاعتماد / الإرجاع لمسودة**: مقصور على دوري RSC والمشرف العام مهما كانت صلاحيات المستخدم، ويشترط أن تكون الأجندة بحالة "مقدمة" (submitted). وينطبق الأمر نفسه على حفظ أجندة بحالة "معتمدة" (approved) من الويب أو الـ API.

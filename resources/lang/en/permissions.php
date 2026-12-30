@@ -41,12 +41,12 @@ return [
         ],
         'edit sb agenda' => [
             'label' => 'Edit Service Body Agendas',
-            'description' => 'Modify existing draft meeting agendas before facilitator approval.',
+            'description' => 'Modify existing draft meeting agendas before RSC approval.',
             'category' => 'agenda',
         ],
         'approve sb agenda' => [
             'label' => 'Approve Service Body Agendas',
-            'description' => 'Review, approve, and officially publish submitted meeting agendas.',
+            'description' => 'Belongs to the RSC role: approve submitted agendas or return them to draft. Has no effect for other roles.',
             'category' => 'agenda',
         ],
         'delete sb agenda' => [

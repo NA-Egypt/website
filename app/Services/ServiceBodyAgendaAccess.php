@@ -22,6 +22,17 @@ final class ServiceBodyAgendaAccess
         return $user instanceof User && $user->hasRole(['super admin', 'rsc']);
     }
 
+    /**
+     * Statuses the user may save on an agenda. Approving is for RSC and super
+     * admins only; service bodies submit and wait for that approval.
+     *
+     * @return array<int, string>
+     */
+    public static function allowedStatuses(?Authenticatable $user): array
+    {
+        return self::isRsc($user) ? ['draft', 'submitted', 'approved'] : ['draft', 'submitted'];
+    }
+
     public static function isRestrictedConsumer(?Authenticatable $user): bool
     {
         return ! ($user instanceof User && $user->hasRole(['super admin', 'rsc', 'ServiceBody']));

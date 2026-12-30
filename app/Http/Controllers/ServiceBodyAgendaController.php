@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 
 class ServiceBodyAgendaController extends Controller
 {
@@ -136,7 +137,7 @@ class ServiceBodyAgendaController extends Controller
             'sections.*.content' => 'required|string',
             'groups_joined' => 'nullable|array',
             'groups_joined.*' => 'nullable|string|max:255',
-            'status' => 'required|in:draft,submitted,approved',
+            'status' => ['required', Rule::in(ServiceBodyAgendaAccess::allowedStatuses($user))],
             'is_exceptional' => 'nullable|boolean',
             'attachments' => 'nullable|array|max:5',
             'attachments.*' => 'file|mimes:pdf,png,jpg,jpeg,docx,xlsx|max:5120',
@@ -236,7 +237,7 @@ class ServiceBodyAgendaController extends Controller
             'sections.*.content' => 'required|string',
             'groups_joined' => 'nullable|array',
             'groups_joined.*' => 'nullable|string|max:255',
-            'status' => 'required|in:draft,submitted,approved',
+            'status' => ['required', Rule::in(ServiceBodyAgendaAccess::allowedStatuses($user))],
             'is_exceptional' => 'nullable|boolean',
             'attachments' => 'nullable|array|max:5',
             'attachments.*' => 'file|mimes:pdf,png,jpg,jpeg,docx,xlsx|max:5120',
@@ -362,15 +363,8 @@ class ServiceBodyAgendaController extends Controller
     public function approve($id)
     {
         $agenda = ServiceBodyAgenda::findOrFail($id);
-        $user = Auth::user();
-        $isRsc = $this->isRsc();
 
-        if (! $isRsc) {
-            $sb = $this->getServiceBody();
-            if (! $sb || $sb->id !== $agenda->service_body_id || ! $user || ! $user->hasPermissionTo('approve sb agenda')) {
-                abort(403, 'Unauthorized');
-            }
-        }
+        abort_unless($this->isRsc(), 403, 'Unauthorized');
 
         if ($agenda->status !== 'submitted') {
             return redirect()->back()->with('error', __('messages.only_submitted_agendas_approved'));
@@ -386,15 +380,8 @@ class ServiceBodyAgendaController extends Controller
     public function returnToDraft(Request $request, $id)
     {
         $agenda = ServiceBodyAgenda::findOrFail($id);
-        $user = Auth::user();
-        $isRsc = $this->isRsc();
 
-        if (! $isRsc) {
-            $sb = $this->getServiceBody();
-            if (! $sb || $sb->id !== $agenda->service_body_id || ! $user || ! $user->hasPermissionTo('approve sb agenda')) {
-                abort(403, 'Unauthorized');
-            }
-        }
+        abort_unless($this->isRsc(), 403, 'Unauthorized');
 
         if ($agenda->status !== 'submitted') {
             return redirect()->back()->with('error', __('messages.only_submitted_agendas_returned_draft'));

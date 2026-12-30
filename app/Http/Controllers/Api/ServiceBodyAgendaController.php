@@ -9,6 +9,7 @@ use App\Services\ServiceBodyAgendaAccess;
 use App\Traits\PaginatesApi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class ServiceBodyAgendaController extends Controller
 {
@@ -59,7 +60,7 @@ class ServiceBodyAgendaController extends Controller
             'sections.*.content' => 'required|string',
             'groups_joined' => 'nullable|array',
             'groups_joined.*' => 'nullable|string|max:255',
-            'status' => 'required|in:draft,submitted,approved',
+            'status' => ['required', Rule::in(ServiceBodyAgendaAccess::allowedStatuses($user))],
             'is_exceptional' => 'nullable|boolean',
         ]);
 
@@ -115,7 +116,7 @@ class ServiceBodyAgendaController extends Controller
             'sections.*.content' => 'required|string',
             'groups_joined' => 'nullable|array',
             'groups_joined.*' => 'nullable|string|max:255',
-            'status' => 'required|in:draft,submitted,approved',
+            'status' => ['required', Rule::in(ServiceBodyAgendaAccess::allowedStatuses($user))],
             'is_exceptional' => 'nullable|boolean',
         ]);
 
