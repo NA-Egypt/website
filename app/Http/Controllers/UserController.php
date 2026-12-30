@@ -24,56 +24,68 @@ class UserController extends Controller
     public function index(Request $request)
     {
         if ($request->wantsJson() || $request->ajax()) {
-            $query = User::with(['roles', 'serviceBody']);
-
-            if ($request->filled('role_name')) {
-                $query->whereHas('roles', function ($q) use ($request) {
-                    $q->where('name', $request->input('role_name'));
-                });
-            }
-
-            if ($request->filled('is_verified')) {
-                if ($request->input('is_verified') === 'yes') {
-                    $query->whereNotNull('email_verified_at');
-                } elseif ($request->input('is_verified') === 'no') {
-                    $query->whereNull('email_verified_at');
-                }
-            }
-
-            $users = $this->paginateDataTable($query, $request, ['display_name', 'name', 'email', 'roles.name']);
-
-            $locale = app()->getLocale();
-            $users->getCollection()->transform(function ($u) use ($locale) {
-                $u->formatted_name = $u->display_name ?: $u->name;
-                $u->is_verified = (bool) $u->email_verified_at;
-                $u->last_login_at_formatted = $u->last_login_at ? $u->last_login_at->format('Y-m-d H:i') : null;
-                $u->last_login_human = $u->last_login_at ? $u->last_login_at->diffForHumans() : null;
-                $u->roles_list = $u->roles ? $u->roles->pluck('name')->all() : [];
-                $u->service_body_name = $u->serviceBody ? ($locale === 'ar' ? ($u->serviceBody->ar_name ?: $u->serviceBody->en_name) : ($u->serviceBody->en_name ?: $u->serviceBody->ar_name)) : null;
-                $u->created_at_formatted = $u->created_at ? $u->created_at->format('Y-m-d H:i') : null;
-                $u->is_super_admin = $u->hasRole('super admin');
-                $u->is_deactivated = $u->isDeactivated();
-
-                return $u;
-            });
-
-            return response()->json($users);
+            return response()->json(['counts' => $this->counts()] + $this->list($request)->toArray());
         }
 
-        $kpiStats = [
-            'total_users' => User::count(),
-            'active_recently' => User::where('last_login_at', '>=', now()->subDays(30))->count(),
-            'never_logged_in' => User::whereNull('last_login_at')->count(),
-            'service_body_officers' => User::whereNotNull('service_body_id')->count(),
-        ];
-
-        $roles = Role::all(['id', 'name']);
-
         return view('users.index', [
-            'users' => collect(),
-            'kpiStats' => $kpiStats,
-            'roles' => $roles,
+            'kpiStats' => $this->counts(),
+            'roles' => RoleCatalog::sort(Role::all())->map(fn (Role $role) => ['name' => $role->name, 'label' => RoleCatalog::label($role->name)]),
+            'serviceBodies' => $this->serviceBodies()->map(fn (ServiceBody $body) => ['id' => $body->id, 'label' => $this->nameOf($body)]),
         ]);
+    }
+
+    /** The numbers on the cards. Each card filters the list the same way. */
+    private function counts(): array
+    {
+        return [
+            'all' => User::count(),
+            'recent' => User::withAccountStatus('recent')->count(),
+            'never' => User::withAccountStatus('never')->count(),
+            'deactivated' => User::withAccountStatus('deactivated')->count(),
+            'no_role' => User::doesntHave('roles')->count(),
+        ];
+    }
+
+    private function list(Request $request)
+    {
+        $query = User::with(['roles', 'serviceBody'])
+            ->when($request->filled('role_name'), fn ($q) => $q->whereHas('roles', fn ($role) => $role->where('name', $request->input('role_name'))))
+            ->when($request->boolean('no_role'), fn ($q) => $q->doesntHave('roles'))
+            ->when($request->filled('status'), fn ($q) => $q->withAccountStatus((string) $request->input('status')))
+            ->when($request->filled('service_body_id'), fn ($q) => $q->inServiceBody($request->integer('service_body_id')))
+            ->when($request->filled('search'), function ($q) use ($request) {
+                $search = (string) $request->input('search');
+                // Roles are shown by their readable name, so they are found by it too.
+                $roles = Role::pluck('name')->filter(fn (string $name) => mb_stripos($name.' '.RoleCatalog::label($name), $search) !== false);
+                $q->where(fn ($any) => $any->whereAny(['display_name', 'name', 'email'], 'like', "%{$search}%")
+                    ->orWhereHas('roles', fn ($role) => $role->whereIn('name', $roles)));
+            });
+
+        $users = $this->paginateDataTable($query, $request);
+        $users->getCollection()->transform(function (User $u) {
+            $u->setAttribute('formatted_name', $u->display_name ?: $u->name);
+            $u->setAttribute('status', $u->accountStatus());
+            $u->setAttribute('last_login_at_formatted', $u->last_login_at?->format('Y-m-d H:i'));
+            $u->setAttribute('last_login_human', $u->last_login_at?->diffForHumans());
+            $u->setAttribute('role_labels', $u->roles->pluck('name')->map(fn (string $name) => RoleCatalog::label($name))->all());
+            $u->setAttribute('service_body_name', $this->nameOf($u->serviceBody));
+            $u->setAttribute('created_at_formatted', $u->created_at?->format('Y-m-d'));
+            $u->setAttribute('is_super_admin', $u->hasRole(RoleCatalog::SUPER_ADMIN));
+
+            return $u;
+        });
+
+        return $users;
+    }
+
+    private function serviceBodies()
+    {
+        return ServiceBody::orderBy(app()->getLocale() === 'ar' ? 'ar_name' : 'en_name')->get();
+    }
+
+    private function nameOf(?ServiceBody $body): ?string
+    {
+        return app()->getLocale() === 'ar' ? ($body?->ar_name ?: $body?->en_name) : ($body?->en_name ?: $body?->ar_name);
     }
 
     public function create()
@@ -122,7 +134,7 @@ class UserController extends Controller
             'user' => $user,
             'roles' => RoleCatalog::sort(Role::with('permissions')->get()),
             'groupedPermissions' => Permission::getGrouped($offered),
-            'serviceBodies' => ServiceBody::orderBy(app()->getLocale() === 'ar' ? 'ar_name' : 'en_name')->get(),
+            'serviceBodies' => $this->serviceBodies(),
             'savedRoles' => $savedRoles,
             'savedPermissions' => $savedPermissions,
             'chosenRoles' => $refused ? (array) old('roles', []) : $savedRoles,

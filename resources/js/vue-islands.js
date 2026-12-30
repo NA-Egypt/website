@@ -385,41 +385,7 @@ export const mountVueApps = () => {
     const usersEl = document.querySelector('[data-vue-app="UsersDataTable"]');
     if (usersEl && !usersEl.dataset.vueMounted) {
         usersEl.dataset.vueMounted = 'true';
-        const fetchUrl = usersEl.getAttribute('data-fetch-url') || '';
-        const createRoute = usersEl.getAttribute('data-create-route') || '';
-        const createLabel = usersEl.getAttribute('data-create-label') || '';
-        const editRouteTemplate = usersEl.getAttribute('data-edit-route-template') || '';
-        const deleteRouteTemplate = usersEl.getAttribute('data-delete-route-template') || '';
-        const impersonateRouteTemplate = usersEl.getAttribute('data-impersonate-route-template') || '';
-        const deleteCheckRouteTemplate = usersEl.getAttribute('data-delete-check-route-template') || '';
-        const deactivateRouteTemplate = usersEl.getAttribute('data-deactivate-route-template') || '';
-        const reactivateRouteTemplate = usersEl.getAttribute('data-reactivate-route-template') || '';
-        const currentUserId = Number(usersEl.getAttribute('data-current-user-id')) || null;
-        const canImpersonate = usersEl.getAttribute('data-can-impersonate') === 'true';
-        const roles = JSON.parse(usersEl.getAttribute('data-roles') || '[]');
-        const initialKpiStats = JSON.parse(usersEl.getAttribute('data-kpi-stats') || '{}');
-        const labels = JSON.parse(usersEl.getAttribute('data-labels') || '{}');
-        const csrfToken = usersEl.getAttribute('data-csrf-token') || document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-
-        const app = createApp({
-            render: () => h(UsersDataTable, {
-                fetchUrl,
-                createRoute,
-                createLabel,
-                editRouteTemplate,
-                deleteRouteTemplate,
-                impersonateRouteTemplate,
-                deleteCheckRouteTemplate,
-                deactivateRouteTemplate,
-                reactivateRouteTemplate,
-                currentUserId,
-                canImpersonate,
-                roles,
-                initialKpiStats,
-                labels,
-                csrfToken
-            })
-        });
+        const app = createApp(UsersDataTable, JSON.parse(usersEl.dataset.props));
         app.mount(usersEl);
     }
 

@@ -1667,13 +1667,13 @@ return [
     'save_all_selected' => 'حفظ كافة التعديلات',
 
     // Impersonation
-    'impersonate_user' => 'تقمص الشخصية',
-    'currently_impersonating' => 'أنت تتقمص حالياً شخصية',
-    'stop_impersonating' => 'إلغاء التقمص والعودة',
-    'impersonation_started' => 'تم تقمص شخصية :name بنجاح',
-    'impersonation_ended' => 'تم إنهاء التقمص والعودة إلى حساب المشرف الخص بك',
-    'cannot_impersonate_admin' => 'لا يمكن تقمص شخصية مشرف آخر',
-    'unauthorized_impersonation' => 'صلاحية التقمص مقتصرة على المشرفين فقط',
+    'impersonate_user' => 'الدخول كهذا المستخدم',
+    'currently_impersonating' => 'أنت الآن داخل بحساب',
+    'stop_impersonating' => 'العودة إلى حسابي',
+    'impersonation_started' => 'أنت الآن داخل بحساب :name.',
+    'impersonation_ended' => 'عدت إلى حسابك.',
+    'cannot_impersonate_admin' => 'لا يمكن الدخول بحساب مشرف عام آخر.',
+    'unauthorized_impersonation' => 'الدخول بحساب مستخدم آخر متاح للمشرف العام فقط.',
     'no_archived_literature_requests' => 'لم يتم العثور على طلبات مطبوعات مؤرشفة.',
 
     // Slips, Reconciliation & Ledger Translations
@@ -2179,7 +2179,7 @@ return [
     'User Details' => 'تفاصيل المستخدم',
     'Assigned Roles' => 'الأدوار المعينة',
     'Associated Service Body' => 'هيئة الخدمة المرتبطة',
-    'Impersonate User' => 'تسجيل الدخول كالمستخدم',
+    'Impersonate User' => 'الدخول كهذا المستخدم',
     'Search users by name, email...' => 'بحث في المستخدمين بالاسم، البريد...',
     'All Roles' => 'كافة الأدوار',
     'All Verification Statuses' => 'كافة حالات التأكيد',
@@ -2238,7 +2238,7 @@ return [
     'previous' => 'السابق',
     'next' => 'التالي',
     'Next' => 'التالي',
-    'confirm_impersonate' => 'هل أنت متأكد من رغبتك في تقمص دور هذا المستخدم؟',
+    'confirm_impersonate' => 'هل تريد الدخول كهذا المستخدم؟ سترى الموقع كما يراه حتى تعود إلى حسابك.',
     'Loading...' => 'جاري التحميل...',
     'Click to view users' => 'انقر لعرض المستخدمين المعينين',
     'Helpline' => 'خطوط المساعدة',

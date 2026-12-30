@@ -1661,12 +1661,12 @@ return [
     'save_all_selected' => 'Save All Selected',
 
     // Impersonation
-    'impersonate_user' => 'Impersonate',
-    'currently_impersonating' => 'Currently impersonating',
-    'stop_impersonating' => 'Stop Impersonating',
-    'impersonation_started' => 'Successfully impersonating :name',
-    'impersonation_ended' => 'Impersonation ended. Returned to your account.',
-    'cannot_impersonate_admin' => 'Cannot impersonate another Super Admin account.',
+    'impersonate_user' => 'Sign in as this user',
+    'currently_impersonating' => 'You are signed in as',
+    'stop_impersonating' => 'Return to my account',
+    'impersonation_started' => 'You are now signed in as :name.',
+    'impersonation_ended' => 'You are back in your own account.',
+    'cannot_impersonate_admin' => 'You cannot sign in as another super admin.',
     'no_archived_literature_requests' => 'No archived literature requests found.',
 
     // Slips, Reconciliation & Ledger Translations
@@ -1794,7 +1794,7 @@ return [
     'Facebook Targeting Area Mapper' => 'Facebook Targeting Area Mapper',
     'Coordinates synchronized successfully.' => 'Coordinates synchronized successfully.',
     'Please verify your email address!' => 'Please verify your email address!',
-    'unauthorized_impersonation' => 'Only Super Admins can impersonate users.',
+    'unauthorized_impersonation' => 'Only super admins can sign in as another user.',
 
     // Form Builder Placeholders & Strings
     'e.g. Annual Member Survey' => 'e.g. Annual Member Survey',
@@ -2172,7 +2172,7 @@ return [
     'User Details' => 'User Details',
     'Assigned Roles' => 'Assigned Roles',
     'Associated Service Body' => 'Associated Service Body',
-    'Impersonate User' => 'Impersonate User',
+    'Impersonate User' => 'Sign in as this user',
     'Search users by name, email...' => 'Search users by name, email...',
     'All Roles' => 'All Roles',
     'All Verification Statuses' => 'All Verification Statuses',
@@ -2231,7 +2231,7 @@ return [
     'previous' => 'Previous',
     'next' => 'Next',
     'Next' => 'Next',
-    'confirm_impersonate' => 'Are you sure you want to impersonate this user?',
+    'confirm_impersonate' => 'Sign in as this user? You will see the site as they do until you return to your account.',
     'Loading...' => 'Loading...',
     'Click to view users' => 'Click to view assigned users',
     'Helpline' => 'Helplines',

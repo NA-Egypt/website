@@ -1,0 +1,50 @@
+<?php
+
+/** The users list. */
+return [
+    'all' => 'All users',
+    'recent' => 'Signed in, last 30 days',
+    'never' => 'Never signed in',
+    'deactivated' => 'Deactivated',
+    'no_role' => 'No role',
+    'active' => 'Active',
+    'summary' => 'Quick filters',
+
+    'search' => 'Search by name, email or role',
+    'any_role' => 'Any role',
+    'any_status' => 'Any status',
+    'any_service_body' => 'Any service body',
+    'role' => 'Role',
+    'roles' => 'Roles',
+    'status' => 'Status',
+    'service_body' => 'Service body',
+    'clear' => 'Clear filters',
+    'add' => 'Add user',
+
+    'user' => 'User',
+    'actions' => 'Actions',
+    'last_sign_in' => 'Last sign-in',
+    'email' => 'Email',
+    'added' => 'Added',
+    'none' => 'None',
+    'you' => 'You',
+
+    'edit' => 'Edit',
+    'edit_named' => 'Edit :name',
+    'more' => 'More',
+    'more_named' => 'More actions for :name',
+    'view' => 'View details',
+    'delete' => 'Delete',
+    'close' => 'Close',
+
+    'loading' => 'Loading…',
+    'found' => ':from–:to of :total',
+    'previous' => 'Previous',
+    'next' => 'Next',
+    'page' => 'Page :page of :pages',
+    'empty' => 'No users match these filters.',
+    'load_failed' => 'The list could not be loaded.',
+    'session_ended' => 'Your session has ended. Reload the page and sign in again.',
+    'retry' => 'Try again',
+    'reload' => 'Reload the page',
+];

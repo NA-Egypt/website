@@ -244,3 +244,48 @@
 .access-tabs a:hover, .access-people a:hover { text-decoration: underline; }
 .access-page .btn > .bi { margin-inline-end: .4rem; }
 .access-people { padding-inline-start: 1.6rem; }
+
+/* The users list (UsersDataTable.vue). */
+.users-list { display: grid; gap: 1rem; margin-bottom: 2rem; }
+.ul-cards { display: grid; gap: .6rem; grid-template-columns: repeat(auto-fit, minmax(min(46%, 150px), 1fr)); }
+.ul-card { display: flex; flex-direction: column; padding: .8rem 1rem; border: 1px solid rgba(15, 23, 42, .14); border-radius: 14px; background: #fff; color: #334155; font-size: .9rem; text-align: start; }
+.ul-card:hover { border-color: #1d4ed8; }
+.ul-card[aria-pressed="true"] { border-color: #1d4ed8; background: #eff6ff; box-shadow: inset 0 0 0 1px #1d4ed8; }
+.ul-card:focus-visible, .ul-sort:focus-visible { outline: 3px solid rgba(29, 78, 216, .55); outline-offset: 1px; }
+.ul-number { color: #1a202c; font-size: 1.5rem; font-weight: 700; line-height: 1.3; }
+.ul-filters { display: flex; flex-wrap: wrap; gap: .6rem; padding: .85rem; }
+.ul-filters .form-select { flex: 1 1 150px; width: auto; max-width: 220px; }
+.ul-filters .ul-search { flex: 2 1 220px; width: auto; }
+.ul-filters .ul-add { margin-inline-start: auto; }
+.ul-table { padding: .5rem 1rem; }
+.ul-table :is(th, td) { text-align: start !important; }
+.ul-stale { opacity: .55; }
+.ul-sort { padding: .25rem 0; border: 0; background: none; color: inherit; font-weight: inherit; }
+.ul-person { display: block; }
+.ul-name { font-weight: 700; }
+.ul-name + .access-badge { margin-inline-start: .4rem; }
+.ul-email { display: block; color: #4a5568; font-size: .88rem; font-weight: 400; overflow-wrap: anywhere; text-align: start; }
+[dir="rtl"] .ul-email { text-align: right; }
+.ul-roles { display: flex; flex-wrap: wrap; gap: .25rem; }
+.ul-warn { color: #92400e; font-weight: 600; }
+.access-badge.ul-active { background: #dcfce7; color: #166534; }
+.access-badge.ul-never { background: #fef3c7; color: #92400e; }
+.access-badge.ul-deactivated { background: #e2e8f0; color: #334155; }
+.ul-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.ul-table .dropdown-item { min-height: 40px; }
+.ul-message { padding: 2rem 1rem; text-align: center !important; }
+.access-page .ul-message p { text-align: center !important; }
+.ul-pages { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; padding: .85rem 0; color: #4a5568; }
+.ul-pages nav { display: flex; align-items: center; gap: .75rem; }
+.ul-details { width: min(92vw, 440px); padding: 1.5rem; border: 0; border-radius: 14px; box-shadow: 0 20px 50px rgba(15, 23, 42, .3); }
+.ul-details::backdrop { background: rgba(15, 23, 42, .5); }
+.ul-details dt { color: #4a5568; font-size: .85rem; font-weight: 600; }
+.ul-details dd { margin: 0 0 .7rem; overflow-wrap: anywhere; }
+
+@media (max-width: 767.98px) {
+    main.page-content .ul-filters :is(.form-select, .ul-search, .btn) { flex: 1 1 100%; max-width: none; }
+    main.page-content .ul-table { padding: 0; border: 0; background: none; }
+    main.page-content .ul-table .na-cards tbody td { text-align: end !important; }
+    main.page-content .ul-table .na-cards tbody td.na-cards-title { text-align: start !important; }
+    main.page-content .ul-table .ul-roles { justify-content: flex-end; }
+}
