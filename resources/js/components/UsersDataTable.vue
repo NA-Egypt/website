@@ -185,6 +185,7 @@
                     <div>
                       <div class="fw-bold" style="color: var(--text-primary);">
                         {{ item.name }}
+                        <span v-if="item.is_deactivated" class="badge rounded-pill bg-secondary ms-1">{{ labels.deactivated }}</span>
                       </div>
                       <div class="text-muted small">
                         {{ item.email }}
@@ -251,7 +252,7 @@
 
                     <!-- Impersonate User -->
                     <button
-                      v-if="canImpersonate && impersonateRouteTemplate && !isItemSuperAdmin(item)"
+                      v-if="canImpersonate && impersonateRouteTemplate && !isItemSuperAdmin(item) && !item.is_deactivated"
                       type="button"
                       class="btn btn-sm btn-icon-action btn-outline-warning"
                       @click="impersonateUser(item)"
@@ -270,9 +271,21 @@
                       <i class="bi bi-pencil"></i>
                     </a>
 
+                    <!-- Deactivate / Reactivate -->
+                    <button
+                      v-if="item.id !== currentUserId"
+                      type="button"
+                      class="btn btn-sm btn-icon-action btn-outline-secondary"
+                      @click="item.is_deactivated ? reactivateUser(item) : deactivateUser(item)"
+                      :title="item.is_deactivated ? labels.reactivate : labels.deactivate"
+                      :aria-label="item.is_deactivated ? labels.reactivate : labels.deactivate"
+                    >
+                      <i class="bi" :class="item.is_deactivated ? 'bi-person-check' : 'bi-person-slash'"></i>
+                    </button>
+
                     <!-- Delete -->
                     <button
-                      v-if="deleteRouteTemplate"
+                      v-if="deleteRouteTemplate && item.id !== currentUserId"
                       type="button"
                       class="btn btn-sm btn-icon-action btn-outline-danger"
                       @click="confirmDelete(item)"
@@ -317,7 +330,7 @@
                       {{ getUserInitials(item.name) }}
                     </div>
                     <div>
-                      <div class="fw-bold" style="color: var(--text-primary);">{{ item.name }}</div>
+                      <div class="fw-bold" style="color: var(--text-primary);">{{ item.name }} <span v-if="item.is_deactivated" class="badge rounded-pill bg-secondary ms-1">{{ labels.deactivated }}</span></div>
                       <div class="text-muted small">{{ item.email }}</div>
                     </div>
                   </div>
@@ -354,9 +367,9 @@
                   <span v-else class="text-muted fst-italic">{{ labels.never || 'Never' }}</span>
                 </div>
 
-                <div class="d-flex align-items-center justify-content-end gap-2 pt-2 border-top mt-2">
+                <div class="d-flex flex-wrap align-items-center justify-content-end gap-2 pt-2 border-top mt-2">
                   <button
-                    v-if="canImpersonate && impersonateRouteTemplate && !isItemSuperAdmin(item)"
+                    v-if="canImpersonate && impersonateRouteTemplate && !isItemSuperAdmin(item) && !item.is_deactivated"
                     type="button"
                     class="btn btn-sm btn-outline-warning rounded-pill px-2"
                     @click="impersonateUser(item)"
@@ -381,7 +394,16 @@
                     {{ labels.edit || 'Edit' }}
                   </a>
                   <button
-                    v-if="deleteRouteTemplate"
+                    v-if="item.id !== currentUserId"
+                    type="button"
+                    class="btn btn-sm btn-outline-secondary rounded-pill px-3"
+                    @click="item.is_deactivated ? reactivateUser(item) : deactivateUser(item)"
+                  >
+                    <i class="bi me-1" :class="item.is_deactivated ? 'bi-person-check' : 'bi-person-slash'"></i>
+                    {{ item.is_deactivated ? labels.reactivate : labels.deactivate }}
+                  </button>
+                  <button
+                    v-if="deleteRouteTemplate && item.id !== currentUserId"
                     type="button"
                     class="btn btn-sm btn-outline-danger rounded-pill px-3"
                     @click="confirmDelete(item)"
@@ -549,7 +571,7 @@
           <div class="modal-footer border-top py-3 px-4 d-flex justify-content-between align-items-center">
             <div class="d-flex align-items-center gap-2">
               <button
-                v-if="canImpersonate && impersonateRouteTemplate && selectedItem && !isItemSuperAdmin(selectedItem)"
+                v-if="canImpersonate && impersonateRouteTemplate && selectedItem && !isItemSuperAdmin(selectedItem) && !selectedItem.is_deactivated"
                 type="button"
                 class="btn btn-warning btn-sm px-3 text-dark fw-semibold"
                 @click="impersonateUser(selectedItem)"
@@ -603,6 +625,22 @@ const props = defineProps({
   deleteRouteTemplate: {
     type: String,
     default: ''
+  },
+  deleteCheckRouteTemplate: {
+    type: String,
+    default: ''
+  },
+  deactivateRouteTemplate: {
+    type: String,
+    default: ''
+  },
+  reactivateRouteTemplate: {
+    type: String,
+    default: ''
+  },
+  currentUserId: {
+    type: Number,
+    default: null
   },
   impersonateRouteTemplate: {
     type: String,
@@ -842,35 +880,66 @@ const impersonateUser = async (item) => {
   }
 };
 
+const displayName = (item) => item.formatted_name || item.name || item.email;
+const named = (text, item) => (text || '').replace(':name', displayName(item));
+
+/** Sends the request and shows the result; true when it worked. */
+const send = async (method, template, item, successMessage) => {
+  try {
+    const res = await axios({
+      method,
+      url: template.replace('__ID__', item.id),
+      headers: {
+        'X-CSRF-TOKEN': props.csrfToken,
+        'Accept': 'application/json',
+        'X-Requested-With': 'XMLHttpRequest'
+      }
+    });
+    if (successMessage !== null) notify({ message: res.data?.message || successMessage });
+    return res.data;
+  } catch (err) {
+    notify({ type: 'error', message: err.response?.data?.message || props.labels.actionFailed });
+    return null;
+  }
+};
+
+const deactivateUser = async (item, reason = '') => {
+  const confirmed = await confirmAction({
+    message: named(props.labels.confirmDeactivate, item),
+    details: reason || props.labels.confirmDeactivateDetails,
+    confirmText: props.labels.deactivate,
+  });
+  if (confirmed && await send('post', props.deactivateRouteTemplate, item)) fetchData();
+};
+
+const reactivateUser = async (item) => {
+  const confirmed = await confirmAction({
+    message: named(props.labels.confirmReactivate, item),
+    confirmText: props.labels.reactivate,
+    danger: false,
+  });
+  if (confirmed && await send('post', props.reactivateRouteTemplate, item)) fetchData();
+};
+
 const confirmDelete = async (item) => {
-  const confirmMsg = (props.labels.confirmDelete || 'Are you sure you want to delete user ":name"?')
-    .replace(':name', item.name || item.email || item.id);
+  // Ask the server first: deleting someone who owns groups or stock records
+  // would delete those too, so the answer may be "deactivate instead".
+  const check = await send('get', props.deleteCheckRouteTemplate, item, null);
+  if (!check) return;
+
+  if (check.problem) {
+    if (check.can_deactivate) await deactivateUser(item, check.problem);
+    else notify({ type: 'error', message: check.problem });
+    return;
+  }
 
   const confirmed = await confirmAction({
-    message: confirmMsg,
+    message: named(props.labels.confirmDelete, item),
     confirmText: props.labels.delete || 'Delete',
   });
-
-  if (confirmed) {
-    try {
-      const deleteUrl = props.deleteRouteTemplate.replace('__ID__', item.id);
-      const res = await axios.delete(deleteUrl, {
-        headers: {
-          'X-CSRF-TOKEN': props.csrfToken,
-          'Accept': 'application/json',
-          'X-Requested-With': 'XMLHttpRequest'
-        }
-      });
-
-      if (res.data?.success || res.status === 200 || res.status === 204) {
-        notify({ message: props.labels.deletedSuccess || 'User deleted successfully.' });
-        kpiData.total_users = Math.max(0, kpiData.total_users - 1);
-        fetchData();
-      }
-    } catch (err) {
-      console.error('Delete error:', err);
-      notify({ type: 'error', message: err.response?.data?.message || 'Failed to delete user.' });
-    }
+  if (confirmed && await send('delete', props.deleteRouteTemplate, item, props.labels.deletedSuccess)) {
+    kpiData.total_users = Math.max(0, kpiData.total_users - 1);
+    fetchData();
   }
 };
 

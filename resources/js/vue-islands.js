@@ -422,6 +422,10 @@ export const mountVueApps = () => {
         const editRouteTemplate = usersEl.getAttribute('data-edit-route-template') || '';
         const deleteRouteTemplate = usersEl.getAttribute('data-delete-route-template') || '';
         const impersonateRouteTemplate = usersEl.getAttribute('data-impersonate-route-template') || '';
+        const deleteCheckRouteTemplate = usersEl.getAttribute('data-delete-check-route-template') || '';
+        const deactivateRouteTemplate = usersEl.getAttribute('data-deactivate-route-template') || '';
+        const reactivateRouteTemplate = usersEl.getAttribute('data-reactivate-route-template') || '';
+        const currentUserId = Number(usersEl.getAttribute('data-current-user-id')) || null;
         const canImpersonate = usersEl.getAttribute('data-can-impersonate') === 'true';
         const roles = JSON.parse(usersEl.getAttribute('data-roles') || '[]');
         const initialKpiStats = JSON.parse(usersEl.getAttribute('data-kpi-stats') || '{}');
@@ -436,6 +440,10 @@ export const mountVueApps = () => {
                 editRouteTemplate,
                 deleteRouteTemplate,
                 impersonateRouteTemplate,
+                deleteCheckRouteTemplate,
+                deactivateRouteTemplate,
+                reactivateRouteTemplate,
+                currentUserId,
                 canImpersonate,
                 roles,
                 initialKpiStats,

@@ -77,6 +77,10 @@ class AzureAuthController extends Controller
             ]
         );
 
+        if ($user->isDeactivated()) {
+            return redirect("{$redirectUri}?error=account_deactivated&message=".urlencode(__('access.account_deactivated')));
+        }
+
         $user->update(['last_login_at' => now()]);
 
         $token = $user->createToken('mobile-app')->plainTextToken;

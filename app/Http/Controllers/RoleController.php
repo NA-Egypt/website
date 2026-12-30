@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Permission;
+use App\Services\UserAccess;
+use App\Support\RoleCatalog;
 use App\Traits\PaginatesDataTables;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -12,10 +14,7 @@ class RoleController extends Controller
 {
     use PaginatesDataTables;
 
-    /**
-     * Core system roles that must be protected against deletion and renaming.
-     */
-    public const SYSTEM_ROLES = ['super admin', 'rsc', 'Committees', 'Workgroups', 'gsr'];
+    public function __construct(private readonly UserAccess $access) {}
 
     public function index(Request $request)
     {
@@ -42,7 +41,7 @@ class RoleController extends Controller
                 }
 
                 $role->category_counts = $categoryCounts;
-                $role->is_system_role = in_array(strtolower($role->name), array_map('strtolower', self::SYSTEM_ROLES));
+                $role->is_system_role = RoleCatalog::isProtected($role->name);
 
                 return $role;
             });
@@ -53,7 +52,7 @@ class RoleController extends Controller
         $roles = collect();
         $kpiStats = [
             'total_roles' => Role::count(),
-            'system_roles' => Role::whereIn('name', self::SYSTEM_ROLES)->count(),
+            'system_roles' => Role::whereIn('name', RoleCatalog::PROTECTED)->count(),
             'total_permissions' => Permission::count(),
             'total_assignments' => DB::table('model_has_roles')->count(),
         ];
@@ -64,7 +63,7 @@ class RoleController extends Controller
     public function details(Role $role)
     {
         $role->load(['permissions', 'users:id,name,email']);
-        $role->is_system_role = in_array(strtolower($role->name), array_map('strtolower', self::SYSTEM_ROLES));
+        $role->is_system_role = RoleCatalog::isProtected($role->name);
 
         $permissions = Permission::whereIn('id', $role->permissions->pluck('id'))->get();
         $groupedPermissions = Permission::getGrouped($permissions);
@@ -86,25 +85,26 @@ class RoleController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'name' => 'required|unique:roles',
-            'permissions' => 'array',
+            'name' => 'required|string|max:255|unique:roles',
+            'description' => 'nullable|string|max:1000',
+            'permissions' => 'nullable|array',
         ]);
 
-        $role = Role::create([
-            'name' => $request->name,
-            'description' => $request->description,
-        ]);
+        DB::transaction(function () use ($request) {
+            $role = Role::query()->create([
+                'name' => $request->name,
+                'description' => $request->description,
+            ]);
 
-        if ($request->permissions) {
-            $role->permissions()->attach($request->permissions);
-        }
+            $this->access->setRolePermissions($role, $request->permissions ?? []);
+        });
 
         return redirect()->route('roles.index')->with('success', __('messages.role_created_success'));
     }
 
     public function update(Request $request, Role $role)
     {
-        $isSystemRole = in_array(strtolower($role->name), array_map('strtolower', self::SYSTEM_ROLES));
+        $isSystemRole = RoleCatalog::isProtected($role->name);
 
         $validated = $request->validate([
             'name' => 'required|string|max:255|unique:roles,name,'.$role->id,
@@ -124,7 +124,7 @@ class RoleController extends Controller
 
         $role->update([
             'name' => $validated['name'],
-            'description' => $validated['description'],
+            'description' => $validated['description'] ?? null,
         ]);
 
         if ($request->wantsJson() || $request->ajax()) {
@@ -148,8 +148,9 @@ class RoleController extends Controller
     // Update permissions for a role
     public function updatePermissions(Request $request, Role $role)
     {
-        $request->validate(['permissions' => 'required|array']);
-        $role->permissions()->sync($request->permissions);
+        // No list at all means every switch is off, which is a valid choice.
+        $request->validate(['permissions' => 'nullable|array']);
+        $this->access->setRolePermissions($role, $request->permissions ?? []);
 
         return redirect()->route('roles.index')
             ->with('success', __('messages.permissions_updated'));
@@ -157,15 +158,12 @@ class RoleController extends Controller
 
     public function destroy(Request $request, Role $role)
     {
-        if (in_array(strtolower($role->name), array_map('strtolower', self::SYSTEM_ROLES))) {
+        if ($problem = $this->access->roleDeletionProblem($role)) {
             if ($request->wantsJson() || $request->ajax()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => __('messages.system_role_cannot_be_deleted'),
-                ], 403);
+                return response()->json(['success' => false, 'message' => $problem], 403);
             }
 
-            return back()->with('error', __('messages.system_role_cannot_be_deleted'));
+            return back()->with('error', $problem);
         }
 
         $role->delete();

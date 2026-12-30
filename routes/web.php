@@ -323,19 +323,8 @@ Route::group(
                 // Permissions:
                 Route::get('/permissions', [PermissionController::class, 'index'])
                     ->name('permissions.index');
-                Route::get('/permissions/create', [PermissionController::class, 'create'])
-                    ->name('permissions.create');
-                Route::post('/permissions', [PermissionController::class, 'store'])
-                    ->name('permissions.store');
-                Route::get('/permissions/{permission}',
-                    [PermissionController::class, 'edit'])
-                    ->name('permissions.edit');
-                Route::put('/permissions/{permission}',
-                    [PermissionController::class, 'update'])
-                    ->name('permissions.update');
-                Route::delete('/permissions/{permission}',
-                    [PermissionController::class, 'destroy'])
-                    ->name('permissions.destroy');
+                Route::get('/permissions/create', [PermissionController::class, 'readOnly']);
+                Route::get('/permissions/{permission}', [PermissionController::class, 'readOnly']);
 
                 // Roles:
                 Route::resource('roles', RoleController::class)->only(['index', 'create', 'store']);
@@ -343,6 +332,9 @@ Route::group(
                 // users:
                 Route::post('users/bulk-action', [UserController::class, 'bulkAction'])->name('users.bulk_action');
                 Route::post('users/{user}/impersonate', [UserController::class, 'impersonate'])->name('users.impersonate');
+                Route::get('users/{user}/delete-check', [UserController::class, 'deleteCheck'])->name('users.delete_check');
+                Route::post('users/{user}/deactivate', [UserController::class, 'deactivate'])->name('users.deactivate');
+                Route::post('users/{user}/reactivate', [UserController::class, 'reactivate'])->name('users.reactivate');
                 Route::resource('users', UserController::class)->only(['index', 'edit', 'update', 'create', 'store']);
                 Route::get('/roles/{role}/assign-permissions',
                     [RoleController::class, 'assignPermissions'])

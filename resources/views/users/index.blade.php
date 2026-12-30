@@ -37,6 +37,13 @@
                 'tryAdjusting' => __('messages.Try adjusting your search or filters'),
                 'confirmDelete' => __('messages.Confirm Delete User'),
                 'deletedSuccess' => __('messages.user_deleted_success'),
+                'deactivate' => __('access.deactivate'),
+                'reactivate' => __('access.reactivate'),
+                'deactivated' => __('access.deactivated'),
+                'confirmDeactivate' => __('access.confirm_deactivate'),
+                'confirmDeactivateDetails' => __('access.confirm_deactivate_details'),
+                'confirmReactivate' => __('access.confirm_reactivate'),
+                'actionFailed' => __('access.action_failed'),
             ];
 
             $canImpersonate = auth()->user() && auth()->user()->hasRole('super admin');
@@ -48,6 +55,10 @@
              data-create-label="{{ __('messages.Add User') }}"
              data-edit-route-template="{{ route('users.edit', ['user' => '__ID__']) }}"
              data-delete-route-template="{{ route('users.destroy', ['user' => '__ID__']) }}"
+             data-delete-check-route-template="{{ route('users.delete_check', ['user' => '__ID__']) }}"
+             data-deactivate-route-template="{{ route('users.deactivate', ['user' => '__ID__']) }}"
+             data-reactivate-route-template="{{ route('users.reactivate', ['user' => '__ID__']) }}"
+             data-current-user-id="{{ auth()->id() }}"
              data-impersonate-route-template="{{ route('users.impersonate', ['user' => '__ID__']) }}"
              data-can-impersonate="{{ $canImpersonate ? 'true' : 'false' }}"
              data-roles="{{ json_encode($roles ?? []) }}"

@@ -6,15 +6,19 @@ use App\Http\Requests\UserRequest;
 use App\Models\Permission;
 use App\Models\ServiceBody;
 use App\Models\User;
+use App\Services\UserAccess;
 use App\Traits\PaginatesDataTables;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Spatie\Permission\Models\Role;
 
 class UserController extends Controller
 {
     use PaginatesDataTables;
+
+    public function __construct(private readonly UserAccess $access) {}
 
     public function index(Request $request)
     {
@@ -47,6 +51,7 @@ class UserController extends Controller
                 $u->service_body_name = $u->serviceBody ? ($locale === 'ar' ? ($u->serviceBody->ar_name ?: $u->serviceBody->en_name) : ($u->serviceBody->en_name ?: $u->serviceBody->ar_name)) : null;
                 $u->created_at_formatted = $u->created_at ? $u->created_at->format('Y-m-d H:i') : null;
                 $u->is_super_admin = $u->hasRole('super admin');
+                $u->is_deactivated = $u->isDeactivated();
 
                 return $u;
             });
@@ -83,21 +88,17 @@ class UserController extends Controller
     {
         $request->validated();
 
-        $user = User::create([
-            'name' => explode('@', $request->email)[0],
-            'display_name' => $request->display_name,
-            'email' => $request->email,
-            'type' => 'manual',
-            'service_body_id' => $request->service_body_id,
-        ]);
+        DB::transaction(function () use ($request) {
+            $user = User::create([
+                'name' => explode('@', $request->email)[0],
+                'display_name' => $request->display_name,
+                'email' => $request->email,
+                'type' => 'manual',
+                'service_body_id' => $request->service_body_id,
+            ]);
 
-        if ($request->has('roles')) {
-            $user->syncRoles($request->roles);
-        }
-
-        if ($request->has('permissions')) {
-            $user->syncPermissions($request->permissions);
-        }
+            $this->access->setAccess($user, $request->roles ?? [], $request->permissions ?? []);
+        });
 
         return redirect()->route('users.index')->with('success', __('messages.user_created_success'));
     }
@@ -115,22 +116,31 @@ class UserController extends Controller
     {
         $request->validated();
 
-        $user->update([
-            'name' => explode('@', $request->email)[0],
-            'display_name' => $request->display_name,
-            'email' => $request->email,
-            'service_body_id' => $request->service_body_id,
-        ]);
+        if ($problem = $this->access->roleChangeProblem($user, $request->roles ?? [], Auth::user())) {
+            return back()->withInput()->with('error', $problem);
+        }
 
-        $user->syncRoles($request->roles ?? []);
-        $user->syncPermissions($request->permissions ?? []);
+        DB::transaction(function () use ($request, $user) {
+            $user->update([
+                'name' => explode('@', $request->email)[0],
+                'display_name' => $request->display_name,
+                'email' => $request->email,
+                'service_body_id' => $request->service_body_id,
+            ]);
+
+            $this->access->setAccess($user, $request->roles ?? [], $request->permissions ?? []);
+        });
 
         return redirect()->route('users.index')->with('success', __('messages.user_updated_success'));
     }
 
     public function destroy(User $user, Request $request)
     {
-        $user->delete();
+        if ($problem = $this->access->deletionProblem($user, Auth::user())) {
+            return $this->refuse($request, $problem);
+        }
+
+        $this->access->delete($user);
 
         if ($request->wantsJson() || $request->ajax()) {
             return response()->json(['success' => true, 'message' => __('messages.user_deleted')]);
@@ -138,6 +148,47 @@ class UserController extends Controller
 
         return redirect()->route('users.index')
             ->with('success', __('messages.user_deleted'));
+    }
+
+    /** Asked by the users list before it offers "Delete". */
+    public function deleteCheck(User $user)
+    {
+        return response()->json([
+            'problem' => $this->access->deletionProblem($user, Auth::user()),
+            'can_deactivate' => ! $user->isDeactivated() && $this->access->deactivationProblem($user, Auth::user()) === null,
+        ]);
+    }
+
+    public function deactivate(User $user, Request $request)
+    {
+        if ($problem = $this->access->deactivationProblem($user, Auth::user())) {
+            return $this->refuse($request, $problem);
+        }
+
+        $this->access->deactivate($user);
+
+        return $this->done($request, __('access.user_deactivated'));
+    }
+
+    public function reactivate(User $user, Request $request)
+    {
+        $this->access->reactivate($user);
+
+        return $this->done($request, __('access.user_reactivated'));
+    }
+
+    private function refuse(Request $request, string $problem)
+    {
+        return $request->wantsJson() || $request->ajax()
+            ? response()->json(['success' => false, 'message' => $problem], 422)
+            : back()->with('error', $problem);
+    }
+
+    private function done(Request $request, string $message)
+    {
+        return $request->wantsJson() || $request->ajax()
+            ? response()->json(['success' => true, 'message' => $message])
+            : back()->with('success', $message);
     }
 
     public function bulkAction(Request $request)
@@ -151,10 +202,15 @@ class UserController extends Controller
 
         if ($action === 'delete') {
             $users = User::whereIn('id', $userIds)->get();
-            /** @var User $user */
+
+            // All or nothing: one protected account stops the whole batch.
             foreach ($users as $user) {
-                $user->delete();
+                if ($problem = $this->access->deletionProblem($user, Auth::user())) {
+                    return redirect()->route('users.index')->with('error', $problem);
+                }
             }
+
+            DB::transaction(fn () => $users->each(fn (User $user) => $this->access->delete($user)));
 
             return redirect()->route('users.index')->with('success', __('messages.selected_users_deleted'));
         }
@@ -174,6 +230,10 @@ class UserController extends Controller
         // Security check: Cannot impersonate another Super Admin
         if ($user->hasRole('super admin')) {
             return redirect()->back()->with('error', __('messages.cannot_impersonate_admin'));
+        }
+
+        if ($user->isDeactivated()) {
+            return redirect()->back()->with('error', __('access.cannot_impersonate_deactivated'));
         }
 
         // Save original admin ID in session

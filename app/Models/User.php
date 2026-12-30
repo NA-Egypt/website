@@ -50,8 +50,18 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'last_login_at' => 'datetime',
+            'deactivated_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    /**
+     * Empty means active. A missing column also means active, so nobody is
+     * locked out while a deploy has not run its migration yet.
+     */
+    public function isDeactivated(): bool
+    {
+        return $this->getAttribute('deactivated_at') !== null;
     }
 
     public function group()

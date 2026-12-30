@@ -33,6 +33,8 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Sanctum\PersonalAccessToken;
+use Laravel\Sanctum\Sanctum;
 use Livewire\Livewire;
 use Mcamara\LaravelLocalization\Traits\LoadsTranslatedCachedRoutes;
 
@@ -70,6 +72,10 @@ class AppServiceProvider extends ServiceProvider
         CustomForm::observe(GenericObserver::class);
         InventoryItem::observe(GenericObserver::class);
         ServiceBodyAgenda::observe(GenericObserver::class);
+
+        // A deactivated account's app tokens stop working at once.
+        Sanctum::authenticateAccessTokensUsing(fn (PersonalAccessToken $token, bool $isValid): bool => $isValid
+            && ! ($token->tokenable instanceof User && $token->tokenable->isDeactivated()));
 
         // Define the 'is-super-admin' gate
         Gate::define('is-super-admin', function (User $user) {

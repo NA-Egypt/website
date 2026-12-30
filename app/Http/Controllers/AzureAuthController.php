@@ -74,6 +74,14 @@ class AzureAuthController extends Controller
             ['name' => $name]
         );
 
+        if ($user->isDeactivated()) {
+            if (session()->pull('mobile_auth_redirect')) {
+                return redirect('naegypt://auth-callback?error=account_deactivated');
+            }
+
+            return redirect()->route('frontend.home')->with('account_notice', __('access.account_deactivated'));
+        }
+
         Auth::login($user);
 
         $user->update(['last_login_at' => now()]);

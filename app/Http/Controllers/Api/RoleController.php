@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\RoleResource;
+use App\Services\UserAccess;
+use App\Support\RoleCatalog;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
@@ -61,6 +63,10 @@ class RoleController extends Controller implements HasMiddleware
             'guard_name' => 'nullable|string|max:255',
         ]);
 
+        if (RoleCatalog::isProtected($role->name) && ($validated['name'] ?? $role->name) !== $role->name) {
+            return $this->refuse(__('messages.system_role_cannot_be_renamed'));
+        }
+
         $role->update($validated);
 
         return new RoleResource($role);
@@ -69,10 +75,19 @@ class RoleController extends Controller implements HasMiddleware
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Role $role)
+    public function destroy(Role $role, UserAccess $access)
     {
+        if ($problem = $access->roleDeletionProblem($role)) {
+            return $this->refuse($problem);
+        }
+
         $role->delete();
 
         return response()->noContent();
+    }
+
+    private function refuse(string $problem)
+    {
+        return response()->json(['message' => $problem, 'code' => 'protected_role', 'errors' => null], 422);
     }
 }

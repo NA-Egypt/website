@@ -4,11 +4,13 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\PermissionResource;
-use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 use Spatie\Permission\Models\Permission;
 
+/**
+ * Read-only: permission names are keys in the code.
+ */
 class PermissionController extends Controller implements HasMiddleware
 {
     public static function middleware(): array
@@ -27,23 +29,6 @@ class PermissionController extends Controller implements HasMiddleware
     }
 
     /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'guard_name' => 'nullable|string|max:255',
-        ]);
-
-        $validated['guard_name'] = $validated['guard_name'] ?? 'web';
-
-        $item = Permission::create($validated);
-
-        return (new PermissionResource($item))->response()->setStatusCode(201);
-    }
-
-    /**
      * Display the specified resource.
      */
     public function show(Permission $permission)
@@ -51,28 +36,18 @@ class PermissionController extends Controller implements HasMiddleware
         return new PermissionResource($permission);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, Permission $permission)
+    public function store(): never
     {
-        $validated = $request->validate([
-            'name' => 'sometimes|required|string|max:255',
-            'guard_name' => 'nullable|string|max:255',
-        ]);
-
-        $permission->update($validated);
-
-        return new PermissionResource($permission);
+        abort(403);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Permission $permission)
+    public function update(): never
     {
-        $permission->delete();
+        abort(403);
+    }
 
-        return response()->noContent();
+    public function destroy(): never
+    {
+        abort(403);
     }
 }

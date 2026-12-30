@@ -190,6 +190,11 @@
     <x-frontend.nav-bar />
       <div class="container-fluid px-3 px-md-5" style="max-width: 1280px; display: block !important; flex-direction: unset !important; margin: 0 auto;">
         <main id="main-content" class="mt-4 w-100" style="min-height: 100vh;" tabindex="-1">
+          @if (session('account_notice'))
+            <div class="container pt-4">
+              <div class="alert alert-warning fw-semibold mb-0" role="alert">{{ session('account_notice') }}</div>
+            </div>
+          @endif
           {{$slot}}
         </main>
       </div>

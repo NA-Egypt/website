@@ -2,6 +2,7 @@
 
 use App\Exceptions\UserFacingException;
 use App\Http\Middleware\Authenticate;
+use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\MarkGuestPages;
 use App\Http\Middleware\RoleRedirect;
 use App\Http\Middleware\SecurityHeaders;
@@ -39,6 +40,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             SecurityHeaders::class,
             MarkGuestPages::class,
+            EnsureUserIsActive::class,
         ]);
 
         $middleware->api(append: [

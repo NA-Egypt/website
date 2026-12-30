@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\UserRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
+use App\Services\UserAccess;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 
@@ -69,9 +71,13 @@ class UserController extends Controller implements HasMiddleware
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(User $user)
+    public function destroy(Request $request, User $user, UserAccess $access)
     {
-        $user->delete();
+        if ($problem = $access->deletionProblem($user, $request->user())) {
+            return response()->json(['message' => $problem, 'code' => 'user_not_deletable', 'errors' => null], 422);
+        }
+
+        $access->delete($user);
 
         return response()->json(null, 204);
     }

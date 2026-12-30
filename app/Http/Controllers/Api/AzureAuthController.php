@@ -56,6 +56,14 @@ class AzureAuthController extends Controller
             ]
         );
 
+        if ($user->isDeactivated()) {
+            return response()->json([
+                'message' => __('access.account_deactivated'),
+                'code' => 'account_deactivated',
+                'errors' => null,
+            ], 403);
+        }
+
         $user->update(['last_login_at' => now()]);
 
         // Issue Sanctum token
