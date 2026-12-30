@@ -3760,4 +3760,21 @@ return [
             'user' => 'User',
         ],
     ],
+
+    // Filling in a public form (/f/...)
+    'public_form' => [
+        'required' => 'Please answer this question.',
+        'choose' => 'Please choose an answer.',
+        'other' => 'Please write your choice under “Other”.',
+        'email' => 'Enter a valid email address, such as name@example.com.',
+        'number' => 'Enter a number.',
+        'date' => 'Choose a valid date.',
+        'summary' => 'Check these questions before sending:',
+        'section' => 'Section :number of :total',
+        'required_note' => 'Questions marked * are required.',
+        'sending' => 'Sending…',
+        'draft_restored' => 'We brought back the answers you wrote earlier.',
+        'draft_clear' => 'Start again',
+        'remove_row' => 'Remove this row',
+    ],
 ];

@@ -9,7 +9,10 @@ use App\Models\Group;
 use App\Models\Neighborhood;
 use App\Models\ServiceBody;
 use App\Models\ServiceCommittee;
+use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
@@ -84,25 +87,29 @@ class PublicFormController extends Controller
         // Build validation rules dynamically
         $rules = [];
         $messages = [];
+        $attributes = [];
         foreach ($form->fields as $field) {
             if (in_array($field->type, ['section_header', 'static_text'])) {
                 continue;
             }
             $fieldName = 'field_'.$field->id;
+            // Messages name the question, never "field_12".
+            $attributes[$fieldName] = $attributes[$fieldName.'_answer'] = $attributes[$fieldName.'_other'] = $field->label;
+            $requiredMessage = __($field->hasChoices() ? 'messages.public_form.choose' : 'messages.public_form.required');
 
             if ($field->type === 'yes_no_textbox') {
                 $hasAnswerDirect = $request->has($fieldName);
                 $answerFieldKey = $hasAnswerDirect ? $fieldName : ($fieldName.'_answer');
                 if ($field->required) {
                     $rules[$answerFieldKey] = 'required|in:yes,no';
-                    $messages[$answerFieldKey.'.required'] = "The field '{$field->label}' is required.";
+                    $messages[$answerFieldKey.'.required'] = $requiredMessage;
                 } else {
                     $rules[$answerFieldKey] = 'nullable|in:yes,no';
                 }
             } elseif ($field->type === 'table') {
                 if ($field->required) {
                     $rules[$fieldName] = 'required|array|min:1';
-                    $messages[$fieldName.'.required'] = "The field '{$field->label}' is required.";
+                    $messages[$fieldName.'.required'] = $requiredMessage;
                 } else {
                     $rules[$fieldName] = 'nullable|array';
                 }
@@ -123,17 +130,20 @@ class PublicFormController extends Controller
                 }
 
                 $rules[$fieldName] = implode('|', $rule);
-                $messages[$fieldName.'.required'] = "The field '{$field->label}' is required.";
+                $messages[$fieldName.'.required'] = $requiredMessage;
+                $messages[$fieldName.'.email'] = __('messages.public_form.email');
+                $messages[$fieldName.'.numeric'] = __('messages.public_form.number');
+                $messages[$fieldName.'.date'] = __('messages.public_form.date');
 
                 // If "Other" is chosen for dynamic or select field, validate other text input if field is required
                 if ($field->required && $request->input($fieldName) === '__other__') {
                     $rules[$fieldName.'_other'] = 'required|string|max:255';
-                    $messages[$fieldName.'_other.required'] = "Please specify a value for '{$field->label}'.";
+                    $messages[$fieldName.'_other.required'] = __('messages.public_form.other');
                 }
             }
         }
 
-        $validated = $request->validate($rules, $messages);
+        $validated = $request->validate($rules, $messages, $attributes);
 
         // Map request inputs back to field IDs
         $submissionData = [];
@@ -186,11 +196,26 @@ class PublicFormController extends Controller
             }
         }
 
-        $submission = CustomFormSubmission::create([
-            'custom_form_id' => $form->id,
-            'user_id' => auth()->id(),
-            'data' => $submissionData,
-        ]);
+        // The same page sending the same answers again (a second tap, a refresh) is one response.
+        // Changed answers are a new one: people go back to register the next person.
+        $sentKey = $this->sentKey($request, $form, $submissionData);
+        if ($sentKey !== null && ! Cache::add($sentKey, true, now()->addDay())) {
+            return $this->toThanks($request, $form);
+        }
+
+        try {
+            $submission = CustomFormSubmission::create([
+                'custom_form_id' => $form->id,
+                'user_id' => auth()->id(),
+                'data' => $submissionData,
+            ]);
+        } catch (\Throwable $e) {
+            if ($sentKey !== null) {
+                Cache::forget($sentKey);
+            }
+
+            throw $e;
+        }
 
         // Fetch only the referenced entity records for email / display
         $entities = [];
@@ -264,6 +289,48 @@ class PublicFormController extends Controller
             }
         }
 
-        return view('forms.thankyou', compact('form'));
+        return $this->toThanks($request, $form);
+    }
+
+    /**
+     * Shown after sending. A page of its own, so refreshing it sends nothing.
+     */
+    public function thanks(Request $request, $slug)
+    {
+        $form = CustomForm::where('slug', $slug)->firstOrFail();
+        $sentAt = $request->session()->get('forms_sent.'.$form->id);
+
+        if ($sentAt === null) {
+            return redirect()->route('forms.show.public', $slug);
+        }
+
+        return response()
+            ->view('forms.thankyou', ['form' => $form, 'sentAt' => Carbon::createFromTimestamp($sentAt, config('app.timezone'))])
+            ->header('Cache-Control', 'no-store');
+    }
+
+    /**
+     * A valid session token for a form that stayed open longer than the session.
+     */
+    public function token(): JsonResponse
+    {
+        return response()->json(['token' => csrf_token()])->header('Cache-Control', 'no-store');
+    }
+
+    private function toThanks(Request $request, CustomForm $form)
+    {
+        $request->session()->put('forms_sent.'.$form->id, now()->timestamp);
+
+        return redirect()->route('forms.thanks.public', $form->slug);
+    }
+
+    /** Null for pages without a token, such as those opened before this was added. */
+    private function sentKey(Request $request, CustomForm $form, array $answers): ?string
+    {
+        $token = $request->input('submission_token');
+
+        return is_string($token) && $token !== ''
+            ? 'form-sent:'.$form->id.':'.hash('sha256', $token.json_encode($answers))
+            : null;
     }
 }

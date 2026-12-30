@@ -172,8 +172,8 @@ class CustomFormFeaturesTest extends TestCase
         ];
 
         $postResponse = $this->post(route('forms.submit.public', $form->slug), $submitData);
-        $postResponse->assertStatus(200);
-        $postResponse->assertSee($form->title);
+        $postResponse->assertRedirect(route('forms.thanks.public', $form->slug));
+        $this->get(route('forms.thanks.public', $form->slug))->assertOk()->assertSee($form->title);
 
         // 3. Verify submission data in database
         $this->assertEquals(1, $form->submissions()->count());
@@ -295,7 +295,7 @@ class CustomFormFeaturesTest extends TestCase
         $submitResponse = $this->post(route('forms.submit.public', $form->slug), [
             'field_'.$field->id => 'Secretary',
         ]);
-        $submitResponse->assertStatus(200);
+        $submitResponse->assertRedirect(route('forms.thanks.public', $form->slug));
 
         $this->assertDatabaseHas('custom_form_submissions', [
             'custom_form_id' => $form->id,
@@ -505,7 +505,7 @@ class CustomFormFeaturesTest extends TestCase
             'field_'.$field->id => 'Ahmed Ali',
         ]);
 
-        $response->assertStatus(200);
+        $response->assertRedirect(route('forms.thanks.public', $form->slug));
         $this->assertDatabaseHas('custom_form_submissions', [
             'custom_form_id' => $form->id,
         ]);
@@ -699,9 +699,10 @@ class CustomFormFeaturesTest extends TestCase
             'field_'.$field->id => 'I suggest creating an online archive of convention speakers.',
         ]);
 
-        $submitResponse->assertStatus(200);
-        $submitResponse->assertSee('Public Suggestions Form');
-        $submitResponse->assertSee(__('messages.submit_another_suggestion') ?? 'Submit Another Suggestion');
+        $submitResponse->assertRedirect(route('forms.thanks.public', $form->slug));
+        $thanks = $this->get(route('forms.thanks.public', $form->slug))->assertOk();
+        $thanks->assertSee('Public Suggestions Form');
+        $thanks->assertSee(__('messages.submit_another_suggestion') ?? 'Submit Another Suggestion');
 
         $this->assertDatabaseHas('custom_form_submissions', [
             'custom_form_id' => $form->id,

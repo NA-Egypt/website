@@ -758,6 +758,8 @@ Route::group(
         // Public Custom Forms
         Route::get('/f/{slug}', [PublicFormController::class, 'show'])->name('forms.show.public');
         Route::post('/f/{slug}', [PublicFormController::class, 'submit'])->name('forms.submit.public');
+        Route::get('/f/{slug}/thanks', [PublicFormController::class, 'thanks'])->name('forms.thanks.public');
+        Route::get('/f/{slug}/token', [PublicFormController::class, 'token'])->name('forms.token.public');
 
         // Pre-release APK Download Link Request
         Route::post('/apk/request-link', [ApkDownloadController::class, 'requestLink'])

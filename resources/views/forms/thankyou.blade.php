@@ -139,7 +139,7 @@
                 </div>
                 <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 text-muted small">
                     <div>
-                        <i class="bi bi-clock me-1"></i> {{ now()->format('Y-m-d H:i') }}
+                        <i class="bi bi-clock me-1"></i> {{ $sentAt->format('Y-m-d H:i') }}
                     </div>
                     <div>
                         @if ($form->type === 'survey')
@@ -189,4 +189,8 @@
             </div>
         </div>
     </div>
+    {{-- Sent, so the copy kept in this tab is no longer needed. --}}
+    <script>
+        try { sessionStorage.removeItem(@json('form-draft:'.$form->slug)); } catch (e) {}
+    </script>
 </x-frontend.layout>
