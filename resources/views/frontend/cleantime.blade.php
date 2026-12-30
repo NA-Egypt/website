@@ -33,7 +33,7 @@
               <span>{{ __('messages.just_for_today') }} • {{ __('messages.miracle_quote_humble') }}</span>
             </div>
             <h1 class="display-6 fw-black text-dark mb-3 lh-sm">
-              {{ __('messages.clean_time_title') }} (حاسبة وقت التعافي)
+              {{ __('messages.clean_time_title') }}
             </h1>
             <p class="lead text-secondary mb-3 lh-base fs-6">
               {{ __('messages.clean_time_subtitle') }}
