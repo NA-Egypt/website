@@ -157,14 +157,14 @@ class ReportsWorkgroupsAccessTest extends TestCase
         'committee-reports.store' => [
             'no committee' => self::RSC,
             'committee | own' => self::SIGNED_IN,
-            'committee | own, approve' => self::SIGNED_IN,
+            'committee | own, approve' => self::RSC,
             'workgroup | own' => self::SIGNED_IN,
         ],
         'api.v1.committee-reports.store' => [
             'no committee' => self::RSC,
             'committee | own' => self::SIGNED_IN,
             'committee | other' => self::RSC,
-            'committee | own, approve' => self::SIGNED_IN,
+            'committee | own, approve' => self::RSC,
             'workgroup | own' => self::SIGNED_IN,
         ],
         'committee-reports.edit' => [
@@ -183,7 +183,7 @@ class ReportsWorkgroupsAccessTest extends TestCase
             'committee | own, submitted' => self::RSC,
             'committee | child, draft' => self::RSC,
             'committee | other, draft' => self::RSC,
-            'committee | own, approve' => self::SIGNED_IN,
+            'committee | own, approve' => self::RSC,
             'workgroup | own, draft' => self::SIGNED_IN,
         ],
         'api.v1.committee-reports.update' => [
@@ -193,7 +193,7 @@ class ReportsWorkgroupsAccessTest extends TestCase
             'committee | own, submitted' => self::RSC,
             'committee | child, draft' => self::RSC,
             'committee | other, draft' => self::RSC,
-            'committee | own, approve' => self::SIGNED_IN,
+            'committee | own, approve' => self::RSC,
             'workgroup | own, draft' => self::SIGNED_IN,
         ],
         'committee-reports.destroy' => [
@@ -609,6 +609,10 @@ class ReportsWorkgroupsAccessTest extends TestCase
         if ($status === 401 || (! $user && $response->isRedirect() && ! $response->isRedirect(route('committee-reports.index')))) {
             return 'sign in';
         }
+        // Approving without the right to is refused as a status that cannot be chosen.
+        if ($state === 'approve' && ($status === 422 ? array_keys($response->json('errors')) : session('errors')?->keys()) === ['status']) {
+            return 'no';
+        }
         if ($status >= 400 || session('errors')) {
             return "unexpected: $status ".json_encode(session('errors')?->all());
         }
@@ -733,37 +737,5 @@ class ReportsWorkgroupsAccessTest extends TestCase
         }
 
         $this->assertSame(static::MENU, $actual);
-    }
-
-    /** The forms offer only the committee's own workgroups, but the server accepts any report. */
-    public function test_a_committee_can_put_another_committees_report_inside_its_own(): void
-    {
-        $committee = $this->committees($user = User::findOrFail($this->people['Committees']), 'committee');
-        $report = $this->report($committee['other'], 'submitted');
-
-        $this->actingAs($user)->post(route('committee-reports.store'), [
-            'meeting_date' => now()->toDateString(), 'meeting_day_description' => self::MARK, 'sections' => [['content' => 'x']], 'status' => 'draft',
-            'embedded_workgroup_report_ids' => [$report->id],
-        ])->assertSessionHasNoErrors();
-
-        $this->assertSame('embedded', $report->fresh()->status);
-    }
-
-    /** The app's public list of workgroups carries more than the public page shows. */
-    public function test_what_the_public_list_of_workgroups_says_about_its_account(): void
-    {
-        $committees = $this->committees(User::findOrFail($this->people['Workgroups']), 'workgroup');
-
-        $workgroup = $this->getJson(route('api.v1.workgroups.show', $committees['own']->id))->assertOk()->json('data');
-
-        // Name, email, last sign-in and roles, without signing in.
-        $this->assertSame($committees['own']->email, $workgroup['user']['email']);
-        $this->assertSame('Workgroups', $workgroup['user']['roles'][0]['name']);
-        foreach (['name', 'last_login_at'] as $field) {
-            $this->assertArrayHasKey($field, $workgroup['user']);
-        }
-        foreach (['password', 'remember_token'] as $secret) {
-            $this->assertArrayNotHasKey($secret, $workgroup['user']);
-        }
     }
 }
