@@ -1,12 +1,12 @@
 {{-- One permission in the guide. holder_* are set by PermissionController::index(). --}}
-@php use App\Models\Permission; use App\Support\RoleCatalog; @endphp
+@php use App\Models\Permission; use App\Services\AccessRules; use App\Support\RoleCatalog; @endphp
 <details class="guide-item" data-search="{{ mb_strtolower("{$permission->display_name} {$permission->name} {$permission->description}") }}">
     <summary>
         <span class="guide-name">
             <span class="fw-semibold">{{ $permission->display_name }}</span>
-            @if (in_array($permission->name, Permission::NO_EFFECT, true))
+            @if (in_array($permission->name, AccessRules::usesPermissions('helpline') ? Permission::NOT_OFFERED : Permission::NO_EFFECT, true))
                 <span class="access-badge">{{ __('access_pages.no_effect') }}</span>
-            @elseif (in_array($permission->name, \App\Services\AccessRules::notInEffectYet(), true))
+            @elseif (in_array($permission->name, AccessRules::notInEffectYet(), true))
                 <span class="access-badge">{{ __('access_pages.not_in_effect_yet') }}</span>
             @elseif (in_array($permission->name, Permission::HELPLINE_API_ONLY, true))
                 <span class="access-badge">{{ __('access_pages.helpline_api_only') }}</span>

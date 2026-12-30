@@ -203,6 +203,7 @@ class LiteratureStoreAccessTest extends TestCase
         }
         // The live grants the new permissions will get.
         (require database_path('migrations/2026_12_31_110000_add_literature_permissions.php'))->up();
+        (require database_path('migrations/2026_12_31_120000_add_helpline_permission.php'))->up(); // The side menu asks about it.
         $stranger = User::factory()->create()->id;
 
         $item = InventoryItem::create([

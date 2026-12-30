@@ -18,46 +18,61 @@ use Illuminate\Support\Facades\Log;
 final class AccessRules
 {
     /**
-     * "roles" and "or" are the old check: one of these role names, or already
-     * this permission. "permission" is the new one. "needs" is asked both ways.
+     * "roles", "or" and "addresses" are the old check: one of these role names,
+     * one of these permissions, or an account with one of these addresses. "permission" is the new one. "needs" is asked both ways.
      */
     public const RULES = [
         'see the ledger' => [
             'area' => 'literature', 'permission' => 'view lit ledger',
-            'roles' => ['Lit User', 'Store Manager', 'rsc'], 'or' => 'view lit ledger',
+            'roles' => ['Lit User', 'Store Manager', 'rsc'], 'or' => ['view lit ledger'],
         ],
         'see slips' => [
             'area' => 'literature', 'permission' => 'view inventory slips',
-            'roles' => ['Lit User', 'Store Manager', 'rsc'], 'or' => 'view inventory slips',
+            'roles' => ['Lit User', 'Store Manager', 'rsc'], 'or' => ['view inventory slips'],
         ],
         'confirm slips' => [
             'area' => 'literature', 'permission' => 'acknowledge inventory slips',
-            'roles' => ['Lit User'], 'or' => 'acknowledge inventory slips',
+            'roles' => ['Lit User'], 'or' => ['acknowledge inventory slips'],
         ],
         // The store pages themselves already ask for "manage store".
         'change prices in the store list' => [
             'area' => 'literature', 'permission' => 'view lit inventory', 'needs' => 'manage store',
-            'roles' => ['Lit User', 'Committees'], 'or' => 'view lit inventory',
+            'roles' => ['Lit User', 'Committees'], 'or' => ['view lit inventory'],
         ],
         'reconcile literature' => [
             'area' => 'literature', 'permission' => 'reconcile literature',
-            'roles' => ['Lit User', 'Committees'], 'or' => 'view lit inventory',
+            'roles' => ['Lit User', 'Committees'], 'or' => ['view lit inventory'],
         ],
         'manage committee orders' => [
             'area' => 'literature', 'permission' => 'manage committee literature',
-            'roles' => ['Lit User'], 'or' => null,
+            'roles' => ['Lit User'], 'or' => [],
         ],
         'fulfil service body requests' => [
             'area' => 'literature', 'permission' => 'fulfil literature requests',
-            'roles' => ['Lit User', 'Store Manager'], 'or' => null,
+            'roles' => ['Lit User', 'Store Manager'], 'or' => [],
         ],
         'send service body requests' => [
             'area' => 'literature', 'permission' => 'send literature requests',
-            'roles' => ['Treasurer', 'ServiceBody'], 'or' => null,
+            'roles' => ['Treasurer', 'ServiceBody'], 'or' => [],
         ],
         'see own group requests' => [
             'area' => 'literature', 'permission' => 'view group literature requests',
-            'roles' => ['gsr'], 'or' => null,
+            'roles' => ['gsr'], 'or' => [],
+        ],
+        'use the helpline' => [
+            'area' => 'helpline', 'permission' => 'manage helpline',
+            'roles' => ['Phoneline'], 'or' => ['manage helpline'],
+            'addresses' => ['phone@naegypt.org', 'pr@naegypt.org'],
+        ],
+        // The old check here also names "manage helpline", which did not exist
+        // on the live site. It is left out so that adding it opens nothing.
+        'list helpline calls in the app' => [
+            'area' => 'helpline', 'permission' => 'manage helpline',
+            'roles' => ['Phoneline'], 'or' => ['Phoneline', 'super admin'],
+        ],
+        'see API analytics' => [
+            'area' => 'analytics', 'permission' => 'view api analytics',
+            'roles' => [], 'or' => [],
         ],
     ];
 
@@ -68,6 +83,7 @@ final class AccessRules
         'fulfil literature requests' => 'literature',
         'send literature requests' => 'literature',
         'view group literature requests' => 'literature',
+        'view api analytics' => 'analytics',
     ];
 
     public static function allows(User $user, string $rule): bool
@@ -95,10 +111,12 @@ final class AccessRules
 
     public static function byRole(User $user, string $rule): bool
     {
-        ['roles' => $roles, 'or' => $permission] = self::RULES[$rule];
+        ['roles' => $roles, 'or' => $permissions] = self::RULES[$rule];
 
         return self::meetsNeeds($user, $rule)
-            && ($user->hasRole([RoleCatalog::SUPER_ADMIN, ...$roles]) || ($permission !== null && $user->can($permission)));
+            && ($user->hasRole([RoleCatalog::SUPER_ADMIN, ...$roles])
+                || $user->canAny($permissions)
+                || in_array($user->email, self::RULES[$rule]['addresses'] ?? [], true));
     }
 
     public static function byPermission(User $user, string $rule): bool

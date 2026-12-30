@@ -266,7 +266,7 @@
         $hasLitOrStore = $isGsr || $canStore || $canLitView || $canReconcile || $canSlips || $canLedger || $canTreasurer || $canLitRequests || $canCommitteeLit || $canArchiveLit;
 
         // Services & Tools Conditions
-        $canHelpline = $currentUser && ($currentUser->can('manage helpline') || $isSuperAdmin || $currentUser->hasRole('Phoneline') || in_array($currentUser->email, ['phone@naegypt.org', 'pr@naegypt.org']));
+        $canHelpline = $currentUser && \App\Services\AccessRules::allows($currentUser, 'use the helpline');
         $canWhatsApp = $currentUser && ($currentUser->can('view whatsapp chats') || $currentUser->can('manage whatsapp') || $isSuperAdmin || $currentUser->hasRole('Phoneline') || in_array($currentUser->email, ['phone@naegypt.org', 'pr@naegypt.org']));
         $canForms = $currentUser && $currentUser->can('manage own forms');
         $canChangeRequests = $currentUser && ($isCommittees || $isServiceBody || $isSuperAdmin);

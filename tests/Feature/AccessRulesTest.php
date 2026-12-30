@@ -163,6 +163,30 @@ class AccessRulesTest extends TestCase
         $this->assertSame($before, $grants());
     }
 
+    public function test_the_helpline_migration_only_adds_and_can_be_undone(): void
+    {
+        $migration = require database_path('migrations/2026_12_31_120000_add_helpline_permission.php');
+        $migration->down();
+        $accounts = fn () => array_map(fn (string $email) => User::firstWhere('email', $email) ?? User::factory()->create(['email' => $email]), ['phone@naegypt.org', 'pr@naegypt.org']);
+        [$phone, $pr] = $accounts();
+        $phone->syncRoles([Role::findOrCreate('Phoneline', 'web')]);
+        $pr->syncRoles([Role::findOrCreate('Committees', 'web')]);
+        $kept = Permission::findOrCreate('view lit ledger', 'web');
+        $pr->syncPermissions([$kept]);
+        $other = $this->person('gsr');
+
+        $migration->up();
+        $migration->up();
+        $has = fn (User $user) => $user->fresh()->getDirectPermissions()->pluck('name')->sort()->values()->all();
+        $this->assertSame([], $has($phone), 'The role already covers this account.');
+        $this->assertSame(['manage helpline', 'view lit ledger'], $has($pr));
+        $this->assertTrue($phone->fresh()->can('manage helpline'));
+        $this->assertFalse($other->fresh()->can('manage helpline'));
+
+        $migration->down();
+        $this->assertSame(['view lit ledger'], $has($pr));
+    }
+
     public function test_the_report_lists_who_would_gain_or_lose(): void
     {
         $this->person('Lit User');
@@ -205,7 +229,7 @@ class AccessRulesTest extends TestCase
         $this->assertStringNotContainsString($label, $form());
         $this->actingAs($admin)->get(route('permissions.index'))->assertSee($label)->assertSee(__('access_pages.not_in_effect_yet'));
 
-        config(['access.by_permission' => ['literature']]);
+        config(['access.by_permission' => ['literature', 'helpline', 'analytics']]);
         $this->assertStringContainsString($label, $form());
         $this->actingAs($admin)->get(route('permissions.index'))->assertDontSee(__('access_pages.not_in_effect_yet'));
     }

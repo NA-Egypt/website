@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Exceptions\UserFacingException;
 use App\Models\HelplineCall;
 use App\Models\HelplineVolunteer;
+use App\Services\AccessRules;
 use App\Services\HelplineReportService;
 use App\Services\MpdfService;
 use Carbon\Carbon;
@@ -31,10 +32,7 @@ class HelplineDashboardController extends Controller
             abort(401);
         }
 
-        $isAuthorized = $user->can('manage helpline')
-            || $user->hasRole('super admin')
-            || $user->hasRole('Phoneline')
-            || in_array($user->email, ['phone@naegypt.org', 'pr@naegypt.org']);
+        $isAuthorized = AccessRules::allows($user, 'use the helpline');
 
         if (! $isAuthorized) {
             abort(403, 'غير مصرح لك بالوصول إلى إدارة خطوط المساعدة.');

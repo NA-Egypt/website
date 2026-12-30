@@ -362,8 +362,10 @@ Route::group(
                 Route::get('/subscribers-export', [SubscriberController::class, 'export'])->name('subscribers.export');
 
                 // API & Mobile App Analytics:
-                Route::get('/admin/api-usage', [ApiUsageAnalyticsController::class, 'index'])->name('admin.api_usage.index');
-                Route::get('/admin/api-usage/export', [ApiUsageAnalyticsController::class, 'exportCsv'])->name('admin.api_usage.export');
+                Route::withoutMiddleware('role:super admin')->middleware('access:see API analytics')->group(function () {
+                    Route::get('/admin/api-usage', [ApiUsageAnalyticsController::class, 'index'])->name('admin.api_usage.index');
+                    Route::get('/admin/api-usage/export', [ApiUsageAnalyticsController::class, 'exportCsv'])->name('admin.api_usage.export');
+                });
 
                 // APK Download Requests:
                 Route::get('/admin/apk-requests', [ApkRequestController::class, 'index'])->name('admin.apk_requests.index');

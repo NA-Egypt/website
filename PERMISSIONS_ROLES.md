@@ -97,7 +97,7 @@ Permission checks are enforced in both the web and REST API controllers:
 Access is being moved from role names to permissions one area at a time (`App\Services\AccessRules`). While an area is not listed in `ACCESS_BY_PERMISSION` (`.env`), the role names decide. The permission is only compared, and any difference is written to `storage/logs/access-*.log` (user id, rule, and what the permission says).
 
 - `php artisan access:compare` checks everyone against every rule and shows who would gain or lose access. It changes nothing.
-- To switch literature over: set `ACCESS_BY_PERMISSION=literature` and run `scripts/deploy.sh`. To go back, empty it and run the script again.
+- To switch an area over: list it, for example `ACCESS_BY_PERMISSION=literature,helpline`, and run `scripts/deploy.sh`. To go back, take it out and run the script again. The areas are `literature`, `helpline` and `analytics`.
 
 | New permission | Given to (besides super admin) |
 |---|---|
@@ -106,5 +106,9 @@ Access is being moved from role names to permissions one area at a time (`App\Se
 | `fulfil literature requests` | Lit User, Store Manager |
 | `send literature requests` | Treasurer, ServiceBody |
 | `view group literature requests` | gsr |
+| `manage helpline` | Phoneline, and the pr@ account directly |
+| `view api analytics` | nobody else yet |
 
 `manage`, `edit` and `approve literature requests` still have no effect: the roles that hold them do not match who can do these things.
+
+`manage helpline` opens the helpline pages as soon as it exists. The list of calls in the app keeps going by the Phoneline role until `helpline` is switched over; from then on the permission opens it too, which the pr@ account gains. The old `Phoneline` and `super admin` permissions stop opening that list at the same moment.

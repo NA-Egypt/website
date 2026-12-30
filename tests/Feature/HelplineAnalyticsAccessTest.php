@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Laravel\Sanctum\Sanctum;
 use Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter;
@@ -32,15 +33,15 @@ class HelplineAnalyticsAccessTest extends TestCase
     use RefreshDatabase;
 
     /** Two addresses the helpline pages let in by name, tested here without any role. */
-    private const PHONE = 'phone@naegypt.org';
+    protected const PHONE = 'phone@naegypt.org';
 
-    private const PR = 'pr@naegypt.org';
+    protected const PR = 'pr@naegypt.org';
 
-    private const HELPLINE = ['super admin', 'Phoneline', self::PHONE, self::PR];
+    protected const HELPLINE = ['super admin', 'Phoneline', self::PHONE, self::PR];
 
-    private const ANYONE = 'anyone, signed in or not';
+    protected const ANYONE = 'anyone, signed in or not';
 
-    private const CAN = [
+    protected const CAN = [
         'helpline.index' => self::HELPLINE,
         'helpline.data' => self::HELPLINE,
         'helpline.export.excel' => self::HELPLINE,
@@ -65,16 +66,17 @@ class HelplineAnalyticsAccessTest extends TestCase
     ];
 
     /** What one permission opens by itself, for someone with no role. */
-    private const PERMISSION_OPENS = [
-        // Not on the live site yet, so nobody can be given it there.
-        'manage helpline' => 'every helpline page and the list in the app',
+    protected const PERMISSION_OPENS = [
+        // Did not exist on the live site. It must not open the list in the app
+        // until the helpline is switched over.
+        'manage helpline' => 'every helpline page',
         'Phoneline' => ['api.v1.helpline-calls.index'],
         'super admin' => ['api.v1.helpline-calls.index'],
         'view api analytics' => [],
     ];
 
     /** @var array<string, int> */
-    private array $people = [];
+    protected array $people = [];
 
     private int $call;
 
@@ -100,6 +102,8 @@ class HelplineAnalyticsAccessTest extends TestCase
             $this->people[$email] = (User::firstWhere('email', $email) ?? User::factory()->create(['email' => $email]))->syncRoles([])->id;
         }
 
+        (require database_path('migrations/2026_12_31_120000_add_helpline_permission.php'))->up();
+
         $this->volunteer = HelplineVolunteer::create(['name' => 'Volunteer', 'is_active' => true, 'sort_order' => 0])->id;
         $this->call = HelplineCall::create($this->newCall() + ['entry_time' => now()])->id;
         if (! ServiceCommittee::where('email', self::PHONE)->exists()) {
@@ -120,7 +124,7 @@ class HelplineAnalyticsAccessTest extends TestCase
     }
 
     /** "yes", "no" (refused), or "sign in". Anything else fails the test. */
-    private function attempt(?User $user, string $name): string
+    protected function attempt(?User $user, string $name): string
     {
         $route = Route::getRoutes()->getByName($name);
         $this->assertNotNull($route, $name);
@@ -155,13 +159,13 @@ class HelplineAnalyticsAccessTest extends TestCase
     /** @return array<string, array{string}> */
     public static function actions(): array
     {
-        return array_combine(array_keys(self::CAN), array_map(fn (string $action) => [$action], array_keys(self::CAN)));
+        return array_combine(array_keys(static::CAN), array_map(fn (string $action) => [$action], array_keys(static::CAN)));
     }
 
     #[DataProvider('actions')]
     public function test_who_can(string $action): void
     {
-        $can = self::CAN[$action];
+        $can = static::CAN[$action];
         $expected = ['guest' => $can === self::ANYONE ? 'yes' : 'sign in'];
         $actual = ['guest' => $this->attempt(null, $action)];
         foreach ($this->people as $person => $id) {
@@ -170,16 +174,23 @@ class HelplineAnalyticsAccessTest extends TestCase
         }
 
         $this->assertSame($expected, $actual);
+
+        // The one planned gain: the two addresses would also get the list in the app.
+        $planned = $action === 'api.v1.helpline-calls.index' ? [
+            ['user_id' => $this->people[self::PHONE], 'rule' => 'list helpline calls in the app', 'permission_says' => 'yes'],
+            ['user_id' => $this->people[self::PR], 'rule' => 'list helpline calls in the app', 'permission_says' => 'yes'],
+        ] : [];
+        $this->assertSame($planned, array_map(fn ($record) => $record->context, Log::channel('access')->getLogger()->getHandlers()[0]->getRecords()));
     }
 
     public function test_what_one_permission_opens(): void
     {
-        foreach (self::PERMISSION_OPENS as $permission => $opens) {
+        foreach (static::PERMISSION_OPENS as $permission => $opens) {
             $user = User::factory()->create();
             $user->givePermissionTo(Permission::findOrCreate($permission, 'web'));
             $expected = $actual = [];
-            foreach (self::CAN as $action => $can) {
-                $isOpened = is_array($opens) ? in_array($action, $opens, true) : str_contains($action, 'helpline');
+            foreach (static::CAN as $action => $can) {
+                $isOpened = is_array($opens) ? in_array($action, $opens, true) : (str_starts_with($action, 'helpline.') || ($opens === 'every helpline page and the list in the app' && str_contains($action, 'helpline')));
                 $expected[$action] = $isOpened || $can === self::ANYONE ? 'yes' : 'no';
                 $actual[$action] = $this->attempt($user, $action);
             }
@@ -197,7 +208,7 @@ class HelplineAnalyticsAccessTest extends TestCase
             }
         }
 
-        $this->assertEqualsCanonicalizing(array_values(array_unique($pages)), array_keys(self::CAN));
+        $this->assertEqualsCanonicalizing(array_values(array_unique($pages)), array_keys(static::CAN));
     }
 
     public function test_the_menu_links_each_person_sees(): void
@@ -215,15 +226,17 @@ class HelplineAnalyticsAccessTest extends TestCase
     }
 
     /**
-     * Access follows the address on the account, not the person or a role: a
-     * new address loses it, and any account given the address gets it.
+     * Any account given one of the addresses gets in, whoever it belongs to.
      */
     public function test_known_oddity_the_two_addresses_open_the_helpline_by_themselves(): void
     {
         $person = User::findOrFail($this->people[self::PR]);
         $this->assertSame('yes', $this->attempt($person, 'helpline.index'));
 
+        // Now also through the permission the account was given.
         $person->update(['email' => 'someone.else@example.test']);
+        $this->assertSame('yes', $this->attempt($person, 'helpline.index'));
+        $person->syncPermissions([]);
         $this->assertSame('no', $this->attempt($person, 'helpline.index'));
 
         $other = User::findOrFail($this->people[LiveRoles::NO_ROLE]);

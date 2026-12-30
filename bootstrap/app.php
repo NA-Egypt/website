@@ -1,6 +1,7 @@
 <?php
 
 use App\Exceptions\UserFacingException;
+use App\Http\Middleware\AllowedByRule;
 use App\Http\Middleware\Authenticate;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\MarkGuestPages;
@@ -61,6 +62,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => RoleMiddleware::class,
             'permission' => PermissionMiddleware::class,
             'role_or_permission' => RoleOrPermissionMiddleware::class,
+            'access' => AllowedByRule::class,
         ]);
 
     })

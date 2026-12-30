@@ -16,7 +16,7 @@ class Permission extends SpatiePermission
     public const NO_EFFECT = [
         'rsc', 'Committees', 'store', 'gsr', 'RCM', 'FAC', 'TR', 'Sec',
         'manage literature requests', 'approve literature requests', 'edit literature requests',
-        'view api analytics', 'approve sb agenda',
+        'approve sb agenda',
     ];
 
     /** Only checked by Api\HelplineCallApiController; the Helpline role covers it. */

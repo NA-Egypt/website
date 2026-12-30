@@ -20,7 +20,7 @@ class HelplineCallApiController extends Controller implements HasMiddleware
     public static function middleware(): array
     {
         return [
-            new Middleware('role_or_permission:super admin|Phoneline|manage helpline', only: ['index']),
+            new Middleware('access:list helpline calls in the app', only: ['index']),
         ];
     }
 
