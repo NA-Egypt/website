@@ -568,7 +568,7 @@ class CommitteeReportWorkflowTest extends TestCase
         // Previous month report: e.g. meeting on 2026-05-15.
         // It is visible on/after 2026-06-10.
         // Since now is 2026-06-21 (which is >= 10), it MUST be visible.
-        $previousMonthDate = now()->subMonth()->day(15)->format('Y-m-d');
+        $previousMonthDate = now()->subMonthNoOverflow()->day(15)->format('Y-m-d');
         $approvedReportPreviousMonth = CommitteeReport::create([
             'service_committee_id' => $committee->id,
             'meeting_date' => $previousMonthDate,

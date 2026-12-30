@@ -24,6 +24,21 @@ final class RoleCatalog
         'Phoneline',
     ];
 
+    /** Roles that only work inside one service body. */
+    public const NEEDS_SERVICE_BODY = ['ServiceBody', 'Treasurer'];
+
+    /** The role's name in the reader's language; custom roles keep their own. */
+    public static function label(string $name): string
+    {
+        return trans('roles')[$name]['label'] ?? $name;
+    }
+
+    /** One line on what the role allows, or an empty string. */
+    public static function description(string $name): string
+    {
+        return trans('roles')[$name]['description'] ?? '';
+    }
+
     public static function isProtected(string $name): bool
     {
         return in_array(strtolower($name), array_map('strtolower', self::PROTECTED), true);

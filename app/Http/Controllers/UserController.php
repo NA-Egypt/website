@@ -7,6 +7,7 @@ use App\Models\Permission;
 use App\Models\ServiceBody;
 use App\Models\User;
 use App\Services\UserAccess;
+use App\Support\RoleCatalog;
 use App\Traits\PaginatesDataTables;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -77,11 +78,7 @@ class UserController extends Controller
 
     public function create()
     {
-        $roles = Role::all();
-        $permissions = Permission::all();
-        $serviceBodies = ServiceBody::all();
-
-        return view('users.create', compact('roles', 'permissions', 'serviceBodies'));
+        return view('users.create', $this->formData(new User));
     }
 
     public function store(UserRequest $request)
@@ -105,11 +102,35 @@ class UserController extends Controller
 
     public function edit(User $user)
     {
-        $roles = Role::all();
-        $permissions = Permission::all();
-        $serviceBodies = ServiceBody::all();
+        return view('users.edit', $this->formData($user));
+    }
 
-        return view('users.edit', compact('user', 'roles', 'permissions', 'serviceBodies'));
+    /**
+     * What the shared add/edit form shows. After a refused save it shows what
+     * the admin had chosen, not what is stored.
+     *
+     * @return array<string, mixed>
+     */
+    private function formData(User $user): array
+    {
+        $refused = session()->hasOldInput();
+        $savedRoles = $user->roles->pluck('name')->all();
+        $savedPermissions = $user->permissions->pluck('name')->all();
+        $order = array_flip(RoleCatalog::PROTECTED);
+        [$offered, $notOffered] = Permission::all()->partition(fn (Permission $p) => ! in_array($p->name, Permission::NOT_OFFERED, true));
+
+        return [
+            'user' => $user,
+            'roles' => Role::with('permissions')->get()->sortBy(fn (Role $role) => $order[$role->name] ?? 99)->values(),
+            'groupedPermissions' => Permission::getGrouped($offered),
+            'serviceBodies' => ServiceBody::orderBy(app()->getLocale() === 'ar' ? 'ar_name' : 'en_name')->get(),
+            'savedRoles' => $savedRoles,
+            'savedPermissions' => $savedPermissions,
+            'chosenRoles' => $refused ? (array) old('roles', []) : $savedRoles,
+            'chosenPermissions' => $refused ? (array) old('permissions', []) : $savedPermissions,
+            'keptPermissions' => $notOffered->whereIn('name', $savedPermissions),
+            'group' => $user->exists ? $user->group()->first() : null,
+        ];
     }
 
     public function update(UserRequest $request, User $user)
@@ -128,7 +149,9 @@ class UserController extends Controller
                 'service_body_id' => $request->service_body_id,
             ]);
 
-            $this->access->setAccess($user, $request->roles ?? [], $request->permissions ?? []);
+            // Permissions the form does not show must not be lost by saving it.
+            $kept = $user->permissions()->whereIn('name', Permission::NOT_OFFERED)->pluck('name')->all();
+            $this->access->setAccess($user, $request->roles ?? [], array_unique([...$request->permissions ?? [], ...$kept]));
         });
 
         return redirect()->route('users.index')->with('success', __('messages.user_updated_success'));

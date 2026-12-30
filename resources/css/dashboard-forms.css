@@ -171,3 +171,46 @@
 /* Erasing a form's answers: the title has to be typed. */
 .fb-reset { width: min(440px, calc(100vw - 24px)); margin: auto; padding: 1.25rem; border: 0; border-radius: 16px; box-shadow: 0 20px 45px rgba(0, 0, 0, .3); }
 .fb-reset::backdrop { background: rgba(15, 23, 42, .6); }
+
+/* The user form (users/_form.blade.php). */
+:is(html, body, .wrapper, main.page-content):has(#user-form) { overflow: visible !important; overflow-x: clip !important; }
+.user-form { display: grid; gap: 1rem; margin-block: 1rem 2rem; text-align: start; }
+.user-form :is(.row > *, label, .form-text, .invalid-feedback) { text-align: start !important; }
+.user-form [hidden] { display: none !important; }
+.user-form .uf-main { display: grid; gap: 1rem; min-width: 0; align-content: start; }
+.uf-card { padding: 1.25rem; border: 1px solid rgba(15, 23, 42, .14); border-radius: 14px; background: #fff; color: #1a202c; }
+.uf-heading { margin: 0 0 .25rem; font-size: 1.15rem; font-weight: 700; text-align: start; }
+.uf-subheading { margin: 1.1rem 0 .4rem; font-size: 1rem; font-weight: 700; text-align: start; }
+.uf-hint, .uf-role-text { color: #4a5568; font-size: .9rem; }
+.uf-role-text { display: block; line-height: 1.5; }
+.uf-roles { display: grid; gap: .6rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+.uf-role { display: flex; gap: .75rem; padding: .85rem; border: 1px solid rgba(15, 23, 42, .18); border-radius: 12px; cursor: pointer; }
+.uf-role:hover, .uf-position:hover { border-color: #1d4ed8; }
+.uf-role:has(:checked), .uf-position[aria-pressed="true"] { border-color: #1d4ed8; background: #eff6ff; box-shadow: inset 0 0 0 1px #1d4ed8; }
+.uf-role:has(:focus-visible), .uf-position:focus-visible, .uf-permission:has(:focus-visible) { outline: 3px solid rgba(29, 78, 216, .55); outline-offset: 1px; }
+.uf-role .form-check-input, .uf-permission .form-check-input { flex: none; float: none; margin: .2rem 0 0; }
+.uf-role-name { display: block; font-weight: 700; }
+.uf-key { color: #64748b; font-size: .75rem; }
+.uf-positions { display: grid; gap: .6rem; margin-bottom: .6rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); }
+.uf-position { min-height: 44px; padding: .7rem .85rem; border: 1px solid rgba(15, 23, 42, .18); border-radius: 12px; background: #fff; color: inherit; text-align: start; }
+.uf-position span { display: block; color: #4a5568; font-size: .85rem; }
+#uf-extra > summary { display: flex; align-items: center; gap: .75rem; min-height: 44px; cursor: pointer; list-style: none; }
+#uf-extra > summary::-webkit-details-marker { display: none; }
+#uf-extra > summary::after { content: "\f282"; margin-inline-start: auto; font-family: bootstrap-icons; transition: transform .15s; }
+#uf-extra[open] > summary::after { transform: rotate(180deg); }
+.uf-count:not(:empty) { padding: .1rem .6rem; border-radius: 99px; background: #eff6ff; color: #1d4ed8; font-size: .85rem; font-weight: 700; }
+.uf-category { margin: 0 0 1rem; }
+.uf-category legend { float: none; margin-bottom: .25rem; font-size: .95rem; font-weight: 700; }
+.uf-permission { display: flex; gap: .75rem; padding: .65rem .25rem; border-top: 1px solid rgba(15, 23, 42, .08); cursor: pointer; }
+.uf-permission.is-included { cursor: default; }
+.uf-lock { flex: none; width: 1em; color: #15803d; }
+.uf-included { color: #15803d; font-size: .85rem; font-weight: 600; }
+.uf-list { margin: .1rem 0 .5rem; padding-inline-start: 1.2rem; }
+.uf-added { color: #15803d; }
+.uf-removed { color: #b91c1c; }
+
+@media (min-width: 992px) {
+    .user-form { grid-template-columns: minmax(0, 1fr) 320px; align-items: start; }
+    .uf-side { position: sticky; top: 90px; }
+    .uf-summary { max-height: calc(100vh - 110px); overflow-y: auto; }
+}

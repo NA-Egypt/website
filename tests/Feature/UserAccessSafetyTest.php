@@ -264,6 +264,7 @@ class UserAccessSafetyTest extends TestCase
 
         $this->actingAs($this->admin)->put(route('users.update', $user), [
             'display_name' => 'Name', 'email' => $user->email, 'roles' => ['ServiceBody', 'gsr'], 'permissions' => ['RCM'],
+            'service_body_id' => $this->groupOwnedBy($this->admin)->service_body_id,
         ])->assertSessionHas('success');
 
         $log = Transaction::where('model', 'User')->latest('id')->firstOrFail();

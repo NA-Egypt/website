@@ -9,6 +9,18 @@ use Spatie\Permission\Models\Permission as SpatiePermission;
 class Permission extends SpatiePermission
 {
     /**
+     * Permissions that change nothing when given to a person: old copies of
+     * role names, ones the code never checks, and approving agendas, which goes
+     * by the RSC role. They are not offered on the user form, and anyone who
+     * already holds one keeps it.
+     */
+    public const NOT_OFFERED = [
+        'super admin', 'rsc', 'Committees', 'store', 'gsr', 'RCM', 'FAC', 'TR', 'Sec', 'Phoneline',
+        'manage literature requests', 'approve literature requests', 'edit literature requests',
+        'view api analytics', 'approve sb agenda',
+    ];
+
+    /**
      * The accessors to append to the model's array form.
      *
      * @var array<int, string>
