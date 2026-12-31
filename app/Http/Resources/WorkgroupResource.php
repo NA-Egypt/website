@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Services\BotDetectionService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -14,6 +15,10 @@ class WorkgroupResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        // The list is public; the account behind a workgroup is not.
+        $canViewAccount = ($request->user('sanctum') || auth('sanctum')->check() || auth()->check())
+            && ! BotDetectionService::isBotOrAi($request);
+
         return [
             'id' => $this->id,
             'parent_id' => $this->parent_id,
@@ -31,8 +36,8 @@ class WorkgroupResource extends JsonResource
             'ar_address' => $this->ar_address,
             'en_address' => $this->en_address,
             'notes' => $this->notes,
-            'user_id' => $this->user_id,
-            'user' => new UserResource($this->whenLoaded('user')),
+            'user_id' => $this->when($canViewAccount, $this->user_id),
+            'user' => $this->when($canViewAccount, fn () => $this->whenLoaded('user', fn () => $this->resource->user?->only(['id', 'name', 'display_name', 'email']))),
             'meetings' => ScMeetingResource::collection($this->whenLoaded('meetings')),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
