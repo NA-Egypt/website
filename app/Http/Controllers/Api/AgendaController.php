@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\AgendaResource;
 use App\Models\Agenda;
 use App\Models\Group;
+use App\Services\GroupAgendaAccess;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -15,9 +16,9 @@ class AgendaController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        return AgendaResource::collection(Agenda::all());
+        return AgendaResource::collection(GroupAgendaAccess::scopeVisibleTo(Agenda::query(), $request->user())->get());
     }
 
     /**
@@ -86,8 +87,10 @@ class AgendaController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Agenda $agenda)
+    public function show(Request $request, Agenda $agenda)
     {
+        abort_unless(GroupAgendaAccess::canView($agenda, $request->user()), 403, 'Unauthorized');
+
         return new AgendaResource($agenda);
     }
 

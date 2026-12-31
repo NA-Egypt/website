@@ -87,9 +87,11 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         'users' => UserController::class,
     ];
 
+    // Group agendas are for the group, its service body and RSC.
+    Route::apiResource('agendas', AgendaController::class)->middleware('auth:sanctum');
+
     // Public resources allowing unauthenticated index/show operations
     $publicControllers = [
-        'agendas' => AgendaController::class,
         'calendar-events' => CalendarEventController::class,
         'cities' => CityController::class,
         'days' => DayController::class,
