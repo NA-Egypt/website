@@ -8,11 +8,14 @@ use App\Jobs\SendCommitteeReportSubmissionNotification;
 use App\Models\CommitteeReport;
 use App\Models\CommitteeReportLog;
 use App\Models\ServiceCommittee;
+use App\Models\User;
 use App\Services\CommitteeReportAccess;
 use App\Traits\PaginatesApi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Exists;
 
 class CommitteeReportController extends Controller
 {
@@ -26,6 +29,20 @@ class CommitteeReportController extends Controller
     protected function getServiceCommittee($user): ?ServiceCommittee
     {
         return CommitteeReportAccess::committeeFor($user);
+    }
+
+    /** @return list<string> */
+    private function allowedStatuses(User $user): array
+    {
+        return [...CommitteeReportAccess::allowedStatuses($user), ...($this->isRsc($user) ? ['returned', 'embedded'] : [])];
+    }
+
+    /** A workgroup may place its report only inside a draft of its own parent committee. */
+    private function parentReportRule(User $user, ?ServiceCommittee $committee): Exists
+    {
+        $rule = Rule::exists('committee_reports', 'id');
+
+        return $this->isRsc($user) ? $rule : $rule->where('service_committee_id', $committee?->parent_id)->where('status', 'draft');
     }
 
     /**
@@ -73,13 +90,13 @@ class CommitteeReportController extends Controller
 
         $validated = $request->validate([
             'service_committee_id' => 'required|exists:service_committees,id',
-            'parent_report_id' => 'nullable|exists:committee_reports,id',
+            'parent_report_id' => ['nullable', $this->parentReportRule($user, $committee)],
             'meeting_date' => 'nullable|date',
             'report_date' => 'nullable|date',
             'meeting_day_description' => 'nullable|string',
             'body' => 'nullable|string',
             'positions_status' => 'nullable|array',
-            'status' => 'nullable|string|in:draft,submitted,approved,returned,embedded',
+            'status' => ['nullable', 'string', Rule::in($this->allowedStatuses($user))],
             'review_notes' => 'nullable|string',
             'is_exceptional' => 'nullable|boolean',
             'attended_members' => 'nullable|string',
@@ -149,13 +166,13 @@ class CommitteeReportController extends Controller
 
         $validated = $request->validate([
             'service_committee_id' => 'sometimes|required|exists:service_committees,id',
-            'parent_report_id' => 'nullable|exists:committee_reports,id',
+            'parent_report_id' => ['nullable', $this->parentReportRule($user, $committee)],
             'meeting_date' => 'nullable|date',
             'report_date' => 'nullable|date',
             'meeting_day_description' => 'nullable|string',
             'body' => 'nullable|string',
             'positions_status' => 'nullable|array',
-            'status' => 'nullable|string|in:draft,submitted,approved,returned,embedded',
+            'status' => ['nullable', 'string', Rule::in($this->allowedStatuses($user))],
             'review_notes' => 'nullable|string',
             'is_exceptional' => 'nullable|boolean',
             'attended_members' => 'nullable|string',
