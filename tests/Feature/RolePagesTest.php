@@ -26,7 +26,7 @@ class RolePagesTest extends TestCase
         foreach ([...RoleCatalog::PROTECTED, 'Form Builder'] as $role) {
             Role::firstOrCreate(['name' => $role, 'guard_name' => 'web']);
         }
-        foreach (['manage store', 'manage own forms', 'view lit ledger', ...Permission::NOT_OFFERED] as $name) {
+        foreach (['manage store', 'manage own forms', 'view lit ledger', ...Permission::NO_EFFECT] as $name) {
             Permission::firstOrCreate(['name' => $name, 'guard_name' => 'web']);
         }
         $this->admin = $this->person('Admin Person', 'super admin');
@@ -55,7 +55,7 @@ class RolePagesTest extends TestCase
     public function test_role_form_saves_name_description_and_permissions_together(): void
     {
         $role = Role::create(['name' => 'Helper']);
-        $role->givePermissionTo('manage store', 'RCM');
+        $role->givePermissionTo('manage store', 'approve literature requests');
         $user = $this->person('Helper Person', 'Helper');
 
         $this->get(route('roles.edit', $role))->assertOk()
@@ -69,7 +69,7 @@ class RolePagesTest extends TestCase
 
         $role = $role->fresh();
         $this->assertSame(['Helpers', 'Help out'], [$role->name, $role->description]);
-        $this->assertSame(['RCM', 'manage own forms'], $this->permissionsOf($role));
+        $this->assertSame(['approve literature requests', 'manage own forms'], $this->permissionsOf($role));
         $user = User::find($user->id);
         $this->assertTrue($user->can('manage own forms'));
         $this->assertFalse($user->can('manage store'));
@@ -99,7 +99,7 @@ class RolePagesTest extends TestCase
     public function test_opening_and_saving_every_role_unchanged_changes_nothing(): void
     {
         foreach (Role::all() as $role) {
-            $role->syncPermissions(['manage store', 'view lit ledger', 'Sec', 'Phoneline']);
+            $role->syncPermissions(['manage store', 'view lit ledger', 'approve literature requests', 'approve sb agenda']);
             $before = $this->permissionsOf($role);
 
             $dom = new \DOMDocument;
@@ -164,14 +164,13 @@ class RolePagesTest extends TestCase
         $role->givePermissionTo('manage store');
         $role->users()->detach(); // a migration adds one
         $this->person('Store Person', 'Store Manager');
-        $this->person('Direct Person')->givePermissionTo('manage store', 'RCM');
+        $this->person('Direct Person')->givePermissionTo('manage store', 'approve literature requests');
 
         $page = $this->get(route('permissions.index'))->assertOk()
             ->assertSee('Direct Person')
             ->assertSee(RoleCatalog::label('Store Manager'))
             ->assertSee(__('access_pages.old_title'))
             ->assertSee(__('access_pages.no_effect'))
-            ->assertSee(__('access_pages.helpline_api_only'))
             ->assertDontSee('Admin Person</a>', false);
         $counts = $page->viewData('groupedPermissions')['store']['permissions']->pluck('holder_count', 'name');
         $this->assertSame(2, $counts['manage store']);

@@ -70,7 +70,7 @@ final class AccessRules
         // on the live site. It is left out so that adding it opens nothing.
         'list helpline calls in the app' => [
             'area' => 'helpline', 'permission' => 'manage helpline',
-            'roles' => ['Phoneline'], 'or' => ['Phoneline', 'super admin'],
+            'roles' => ['Phoneline'], 'or' => [],
         ],
         'see API analytics' => [
             'area' => 'analytics', 'permission' => 'view api analytics',
@@ -161,8 +161,6 @@ final class AccessRules
 
     /** Old permissions that stop counting once their area is switched over. */
     private const RETIRED = [
-        'Phoneline' => 'helpline',
-        'super admin' => 'helpline',
         'can_manage_calendar' => 'calendar',
     ];
 

@@ -19,7 +19,7 @@ class PermissionController extends Controller
             $permission->setAttribute('holder_roles', RoleCatalog::sort($roles));
             $permission->setAttribute('holder_count', $people->unique('id')->count());
         });
-        [$offered, $old] = $permissions->partition(fn (Permission $p) => ! in_array($p->name, Permission::NOT_OFFERED, true));
+        [$offered, $old] = $permissions->partition(fn (Permission $p) => ! in_array($p->name, Permission::NO_EFFECT, true));
 
         return view('permissions.index', [
             'groupedPermissions' => Permission::getGrouped($offered),

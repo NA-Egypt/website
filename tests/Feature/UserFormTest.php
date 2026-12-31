@@ -28,7 +28,7 @@ class UserFormTest extends TestCase
         foreach ([...RoleCatalog::PROTECTED, 'Form Builder'] as $role) {
             Role::firstOrCreate(['name' => $role, 'guard_name' => 'web']);
         }
-        foreach (['create sb agenda', 'edit sb agenda', 'delete sb agenda', 'manage store', ...Permission::NOT_OFFERED] as $name) {
+        foreach (['create sb agenda', 'edit sb agenda', 'delete sb agenda', 'manage store', ...Permission::NO_EFFECT] as $name) {
             Permission::firstOrCreate(['name' => $name, 'guard_name' => 'web']);
         }
         $day = Day::first() ?? Day::create(['ar_name' => 'السبت', 'en_name' => 'Saturday']);
@@ -76,16 +76,16 @@ class UserFormTest extends TestCase
     public function test_permissions_the_form_hides_are_kept_and_shown_permissions_can_be_removed(): void
     {
         $user = User::factory()->create();
-        $user->givePermissionTo('RCM', 'approve sb agenda', 'manage store');
+        $user->givePermissionTo('approve literature requests', 'approve sb agenda', 'manage store');
 
         $this->get(route('users.edit', $user))->assertOk()
-            ->assertDontSee('value="RCM"', false)
+            ->assertDontSee('value="approve literature requests"', false)
             ->assertDontSee('value="approve sb agenda"', false)
             ->assertSee(__('user_form.kept'));
 
         $this->put(route('users.update', $user), $this->input(['roles' => ['Workgroups']]))->assertSessionHas('success');
 
-        $this->assertEqualsCanonicalizing(['RCM', 'approve sb agenda'], $user->fresh()->getDirectPermissions()->pluck('name')->all());
+        $this->assertEqualsCanonicalizing(['approve literature requests', 'approve sb agenda'], $user->fresh()->getDirectPermissions()->pluck('name')->all());
     }
 
     public function test_opening_and_saving_the_form_unchanged_changes_no_access(): void
@@ -93,7 +93,7 @@ class UserFormTest extends TestCase
         foreach (RoleCatalog::PROTECTED as $role) {
             $user = User::factory()->create(['service_body_id' => $this->body->id]);
             $user->assignRole($role);
-            $user->givePermissionTo('manage store', 'Sec');
+            $user->givePermissionTo('manage store', 'approve literature requests');
 
             $html = $this->get(route('users.edit', $user))->assertOk()->getContent();
             $dom = new \DOMDocument;
@@ -112,7 +112,7 @@ class UserFormTest extends TestCase
 
             $after = $user->fresh();
             $this->assertSame([$role], $after->getRoleNames()->all());
-            $this->assertEqualsCanonicalizing(['manage store', 'Sec'], $after->getDirectPermissions()->pluck('name')->all());
+            $this->assertEqualsCanonicalizing(['manage store', 'approve literature requests'], $after->getDirectPermissions()->pluck('name')->all());
             $this->assertSame($this->body->id, (int) $after->getRawOriginal('service_body_id'));
         }
     }

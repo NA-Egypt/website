@@ -27,7 +27,7 @@ return [
             'icon' => 'bi-ui-checks',
         ],
         'system' => [
-            'title' => 'System & Legacy Roles',
+            'title' => 'System',
             'icon' => 'bi-shield-lock',
         ],
         'general' => [
@@ -213,57 +213,7 @@ return [
             'category' => 'agenda',
         ],
 
-        // Legacy / System Role-Named Permissions
-        'super admin' => [
-            'label' => 'Super Administrator Access (Legacy)',
-            'description' => 'Legacy permission granting unrestricted system-wide administrative control.',
-            'category' => 'system',
-        ],
-        'rsc' => [
-            'label' => 'RSC Officer Access (Legacy)',
-            'description' => 'Legacy permission representing Regional Service Committee administrative authority.',
-            'category' => 'system',
-        ],
-        'Committees' => [
-            'label' => 'Service Committee Access (Legacy)',
-            'description' => 'Legacy permission identifying service committee coordinators and members.',
-            'category' => 'system',
-        ],
-        'store' => [
-            'label' => 'Store Officer Access (Legacy)',
-            'description' => 'Legacy permission granting access to literature store operations.',
-            'category' => 'system',
-        ],
-        'gsr' => [
-            'label' => 'GSR Access (Legacy)',
-            'description' => 'Legacy permission for General Service Representatives of home groups.',
-            'category' => 'system',
-        ],
-        'RCM' => [
-            'label' => 'RCM Access (Legacy)',
-            'description' => 'Legacy permission for Regional Committee Members representing areas.',
-            'category' => 'system',
-        ],
-        'FAC' => [
-            'label' => 'Facilitator Access (Legacy)',
-            'description' => 'Legacy permission for service body and committee meeting facilitators.',
-            'category' => 'system',
-        ],
-        'TR' => [
-            'label' => 'Treasurer Access (Legacy)',
-            'description' => 'Legacy permission for service body and committee treasurers.',
-            'category' => 'system',
-        ],
-        'Sec' => [
-            'label' => 'Secretary Access (Legacy)',
-            'description' => 'Legacy permission for service body and committee recording secretaries.',
-            'category' => 'system',
-        ],
-        'Phoneline' => [
-            'label' => 'Phoneline Access (Legacy)',
-            'description' => 'Legacy permission for NA helpline and phoneline responders.',
-            'category' => 'system',
-        ],
+        // System
         'view api analytics' => [
             'label' => 'View API & Mobile Analytics',
             'description' => 'Monitor mobile app API traffic, endpoint latency, errors, and request logs.',

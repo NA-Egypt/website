@@ -8,8 +8,6 @@
                 <span class="access-badge">{{ __('access_pages.no_effect') }}</span>
             @elseif (in_array($permission->name, AccessRules::notInEffectYet(), true))
                 <span class="access-badge">{{ __('access_pages.not_in_effect_yet') }}</span>
-            @elseif (in_array($permission->name, Permission::HELPLINE_API_ONLY, true))
-                <span class="access-badge">{{ __('access_pages.helpline_api_only') }}</span>
             @endif
             <span class="uf-role-text">{{ $permission->description }}</span>
         </span>

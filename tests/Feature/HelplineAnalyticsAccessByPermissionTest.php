@@ -15,8 +15,6 @@ class HelplineAnalyticsAccessByPermissionTest extends HelplineAnalyticsAccessTes
 
     protected const PERMISSION_OPENS = [
         'manage helpline' => 'every helpline page and the list in the app',
-        'Phoneline' => [],
-        'super admin' => [],
         'view api analytics' => ['admin.api_usage.index', 'admin.api_usage.export'],
     ];
 

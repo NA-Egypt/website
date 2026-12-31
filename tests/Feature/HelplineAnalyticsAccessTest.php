@@ -69,8 +69,6 @@ class HelplineAnalyticsAccessTest extends TestCase
         // Did not exist on the live site. It must not open the list in the app
         // until the helpline is switched over.
         'manage helpline' => 'every helpline page',
-        'Phoneline' => ['api.v1.helpline-calls.index'],
-        'super admin' => ['api.v1.helpline-calls.index'],
         'view api analytics' => [],
     ];
 

@@ -10,20 +10,14 @@ use Spatie\Permission\Models\Permission as SpatiePermission;
 class Permission extends SpatiePermission
 {
     /**
-     * Permissions the site never checks: old copies of role names, ones no
-     * code asks about, and approving agendas, which goes by the RSC role.
+     * Permissions the site never checks, and approving agendas, which goes by
+     * the RSC role. Never offered on the user and role forms; whoever already
+     * has one keeps it.
      */
     public const NO_EFFECT = [
-        'rsc', 'Committees', 'store', 'gsr', 'RCM', 'FAC', 'TR', 'Sec',
         'manage literature requests', 'approve literature requests', 'edit literature requests',
         'approve sb agenda',
     ];
-
-    /** Only checked by Api\HelplineCallApiController; the Helpline role covers it. */
-    public const HELPLINE_API_ONLY = ['Phoneline', 'super admin'];
-
-    /** Never offered on the user and role forms. Whoever already has one keeps it. */
-    public const NOT_OFFERED = [...self::NO_EFFECT, ...self::HELPLINE_API_ONLY];
 
     /**
      * Also leaves out permissions that do not count yet or any more, so nobody is offered
@@ -33,7 +27,7 @@ class Permission extends SpatiePermission
      */
     public static function notOffered(): array
     {
-        return [...self::NOT_OFFERED, ...AccessRules::notInEffectYet(), ...AccessRules::noLongerInEffect()];
+        return [...self::NO_EFFECT, ...AccessRules::notInEffectYet(), ...AccessRules::noLongerInEffect()];
     }
 
     /**
@@ -130,7 +124,7 @@ class Permission extends SpatiePermission
                 'store' => ['title' => 'Store & Literature', 'icon' => 'bi-box-seam'],
                 'calendar' => ['title' => 'Calendar & Events', 'icon' => 'bi-calendar-check'],
                 'forms' => ['title' => 'Custom Forms', 'icon' => 'bi-ui-checks'],
-                'system' => ['title' => 'System & Legacy Roles', 'icon' => 'bi-shield-lock'],
+                'system' => ['title' => 'System', 'icon' => 'bi-shield-lock'],
                 'general' => ['title' => 'General & Others', 'icon' => 'bi-gear-fill'],
             ];
         }

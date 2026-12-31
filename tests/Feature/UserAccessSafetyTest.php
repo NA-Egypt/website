@@ -258,19 +258,19 @@ class UserAccessSafetyTest extends TestCase
 
     public function test_user_access_change_is_logged_and_keeps_other_permissions(): void
     {
-        Permission::firstOrCreate(['name' => 'RCM', 'guard_name' => 'web']);
+        Permission::firstOrCreate(['name' => 'approve literature requests', 'guard_name' => 'web']);
         $user = $this->userWith('ServiceBody');
-        $user->givePermissionTo('RCM');
+        $user->givePermissionTo('approve literature requests');
 
         $this->actingAs($this->admin)->put(route('users.update', $user), [
-            'display_name' => 'Name', 'email' => $user->email, 'roles' => ['ServiceBody', 'gsr'], 'permissions' => ['RCM'],
+            'display_name' => 'Name', 'email' => $user->email, 'roles' => ['ServiceBody', 'gsr'], 'permissions' => ['approve literature requests'],
             'service_body_id' => $this->groupOwnedBy($this->admin)->service_body_id,
         ])->assertSessionHas('success');
 
         $log = Transaction::where('model', 'User')->latest('id')->firstOrFail();
         $this->assertSame(['ServiceBody'], $log->old_values['roles']);
         $this->assertSame(['ServiceBody', 'gsr'], collect($log->new_values['roles'])->sort()->values()->all());
-        $this->assertTrue($user->fresh()->hasDirectPermission('RCM'));
+        $this->assertTrue($user->fresh()->hasDirectPermission('approve literature requests'));
     }
 
     public function test_role_can_be_created_and_its_description_saved(): void

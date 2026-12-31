@@ -42,7 +42,7 @@ class ReadablePermissionsTest extends TestCase
             'create calendar events',
             'manage calendar events',
             'manage own forms',
-            'super admin',
+            'view api analytics',
         ];
 
         foreach ($permissions as $perm) {
@@ -102,7 +102,7 @@ class ReadablePermissionsTest extends TestCase
         $this->assertContains('create sb agenda', $agendaPermNames);
 
         $systemPermNames = $grouped['system']['permissions']->pluck('name')->toArray();
-        $this->assertContains('super admin', $systemPermNames);
+        $this->assertContains('view api analytics', $systemPermNames);
     }
 
     public function test_permission_resource_includes_readable_fields()
