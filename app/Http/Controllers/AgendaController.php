@@ -161,6 +161,9 @@ class AgendaController extends Controller
             $query->whereHas('group', function ($q) use ($user) {
                 $q->where('service_body_id', $user->service_body_id);
             });
+        } else {
+            // No service body assigned yet, so there is nothing of theirs to show.
+            $query->whereRaw('1 = 0');
         }
 
         if ($request->has('search') && $request->search != '') {
@@ -215,7 +218,7 @@ class AgendaController extends Controller
         } elseif ($user->service_body_id && GroupAgendaAccess::servesBody($user)) {
             $groups = Group::where('service_body_id', $user->service_body_id)->get();
         } else {
-            $groups = Group::all();
+            $groups = Group::whereRaw('1 = 0')->get();
         }
 
         $selectedGroup = null;
@@ -255,6 +258,9 @@ class AgendaController extends Controller
             $query->whereHas('group', function ($q) use ($user) {
                 $q->where('service_body_id', $user->service_body_id);
             });
+        } else {
+            // No service body assigned yet, so there is nothing of theirs to show.
+            $query->whereRaw('1 = 0');
         }
 
         $agendas = $query->with('group')->orderBy('agenda_date', 'desc')->get();

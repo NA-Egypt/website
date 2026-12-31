@@ -14,6 +14,7 @@ use Laravel\Sanctum\Sanctum;
 use Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter;
 use Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -112,6 +113,33 @@ class GroupAgendaPrivacyTest extends TestCase
 
         Sanctum::actingAs($user);
         $this->assertEqualsCanonicalizing([$this->agendas['own']->id, $this->agendas['same body']->id], array_column($this->getJson('/api/v1/agendas')->json('data'), 'id'));
+    }
+
+    /** @return array<string, array{list<string>}> areas decided by permissions */
+    public static function deciders(): array
+    {
+        return ['by role' => [[]], 'by permission' => [['groups']]];
+    }
+
+    /** @param list<string> $areas */
+    #[DataProvider('deciders')]
+    public function test_the_archive_is_empty_until_a_service_body_is_assigned(array $areas): void
+    {
+        config(['access.by_permission' => $areas]);
+        $user = $this->person('ServiceBody');
+        $user->givePermissionTo(Permission::findOrCreate('view own service body groups', 'web'));
+        $ids = collect($this->agendas)->pluck('id')->all();
+
+        $this->actingAs($user)->get(route('groups-agendas.archive'))->assertOk()
+            ->assertViewHas('totalAgendas', 2)
+            ->assertViewHas('groups', fn ($groups) => $groups->count() === 2);
+
+        $user->update(['service_body_id' => null]);
+        $this->actingAs($user->fresh())->get(route('groups-agendas.archive'))->assertOk()
+            ->assertViewHas('totalAgendas', 0)
+            ->assertViewHas('archive', fn ($archive) => $archive->isEmpty())
+            ->assertViewHas('groups', fn ($groups) => $groups->isEmpty());
+        $this->post(route('groups-agendas.exportPdf'), ['agenda_ids' => $ids])->assertRedirect()->assertSessionHas('error');
     }
 
     public function test_guests_read_none(): void
