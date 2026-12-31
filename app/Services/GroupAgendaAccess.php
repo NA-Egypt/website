@@ -19,13 +19,29 @@ final class GroupAgendaAccess
 {
     public static function seesAll(?User $user): bool
     {
-        return $user !== null && $user->hasRole(['super admin', 'rsc']);
+        return $user !== null && AccessRules::allows($user, 'manage all group agendas');
+    }
+
+    /** Reads or writes some group agendas; which ones is up to canView() and the group itself. */
+    public static function hasAny(?User $user): bool
+    {
+        return $user !== null && (self::seesAll($user) || self::servesBody($user) || self::runsGroup($user));
+    }
+
+    public static function servesBody(User $user): bool
+    {
+        return AccessRules::allows($user, 'see own service body groups');
+    }
+
+    public static function runsGroup(User $user): bool
+    {
+        return AccessRules::allows($user, 'manage own group');
     }
 
     public static function canViewServiceBody(ServiceBody $serviceBody, ?User $user): bool
     {
         return self::seesAll($user)
-            || ($user !== null && $user->hasRole('ServiceBody') && (int) $user->service_body_id === $serviceBody->id);
+            || ($user !== null && (int) $user->service_body_id === $serviceBody->id && self::servesBody($user));
     }
 
     public static function canView(Agenda $agenda, ?User $user): bool
@@ -45,8 +61,8 @@ final class GroupAgendaAccess
             return $query;
         }
 
-        $serviceBodyId = $user?->hasRole('ServiceBody') ? $user->service_body_id : null;
-        $isGsr = (bool) $user?->hasRole('gsr');
+        $serviceBodyId = $user && self::servesBody($user) ? $user->service_body_id : null;
+        $isGsr = $user && self::runsGroup($user);
         if (! $serviceBodyId && ! $isGsr) {
             return $query->whereRaw('1 = 0');
         }

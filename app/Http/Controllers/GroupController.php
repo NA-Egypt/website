@@ -8,6 +8,7 @@ use App\Models\Meeting;
 use App\Models\Neighborhood;
 use App\Models\ServiceBody;
 use App\Models\User;
+use App\Services\AccessRules;
 use App\Traits\PaginatesDataTables;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
@@ -31,11 +32,11 @@ class GroupController extends Controller implements HasMiddleware
     public function index(Request $request)
     {
         $user = auth()->user();
-        if ($user->hasRole('super admin') || $user->hasRole('rsc')) {
+        if (AccessRules::allows($user, 'see all groups and meetings')) {
             $query = Group::query();
-        } elseif ($user->hasRole('ServiceBody') && $user->service_body_id) {
+        } elseif ($user->service_body_id && AccessRules::allows($user, 'see own service body groups')) {
             $query = Group::where('service_body_id', $user->service_body_id);
-        } elseif ($user->hasRole('gsr')) {
+        } elseif (AccessRules::allows($user, 'manage own group')) {
             $query = Group::where('user_id', $user->id);
         } else {
             $query = Group::whereRaw('1 = 0');

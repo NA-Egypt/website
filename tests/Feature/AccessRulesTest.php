@@ -215,6 +215,34 @@ class AccessRulesTest extends TestCase
         $this->assertSame($before, $grants());
     }
 
+    public function test_the_groups_migration_only_adds_and_can_be_undone(): void
+    {
+        $migration = require database_path('migrations/2026_12_31_140000_add_group_permissions.php');
+        $migration->down();
+        foreach (['Committees', 'rsc', 'ServiceBody', 'gsr'] as $role) {
+            Role::findOrCreate($role, 'web');
+        }
+        Role::findByName('rsc')->givePermissionTo(Permission::findOrCreate('approve sb agenda', 'web'));
+        $grants = fn () => Role::with('permissions')->get()->mapWithKeys(fn (Role $role) => [$role->name => $role->permissions->pluck('name')->sort()->values()->all()])->all();
+        $before = $grants();
+
+        $migration->up();
+        $migration->up();
+        $after = $grants();
+        $rsc = ['manage all group agendas', 'manage all service body agendas', 'manage online groups', 'view all groups and meetings'];
+        $added = [
+            'super admin' => ['manage all group agendas', 'manage all service body agendas', 'manage online groups', 'manage own group', 'view all groups and meetings', 'view own service body groups'],
+            'rsc' => $rsc, 'gsr' => ['manage own group'], 'ServiceBody' => ['view own service body groups'],
+        ];
+        foreach ($after as $role => $permissions) {
+            $this->assertSame($added[$role] ?? [], array_values(array_diff($permissions, $before[$role])), $role);
+            $this->assertSame([], array_diff($before[$role], $permissions), $role);
+        }
+
+        $migration->down();
+        $this->assertSame($before, $grants());
+    }
+
     public function test_the_report_lists_who_would_gain_or_lose(): void
     {
         $this->person('Lit User');
@@ -257,7 +285,7 @@ class AccessRulesTest extends TestCase
         $this->assertStringNotContainsString($label, $form());
         $this->actingAs($admin)->get(route('permissions.index'))->assertSee($label)->assertSee(__('access_pages.not_in_effect_yet'));
 
-        config(['access.by_permission' => ['literature', 'helpline', 'analytics', 'reports']]);
+        config(['access.by_permission' => ['literature', 'helpline', 'analytics', 'reports', 'groups']]);
         $this->assertStringContainsString($label, $form());
         $this->actingAs($admin)->get(route('permissions.index'))->assertDontSee(__('access_pages.not_in_effect_yet'));
     }

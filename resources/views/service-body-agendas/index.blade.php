@@ -9,7 +9,7 @@
             <a href="{{ route('sb-agendas.guide') }}" class="btn btn-outline-primary rounded-pill px-3 shadow-sm d-inline-flex align-items-center gap-1" title="{{ __('messages.sb_agendas_guide') }}">
                 <i class="bi bi-book-half"></i> <span>{{ __('messages.sb_agendas_guide_button') }}</span>
             </a>
-            @if(Auth::check() && (Auth::user()->hasRole('ServiceBody') || Auth::user()->hasRole('super admin') || Auth::user()->hasRole('rsc')))
+            @if(! \App\Services\ServiceBodyAgendaAccess::isRestrictedConsumer(Auth::user()))
                 <a href="{{ route('service-body-agendas.create') }}" class="btn btn-primary btn-lg rounded-pill px-4 shadow">
                     <i class="bi bi-plus-lg me-1"></i> {{ __('messages.Create Agenda') ?? 'Create Agenda' }}
                 </a>
@@ -117,7 +117,7 @@
 
                                         @if($agenda->status === 'draft' && (
                                             $isRsc || 
-                                            (Auth::check() && Auth::user()->hasRole('ServiceBody') && Auth::user()->service_body_id === $agenda->service_body_id)
+                                            \App\Services\ServiceBodyAgendaAccess::ownsServiceBody(Auth::user(), $agenda->service_body_id)
                                         ))
                                             <a href="{{ route('service-body-agendas.edit', $agenda->id) }}" class="btn btn-sm btn-outline-primary">
                                                 <i class="bi bi-pencil"></i> {{ __('messages.Edit') ?? 'Edit' }}

@@ -111,7 +111,7 @@
                     <i class="bi bi-file-pdf"></i> {{ __('messages.Download PDF') ?? 'Download PDF' }}
                 </a>
 
-                @if(Auth::check() && (Auth::user()->hasRole('super admin') || Auth::user()->hasRole('rsc')))
+                @if(\App\Services\ServiceBodyAgendaAccess::isRsc(Auth::user()))
                     @if($agenda->status === 'submitted')
                         <form action="{{ route('service-body-agendas.approve', $agenda->id) }}" method="POST" class="d-inline">
                             @csrf
@@ -129,7 +129,7 @@
                 @endif
 
                 @if(Auth::check() && $agenda->status === 'draft')
-                    @if(Auth::user()->hasRole('super admin') || Auth::user()->hasRole('rsc') || (Auth::user()->hasRole('ServiceBody') && Auth::user()->service_body_id === $agenda->service_body_id))
+                    @if(\App\Services\ServiceBodyAgendaAccess::isRsc(Auth::user()) || \App\Services\ServiceBodyAgendaAccess::ownsServiceBody(Auth::user(), $agenda->service_body_id))
                         <a href="{{ route('service-body-agendas.edit', $agenda->id) }}" class="btn btn-primary">
                             <i class="bi bi-pencil-square"></i> {{ __('messages.Edit Draft') ?? 'Edit Draft' }}
                         </a>

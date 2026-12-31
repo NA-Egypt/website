@@ -204,7 +204,7 @@ Route::group(
             //                ->name('group.show');
 
             // Read-Only Fellowship Structure & Maps (Super Admin & RSC)
-            Route::middleware(['role:super admin|rsc'])->group(function () {
+            Route::middleware(['access:see all groups and meetings'])->group(function () {
                 Route::get('/serviceBody', [ServiceBodyController::class, 'index'])->name('serviceBody.index');
                 Route::get('/serviceBody/map', [ServiceBodyMapController::class, 'dashboardMap'])->name('serviceBody.map');
                 Route::get('/city', [CityController::class, 'index'])->name('city.index');

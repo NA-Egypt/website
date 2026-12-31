@@ -243,12 +243,14 @@
         $hasMyWorkspace = $myCommittee || $myWg || ($currentUser && !$isStoreManager);
 
         // Fellowship & Structure Conditions
-        $hasFellowshipMeetings = $currentUser && ($isSuperAdmin || $isServiceBody || $isGsr || $isRsc);
-        $hasFellowshipStructure = $currentUser && ($isSuperAdmin || $isRsc);
+        $seesBodyGroups = $currentUser && \App\Services\AccessRules::allows($currentUser, 'see own service body groups');
+        $canOnlineGroups = $currentUser && \App\Services\AccessRules::allows($currentUser, 'manage online groups');
+        $hasFellowshipStructure = $currentUser && \App\Services\AccessRules::allows($currentUser, 'see all groups and meetings');
+        $hasFellowshipMeetings = $hasFellowshipStructure || $canOnlineGroups || $seesBodyGroups || ($currentUser && \App\Services\AccessRules::allows($currentUser, 'manage own group'));
         $hasFellowshipSection = $hasFellowshipMeetings || $hasFellowshipStructure;
 
         // Reports & Agendas Conditions
-        $canSeeAgendas = $currentUser && ($isSuperAdmin || $isRsc || ($isServiceBody && $currentUser->service_body_id));
+        $canSeeAgendas = $currentUser && (\App\Services\ServiceBodyAgendaAccess::isRsc($currentUser) || ($seesBodyGroups && $currentUser->service_body_id));
         $canSeeReports = $currentUser && !$isStoreManager;
         $canOpenReports = $canSeeReports && \App\Services\CommitteeReportAccess::canOpenList($currentUser);
         $hasReportsAndAgendas = $currentUser && ($canSeeReports || $canSeeAgendas);
@@ -339,8 +341,10 @@
         <div class="collapse" id="menuMeetings">
           <ul>
             <li><a href="{{ route('group.index') }}"><i class="bi bi-arrow-right-short"></i>{{ __('messages.Groups') }}</a></li>
-            @if($isSuperAdmin || $isRsc)
+            @if($canOnlineGroups)
             <li><a href="{{ route('direct-online-group.index') }}"><i class="bi bi-arrow-right-short"></i>{{ __('messages.legend_online') }} ({{ __('messages.Direct') ?? 'Direct' }})</a></li>
+            @endif
+            @if($hasFellowshipStructure)
             <li><a href="{{ route('meeting.index') }}"><i class="bi bi-arrow-right-short"></i>{{ __('messages.Meetings') }}</a></li>
             <li><a href="{{ route('serviceBody.map') }}"><i class="bi bi-geo-alt"></i>{{ __('messages.Service Bodies Map') }}</a></li>
             @endif

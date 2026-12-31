@@ -10,6 +10,10 @@ return [
             'title' => 'Committee Reports & Workgroups',
             'icon' => 'bi-file-earmark-text',
         ],
+        'groups' => [
+            'title' => 'Groups & Meetings',
+            'icon' => 'bi-people',
+        ],
         'store' => [
             'title' => 'Store & Literature',
             'icon' => 'bi-box-seam',
@@ -175,6 +179,38 @@ return [
             'label' => 'Manage Workgroups',
             'description' => 'Open the workgroup pages, and add, edit and delete the workgroups of the committee the person runs.',
             'category' => 'reports',
+        ],
+
+        // Groups and meetings
+        'view all groups and meetings' => [
+            'label' => 'View All Groups and Meetings',
+            'description' => 'See the lists of all groups and meetings, the service bodies and their map, cities, neighborhoods and topics. Does not allow changing them.',
+            'category' => 'groups',
+        ],
+        'manage online groups' => [
+            'label' => 'Manage Online Groups',
+            'description' => 'Add, edit and delete the direct online groups.',
+            'category' => 'groups',
+        ],
+        'manage own group' => [
+            'label' => 'Manage Own Group',
+            'description' => 'Edit the group the person runs and its meetings, and write its agenda.',
+            'category' => 'groups',
+        ],
+        'view own service body groups' => [
+            'label' => 'View Own Service Body Groups',
+            'description' => 'Open the groups of the assigned service body, write their agendas, and see the drafts of the service body agendas.',
+            'category' => 'groups',
+        ],
+        'manage all group agendas' => [
+            'label' => 'Manage All Group Agendas',
+            'description' => 'Read the agendas of every group, and edit them in the app.',
+            'category' => 'agenda',
+        ],
+        'manage all service body agendas' => [
+            'label' => 'Manage and Approve All Service Body Agendas',
+            'description' => 'See, edit, approve and return the agendas of every service body. For RSC.',
+            'category' => 'agenda',
         ],
 
         // Legacy / System Role-Named Permissions

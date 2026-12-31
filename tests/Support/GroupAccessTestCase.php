@@ -248,7 +248,7 @@ abstract class GroupAccessTestCase extends TestCase
             return $this->outcome($response, $user, $page, $about !== '', $record, $state);
         } finally {
             DB::rollBack();
-            foreach ([...$this->groups, ...$this->bodies, $this->online] as $model) {
+            foreach ([...array_values($this->groups), ...array_values($this->bodies), $this->online] as $model) {
                 $model->refresh();
             }
         }
@@ -370,6 +370,27 @@ abstract class GroupAccessTestCase extends TestCase
             session()->has('error') || str_ends_with($page, '.index') || str_ends_with($page, '.archive') => 'no',
             default => "nothing happened: $status",
         };
+    }
+
+    /**
+     * Someone with no role and only these permissions can do exactly what the role can.
+     *
+     * @param  list<string>  $except  cases that stay with the role
+     */
+    protected function assertOpensWhatTheRoleCan(string $role, array $except, string ...$permissions): void
+    {
+        $expected = [];
+        foreach (static::CAN as $page => $cases) {
+            foreach ($cases as $case => $can) {
+                if (is_array($can) && in_array($role, $can, true) !== in_array(LiveRoles::NO_ROLE, $can, true)) {
+                    $expected[] = "$page | $case".(in_array($role, $can, true) ? '' : ': no');
+                }
+            }
+        }
+
+        $this->assertNotEmpty($expected);
+        $this->assertSame([], array_diff($except, $expected));
+        $this->assertSame(array_values(array_diff($expected, $except)), $this->openedBy(...$permissions), $role);
     }
 
     /**

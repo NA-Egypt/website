@@ -47,7 +47,7 @@ final class QuickSearch
         if (! $this->user->hasRole('super admin')) {
             $groups->where(function (Builder $query) {
                 $query->where('user_id', $this->user->id);
-                if ($this->user->hasRole('ServiceBody') && $this->user->service_body_id) {
+                if ($this->user->service_body_id && AccessRules::allows($this->user, 'see own service body groups')) {
                     $query->orWhere('service_body_id', $this->user->service_body_id);
                 }
             });
@@ -63,7 +63,7 @@ final class QuickSearch
     /** @return Collection<int, array{kind: string, title: string, detail: string, url: string}> */
     private function onlineGroups(string $normalized): Collection
     {
-        if (! $this->user->hasRole(['super admin', 'rsc'])) {
+        if (! AccessRules::allows($this->user, 'manage online groups')) {
             return collect();
         }
 

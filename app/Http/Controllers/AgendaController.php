@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Agenda;
 use App\Models\Group;
+use App\Services\GroupAgendaAccess;
 use App\Services\MpdfService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -96,20 +97,12 @@ class AgendaController extends Controller
 
     protected function isAuthorized($user)
     {
-        if (! $user) {
-            return false;
-        }
-
-        return $user->hasRole('super admin') || $user->hasRole('rsc');
+        return GroupAgendaAccess::seesAll($user);
     }
 
     protected function canAccessArchive($user)
     {
-        if (! $user) {
-            return false;
-        }
-
-        return $this->isAuthorized($user) || $user->hasRole('ServiceBody') || $user->hasRole('gsr');
+        return GroupAgendaAccess::hasAny($user);
     }
 
     /**
@@ -160,11 +153,11 @@ class AgendaController extends Controller
 
         if ($this->isAuthorized($user)) {
             // Super Admin and RSC members see all agendas, no ownership restrictions
-        } elseif ($user->hasRole('gsr')) {
+        } elseif (GroupAgendaAccess::runsGroup($user)) {
             $query->whereHas('group', function ($q) use ($user) {
                 $q->where('user_id', $user->id);
             });
-        } elseif ($user->hasRole('ServiceBody') && $user->service_body_id) {
+        } elseif ($user->service_body_id && GroupAgendaAccess::servesBody($user)) {
             $query->whereHas('group', function ($q) use ($user) {
                 $q->where('service_body_id', $user->service_body_id);
             });
@@ -217,9 +210,9 @@ class AgendaController extends Controller
 
         if ($this->isAuthorized($user)) {
             $groups = Group::all();
-        } elseif ($user->hasRole('gsr')) {
+        } elseif (GroupAgendaAccess::runsGroup($user)) {
             $groups = Group::where('user_id', $user->id)->get();
-        } elseif ($user->hasRole('ServiceBody') && $user->service_body_id) {
+        } elseif ($user->service_body_id && GroupAgendaAccess::servesBody($user)) {
             $groups = Group::where('service_body_id', $user->service_body_id)->get();
         } else {
             $groups = Group::all();
@@ -254,11 +247,11 @@ class AgendaController extends Controller
         $query = Agenda::whereIn('id', $agendaIds);
         if ($this->isAuthorized($user)) {
             // Super Admin and RSC members can export all requested agendas
-        } elseif ($user->hasRole('gsr')) {
+        } elseif (GroupAgendaAccess::runsGroup($user)) {
             $query->whereHas('group', function ($q) use ($user) {
                 $q->where('user_id', $user->id);
             });
-        } elseif ($user->hasRole('ServiceBody') && $user->service_body_id) {
+        } elseif ($user->service_body_id && GroupAgendaAccess::servesBody($user)) {
             $query->whereHas('group', function ($q) use ($user) {
                 $q->where('service_body_id', $user->service_body_id);
             });

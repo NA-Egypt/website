@@ -30,9 +30,9 @@
                         <i class="bi bi-play-circle-fill text-info"></i>
                         <span>{{ __('messages.gsr_video_tutorial_btn') }}</span>
                     </button>
-                    @unless(auth()->user()->hasRole('ServiceBody'))
+                    @can('update', $group)
                         <x-button-a href="{{ route('group.edit', $group->id) }}" color='primary' name="{{ __('messages.Edit Group') }}" class="btn-sm rounded-pill px-3 py-2 shadow-sm" />
-                    @endunless
+                    @endcan
                 </div>
             </div>
 
@@ -212,9 +212,9 @@
                         <i class="bi bi-book-half"></i>
                         <span>{{ __('messages.gsr_guide_button') }}</span>
                     </a>
-                    @unless(auth()->user()->hasRole('ServiceBody'))
+                    @can('update', $group)
                     <x-button-a href="{{ route('meeting.create') }}" color='outline-primary' name="{{__('messages.Add') . ' ' . __('messages.Meeting')}}" class="rounded-pill" />
-                    @endunless
+                    @endcan
                 </div>
             </div>
             
@@ -315,7 +315,7 @@
                                 @endif
 
                                 {{-- Actions --}}
-                                @unless(auth()->user()->hasRole('ServiceBody'))
+                                @can('update', $group)
                                 <div class="d-flex gap-2 mt-auto pt-3 border-top" style="border-color: var(--glass-border) !important;">
                                     <x-button-a href="{{ route('meeting.edit', $meeting->id) }}"
                                                  color='outline-primary'
@@ -329,7 +329,7 @@
                                              routeName="meeting.destroy"
                                              class="btn-sm rounded-pill flex-grow-1" />
                                 </div>
-                                @endunless
+                                @endcan
 
                             </div>
                         </div>

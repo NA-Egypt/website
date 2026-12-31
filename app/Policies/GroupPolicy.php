@@ -4,20 +4,21 @@ namespace App\Policies;
 
 use App\Models\Group;
 use App\Models\User;
+use App\Services\AccessRules;
 
 class GroupPolicy
 {
     public function view(User $user, Group $group): bool
     {
-        if ($user->hasRole('ServiceBody') && $user->service_body_id === $group->service_body_id) {
+        if (AccessRules::allows($user, 'see own service body groups') && $user->service_body_id === $group->service_body_id) {
             return true;
         }
 
-        return $user->hasRole('gsr') && $group->user_id === $user->id;
+        return AccessRules::allows($user, 'manage own group') && $group->user_id === $user->id;
     }
 
     public function update(User $user, Group $group): bool
     {
-        return $user->hasRole('gsr') && $group->user_id === $user->id;
+        return AccessRules::allows($user, 'manage own group') && $group->user_id === $user->id;
     }
 }

@@ -23,7 +23,7 @@
                     </p>
                 </div>
                 <div class="d-flex flex-wrap gap-2 align-items-center">
-                    @if(auth()->user()->hasRole(['super admin', 'rsc']) || auth()->user()->can('create sb agenda'))
+                    @if(\App\Services\ServiceBodyAgendaAccess::isRsc(auth()->user()) || auth()->user()->can('create sb agenda'))
                     <a href="{{ route('service-body-agendas.create') }}" class="btn btn-primary rounded-pill px-3 py-2 btn-sm d-inline-flex align-items-center gap-1.5 shadow-sm">
                         <i class="bi bi-plus-lg"></i>
                         <span>إنشاء أجندة</span>

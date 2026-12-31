@@ -110,6 +110,33 @@ final class AccessRules
             'area' => 'reports', 'permission' => 'manage workgroups',
             'roles' => ['Committees', 'rsc', 'Workgroups'], 'or' => [],
         ],
+        'see all groups and meetings' => [
+            'area' => 'groups', 'permission' => 'view all groups and meetings',
+            'roles' => ['rsc'], 'or' => [],
+        ],
+        'manage online groups' => [
+            'area' => 'groups', 'permission' => 'manage online groups',
+            'roles' => ['rsc'], 'or' => [],
+        ],
+        'manage all group agendas' => [
+            'area' => 'groups', 'permission' => 'manage all group agendas',
+            'roles' => ['rsc'], 'or' => [],
+        ],
+        // Approving is part of it. "approve sb agenda" does not count: some
+        // service body members hold it, and approval belongs to RSC.
+        'manage all service body agendas' => [
+            'area' => 'groups', 'permission' => 'manage all service body agendas',
+            'roles' => ['rsc'], 'or' => [],
+        ],
+        // Only the group they run, and only the service body they are assigned to.
+        'manage own group' => [
+            'area' => 'groups', 'permission' => 'manage own group',
+            'roles' => ['gsr'], 'or' => [],
+        ],
+        'see own service body groups' => [
+            'area' => 'groups', 'permission' => 'view own service body groups',
+            'roles' => ['ServiceBody'], 'or' => [],
+        ],
     ];
 
     /** Permissions that only start to count when their area is switched over. */
@@ -124,6 +151,12 @@ final class AccessRules
         'manage reports archive' => 'reports',
         'read reports before release day' => 'reports',
         'manage workgroups' => 'reports',
+        'view all groups and meetings' => 'groups',
+        'manage online groups' => 'groups',
+        'manage all group agendas' => 'groups',
+        'manage all service body agendas' => 'groups',
+        'manage own group' => 'groups',
+        'view own service body groups' => 'groups',
     ];
 
     /** Old permissions that stop counting once their area is switched over. */

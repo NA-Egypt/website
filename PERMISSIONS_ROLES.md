@@ -97,7 +97,7 @@ Permission checks are enforced in both the web and REST API controllers:
 Access is being moved from role names to permissions one area at a time (`App\Services\AccessRules`). While an area is not listed in `ACCESS_BY_PERMISSION` (`.env`), the role names decide. The permission is only compared, and any difference is written to `storage/logs/access-*.log` (user id, rule, and what the permission says).
 
 - `php artisan access:compare` checks everyone against every rule and shows who would gain or lose access. It changes nothing.
-- To switch an area over: list it, for example `ACCESS_BY_PERMISSION=literature,helpline`, and run `scripts/deploy.sh`. To go back, take it out and run the script again. The areas are `literature`, `helpline`, `analytics`, `calendar` and `reports`.
+- To switch an area over: list it, for example `ACCESS_BY_PERMISSION=literature,helpline`, and run `scripts/deploy.sh`. To go back, take it out and run the script again. The areas are `literature`, `helpline`, `analytics`, `calendar`, `reports` and `groups`.
 
 | New permission | Given to (besides super admin) |
 |---|---|
@@ -112,6 +112,12 @@ Access is being moved from role names to permissions one area at a time (`App\Se
 | `manage reports archive` | rsc |
 | `read reports before release day` | every role except gsr and ServiceBody |
 | `manage workgroups` | Committees, rsc, Workgroups |
+| `view all groups and meetings` | rsc |
+| `manage online groups` | rsc |
+| `manage all group agendas` | rsc |
+| `manage all service body agendas` | rsc |
+| `manage own group` | gsr |
+| `view own service body groups` | ServiceBody |
 
 `manage`, `edit` and `approve literature requests` still have no effect: the roles that hold them do not match who can do these things.
 
@@ -120,3 +126,5 @@ Access is being moved from role names to permissions one area at a time (`App\Se
 The calendar needed no new permission: every role that can write or manage events already has `create calendar events` or `manage calendar events`. Once `calendar` is switched over, `can_manage_calendar` stops counting, and `manage calendar events` also covers other people's events in the yearly page's own actions.
 
 In `reports`, whose committee or workgroup it is still decides which reports and workgroups a person reaches. RSC still acts for its own committee by its role, and deleting reports, the report log and the list of committees stay with super admins. Today people with no role at all read reports before release day; they stop once `reports` is switched over, unless they are given the permission.
+
+In `groups`, a person only reaches the group they run and the service body they are assigned to. Adding and deleting groups, changing service bodies, cities, neighborhoods and topics, and answering change requests stay with super admins. `create`, `edit` and `delete sb agenda` keep working as before. `approve sb agenda` still opens nothing: approving is part of `manage all service body agendas`, which only RSC has.

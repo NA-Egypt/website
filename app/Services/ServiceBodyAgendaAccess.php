@@ -19,7 +19,7 @@ final class ServiceBodyAgendaAccess
 {
     public static function isRsc(?Authenticatable $user): bool
     {
-        return $user instanceof User && $user->hasRole(['super admin', 'rsc']);
+        return $user instanceof User && AccessRules::allows($user, 'manage all service body agendas');
     }
 
     /**
@@ -35,7 +35,7 @@ final class ServiceBodyAgendaAccess
 
     public static function isRestrictedConsumer(?Authenticatable $user): bool
     {
-        return ! ($user instanceof User && $user->hasRole(['super admin', 'rsc', 'ServiceBody']));
+        return ! self::isRsc($user) && ! ($user instanceof User && AccessRules::allows($user, 'see own service body groups'));
     }
 
     public static function ownsServiceBody(?Authenticatable $user, ?int $serviceBodyId): bool
@@ -44,7 +44,7 @@ final class ServiceBodyAgendaAccess
             && $serviceBodyId !== null
             && $user->service_body_id !== null
             && (int) $user->service_body_id === $serviceBodyId
-            && $user->hasRole('ServiceBody');
+            && AccessRules::allows($user, 'see own service body groups');
     }
 
     public static function canView(ServiceBodyAgenda $agenda, ?Authenticatable $user): bool

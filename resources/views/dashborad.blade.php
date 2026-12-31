@@ -4,7 +4,9 @@
     $ar = app()->getLocale() === 'ar';
     // Only offer what this person can open.
     $canMeetings = $user->can('viewAny', \App\Models\Meeting::class);
-    $canStructure = $user->hasRole(['super admin', 'rsc']);
+    $canStructure = \App\Services\AccessRules::allows($user, 'see all groups and meetings');
+    $seesBodyGroups = $user->service_body_id && \App\Services\AccessRules::allows($user, 'see own service body groups');
+    $canAgendas = $seesBodyGroups || \App\Services\ServiceBodyAgendaAccess::isRsc($user);
     $canForms = $user->can('manage own forms');
     $canReports = \App\Services\CommitteeReportAccess::canOpenList($user);
     $isServiceBody = $user->hasRole('ServiceBody') && $user->service_body_id;
@@ -13,11 +15,11 @@
     $actions = array_filter([
       $user->can('view whatsapp chats') ? ['whatsapp', __('messages.whatsapp_inbox'), route('whatsapp.inbox'), 'services'] : null,
       $ownCommittee ? ['file-earmark-plus', __('messages.dashboard_home.new_report'), route('committee-reports.create'), 'reports'] : null,
-      $isServiceBody && $user->can('create sb agenda') ? ['journal-plus', __('messages.dashboard_home.new_agenda'), route('service-body-agendas.create'), 'reports'] : null,
+      $seesBodyGroups && $user->can('create sb agenda') ? ['journal-plus', __('messages.dashboard_home.new_agenda'), route('service-body-agendas.create'), 'reports'] : null,
       $canReports ? ['file-earmark-text', __('messages.Committee Reports'), route('committee-reports.index'), 'reports'] : null,
-      $canStructure || $isServiceBody ? ['journal-text', __('messages.Service Body Agendas'), route('service-body-agendas.index'), 'reports'] : null,
+      $canAgendas ? ['journal-text', __('messages.Service Body Agendas'), route('service-body-agendas.index'), 'reports'] : null,
       $canMeetings ? ['calendar-event', __('messages.Meetings'), route('meeting.index'), 'meetings'] : null,
-      $isServiceBody ? ['people', __('messages.Groups'), route('group.index'), 'meetings'] : null,
+      $seesBodyGroups ? ['people', __('messages.Groups'), route('group.index'), 'meetings'] : null,
       $isServiceBody ? ['cart-check', __('messages.Treasurer Dashboard'), route('literature-requests.treasurer'), 'literature'] : null,
       $canForms ? ['input-cursor-text', __('messages.Manage Forms'), route('forms.index'), 'services'] : null,
       ['calendar-check', __('messages.Yearly Calendar'), route('calendar.index'), 'workspace'],

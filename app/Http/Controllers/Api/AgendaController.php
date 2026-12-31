@@ -27,7 +27,7 @@ class AgendaController extends Controller
     public function store(Request $request)
     {
         $user = $request->user();
-        if (! $user || (! $user->hasRole('super admin') && ! $user->hasRole('rsc') && ! $user->hasRole('ServiceBody') && ! $user->hasRole('gsr'))) {
+        if (! GroupAgendaAccess::hasAny($user)) {
             abort(403, 'Unauthorized');
         }
 
@@ -70,7 +70,7 @@ class AgendaController extends Controller
         $validatedData['other_topics'] = $otherTopics;
 
         $group = Group::findOrFail($validatedData['group_id']);
-        if (! $user->hasRole('super admin') && ! $user->hasRole('rsc')) {
+        if (! GroupAgendaAccess::seesAll($user)) {
             Gate::authorize('view', $group);
         }
         $agendaDate = Carbon::parse($validatedData['agenda_date']);
@@ -100,11 +100,11 @@ class AgendaController extends Controller
     public function update(Request $request, Agenda $agenda)
     {
         $user = $request->user();
-        if (! $user || (! $user->hasRole('super admin') && ! $user->hasRole('rsc') && ! $user->hasRole('ServiceBody') && ! $user->hasRole('gsr'))) {
+        if (! GroupAgendaAccess::hasAny($user)) {
             abort(403, 'Unauthorized');
         }
 
-        if (! $user->hasRole('super admin') && ! $user->hasRole('rsc')) {
+        if (! GroupAgendaAccess::seesAll($user)) {
             Gate::authorize('view', $agenda->group);
         }
 

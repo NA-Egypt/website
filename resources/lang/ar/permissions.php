@@ -10,6 +10,10 @@ return [
             'title' => 'تقارير اللجان ومجموعات العمل',
             'icon' => 'bi-file-earmark-text',
         ],
+        'groups' => [
+            'title' => 'المجموعات والاجتماعات',
+            'icon' => 'bi-people',
+        ],
         'store' => [
             'title' => 'المخزن والمطبوعات',
             'icon' => 'bi-box-seam',
@@ -175,6 +179,38 @@ return [
             'label' => 'إدارة مجموعات العمل',
             'description' => 'فتح صفحات مجموعات العمل، وإضافة مجموعات عمل اللجنة التي يتولاها الشخص وتعديلها وحذفها.',
             'category' => 'reports',
+        ],
+
+        // Groups and meetings
+        'view all groups and meetings' => [
+            'label' => 'عرض جميع المجموعات والاجتماعات',
+            'description' => 'عرض قوائم جميع المجموعات والاجتماعات وهيئات الخدمة وخريطتها والمدن والأحياء والمواضيع، دون تعديلها.',
+            'category' => 'groups',
+        ],
+        'manage online groups' => [
+            'label' => 'إدارة مجموعات الأونلاين',
+            'description' => 'إضافة مجموعات الأونلاين المباشرة وتعديلها وحذفها.',
+            'category' => 'groups',
+        ],
+        'manage own group' => [
+            'label' => 'إدارة مجموعته',
+            'description' => 'تعديل المجموعة التي يتولاها الشخص واجتماعاتها وكتابة أجندتها.',
+            'category' => 'groups',
+        ],
+        'view own service body groups' => [
+            'label' => 'عرض مجموعات هيئة الخدمة التابع لها',
+            'description' => 'فتح مجموعات هيئة الخدمة التابع لها وكتابة أجنداتها، ورؤية مسودات أجندات الهيئة.',
+            'category' => 'groups',
+        ],
+        'manage all group agendas' => [
+            'label' => 'إدارة أجندات جميع المجموعات',
+            'description' => 'قراءة أجندات جميع المجموعات وتعديلها من التطبيق.',
+            'category' => 'agenda',
+        ],
+        'manage all service body agendas' => [
+            'label' => 'إدارة واعتماد أجندات جميع هيئات الخدمة',
+            'description' => 'عرض أجندات جميع هيئات الخدمة وتعديلها واعتمادها وإرجاعها. خاصة بلجنة خدمة الإقليم.',
+            'category' => 'agenda',
         ],
 
         // Legacy / System Role-Named Permissions

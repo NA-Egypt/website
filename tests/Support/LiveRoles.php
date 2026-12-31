@@ -28,7 +28,7 @@ final class LiveRoles
     /** Adds the permissions that replace role names, granted as on the live site. Call it once the roles exist. */
     public static function addNewPermissions(): void
     {
-        foreach (['110000_add_literature_permissions', '120000_add_helpline_permission', '130000_add_report_permissions'] as $migration) {
+        foreach (['110000_add_literature_permissions', '120000_add_helpline_permission', '130000_add_report_permissions', '140000_add_group_permissions'] as $migration) {
             (require database_path("migrations/2026_12_31_{$migration}.php"))->up();
         }
     }

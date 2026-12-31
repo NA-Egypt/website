@@ -15,7 +15,7 @@ class DirectOnlineGroupController extends Controller implements HasMiddleware
     public static function middleware(): array
     {
         return [
-            new Middleware('role:super admin|rsc', only: ['store', 'update', 'destroy']),
+            new Middleware('access:manage online groups', only: ['store', 'update', 'destroy']),
         ];
     }
 
