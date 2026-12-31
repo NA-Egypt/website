@@ -42,8 +42,6 @@
                                 <x-forms.select :$users name="user_id" label="{{ __('messages.Email')}}" value="{{ $group->user_id }}"/>
                             </div>
                         </div>
-                    @else
-                        <input type="hidden" name="user_id" value="{{ $group->user_id }}"/>
                     @endcan
                 @endauth
             </div>
@@ -99,9 +97,6 @@
                                 <x-forms.select :$neighborhoods name="neighborhood_id" label="{{ __('messages.Neighborhood')}}" value="{{ $group->neighborhood_id ?? '' }}"/>
                             </div>
                         </div>
-                    @else
-                        <input type="hidden" name="service_body_id" value="{{ $group->service_body_id ?? '' }}">
-                        <input type="hidden" name="neighborhood_id" value="{{ $group->neighborhood_id ?? '' }}">
                     @endcan
                 @endauth
             </div>
