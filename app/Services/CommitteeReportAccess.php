@@ -104,6 +104,39 @@ final class CommitteeReportAccess
     }
 
     /**
+     * Statuses the user may save on a report. Approving is for RSC and super
+     * admins only; committees submit and wait for that approval.
+     *
+     * @return list<string>
+     */
+    public static function allowedStatuses(?Authenticatable $user): array
+    {
+        return self::isRsc($user) ? ['draft', 'submitted', 'approved'] : ['draft', 'submitted'];
+    }
+
+    /**
+     * Which of these workgroup reports may go inside the committee's report: the
+     * ones its form lists. Others are left out, so a page opened before
+     * something changed still saves.
+     *
+     * @param  array<mixed>  $reportIds
+     * @return list<int>
+     */
+    public static function embeddable(array $reportIds, CommitteeReport $into, ?Authenticatable $user): array
+    {
+        $ids = CommitteeReport::whereIn('id', $reportIds)
+            ->unless(self::isRsc($user), fn (Builder $query) => $query->where(fn (Builder $q) => $q
+                ->where('parent_report_id', $into->id)
+                ->orWhere(fn (Builder $q) => $q
+                    ->whereNull('parent_report_id')
+                    ->whereIn('status', ['draft', 'embedded'])
+                    ->whereHas('serviceCommittee', fn (Builder $q) => $q->where('parent_id', $into->service_committee_id)))))
+            ->pluck('id');
+
+        return array_values($ids->map(fn ($id) => (int) $id)->all());
+    }
+
+    /**
      * Limit an archive or export query to the reports the user may see.
      * Unlike canView(), a parent committee's workgroup drafts are not included.
      *

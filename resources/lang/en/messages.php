@@ -1408,6 +1408,7 @@ return [
     'only_submitted_agendas_returned_draft' => 'Only submitted agendas can be returned to draft.',
     'agenda_returned_draft' => 'Agenda returned to draft.',
     'meeting_created_success' => 'Meeting created successfully',
+    'meeting_own_group_only' => 'You can only add and change meetings of your own group.',
     'meeting_updated_success' => 'Meeting updated successfully',
     'meeting_deleted_success' => 'Meeting deleted successfully',
     'role_created_success' => 'Role created successfully',

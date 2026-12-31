@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Agenda extends Model
 {
@@ -31,7 +32,8 @@ class Agenda extends Model
         'other_topics' => 'array',
     ];
 
-    public function group()
+    /** @return BelongsTo<Group, $this> */
+    public function group(): BelongsTo
     {
         return $this->belongsTo(Group::class);
     }
