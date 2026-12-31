@@ -161,7 +161,7 @@ class Meeting extends Model
             $next = Carbon::parse("next {$dayName} {$startTime}");
             // If today is the weekday and the start time is in the future, we use today:
             $today = Carbon::parse("today {$startTime}");
-            if ($now->dayOfWeek === $today->dayOfWeek && $now->lt($today)) {
+            if (strcasecmp($now->englishDayOfWeek, $dayName) === 0 && $now->lt($today)) {
                 return $today;
             }
 
@@ -172,7 +172,8 @@ class Meeting extends Model
         $candidates = [];
 
         foreach ([0, 1] as $monthOffset) {
-            $month = $now->copy()->addMonths($monthOffset);
+            // From the 1st: a month after 31 January would land in March.
+            $month = $now->copy()->startOfMonth()->addMonths($monthOffset);
 
             $startOfMonth = $month->copy()->startOfMonth();
             $endOfMonth = $month->copy()->endOfMonth();

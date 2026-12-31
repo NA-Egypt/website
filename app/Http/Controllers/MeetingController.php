@@ -152,6 +152,10 @@ class MeetingController extends Controller
     {
         Gate::authorize('create', Meeting::class);
 
+        if (! $this->runsGroupsOf($request)) {
+            return back()->with('error', __('messages.meeting_own_group_only'))->withInput();
+        }
+
         [$errors, $fields] = $writer->prepare($request->validated());
         if ($errors) {
             return back()->withErrors($errors)->withInput();
@@ -194,6 +198,10 @@ class MeetingController extends Controller
     public function update(MeetingRequest $request, Meeting $meeting, MeetingWriter $writer)
     {
         Gate::authorize('update', $meeting);
+        if (! $this->runsGroupsOf($request)) {
+            return back()->with('error', __('messages.meeting_own_group_only'))->withInput();
+        }
+
         [$errors, $fields] = $writer->prepare($request->validated());
         if ($errors) {
             return back()->withErrors($errors)->withInput();
@@ -252,6 +260,21 @@ class MeetingController extends Controller
         }
 
         return redirect()->back()->with('success', __('messages.flash.undo.restored_success'));
+    }
+
+    /** Whether the person runs the group, or online group, the meeting is being saved to. */
+    private function runsGroupsOf(MeetingRequest $request): bool
+    {
+        $user = $request->user();
+        if ($user->hasRole('super admin')) {
+            return true;
+        }
+
+        $groupId = $request->validated('group_id');
+        $onlineGroupId = $request->validated('direct_online_group_id');
+
+        return (! $groupId || Group::whereKey($groupId)->where('user_id', $user->id)->exists())
+            && (! $onlineGroupId || DirectOnlineGroup::whereKey($onlineGroupId)->where('user_id', $user->id)->exists());
     }
 
     /**

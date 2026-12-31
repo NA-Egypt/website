@@ -8,6 +8,7 @@ use App\Models\Day;
 use App\Models\Group;
 use App\Models\Meeting;
 use App\Models\ServiceBody;
+use App\Services\GroupAgendaAccess;
 use App\Services\MpdfService;
 use App\Traits\PaginatesDataTables;
 use Illuminate\Http\Request;
@@ -123,17 +124,18 @@ class ServiceBodyController extends Controller
 
     public function agendas(ServiceBody $serviceBody)
     {
-        // Eager load groups and agendas to avoid N+1 problem
-        $serviceBody->load('agendas.group');
+        abort_unless(GroupAgendaAccess::canViewServiceBody($serviceBody, auth()->user()), 403, 'Unauthorized');
 
         return view('serviceBody.agendas', [
             'serviceBody' => $serviceBody,
-            'agendas' => $serviceBody->agendas()->orderBy('agenda_date', 'desc')->get(),
+            'agendas' => $serviceBody->agendas()->with('group')->orderBy('agenda_date', 'desc')->get(),
         ]);
     }
 
     public function exportAgendasPdf(Request $request, ServiceBody $serviceBody)
     {
+        abort_unless(GroupAgendaAccess::canViewServiceBody($serviceBody, auth()->user()), 403, 'Unauthorized');
+
         $agendaIds = $request->input('agenda_ids', []);
 
         if (empty($agendaIds)) {

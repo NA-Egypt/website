@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 
 class CommitteeReportController extends Controller
 {
@@ -182,7 +183,7 @@ class CommitteeReportController extends Controller
             'positions.*.name' => 'required|string',
             'positions.*.status' => 'required|string',
             'positions.*.election' => 'nullable',
-            'status' => 'required|in:draft,submitted,approved',
+            'status' => ['required', Rule::in(CommitteeReportAccess::allowedStatuses(Auth::user()))],
             'attachments' => 'nullable|array|max:5',
             'attachments.*' => 'file|mimes:pdf,png,jpg,jpeg,docx,xlsx|max:5120',
             'is_exceptional' => 'nullable|boolean',
@@ -217,7 +218,7 @@ class CommitteeReportController extends Controller
 
         // Link embedded workgroup reports
         if ($request->filled('embedded_workgroup_report_ids') && is_array($request->embedded_workgroup_report_ids)) {
-            CommitteeReport::whereIn('id', $request->embedded_workgroup_report_ids)
+            CommitteeReport::whereIn('id', CommitteeReportAccess::embeddable($request->embedded_workgroup_report_ids, $report, Auth::user()))
                 ->update([
                     'parent_report_id' => $report->id,
                     'status' => 'embedded',
@@ -345,7 +346,7 @@ class CommitteeReportController extends Controller
             'positions.*.name' => 'required|string',
             'positions.*.status' => 'required|string',
             'positions.*.election' => 'nullable',
-            'status' => 'required|in:draft,submitted,approved',
+            'status' => ['required', Rule::in(CommitteeReportAccess::allowedStatuses(Auth::user()))],
             'attachments' => 'nullable|array|max:5',
             'attachments.*' => 'file|mimes:pdf,png,jpg,jpeg,docx,xlsx|max:5120',
             'is_exceptional' => 'nullable|boolean',
@@ -409,6 +410,7 @@ class CommitteeReportController extends Controller
         if (! is_array($newEmbeddedIds)) {
             $newEmbeddedIds = [];
         }
+        $newEmbeddedIds = CommitteeReportAccess::embeddable($newEmbeddedIds, $report, Auth::user());
 
         // Detach any previously embedded workgroup reports that were un-embedded/removed
         CommitteeReport::where('parent_report_id', $report->id)

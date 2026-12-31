@@ -9,6 +9,9 @@ use Illuminate\Support\Facades\Gate;
 
 class GroupsRequest extends FormRequest
 {
+    /** Whose group it is and where it belongs. Ignored when anyone else sends them. */
+    private const SUPER_ADMIN_ONLY = ['user_id' => true, 'service_body_id' => true, 'neighborhood_id' => true];
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -28,6 +31,12 @@ class GroupsRequest extends FormRequest
      * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
+    {
+        return $this->user()?->hasRole('super admin') ? $this->fieldRules() : array_diff_key($this->fieldRules(), self::SUPER_ADMIN_ONLY);
+    }
+
+    /** @return array<string, string|list<string>> */
+    private function fieldRules(): array
     {
         if ($this->is('api/*')) {
             $req = ($this->isMethod('PUT') || $this->isMethod('PATCH')) ? 'sometimes|required' : 'required';
