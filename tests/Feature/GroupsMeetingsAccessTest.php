@@ -94,7 +94,7 @@ class GroupsMeetingsAccessTest extends GroupAccessTestCase
             'group | other' => self::SUPER_ADMIN,
             'service body | own' => self::SUPER_ADMIN,
             'service body | other' => self::SUPER_ADMIN,
-            'group | own, handed over' => self::GSR,
+            'group | own, handed over' => self::SUPER_ADMIN,
         ],
         'api.v1.groups.update' => [
             'nothing | other' => self::SUPER_ADMIN,
@@ -103,7 +103,7 @@ class GroupsMeetingsAccessTest extends GroupAccessTestCase
             'group | other' => self::SUPER_ADMIN,
             'service body | own' => self::SUPER_ADMIN,
             'service body | other' => self::SUPER_ADMIN,
-            'group | own, handed over' => self::GSR,
+            'group | own, handed over' => self::SUPER_ADMIN,
         ],
         'api.v1.groups.index' => ['nothing' => self::ANYONE],
         'api.v1.groups.show' => ['nothing' => self::ANYONE],

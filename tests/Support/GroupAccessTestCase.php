@@ -368,6 +368,7 @@ abstract class GroupAccessTestCase extends TestCase
         return match (true) {
             $happened => 'yes',
             session()->has('error') || str_ends_with($page, '.index') || str_ends_with($page, '.archive') => 'no',
+            $state === 'handed over' => 'no', // The rest is saved; the new account is left out.
             default => "nothing happened: $status",
         };
     }
