@@ -72,7 +72,7 @@ class ApiAgendasTest extends TestCase
         ]);
     }
 
-    public function test_public_can_list_and_view_group_agendas()
+    public function test_group_agendas_are_not_public()
     {
         $sb = $this->createServiceBody();
         $group = $this->createGroup($sb);
@@ -89,21 +89,10 @@ class ApiAgendasTest extends TestCase
             'financial_issues' => 'None',
         ]);
 
-        $response = $this->getJson('/api/v1/agendas');
-        $response->assertStatus(200);
-        $response->assertJsonFragment([
-            'recovery_atmosphere' => 'Great atmosphere',
-        ]);
-        $response->assertJsonMissing([
-            'submitter_name' => 'Test Submitter',
-        ]);
+        $this->getJson('/api/v1/agendas')->assertUnauthorized();
+        $this->getJson("/api/v1/agendas/{$agenda->id}")->assertUnauthorized();
 
-        $response = $this->getJson("/api/v1/agendas/{$agenda->id}");
-        $response->assertStatus(200);
-        $response->assertJsonPath('data.recovery_atmosphere', 'Great atmosphere');
-        $response->assertJsonMissingPath('data.submitter_name');
-
-        Sanctum::actingAs(User::factory()->create());
+        Sanctum::actingAs(User::factory()->create()->assignRole('rsc'));
         $authResponse = $this->getJson("/api/v1/agendas/{$agenda->id}");
         $authResponse->assertStatus(200);
         $authResponse->assertJsonPath('data.submitter_name', 'Test Submitter');

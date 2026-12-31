@@ -1414,6 +1414,7 @@ return [
     'only_submitted_agendas_returned_draft' => 'يمكن فقط إرجاع الأجندات المرسلة إلى المسودة.',
     'agenda_returned_draft' => 'تم إرجاع الأجندة إلى المسودة.',
     'meeting_created_success' => 'تم إنشاء الاجتماع بنجاح',
+    'meeting_own_group_only' => 'يمكنك إضافة وتعديل اجتماعات مجموعتك فقط.',
     'meeting_updated_success' => 'تم تحديث الاجتماع بنجاح',
     'meeting_deleted_success' => 'تم حذف الاجتماع بنجاح',
     'role_created_success' => 'تم إنشاء الدور بنجاح',

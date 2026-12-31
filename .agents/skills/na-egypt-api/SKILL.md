@@ -312,8 +312,8 @@ Supports recurring event expansion, organizer validation against official Servic
 
 ### 4.6 Group Agendas (`/api/v1/agendas`)
 
-- `GET /api/v1/agendas`: List group agenda submissions.
-- `GET /api/v1/agendas/{id}`: Single agenda details.
+- `GET /api/v1/agendas` *(Auth)*: List group agenda submissions: a GSR gets their own group's, a service body its groups', RSC and super admin all, others none.
+- `GET /api/v1/agendas/{id}` *(Auth)*: Single agenda details. `403` for one that is not in the list.
 - `POST /api/v1/agendas` *(Auth)*: Submit monthly group agenda report (`201 Created`). Replaces any existing agenda for the same `group_id` in the same year/month.
 - `PUT /api/v1/agendas/{id}` *(Auth)*: Update agenda (`200 OK`).
 - `DELETE /api/v1/agendas/{id}` *(Auth)*: Delete agenda (`204 No Content`).
