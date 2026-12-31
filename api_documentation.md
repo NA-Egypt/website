@@ -284,7 +284,7 @@ Returns a single meeting object with loaded relations (`group`, `day`, `topics`,
 - `GET /api/v1/groups`: Paginated directory of in-person fellowship groups (`per_page` query parameter supported).
 - `GET /api/v1/groups/{id}`: Single group details with loaded relationships.
 - `POST /api/v1/groups`: Create new group (Returns `201 Created`).
-- `PUT /api/v1/groups/{id}`: Update group attributes (Returns `200 OK`).
+- `PUT /api/v1/groups/{id}`: Update group attributes (Returns `200 OK`). Only a super admin changes `user_id`, `service_body_id` and `neighborhood_id`; they are ignored when a GSR sends them.
 - `DELETE /api/v1/groups/{id}`: Delete group record (Returns `204 No Content`).
 
 ---
